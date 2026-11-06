@@ -1,8 +1,11 @@
 import {
+  Box,
+  Button,
   Card,
   FormatNumber,
   Heading,
   Link,
+  Separator,
   SimpleGrid,
   Text,
   Stat,
@@ -26,6 +29,8 @@ import { LabelledEventIcon } from "@/components/EventIcon";
 import { ChakraMarkdown } from "@/components/Markdown";
 import VenueIcon from "@/components/icons/VenueIcon";
 import MapIcon from "@/components/icons/MapIcon";
+import ExternalLinkIcon from "@/components/icons/ExternalLinkIcon";
+import WcaDocsIcon from "@/components/icons/WcaDocsIcon";
 import DetailsIcon from "@/components/icons/DetailsIcon";
 import LocalDateTime from "@/components/LocalDateTime";
 import RefundPolicyText from "@/components/competitions/RefundPolicyText";
@@ -154,41 +159,13 @@ export async function AdditionalInformationCard({
         </Card.Title>
         <ChakraMarkdown
           paragraphAs={Card.Description}
-          imageProps={{ maxW: { base: "full", md: "sm" } }}
+          imageProps={{ maxW: "full" }}
           listProps={{ textStyle: "body" }}
           textStyle="body"
           linkProps={{ fontSize: "inherit" }}
         >
           {competitionInfo.information}
         </ChakraMarkdown>
-      </Card.Body>
-    </Card.Root>
-  );
-}
-
-export async function RefundPolicyCard({
-  competitionInfo,
-}: {
-  competitionInfo: components["schemas"]["V1CompetitionInfo"];
-}) {
-  const { t } = await getT();
-
-  return (
-    <Card.Root>
-      <Card.Body>
-        <Card.Title textStyle="s4">
-          {t("competitions.competition_info.refund_policy")}
-        </Card.Title>
-        <Card.Description>
-          <RefundPolicyText
-            refundPolicyPercent={
-              competitionInfo.registration_info.refund_policy.percent
-            }
-            refundPolicyLimitDate={
-              competitionInfo.registration_info.refund_policy.limit_date
-            }
-          />
-        </Card.Description>
       </Card.Body>
     </Card.Root>
   );
@@ -374,39 +351,6 @@ export async function RegistrationCard({
   );
 }
 
-export async function EventCard({
-  competitionInfo,
-}: {
-  competitionInfo: components["schemas"]["V1CompetitionInfo"];
-}) {
-  const { t } = await getT();
-
-  return (
-    <Card.Root>
-      <Card.Body>
-        <Card.Title textStyle="s4">
-          {t("competitions.competition_info.events")}
-        </Card.Title>
-        <Wrap gap="4">
-          {competitionInfo.events.event_ids.map((event_id) => (
-            <LabelledEventIcon
-              key={event_id}
-              eventId={event_id}
-              boxSize="8"
-              color={
-                event_id === competitionInfo.events.main_event_id
-                  ? "green.solid"
-                  : "currentColor"
-              }
-              t={t}
-            />
-          ))}
-        </Wrap>
-      </Card.Body>
-    </Card.Root>
-  );
-}
-
 export function InfoCard({
   competitionInfo,
   bookmark,
@@ -418,12 +362,8 @@ export function InfoCard({
   userId?: number;
   t: TFunction;
 }) {
-  const {
-    address,
-    details,
-    latitude_degrees,
-    longitude_degrees,
-  } = competitionInfo.location;
+  const { address, details, latitude_degrees, longitude_degrees } =
+    competitionInfo.location;
   const addressMapUrl =
     latitude_degrees !== null && longitude_degrees !== null
       ? googleMapsPlaceUrl(latitude_degrees, longitude_degrees)
