@@ -526,6 +526,10 @@ class Competition < ApplicationRecord
     registrations.waitlisted.count
   end
 
+  def accepted_registration_count
+    registrations.accepted_count
+  end
+
   def auto_accept_threshold_reached?
     return false if auto_accept_disable_threshold.blank?
 
@@ -1939,7 +1943,7 @@ class Competition < ApplicationRecord
       # TODO: h2h_rounds is a temporary method, which should be removed when full-fledged H2H backend support is added - expected in Q1 2026
       methods: %w[url website short_name city venue_address venue_details latitude_degrees longitude_degrees country_iso2 event_ids
                   main_event_id number_of_bookmarks using_payment_integrations? uses_qualification? uses_cutoff? competition_series_ids registration_full?
-                  part_of_competition_series? registration_full_and_accepted? spots_left waiting_list_count h2h_rounds],
+                  part_of_competition_series? registration_full_and_accepted? spots_left waiting_list_count accepted_registration_count h2h_rounds],
       include: %w[delegates organizers tabs],
     }
     self.as_json(options)
@@ -2373,6 +2377,7 @@ class Competition < ApplicationRecord
         "competitor_limit" => (competitor_limit if competitor_limit_enabled?),
         "spots_left" => spots_left,
         "waiting_list_count" => waiting_list_count,
+        "accepted_registration_count" => accepted_registration_count,
         "on_the_spot_registration" => on_the_spot_registration,
         "extra_requirements" => extra_registration_requirements,
         "external_registration_page" => external_registration_page,

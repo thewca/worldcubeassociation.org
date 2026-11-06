@@ -211,7 +211,12 @@ export async function RegistrationCard({
   const registrationClosed = hasPassed(registrationInfo.closes_at);
 
   const spotsLeft = registrationInfo.spots_left;
-  const hasNoCompetitorLimit = spotsLeft === null || competitorLimit === null;
+  const hasRegistrations = registrationInfo.accepted_registration_count > 0;
+  const showCompetitorCount =
+    hasRegistrations ||
+    (registrationInfo.external_registration_page === null &&
+      !registrationNotYetOpen);
+  const hasCompetitorLimit = competitorLimit !== null;
   const showWaitingList =
     spotsLeft !== null &&
     spotsLeft <= 0 &&
@@ -252,30 +257,27 @@ export async function RegistrationCard({
           <Stat.Root variant="competition">
             <Stat.Label>
               <SpotsLeftIcon />
-              {hasNoCompetitorLimit || registrationNotYetOpen
-                ? t("competitions.competition_info.competitor_limit")
-                : registrationClosed
-                  ? t("competitions.nav.menu.competitors")
-                  : t("competitions.my_competitions_table.registrations")}
+              {showCompetitorCount
+                ? t("competitions.nav.menu.competitors")
+                : t("competitions.competition_info.competitor_limit")}
             </Stat.Label>
             <Stat.ValueText>
-              {hasNoCompetitorLimit ? (
-                t("competitions.competition_info.no_competitor_limit")
-              ) : registrationNotYetOpen ? (
-                <FormatNumber value={competitorLimit} />
-              ) : (
+              {showCompetitorCount ? (
                 <>
                   <FormatNumber
-                    value={competitorLimit - Math.max(spotsLeft, 0)}
+                    value={registrationInfo.accepted_registration_count}
                   />
-                  {!registrationClosed && (
+                  {hasCompetitorLimit && (
                     <>
-                      {/* Escape character for "/" */}
                       <span>&#47;</span>
                       <FormatNumber value={competitorLimit} />
                     </>
                   )}
                 </>
+              ) : hasCompetitorLimit ? (
+                <FormatNumber value={competitorLimit} />
+              ) : (
+                t("competitions.competition_info.no_competitor_limit")
               )}
             </Stat.ValueText>
           </Stat.Root>
@@ -357,6 +359,16 @@ export async function RegistrationCard({
             </Stat.ValueText>
           </Stat.Root>
         </SimpleGrid>
+        <Separator />
+        <Heading as="h3" textStyle="s4">
+          {t("competitions.competition_info.refund_policy")}
+        </Heading>
+        <Card.Description>
+          <RefundPolicyText
+            refundPolicyPercent={registrationInfo.refund_policy.percent}
+            refundPolicyLimitDate={registrationInfo.refund_policy.limit_date}
+          />
+        </Card.Description>
       </Card.Body>
     </Card.Root>
   );
@@ -398,26 +410,54 @@ export async function EventCard({
 export function InfoCard({
   competitionInfo,
   bookmark,
+  userId,
   t,
 }: {
   competitionInfo: components["schemas"]["V1CompetitionInfo"];
   bookmark?: components["schemas"]["CompetitionBookmark"];
+  userId?: number;
   t: TFunction;
 }) {
+  const {
+    address,
+    details,
+    latitude_degrees,
+    longitude_degrees,
+  } = competitionInfo.location;
+  const addressMapUrl =
+    latitude_degrees !== null && longitude_degrees !== null
+      ? googleMapsPlaceUrl(latitude_degrees, longitude_degrees)
+      : undefined;
+  const isCompetitionStaff = competitionInfo.organization_team.some(
+    (member) =>
+      member.id === userId &&
+      member.roles.some(
+        (role) =>
+          role === "organizer" ||
+          role === "lead_organizer" ||
+          role === "delegate" ||
+          role === "lead_delegate" ||
+          role === "junior_delegate" ||
+          role === "trainee_delegate",
+      ),
+  );
+
   return (
     <Card.Root>
       <Card.Body>
-        <Heading textStyle="h2" overflowWrap="anywhere">
-          {competitionInfo.name}
+        <Box display="flow-root">
           {bookmark && (
-            <BookmarkButton
-              competitionId={competitionInfo.id}
-              initialBookmark={bookmark}
-              verticalAlign="20%"
-              ms="2"
-            />
+            <Box float="inline-end" ms="4">
+              <BookmarkButton
+                competitionId={competitionInfo.id}
+                initialBookmark={bookmark}
+              />
+            </Box>
           )}
-        </Heading>
+          <Heading textStyle="h2" overflowWrap="anywhere">
+            {competitionInfo.name}
+          </Heading>
+        </Box>
 
         <SimpleGrid columns={{ base: 1, md: 2 }} gap="4">
           <Stat.Root variant="competition">
@@ -440,8 +480,6 @@ export function InfoCard({
               <LocationIcon />
               {t("competitions.competition_info.location")}
             </Stat.Label>
-            {/* City and country overflowed a narrow card on one line; wrapping drops the
-                country onto its own row exactly when it no longer fits. */}
             <Stat.ValueText flexWrap="wrap">
               <Text>{competitionInfo.location.city}, </Text>
               <CountryMap
@@ -454,30 +492,92 @@ export function InfoCard({
 
           <Stat.Root variant="competition">
             <Stat.Label>
-              <CompetitorsIcon />
-              {t("competitions.competition_info.competitor_limit")}
+              <VenueIcon />
+              {t("competitions.competition_info.venue")}
             </Stat.Label>
-            <Stat.ValueText>
-              {competitionInfo.registration_info.competitor_limit === null ? (
-                t("competitions.competition_info.no_competitor_limit")
-              ) : (
-                <FormatNumber
-                  value={competitionInfo.registration_info.competitor_limit}
-                />
-              )}
-            </Stat.ValueText>
+            <ChakraMarkdown paragraphAs={Stat.ValueText}>
+              {competitionInfo.location.name}
+            </ChakraMarkdown>
           </Stat.Root>
 
           <Stat.Root variant="competition">
             <Stat.Label>
-              <BookmarkIcon />
-              {t("competitions.competition_info.number_of_bookmarks")}
+              <MapIcon />
+              {t("competitions.competition_info.address")}
             </Stat.Label>
             <Stat.ValueText>
-              <FormatNumber value={competitionInfo.number_of_bookmarks} />
+              {addressMapUrl && address ? (
+                <Link
+                  href={addressMapUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {address}
+                  <ExternalLinkIcon flexShrink="0" />
+                </Link>
+              ) : (
+                address
+              )}
             </Stat.ValueText>
           </Stat.Root>
+
+          {details && (
+            <Stat.Root variant="competition">
+              <Stat.Label>
+                <DetailsIcon />
+                {t("competitions.competition_info.details")}
+              </Stat.Label>
+              <ChakraMarkdown paragraphAs={Stat.ValueText}>
+                {details}
+              </ChakraMarkdown>
+            </Stat.Root>
+          )}
+
+          {isCompetitionStaff && (
+            <Stat.Root variant="competition">
+              <Stat.Label>
+                <BookmarkIcon />
+                {t("competitions.competition_info.number_of_bookmarks")}
+              </Stat.Label>
+              <Stat.ValueText>
+                <FormatNumber value={competitionInfo.number_of_bookmarks} />
+              </Stat.ValueText>
+            </Stat.Root>
+          )}
         </SimpleGrid>
+
+        <Heading as="h3" textStyle="s4">
+          {t("competitions.competition_info.events")}
+        </Heading>
+        <Wrap gap="4">
+          {competitionInfo.events.event_ids.map((eventId) => (
+            <LabelledEventIcon
+              key={eventId}
+              eventId={eventId}
+              boxSize="8"
+              color={
+                eventId === competitionInfo.events.main_event_id
+                  ? "green.solid"
+                  : "currentColor"
+              }
+              t={t}
+            />
+          ))}
+        </Wrap>
+
+        <Button variant="outline" colorPalette="blue" asChild>
+          <Link
+            textStyle="headerLink"
+            href={
+              "https://www.worldcubeassociation.org/competitions/" +
+              competitionInfo.id +
+              ".pdf"
+            }
+          >
+            {t("competitions.competition_info.pdf.download")}
+            <WcaDocsIcon />
+          </Link>
+        </Button>
       </Card.Body>
     </Card.Root>
   );
