@@ -14,10 +14,9 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 export default async function RegulationsHistory() {
-  const { t, i18n, lng } = await getT();
+  const { t, i18n } = await getT();
 
   const regulationsHistory = await findCached("regulationsHistoryItem", {
-    locale: lng,
     limit: 0,
     depth: 1,
   });

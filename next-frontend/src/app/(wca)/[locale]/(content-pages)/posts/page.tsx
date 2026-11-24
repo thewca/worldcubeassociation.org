@@ -45,11 +45,10 @@ async function AnnouncementsList({ searchParams }: AnnouncementsPageProps) {
   const { page = "1", q } = await searchParams;
   const currentPage = Math.max(parseInt(page, 10) || 1, 1);
 
-  const { t, lng } = await getT();
+  const { t } = await getT();
   const announcements = await findCached(
     "announcements",
     {
-      locale: lng,
       where: q
         ? { or: [{ title: { like: q } }, { summary: { like: q } }] }
         : undefined,

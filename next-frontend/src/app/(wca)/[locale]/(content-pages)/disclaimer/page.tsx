@@ -14,9 +14,9 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 export default async function Disclaimer() {
-  const { t, lng } = await getT();
+  const { t } = await getT();
 
-  const disclaimerPage = await getCachedGlobal("disclaimer-page", lng);
+  const disclaimerPage = await getCachedGlobal("disclaimer-page");
 
   const disclaimerItems = disclaimerPage.blocks;
 

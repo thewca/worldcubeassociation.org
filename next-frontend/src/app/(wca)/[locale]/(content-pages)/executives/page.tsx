@@ -14,9 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ExecutivesPage() {
-  const { lng } = await getT();
-
-  const executivesPage = await getCachedGlobal("executives-page", lng);
+  const executivesPage = await getCachedGlobal("executives-page");
 
   return (
     <VStack gap="8" alignItems="stretch" py="8">

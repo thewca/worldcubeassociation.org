@@ -23,9 +23,9 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 export default async function Documents() {
-  const { t, lng } = await getT();
+  const { t } = await getT();
 
-  const documentsResult = await getCachedGlobal("documents-page", lng);
+  const documentsResult = await getCachedGlobal("documents-page");
 
   const { documents } = documentsResult;
 

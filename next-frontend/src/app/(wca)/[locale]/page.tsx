@@ -572,7 +572,7 @@ const PayloadContents = async () => {
         locale: lng,
         fallbackLocale: "en",
       })
-    : await getCachedGlobal("home", lng);
+    : await getCachedGlobal("home");
 
   const homepageEntries = homepage.layout;
 

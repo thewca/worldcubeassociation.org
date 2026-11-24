@@ -114,12 +114,10 @@ function LinkWrapper<T extends string>({
 const LIVE_RESULT_BETA = !!process.env.LIVE_RESULT_BETA;
 
 async function SessionAvatarMenu() {
-  const { lng } = await getT();
-
   const [session, permissions, avatarMenu] = await Promise.all([
     getSession(),
     getPermissions().then((p) => p?.permissions),
-    getCachedGlobal("avatar-menu", lng),
+    getCachedGlobal("avatar-menu"),
   ]);
 
   return (
@@ -132,11 +130,11 @@ async function SessionAvatarMenu() {
 }
 
 export default async function Navbar() {
-  const { t, lng } = await getT();
+  const { t } = await getT();
 
   const [navbar, socialLinksGlobal] = await Promise.all([
-    getCachedGlobal("nav", lng),
-    getCachedGlobal("social-links", lng),
+    getCachedGlobal("nav"),
+    getCachedGlobal("social-links"),
   ]);
 
   const socialLinks = socialLinksGlobal.links ?? [];
