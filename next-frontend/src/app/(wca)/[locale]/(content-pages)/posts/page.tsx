@@ -6,8 +6,8 @@ import { getT } from "@/lib/i18n/get18n";
 import { AnnouncementCard } from "@/components/announcements/AnnouncementCard";
 import { announcementColorPalette } from "@/components/announcements/announcement";
 import { Announcement } from "@/types/payload";
-import AnnouncementsPagination from "@/app/(wca)/(content-pages)/posts/announcementsPagination";
-import AnnouncementsSearch from "@/app/(wca)/(content-pages)/posts/announcementsSearch";
+import AnnouncementsPagination from "@/app/(wca)/[locale]/(content-pages)/posts/announcementsPagination";
+import AnnouncementsSearch from "@/app/(wca)/[locale]/(content-pages)/posts/announcementsSearch";
 import Loading from "@/components/ui/loading";
 
 export const metadata: Metadata = {

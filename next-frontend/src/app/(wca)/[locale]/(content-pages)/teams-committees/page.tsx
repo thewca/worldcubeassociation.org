@@ -9,7 +9,7 @@ import {
 import { getT } from "@/lib/i18n/get18n";
 import { Prose } from "@/components/ui/prose";
 import { components } from "@/types/openapi";
-import MemberGrid from "@/app/(wca)/(content-pages)/teams-committees/memberGrid";
+import MemberGrid from "@/app/(wca)/[locale]/(content-pages)/teams-committees/memberGrid";
 import {
   getTeamCommitteeMembers,
   getTeamsCommittees,

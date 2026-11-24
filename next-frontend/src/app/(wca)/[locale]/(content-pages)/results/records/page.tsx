@@ -7,7 +7,7 @@ import {
   QueryClient,
 } from "@tanstack/react-query";
 import React, { Suspense } from "react";
-import FilteredRecords from "@/app/(wca)/(content-pages)/results/records/filteredRecords";
+import FilteredRecords from "@/app/(wca)/[locale]/(content-pages)/results/records/filteredRecords";
 import { Metadata } from "next";
 import { getT } from "@/lib/i18n/get18n";
 import Loading from "@/components/ui/loading";

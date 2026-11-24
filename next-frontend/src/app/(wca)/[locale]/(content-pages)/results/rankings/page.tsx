@@ -1,7 +1,7 @@
 import { getRankings } from "@/lib/wca/results/rankings";
 
 import React, { Suspense } from "react";
-import FilteredRankings from "@/app/(wca)/(content-pages)/results/rankings/filteredRankings";
+import FilteredRankings from "@/app/(wca)/[locale]/(content-pages)/results/rankings/filteredRankings";
 import { Metadata } from "next";
 import { getT } from "@/lib/i18n/get18n";
 import OpenapiError from "@/components/ui/openapiError";

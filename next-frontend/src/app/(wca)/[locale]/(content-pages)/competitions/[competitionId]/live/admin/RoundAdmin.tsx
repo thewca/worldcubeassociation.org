@@ -14,7 +14,7 @@ import EventIcon from "@/components/EventIcon";
 import { parseActivityCode } from "@/lib/wca/wcif/rounds";
 import _ from "lodash";
 import events from "@/lib/wca/data/events";
-import RoundActions from "@/app/(wca)/(content-pages)/competitions/[competitionId]/live/admin/RoundActions";
+import RoundActions from "@/app/(wca)/[locale]/(content-pages)/competitions/[competitionId]/live/admin/RoundActions";
 import { useAllRoundsInfo } from "@/providers/RoundInfoProvider";
 import { useT } from "@/lib/i18n/useI18n";
 

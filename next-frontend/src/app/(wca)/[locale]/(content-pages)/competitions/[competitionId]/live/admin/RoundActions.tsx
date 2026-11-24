@@ -3,7 +3,7 @@
 import { Button, HStack, Link, Text } from "@chakra-ui/react";
 import NextLink from "next/link";
 import { route } from "nextjs-routes";
-import ActionButtons from "@/app/(wca)/(content-pages)/competitions/[competitionId]/live/admin/ActionButtons";
+import ActionButtons from "@/app/(wca)/[locale]/(content-pages)/competitions/[competitionId]/live/admin/ActionButtons";
 import { useT } from "@/lib/i18n/useI18n";
 import { components } from "@/types/openapi";
 import { getRoundName } from "@/lib/wca/live/getRoundName";

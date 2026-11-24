@@ -10,7 +10,7 @@ import { getT } from "@/lib/i18n/get18n";
 import getPermissions from "@/lib/wca/permissions.server";
 import RoundOpenCheck from "@/components/live/RoundOpenCheck";
 import { RoundInfoProvider } from "@/providers/RoundInfoProvider";
-import RoundResults from "@/app/(wca)/(content-pages)/competitions/[competitionId]/live/rounds/[roundId]/RoundResults";
+import RoundResults from "@/app/(wca)/[locale]/(content-pages)/competitions/[competitionId]/live/rounds/[roundId]/RoundResults";
 import { parseActivityCode } from "@/lib/wca/wcif/rounds";
 import events from "@/lib/wca/data/events";
 

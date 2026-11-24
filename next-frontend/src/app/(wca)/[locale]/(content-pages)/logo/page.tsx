@@ -3,7 +3,7 @@ import { Heading, HStack, Image, Text, VStack } from "@chakra-ui/react";
 import { getT } from "@/lib/i18n/get18n";
 import { ChakraMarkdown } from "@/components/Markdown";
 import { Media } from "@/types/payload";
-import LogoDownload from "@/app/(wca)/(content-pages)/logo/download";
+import LogoDownload from "@/app/(wca)/[locale]/(content-pages)/logo/download";
 import { Fragment } from "react";
 import { Metadata } from "next";
 

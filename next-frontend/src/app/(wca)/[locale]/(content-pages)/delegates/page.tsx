@@ -14,8 +14,8 @@ import getPermissions from "@/lib/wca/permissions.server";
 import {
   RegionDelegates,
   SubregionDelegates,
-} from "@/app/(wca)/(content-pages)/delegates/delegateLists";
-import AdminModeToggle from "@/app/(wca)/(content-pages)/delegates/adminModeToggle";
+} from "@/app/(wca)/[locale]/(content-pages)/delegates/delegateLists";
+import AdminModeToggle from "@/app/(wca)/[locale]/(content-pages)/delegates/adminModeToggle";
 import OpenapiError from "@/components/ui/openapiError";
 import ResponsiveTabsList from "@/components/ui/responsiveTabsList";
 import { Metadata } from "next";
