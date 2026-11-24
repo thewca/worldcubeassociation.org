@@ -3,6 +3,10 @@ import { existsSync, readFileSync } from "fs";
 import type { NextConfig } from "next";
 import nextRoutes from "nextjs-routes/config";
 import path from "path";
+import {
+  generatedRouteTypesDir,
+  publicRouteTypesPlugin,
+} from "./scripts/publicRouteTypes";
 
 // New Relic is CommonJS
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -43,13 +47,17 @@ function getTransitiveDeps(
 
 const newrelicDeps = getTransitiveDeps("newrelic");
 
-const withRoutes = nextRoutes({ outDir: "src/types" });
+const withRoutes = nextRoutes({ outDir: generatedRouteTypesDir });
 
 const shouldUseProprietaryFont = process.env.PROPRIETARY_FONT === "TTNormsPro";
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ["newrelic"],
-  webpack: (config, { isServer, webpack }) => {
+  webpack: (config, { dev, isServer, webpack }) => {
+    if (!isServer) {
+      config.plugins.push(publicRouteTypesPlugin(dev));
+    }
+
     if (!shouldUseProprietaryFont) {
       config.plugins = [
         ...config.plugins,
