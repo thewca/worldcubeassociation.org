@@ -17,9 +17,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function SpeedcubingHistory() {
-  const { t, lng } = await getT();
+  const { t } = await getT();
 
-  const historyPage = await getCachedGlobal("speedcubing-history-page", lng);
+  const historyPage = await getCachedGlobal("speedcubing-history-page");
 
   const historyItems = historyPage.blocks;
 

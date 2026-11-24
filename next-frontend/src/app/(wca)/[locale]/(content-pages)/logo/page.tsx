@@ -18,9 +18,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function LogoPage() {
-  const { t, lng } = await getT();
+  const { t } = await getT();
 
-  const logoPage = await getCachedGlobal("logo-page", lng);
+  const logoPage = await getCachedGlobal("logo-page");
 
   const logoItems = logoPage.blocks;
 

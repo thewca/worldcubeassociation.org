@@ -15,9 +15,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Privacy() {
-  const { t, lng } = await getT();
+  const { t } = await getT();
 
-  const privacyPage = await getCachedGlobal("privacy-page", lng);
+  const privacyPage = await getCachedGlobal("privacy-page");
 
   const privacyItems = privacyPage.blocks;
 

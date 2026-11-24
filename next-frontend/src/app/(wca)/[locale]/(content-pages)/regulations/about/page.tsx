@@ -15,9 +15,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AboutTheRegulations() {
-  const { t, lng } = await getT();
+  const { t } = await getT();
 
-  const aboutRegulations = await getCachedGlobal("about-regulations-page", lng);
+  const aboutRegulations = await getCachedGlobal("about-regulations-page");
 
   const aboutRegulationsItems = aboutRegulations.blocks;
 

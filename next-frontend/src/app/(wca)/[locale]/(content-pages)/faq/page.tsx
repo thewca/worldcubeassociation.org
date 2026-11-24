@@ -17,9 +17,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function FAQ() {
-  const { t, lng } = await getT();
+  const { t } = await getT();
 
-  const faqPage = await getCachedGlobal("faq-page", lng, 2);
+  const faqPage = await getCachedGlobal("faq-page", 2);
   const faqQuestionsRaw = faqPage.questions;
 
   if (faqQuestionsRaw.length === 0) {
