@@ -14,7 +14,7 @@ import FooterSkeleton from "./footer-skeleton";
 import { EmotionRegistry } from "@/components/ui/emotion-registry";
 import { Toaster } from "@/components/ui/toaster";
 import LocaleProvider from "@/lib/i18n/LocaleProvider";
-import { getT } from "@/lib/i18n/get18n";
+import { getLocale } from "@/lib/i18n/getLocale";
 
 export const metadata: Metadata = {
   title: {
@@ -33,12 +33,10 @@ const computeFont = async () => {
   return appFont;
 };
 
-// Reading the language touches cookies and headers, so it has to happen inside a Suspense
-//   boundary. Otherwise Cache Components can't prerender the static shell.
-async function WithLocale({ children }: { children: React.ReactNode }) {
-  const { lng } = await getT();
-
-  return <LocaleProvider lng={lng}>{children}</LocaleProvider>;
+export function generateStaticParams() {
+  // Next.js requires a build-time value for every root param. Pages opt in
+  // to real locales with their own generator. getLocale rejects this value.
+  return [{ locale: "__prerender__" }];
 }
 
 export default async function RootLayout({
@@ -46,10 +44,12 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = await getLocale();
+
   const appFont = await computeFont();
 
   return (
-    <html suppressHydrationWarning>
+    <html lang={locale} suppressHydrationWarning>
       <body className={appFont.className}>
         <ThemeProvider
           attribute="class"
@@ -62,24 +62,20 @@ export default async function RootLayout({
           <WCAQueryClientProvider>
             <EmotionRegistry>
               <UiProvider>
-                <Suspense>
-                  <TranslationDisclaimer />
-                </Suspense>
-                <Suspense fallback={<NavbarSkeleton />}>
-                  <WithLocale>
+                <LocaleProvider lng={locale}>
+                  <Suspense>
+                    <TranslationDisclaimer />
+                  </Suspense>
+                  <Suspense fallback={<NavbarSkeleton />}>
                     <Navbar />
-                  </WithLocale>
-                </Suspense>
-                <NextTopLoader height={5} showForHashAnchor={false} />
-                <Suspense fallback={<Loading />}>
-                  <WithLocale>{children}</WithLocale>
-                </Suspense>
-                <Suspense fallback={<FooterSkeleton />}>
-                  <WithLocale>
+                  </Suspense>
+                  <NextTopLoader height={5} showForHashAnchor={false} />
+                  <Suspense fallback={<Loading />}>{children}</Suspense>
+                  <Suspense fallback={<FooterSkeleton />}>
                     <Footer />
-                  </WithLocale>
-                </Suspense>
-                <Toaster />
+                  </Suspense>
+                  <Toaster />
+                </LocaleProvider>
               </UiProvider>
             </EmotionRegistry>
           </WCAQueryClientProvider>

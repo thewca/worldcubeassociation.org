@@ -13,6 +13,8 @@ import IconDisplay from "@/components/IconDisplay";
 import { Metadata } from "next";
 import { getT } from "@/lib/i18n/get18n";
 
+export { generateLocaleStaticParams as generateStaticParams } from "@/lib/i18n/generateLocaleStaticParams";
+
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
 

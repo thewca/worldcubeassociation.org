@@ -21,6 +21,8 @@ import _ from "lodash";
 import { Metadata } from "next";
 import { Fragment } from "react";
 
+export { generateLocaleStaticParams as generateStaticParams } from "@/lib/i18n/generateLocaleStaticParams";
+
 const CATEGORIES = ["before", "during", "after"] as const;
 
 export async function generateMetadata(): Promise<Metadata> {

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import React, { ComponentProps } from "react";
+import React, { ComponentProps, Suspense } from "react";
 
 export const metadata: Metadata = {
   title: { absolute: "World Cube Association" },
@@ -51,11 +51,14 @@ import Link from "next/link";
 import { route } from "nextjs-routes";
 import { getT } from "@/lib/i18n/get18n";
 import { draftMode } from "next/headers";
+import { connection } from "next/server";
 import { MediaImage } from "@/components/MediaImage";
 import { getCompetitionInfo } from "@/lib/wca/competitions/getCompetitionInfo";
 import CompetitionShortlist from "@/components/competitions/CompetitionShortlist";
 import OpenapiError from "@/components/ui/openapiError";
 import { LuX } from "react-icons/lu";
+
+export { generateLocaleStaticParams as generateStaticParams } from "@/lib/i18n/generateLocaleStaticParams";
 
 type TwoBlocksUnion =
   TwoBlocksLevel0Block | TwoBlocksLevel1Block | TwoBlocksLevel2Block;
@@ -296,6 +299,7 @@ const FeaturedCompetition = async ({
   competitionId: string;
   colorPalette: ColorPaletteSelect;
 }) => {
+  await connection();
   const { t, lng } = await getT();
   const {
     data: competition,
@@ -373,13 +377,15 @@ const FeaturedCompetitions = async ({
           columns={{ base: 1, md: block.competitions?.length }}
           gap={4}
         >
-          {block.competitions?.map((featuredComp) => (
-            <FeaturedCompetition
-              key={featuredComp.id}
-              competitionId={featuredComp.competitionId}
-              colorPalette={featuredComp.colorPalette}
-            />
-          ))}
+          <Suspense>
+            {block.competitions?.map((featuredComp) => (
+              <FeaturedCompetition
+                key={featuredComp.id}
+                competitionId={featuredComp.competitionId}
+                colorPalette={featuredComp.colorPalette}
+              />
+            ))}
+          </Suspense>
         </SimpleGrid>
       </Card.Body>
     </Card.Root>
@@ -596,7 +602,7 @@ const PayloadContents = async () => {
   );
 };
 
-export default async function Homepage({
+async function SignedOutAlert({
   searchParams,
 }: {
   searchParams: Promise<{ signed_out?: string }>;
@@ -608,20 +614,32 @@ export default async function Homepage({
   const { signed_out: signedOut } = await searchParams;
 
   return (
+    signedOut === "true" && (
+      <Box px={HOMEPAGE_SPACING} pt={HOMEPAGE_SPACING}>
+        <Alert.Root status="success">
+          <Alert.Indicator />
+          <Alert.Title>{t("devise.sessions.destroy.success")}</Alert.Title>
+          <CloseButton asChild pos="relative" top="-2" insetEnd="-2">
+            <Link href="/">
+              <LuX />
+            </Link>
+          </CloseButton>
+        </Alert.Root>
+      </Box>
+    )
+  );
+}
+
+export default function Homepage({
+  searchParams,
+}: {
+  searchParams: Promise<{ signed_out?: string }>;
+}) {
+  return (
     <>
-      {signedOut === "true" && (
-        <Box px={HOMEPAGE_SPACING} pt={HOMEPAGE_SPACING}>
-          <Alert.Root status="success">
-            <Alert.Indicator />
-            <Alert.Title>{t("devise.sessions.destroy.success")}</Alert.Title>
-            <CloseButton asChild pos="relative" top="-2" insetEnd="-2">
-              <Link href="/">
-                <LuX />
-              </Link>
-            </CloseButton>
-          </Alert.Root>
-        </Box>
-      )}
+      <Suspense>
+        <SignedOutAlert searchParams={searchParams} />
+      </Suspense>
       <PayloadContents />
     </>
   );
