@@ -3,6 +3,8 @@ import { Metadata } from "next";
 import { getT } from "@/lib/i18n/get18n";
 import TransWithLinks from "@/components/TransWithLinks";
 
+export { generateLocaleStaticParams as generateStaticParams } from "@/lib/i18n/generateLocaleStaticParams";
+
 const LATEST_VERSION = "TNoodle-WCA-1.2.3";
 const LATEST_JARFILE =
   "https://github.com/thewca/tnoodle/releases/download/v1.2.3/TNoodle-WCA-1.2.3.jar";

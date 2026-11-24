@@ -7,6 +7,8 @@ import LogoDownload from "@/app/(wca)/[locale]/(content-pages)/logo/download";
 import { Fragment } from "react";
 import { Metadata } from "next";
 
+export { generateLocaleStaticParams as generateStaticParams } from "@/lib/i18n/generateLocaleStaticParams";
+
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
 
