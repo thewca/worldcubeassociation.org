@@ -20,7 +20,7 @@ import LayerStyleDoc from "./LayerStyleDoc";
 import {
   ColorSemanticTokenDoc,
   ColorTokenDoc,
-} from "@/app/(wca)/(content-pages)/dashboard/ThemeExplorer";
+} from "@/app/(wca)/[locale]/(content-pages)/dashboard/ThemeExplorer";
 
 export default async function Dashboard() {
   const session = await getSession();

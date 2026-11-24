@@ -1,5 +1,5 @@
 import PermissionCheck from "@/components/PermissionCheck";
-import RoundAdmin from "@/app/(wca)/(content-pages)/competitions/[competitionId]/live/admin/RoundAdmin";
+import RoundAdmin from "@/app/(wca)/[locale]/(content-pages)/competitions/[competitionId]/live/admin/RoundAdmin";
 
 export default async function LiveOverview({
   params,

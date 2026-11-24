@@ -3,7 +3,7 @@ import _ from "lodash";
 import { getCompetitionInfo } from "@/lib/wca/competitions/getCompetitionInfo";
 import { getCompetitionResults } from "@/lib/wca/competitions/getCompetitionResults";
 import { getHeadToHead } from "@/lib/wca/competitions/getHeadToHead";
-import FilteredResults from "@/app/(wca)/(content-pages)/competitions/[competitionId]/(competition)/(results)/results/all/FilteredResults";
+import FilteredResults from "@/app/(wca)/[locale]/(content-pages)/competitions/[competitionId]/(competition)/(results)/results/all/FilteredResults";
 import OpenapiError from "@/components/ui/openapiError";
 import { getT } from "@/lib/i18n/get18n";
 

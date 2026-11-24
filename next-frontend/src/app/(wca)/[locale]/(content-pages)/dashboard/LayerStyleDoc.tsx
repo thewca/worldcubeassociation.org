@@ -1,5 +1,5 @@
 import { Box, Button, HStack, Stack, Text, Wrap } from "@chakra-ui/react";
-import { TokenDoc } from "@/app/(wca)/(content-pages)/dashboard/ThemeExplorer";
+import { TokenDoc } from "@/app/(wca)/[locale]/(content-pages)/dashboard/ThemeExplorer";
 import type { UtilityValues } from "@/types/chakra/prop-types.gen";
 
 type LayerStyleName = UtilityValues["layerStyle"];
