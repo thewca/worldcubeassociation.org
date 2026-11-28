@@ -1319,7 +1319,6 @@ class Competition < ApplicationRecord
                .order(:registration_open)
   end
 
-  # Source http://www.movable-type.co.uk/scripts/latlong.html
   def kilometers_to(competition)
     GeoCalculation.haversine_distance(
       self.latitude_radians,
