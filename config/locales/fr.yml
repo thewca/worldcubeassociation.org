@@ -2195,7 +2195,7 @@ fr:
         exit_batch_mode_confirm: Êtes-vous sûr·e de vouloir quitter le mode par 
           lots ? Tous les résultats non soumis seront perdus.
         scoretakers:
-          title: Saisisseur de résultats
+          title: Saisisseurs de résultats
           manage: Gérer les saisisseurs de résultats
           add: Ajouter en tant que saisisseur de résultats
           remove: Retirer
