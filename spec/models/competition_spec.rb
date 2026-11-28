@@ -291,6 +291,19 @@ RSpec.describe Competition do
     expect(competition.cell_name).to eq "Alexander and the Terrib... 2015"
   end
 
+  it "derives id from a provided cell_name" do
+    competition = build(:competition, name: "Foo Competition 2015", cell_name: "Foo Comp 2015")
+    expect(competition).to be_valid
+    expect(competition.id).to eq "FooComp2015"
+    expect(competition.cell_name).to eq "Foo Comp 2015"
+  end
+
+  it "derives id from name if the provided cell_name is invalid" do
+    competition = build(:competition, name: "Foo Competition 2015", cell_name: "Foo Comp")
+    competition.validate
+    expect(competition.id).to eq "FooCompetition2015"
+  end
+
   it "saves without losing data" do
     competition = create(:competition)
     json_data = competition.as_json

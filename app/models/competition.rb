@@ -834,11 +834,15 @@ class Competition < ApplicationRecord
     name_without_year, year = split_name_and_year(name)
     return unless year
 
+    # The cell_name must be set first, because the id is derived from it.
     if cell_name.blank? || force_override
       max_length = MAX_CELL_NAME_LENGTH - (year.length + 1)
       self.cell_name = "#{name_without_year.truncate(max_length)} #{year}"
     end
-    self.id = id_from_cell_name if id.blank? || force_override
+    return unless id.blank? || force_override
+
+    # Fall back to the name if a user-provided cell_name does not have a valid format.
+    self.id = id_from_cell_name || id_from_name_and_year(name_without_year, year)
   end
 
   attr_writer :staff_delegate_ids, :trainee_delegate_ids
