@@ -818,7 +818,7 @@ class Competition < ApplicationRecord
   # Generate competition id from name
   # By replacing accented chars with their ascii equivalents, and then
   # removing everything that isn't a digit or a character.
-  private def derive_id_from(name_without_year, year)
+  private def id_from_name_and_year(name_without_year, year)
     safe_name = ActiveSupport::Inflector.transliterate(name_without_year, locale: :en).gsub(/[^a-z0-9]+/i, '')
     safe_name[0...(MAX_ID_LENGTH - year.length)] + year
   end
@@ -827,7 +827,7 @@ class Competition < ApplicationRecord
     cell_name_without_year, year = split_name_and_year(cell_name)
     return unless year
 
-    derive_id_from(cell_name_without_year, year)
+    id_from_name_and_year(cell_name_without_year, year)
   end
 
   def create_id_and_cell_name(force_override: false)
