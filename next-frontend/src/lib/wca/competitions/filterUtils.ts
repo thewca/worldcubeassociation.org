@@ -4,6 +4,7 @@ import { ALL_REGIONS_VALUE } from "@/components/RegionSelector";
 import countries from "@/lib/wca/data/countries";
 import { nonFutureCompetitionYears } from "@/lib/wca/data/competitions";
 import { WCA_EVENT_IDS } from "@/lib/wca/data/events";
+import { sortOrderValues } from "./queryUtils";
 
 // note: inconsistencies with previous search params
 // - year value was 'all+years', is now 'all_years'
@@ -25,9 +26,12 @@ const INCLUDE_CANCELLED = "show_cancelled";
 const SHOW_ADMIN_DETAILS = "show_admin_details";
 const ADMIN_STATUS = "admin_status";
 const LEGACY_ADMIN_STATUS = "status";
+const CHAMPIONSHIP_ONLY = "championship_only";
+const SORT_ORDER = "sort";
 
 const DEFAULT_DISPLAY_MODE = "list";
 const DEFAULT_TIME_ORDER = "present";
+const CUSTOM_TIME_ORDER = "custom";
 const DEFAULT_YEAR = "all_years";
 const DEFAULT_DATE = null;
 const DEFAULT_REGION_ALL = ALL_REGIONS_VALUE;
@@ -39,6 +43,8 @@ const INCLUDE_CANCELLED_TRUE = "on";
 const SHOW_ADMIN_DETAILS_TRUE = "yes";
 const LEGACY_DISPLAY_MODE_ADMIN = "admin";
 const LEGACY_YEARS_ALL = "all";
+const CHAMPIONSHIP_ONLY_TRUE = "on";
+const DEFAULT_SORT_ORDER = "start_date";
 
 export type CompetitionFilterState = {
   timeOrder: string;
@@ -52,6 +58,8 @@ export type CompetitionFilterState = {
   shouldIncludeCancelled: boolean;
   shouldShowAdminDetails: boolean;
   adminStatus: string;
+  shouldShowChampionshipOnly: boolean;
+  sort: string;
 };
 
 // search param sanitizers
@@ -66,6 +74,13 @@ const sanitizeMode = (mode: string | null) => {
     return lcMode;
   }
   return DEFAULT_DISPLAY_MODE;
+};
+
+const sanitizeSortOrder = (order: string | null) => {
+  const normalized = order?.toLowerCase().trim();
+  const exists = sortOrderValues.some((o) => o.value === normalized);
+  if (exists && normalized) return normalized;
+  return DEFAULT_SORT_ORDER;
 };
 
 const timeOrders = ["present", "recent", "past", "by_announcement", "custom"];
@@ -119,32 +134,53 @@ const sanitizeRegion = (region: string | null) => {
 const sanitizeEvents = (values: string[]) =>
   (values || []).filter((value) => WCA_EVENT_IDS.includes(value));
 
+// The custom from/to dates are only read by the query builder when the time order is
+// "custom", so picking a date has to switch the time order over (and clearing both has
+// to switch it back).
+const withCustomDatesApplied = (
+  timeOrder: string,
+  customStartDate: string | null,
+  customEndDate: string | null,
+) => {
+  if (customStartDate || customEndDate) return CUSTOM_TIME_ORDER;
+  return timeOrder === CUSTOM_TIME_ORDER ? DEFAULT_TIME_ORDER : timeOrder;
+};
+
 // filter state
 
 export const getDisplayMode = (searchParams: URLSearchParams) =>
   sanitizeMode(searchParams.get(DISPLAY_MODE));
 
-export const createFilterState = (searchParams: URLSearchParams) => ({
-  timeOrder: sanitizeTimeOrder(
-    searchParams.get(TIME_ORDER),
-    searchParams.get(YEAR),
-  ),
-  selectedYear: sanitizeYear(searchParams.get(YEAR)),
-  customStartDate: sanitizeDate(searchParams.get(START_DATE)),
-  customEndDate: sanitizeDate(searchParams.get(END_DATE)),
-  region: sanitizeRegion(searchParams.get(REGION)),
-  delegate: Number(searchParams.get(DELEGATE)) || DEFAULT_DELEGATE,
-  search: searchParams.get(SEARCH) || DEFAULT_SEARCH,
-  selectedEvents: sanitizeEvents(searchParams.getAll(SELECTED_EVENTS)),
-  shouldIncludeCancelled:
-    searchParams.get(INCLUDE_CANCELLED) === INCLUDE_CANCELLED_TRUE,
-  shouldShowAdminDetails:
-    searchParams.get(SHOW_ADMIN_DETAILS) === SHOW_ADMIN_DETAILS_TRUE ||
-    searchParams.get(DISPLAY_MODE) === LEGACY_DISPLAY_MODE_ADMIN,
-  adminStatus: sanitizeAdminStatus(
-    searchParams.get(ADMIN_STATUS) || searchParams.get(LEGACY_ADMIN_STATUS),
-  ),
-});
+export const createFilterState = (searchParams: URLSearchParams) => {
+  const customStartDate = sanitizeDate(searchParams.get(START_DATE));
+  const customEndDate = sanitizeDate(searchParams.get(END_DATE));
+
+  return {
+    timeOrder: withCustomDatesApplied(
+      sanitizeTimeOrder(searchParams.get(TIME_ORDER), searchParams.get(YEAR)),
+      customStartDate,
+      customEndDate,
+    ),
+    selectedYear: sanitizeYear(searchParams.get(YEAR)),
+    customStartDate,
+    customEndDate,
+    region: sanitizeRegion(searchParams.get(REGION)),
+    delegate: Number(searchParams.get(DELEGATE)) || DEFAULT_DELEGATE,
+    search: searchParams.get(SEARCH) || DEFAULT_SEARCH,
+    selectedEvents: sanitizeEvents(searchParams.getAll(SELECTED_EVENTS)),
+    shouldIncludeCancelled:
+      searchParams.get(INCLUDE_CANCELLED) === INCLUDE_CANCELLED_TRUE,
+    shouldShowAdminDetails:
+      searchParams.get(SHOW_ADMIN_DETAILS) === SHOW_ADMIN_DETAILS_TRUE ||
+      searchParams.get(DISPLAY_MODE) === LEGACY_DISPLAY_MODE_ADMIN,
+    adminStatus: sanitizeAdminStatus(
+      searchParams.get(ADMIN_STATUS) || searchParams.get(LEGACY_ADMIN_STATUS),
+    ),
+    shouldShowChampionshipOnly:
+      searchParams.get(CHAMPIONSHIP_ONLY) === CHAMPIONSHIP_ONLY_TRUE,
+    sort: sanitizeSortOrder(searchParams.get(SORT_ORDER) || DEFAULT_SORT_ORDER),
+  };
+};
 
 export const updateSearchParams = (
   searchParams: URLSearchParams,
@@ -163,6 +199,8 @@ export const updateSearchParams = (
     shouldIncludeCancelled,
     shouldShowAdminDetails,
     adminStatus,
+    shouldShowChampionshipOnly,
+    sort,
   } = filterState;
 
   // update every string value; and then remove that value if it's redundant (ie is the default)
@@ -190,6 +228,9 @@ export const updateSearchParams = (
 
   searchParams.set(SEARCH, search);
   searchParams.delete(SEARCH, DEFAULT_SEARCH);
+
+  searchParams.set(SORT_ORDER, sort);
+  searchParams.delete(SORT_ORDER, DEFAULT_SORT_ORDER);
 
   // first, delete previously selected events, then add new events.
   // If no custom events are selected, this code does not change the URL, which is what we want.
@@ -224,6 +265,12 @@ export const updateSearchParams = (
     searchParams.delete(SHOW_ADMIN_DETAILS);
   }
 
+  if (shouldShowChampionshipOnly) {
+    searchParams.set(CHAMPIONSHIP_ONLY, CHAMPIONSHIP_ONLY_TRUE);
+  } else {
+    searchParams.delete(CHAMPIONSHIP_ONLY);
+  }
+
   window.history.replaceState(
     {},
     "",
@@ -231,9 +278,10 @@ export const updateSearchParams = (
   );
 };
 
-type ReducerAction =
+export type CompetitionFilterAction =
   | { type: "reset" }
   | { type: "toggle_event"; eventId: string }
+  | { type: "set_events"; eventIds: string[] }
   | { type: "select_all_events" }
   | { type: "clear_events" }
   | { type: "set_region"; region: string }
@@ -245,11 +293,13 @@ type ReducerAction =
   | { type: "set_custom_end_date"; customEndDate: string | null }
   | { type: "set_should_include_cancelled"; shouldIncludeCancelled: boolean }
   | { type: "set_should_show_admin_details"; shouldShowAdminDetails: boolean }
-  | { type: "set_admin_status"; adminStatus: string };
+  | { type: "set_admin_status"; adminStatus: string }
+  | { type: "set_championship_only"; shouldShowChampionshipOnly: boolean }
+  | { type: "set_sort_order"; sort: string };
 
 export const competitionFilterReducer = (
   state: CompetitionFilterState,
-  action: ReducerAction,
+  action: CompetitionFilterAction,
 ) => {
   switch (action.type) {
     case "reset":
@@ -261,10 +311,34 @@ export const competitionFilterReducer = (
           ? state.selectedEvents.filter((id) => id !== action.eventId)
           : [...state.selectedEvents, action.eventId],
       };
+    case "set_events":
+      return { ...state, selectedEvents: action.eventIds };
     case "select_all_events":
       return { ...state, selectedEvents: WCA_EVENT_IDS };
     case "clear_events":
       return { ...state, selectedEvents: [] };
+    case "set_custom_start_date":
+    case "set_custom_end_date": {
+      const customStartDate =
+        action.type === "set_custom_start_date"
+          ? action.customStartDate
+          : state.customStartDate;
+      const customEndDate =
+        action.type === "set_custom_end_date"
+          ? action.customEndDate
+          : state.customEndDate;
+
+      return {
+        ...state,
+        customStartDate,
+        customEndDate,
+        timeOrder: withCustomDatesApplied(
+          state.timeOrder,
+          customStartDate,
+          customEndDate,
+        ),
+      };
+    }
     default:
       return { ...state, ...action };
   }

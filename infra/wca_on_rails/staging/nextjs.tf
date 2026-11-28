@@ -1,5 +1,6 @@
 resource "aws_cloudwatch_log_group" "nextjs" {
-  name = "${var.name_prefix}-next"
+  name              = "${var.name_prefix}-next"
+  retention_in_days = 30
 }
 
 locals {
@@ -41,10 +42,6 @@ locals {
       value = "mongodb://payload-database-staging.cluster-comp2du1hpno.us-west-2.docdb.amazonaws.com/payload?retryWrites=false"
     },
     {
-      name  = "LIVE_RESULT_BETA"
-      value = "1"
-    },
-    {
       name  = "WCA_BACKEND_API_URL"
       value = "http://${local.rails_internal_dns}:3000/api/"
     },
@@ -53,16 +50,30 @@ locals {
       value = "https://www.staging.worldcubeassociation.org/api/"
     },
     {
+      name  = "WEBLATE_URL"
+      value = "http://weblate.internal:8080"
+    },
+    {
       name  = "PROPRIETARY_FONT"
       value = "TTNormsPro"
     },
     {
-      name = "NEXTAUTH_URL"
+      name = "BETTER_AUTH_URL"
       value = "https://staging.worldcubeassociation.org"
     },
     {
       name = "TASK_ROLE",
       value = aws_iam_role.nextjs_role.name
+    },
+    {
+      name  = "REDIS_URL"
+      value = "redis://${aws_elasticache_replication_group.cache.primary_endpoint_address}:6379"
+    },
+    {
+      # nextjs-turbo-redis-cache verifies `notify-keyspace-events` via CONFIG GET on startup, which ElastiCache blocks.
+      #   The setting itself is applied through the `valkey8allkeyslfu` parameter group in shared/redis.tf instead.
+      name  = "SKIP_KEYSPACE_CONFIG_CHECK"
+      value = "true"
     }
   ]
 }
@@ -131,7 +142,7 @@ resource "aws_ecs_task_definition" "nextjs" {
       logConfiguration = {
         logDriver = "awslogs"
         options = {
-          awslogs-group         = aws_cloudwatch_log_group.this.name
+          awslogs-group         = aws_cloudwatch_log_group.nextjs.name
           awslogs-region        = var.region
           awslogs-stream-prefix = var.name_prefix
         }

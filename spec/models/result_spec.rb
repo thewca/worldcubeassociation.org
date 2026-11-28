@@ -8,6 +8,14 @@ RSpec.describe Result do
     expect(result).to be_valid
   end
 
+  it "belongs to newcomer_registration" do
+    competition = create(:competition)
+    registration = create(:registration, competition: competition)
+    result = create(:result, competition: competition, person_id: registration.registrant_id.to_s)
+    expect(result.newcomer_registration).to eq registration
+    expect(registration.reload.newcomer_results).to include(result)
+  end
+
   context "with previous light_result methods" do
     let(:competition) { create(:competition) }
     let(:format_id) { "a" }
@@ -506,6 +514,78 @@ RSpec.describe Result do
 
         result = build(:result, event_id: "333mbf", value1: solve_time.wca_value, format_id: "1")
         expect(result).to be_invalid_with_errors(value1: ["should be less than or equal to 30 minutes"])
+      end
+    end
+  end
+
+  describe ".personal_best_ids_by_type" do
+    let(:person) { create(:person) }
+    let!(:result) { create(:result, person: person, best: 1000, average: 2000) }
+
+    def create_later_result(weeks_later, **)
+      competition = create(:competition, starts: result.competition.start_date + weeks_later.weeks)
+      create(:result, person: person, competition: competition, **)
+    end
+
+    it "counts a tie as a personal best" do
+      tied_result = create_later_result(1, best: 1000, average: 2000)
+
+      personal_best_ids = person.results.personal_best_ids_by_type
+
+      expect(personal_best_ids[:best]).to contain_exactly(result.id, tied_result.id)
+      expect(personal_best_ids[:average]).to contain_exactly(result.id, tied_result.id)
+    end
+
+    it "never counts a DNF and keeps judging later results against the last valid one" do
+      create_later_result(1, best: SolveTime::DNF_VALUE, average: SolveTime::DNF_VALUE)
+      create_later_result(2, best: 1100, average: 2100)
+
+      personal_best_ids = person.results.personal_best_ids_by_type
+
+      expect(personal_best_ids[:best]).to contain_exactly(result.id)
+      expect(personal_best_ids[:average]).to contain_exactly(result.id)
+    end
+
+    it "judges each event separately" do
+      other_event_result = create_later_result(1, event_id: "222", format_id: "a", best: 5000, average: 6000)
+
+      personal_best_ids = person.results.personal_best_ids_by_type
+
+      expect(personal_best_ids[:best]).to contain_exactly(result.id, other_event_result.id)
+      expect(personal_best_ids[:average]).to contain_exactly(result.id, other_event_result.id)
+    end
+
+    context "with several rounds" do
+      let(:competition) { create(:competition, starts: result.competition.start_date + 1.week) }
+      let(:first_round) { create(:round, competition: competition, event_id: "333oh", number: 1, total_number_of_rounds: 2) }
+      let(:final) { create(:round, competition: competition, event_id: "333oh", number: 2, total_number_of_rounds: 2) }
+
+      def create_round_result(round, **)
+        create(:result, person: person, competition: round.competition, round: round, round_type_id: round.round_type_id, **)
+      end
+
+      it "judges a first round before the final, even if the final's result was created first" do
+        final_result = create_round_result(final, best: 800, average: 1800)
+        first_round_result = create_round_result(first_round, best: 900, average: 1900)
+
+        personal_best_ids = person.results.personal_best_ids_by_type
+
+        expect(personal_best_ids[:best]).to contain_exactly(result.id, first_round_result.id, final_result.id)
+        expect(personal_best_ids[:average]).to contain_exactly(result.id, first_round_result.id, final_result.id)
+      end
+
+      it "does not interleave the rounds of competitions starting on the same day" do
+        later_id_competition = create(:competition, id: "#{competition.id}Z", starts: competition.start_date)
+        later_id_first_round = create(:round, competition: later_id_competition, event_id: "333oh", number: 1, total_number_of_rounds: 2)
+
+        first_round_result = create_round_result(first_round, best: 900, average: 1900)
+        create_round_result(later_id_first_round, best: 800, average: 1800)
+        final_result = create_round_result(final, best: 700, average: 1700)
+
+        personal_best_ids = person.results.personal_best_ids_by_type
+
+        expect(personal_best_ids[:best]).to contain_exactly(result.id, first_round_result.id, final_result.id)
+        expect(personal_best_ids[:average]).to contain_exactly(result.id, first_round_result.id, final_result.id)
       end
     end
   end

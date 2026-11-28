@@ -23,7 +23,7 @@ const delegateStatusOptions = [
   delegateRegionsStatus.delegate,
 ];
 const delegateStatusOptionsList = delegateStatusOptions.map((option) => ({
-  text: I18n.t(`enums.user_roles.status.delegate_regions.${option}`),
+  get text() { return I18n.t(`enums.user_roles.status.delegate_regions.${option}`); },
   value: option,
 }));
 const initialValue = {
@@ -211,7 +211,6 @@ export default function Subregion({ group }) {
         status={(group.parent_group_id
           ? delegateRegionsStatus.regional_delegate
           : delegateRegionsStatus.senior_delegate)}
-        location={group.name}
       />
       <Modal
         size="fullscreen"

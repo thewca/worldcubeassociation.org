@@ -1,0 +1,18 @@
+type: object
+properties:
+  participationSource:
+    $ref: './WcifParticipationSource.yaml'
+  reservedPlaces:
+    type:
+      - object
+      - "null"
+    properties:
+      nationalities:
+        type: array
+        items:
+          type: string
+      reservations:
+        type: integer
+required:
+  - participationSource
+  - reservedPlaces

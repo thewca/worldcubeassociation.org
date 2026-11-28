@@ -22,7 +22,7 @@ locals {
     },
     {
       name = "ANYCABLE_REDIS_URL",
-      value = "redis://wca-staging-sidekiq-001.iebvzt.0001.usw2.cache.amazonaws.com:6379"
+      value = "redis://${aws_elasticache_replication_group.sidekiq.primary_endpoint_address}:6379"
     },
     {
       name = "ANYCABLE_PATH",
@@ -32,7 +32,8 @@ locals {
 }
 
 resource "aws_cloudwatch_log_group" "anycable" {
-  name = "${var.name_prefix}-anycable"
+  name              = "${var.name_prefix}-anycable"
+  retention_in_days = 30
 }
 
 resource "aws_ecs_task_definition" "anycable" {
@@ -65,7 +66,7 @@ resource "aws_ecs_task_definition" "anycable" {
       logConfiguration = {
         logDriver = "awslogs"
         options = {
-          awslogs-group         = aws_cloudwatch_log_group.this.name
+          awslogs-group         = aws_cloudwatch_log_group.anycable.name
           awslogs-region        = var.region
           awslogs-stream-prefix = var.name_prefix
         }
@@ -91,6 +92,7 @@ resource "aws_ecs_service" "anycable" {
   scheduling_strategy                = "REPLICA"
   deployment_maximum_percent         = 200
   deployment_minimum_healthy_percent = 50
+  availability_zone_rebalancing      = "DISABLED"
   health_check_grace_period_seconds  = 0
 
   capacity_provider_strategy {
@@ -106,13 +108,8 @@ resource "aws_ecs_service" "anycable" {
   }
 
   ordered_placement_strategy {
-    type  = "spread"
-    field = "attribute:ecs.availability-zone"
-  }
-
-  ordered_placement_strategy {
-    type  = "spread"
-    field = "instanceId"
+    type  = "binpack"
+    field = "memory"
   }
 
   network_configuration {

@@ -1,14 +1,14 @@
 import _ from 'lodash';
 import {
   addItemToArray,
-  ATTEMPTS_UNPACKING_MARKER,
   autoMatchSearch,
   calculateBestInsertIndex,
   getAttemptsMultiplier,
+  INNER_SET_MARKER,
   moveArrayItem,
   removeItemFromArray,
+  repackInnerScramble,
   searchRecursive,
-  thinExtScramble,
   thinExtScrambleSet,
   thinWcifEvent,
   thinWcifRound,
@@ -35,7 +35,10 @@ function mergeMatchedSetsIntoWcif(wcifEvents, matchedScrambleSets) {
             matchedScrSet.matched_scrambles,
             ['is_extra', 'ordered_index'],
           ).map((matchedScramble) => ({
-            ...thinExtScramble(matchedScramble.external_scramble),
+            ...repackInnerScramble(
+              matchedScramble.external_scramble,
+              matchedScramble.external_scramble_set,
+            ),
             scramble_string: matchedScramble.scramble_string,
             is_extra: matchedScramble.is_extra,
           })),
@@ -67,12 +70,12 @@ function unpackRoundAndApplyAction(
   const flatScrambles = unpackScrambleSetsInRound(round.external_scramble_sets, true);
 
   const updatedScrambles = scrambleActionFn(flatScrambles);
-  const maxSetBracket = _.uniqBy(updatedScrambles, ATTEMPTS_UNPACKING_MARKER);
+  const maxSetBracket = _.uniqBy(updatedScrambles, INNER_SET_MARKER);
 
   const referenceLength = getAttemptsMultiplier(round);
 
   const thinScrambles = updatedScrambles.map((scr) => ({
-    ...thinExtScramble(scr),
+    ...repackInnerScramble(scr, undefined),
     is_extra: false,
   }));
 
@@ -80,7 +83,7 @@ function unpackRoundAndApplyAction(
 
   const filledBracket = maxSetBracket.map((set, idx) => ({
     ...thinExtScrambleSet(set),
-    id: set[ATTEMPTS_UNPACKING_MARKER],
+    id: set[INNER_SET_MARKER],
     external_scrambles: chunkedScrambles[idx] ?? [],
   }));
 
@@ -88,21 +91,38 @@ function unpackRoundAndApplyAction(
     .filter((set) => set.external_scrambles.length > 0);
 }
 
-function removeScrambleFile(state, oldScrambleFile) {
+function removeFileFromScrambleSets(scrSets, withoutOldFile) {
+  return withoutOldFile(scrSets)
+    .map((scrSet) => ({
+      ...scrSet,
+      external_scrambles: withoutOldFile(scrSet.external_scrambles),
+    }))
+    .filter((scrSet) => scrSet.external_scrambles.length > 0);
+}
+
+function removeScrambleFile(state, oldScrambleFile, autoMatchSettings) {
+  const isFromOldFile = (scrEntity) => scrEntity.scramble_file_upload_id === oldScrambleFile.id;
+  const withoutOldFile = (scrEntities) => scrEntities.filter(
+    (scrEntity) => !isFromOldFile(scrEntity),
+  );
+
   return {
     ...state,
-    events: state.events.map((wcifEvent) => ({
-      ...wcifEvent,
-      rounds: wcifEvent.rounds.map((round) => ({
-        ...round,
-        external_scramble_sets: unpackRoundAndApplyAction(
-          round,
-          (flatScrambles) => flatScrambles.filter(
-            (scrEntity) => scrEntity.scramble_file_upload_id !== oldScrambleFile.id,
-          ),
-        ),
-      })),
-    })),
+    events: state.events.map((wcifEvent) => {
+      const isAttemptMode = autoMatchSettings.useAttemptsMatching.includes(wcifEvent.id);
+
+      return {
+        ...wcifEvent,
+        rounds: wcifEvent.rounds.map((round) => ({
+          ...round,
+          // Only attempt-based rounds may be re-chunked:
+          //   elsewhere it would shift extras into the next set.
+          external_scramble_sets: isAttemptMode
+            ? unpackRoundAndApplyAction(round, withoutOldFile)
+            : removeFileFromScrambleSets(round.external_scramble_sets, withoutOldFile),
+        })),
+      };
+    }),
   };
 }
 
@@ -136,7 +156,7 @@ function executeWithAttemptModeChunking(
   return updateFn(scrSets).map((scrSet) => ({
     ...thinExtScrambleSet(scrSet),
     external_scrambles: scrSet.external_scrambles
-      .map((scr) => thinExtScramble(scr)),
+      .map((extScr) => repackInnerScramble(extScr, scrSet)),
   }));
 }
 
@@ -159,7 +179,7 @@ function executeAddExternalToMatching(
         externalScrambleSet,
         destinationIndex,
       ),
-      externalScrambleSet[ATTEMPTS_UNPACKING_MARKER],
+      externalScrambleSet[INNER_SET_MARKER],
     ),
   );
 }
@@ -215,13 +235,13 @@ export default function scrambleMatchReducer(state, action) {
       return applyAction(
         state,
         ['initial', 'current'],
-        (subState) => removeScrambleFile(subState, action.scrambleFile),
+        (subState) => removeScrambleFile(subState, action.scrambleFile, action.settings),
       );
     case 'resetScrambleFile':
       return applyAction(
         state,
         ['current'],
-        (subState) => removeScrambleFile(subState, action.scrambleFile),
+        (subState) => removeScrambleFile(subState, action.scrambleFile, action.settings),
       );
     case 'resetAfterSave':
       return initializeState({
@@ -288,7 +308,7 @@ export default function scrambleMatchReducer(state, action) {
           action.from.eventId,
           action.from.roundId,
           action.originalIndex,
-          action.externalScrambleSet[ATTEMPTS_UNPACKING_MARKER],
+          action.externalScrambleSet[INNER_SET_MARKER],
         );
 
         return executeAddExternalToMatching(

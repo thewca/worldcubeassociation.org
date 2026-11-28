@@ -68,7 +68,7 @@
         <%= f.input :country_iso2, collection: Country.all_sorted_by(I18n.locale, real: true), value_method: lambda { |c| c.iso2 }, label_method: lambda { |c| c.name }, disabled: !editable_fields.include?(:country_iso2) %>
 
         <% if current_user.can_edit_any_user? %>
-          <%= react_component('EditUser/EditUserWcaId', {
+          <%= react_component("EditUserWcaId", props: {
             userId: @user.id,
           }) %>
           <br/>
@@ -146,7 +146,7 @@
 
     <% if current_user.can_change_users_avatar?(@user) %>
       <div class="tab-pane active" id="avatar">
-        <%= react_component("EditAvatar", {
+        <%= react_component("EditAvatar", props: {
           userId: @user.id,
           showStaffGuidelines: @user.staff_or_any_delegate?,
           uploadDisabled: !editable_fields.include?(:pending_avatar),
@@ -156,7 +156,7 @@
       </div>
     <% end %>
     <div class="tab-pane" id="roles">
-      <%= react_component("RolesTab", {
+      <%= react_component("RolesTab", props: {
         userId: @user.id,
       }) %>
     </div>

@@ -1,36 +1,48 @@
 import { Accordion, Link as ChakraLink, Stack, Text } from "@chakra-ui/react";
 import AnnouncementContent from "@/components/AnnouncementContent";
-import { Announcement } from "@/types/payload";
+import { Announcement, ColorPaletteSelect } from "@/types/payload";
 import { LuChevronsRight } from "react-icons/lu";
-import { getFullDateTimeStringNoSeconds } from "@/lib/wca/dates";
+import AnnouncementByline from "@/components/announcements/AnnouncementByline";
+import { getT } from "@/lib/i18n/get18n";
 
-function AnnouncementItem({ announcement }: { announcement: Announcement }) {
+function AnnouncementItem({
+  announcement,
+  colorPalette,
+}: {
+  announcement: Announcement;
+  colorPalette: ColorPaletteSelect;
+}) {
   return (
     <Accordion.Item
       value={announcement.id}
+      borderWidth="1px"
       layerStyle="fill.subtle"
-      _open={{ layerStyle: "card.pastel" }}
+      _open={{
+        layerStyle: { _light: "fill.solid", _dark: "fill.muted" },
+        textStyle: "darkModeFg",
+      }}
+      textStyle="darkModeFg"
     >
-      <Accordion.ItemTrigger _open={{ textStyle: "h2" }}>
+      <Accordion.ItemTrigger _open={{ textStyle: "h2", cursor: "default" }}>
         <Accordion.ItemIndicator _open={{ display: "none" }} />
         <Stack gap={1} alignItems="flex-start">
           <Text textStyle="s1">{announcement.title}</Text>
           <Text>
-            {getFullDateTimeStringNoSeconds(announcement.publishedAt)}
+            <AnnouncementByline announcement={announcement} />
           </Text>
         </Stack>
       </Accordion.ItemTrigger>
       <Accordion.ItemContent>
         <AnnouncementContent
-          contentMarkdown={announcement.contentMarkdown}
-          url={announcement.url}
+          announcement={announcement}
+          colorPalette={colorPalette}
         />
       </Accordion.ItemContent>
     </Accordion.Item>
   );
 }
 
-export default function AnnouncementsCard({
+export default async function AnnouncementsCard({
   hero,
   others = [],
   colorPalette,
@@ -38,9 +50,11 @@ export default function AnnouncementsCard({
 }: {
   hero: Announcement;
   others: Announcement[];
-  colorPalette: string;
+  colorPalette: ColorPaletteSelect;
   showSeeAll?: boolean;
 }) {
+  const { t } = await getT();
+
   return (
     <Accordion.Root
       variant="card"
@@ -50,20 +64,28 @@ export default function AnnouncementsCard({
       flexDirection="column"
       justifyContent="space-between"
     >
-      <AnnouncementItem announcement={hero} />
+      <AnnouncementItem announcement={hero} colorPalette={colorPalette} />
 
       {others.map((announcement) => (
-        <AnnouncementItem key={announcement.id} announcement={announcement} />
+        <AnnouncementItem
+          key={announcement.id}
+          announcement={announcement}
+          colorPalette={colorPalette}
+        />
       ))}
 
       {showSeeAll && (
-        <Accordion.Item value="see-all" layerStyle="fill.subtle">
+        <Accordion.Item
+          value="see-all"
+          layerStyle="fill.subtle"
+          textStyle="darkModeFg"
+        >
           <Accordion.ItemTrigger textStyle="s1" asChild>
             <ChakraLink href="/posts" color="currentColor">
               <Accordion.ItemIndicator transition={undefined}>
                 <LuChevronsRight />
               </Accordion.ItemIndicator>
-              See all announcements
+              {t("homepage.see_all_announcements")}
             </ChakraLink>
           </Accordion.ItemTrigger>
         </Accordion.Item>

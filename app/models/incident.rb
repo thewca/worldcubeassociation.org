@@ -8,6 +8,7 @@ class Incident < ApplicationRecord
   accepts_nested_attributes_for :incident_competitions, allow_destroy: true
 
   scope :resolved, -> { where.not(resolved_at: nil) }
+  scope :filter_by_permissions, ->(user) { user&.can_manage_incidents? ? all : resolved }
 
   validate :digest_sent_at_consistent
   validates :title, presence: true
@@ -59,7 +60,7 @@ class Incident < ApplicationRecord
 
   DEFAULT_DELEGATE_MATTERS_SERIALIZE_OPTIONS = {
     only: DEFAULT_PUBLIC_SERIALIZE_OPTIONS[:only] +
-          %i[private_description digest_worthy digest_sent_at],
+          %i[private_description private_wrc_decision digest_worthy digest_sent_at],
     methods: DEFAULT_PUBLIC_SERIALIZE_OPTIONS[:methods],
   }.freeze
 
@@ -78,11 +79,12 @@ class Incident < ApplicationRecord
     end
 
     json[:competitions] = incident_competitions.map do |incident_competition|
-      {
+      competition_json = {
         id: incident_competition.competition.id,
         name: incident_competition.competition.name,
-        comments: incident_competition.comments,
       }
+      competition_json[:comments] = incident_competition.comments if options[:can_view_delegate_matters]
+      competition_json
     end
 
     json

@@ -36,6 +36,53 @@ RSpec.describe Competition do
     expect(build(:competition, country_id: "USA", city_name: city)).to be_valid
   end
 
+  context "with Face Turning Octahedron" do
+    let(:fto_error) { "Face Turning Octahedron cannot be held at competitions starting before January 02, 2027." }
+
+    it "rejects a competition starting before the introduction date" do
+      competition = build(:competition, starts: Date.new(2027, 1, 1), event_ids: %w[333 fto])
+      expect(competition).to be_invalid_with_errors(competition_events: [fto_error])
+    end
+
+    it "accepts a competition starting on the introduction date" do
+      competition = build(:competition, starts: Competition::FTO_INTRODUCTION_DATE, event_ids: %w[333 fto], scoretaking_software: :internal)
+      expect(competition).to be_valid
+    end
+
+    it "rejects the event without internal scoretaking" do
+      competition = build(:competition, starts: Competition::FTO_INTRODUCTION_DATE, event_ids: %w[333 fto], scoretaking_software: :external)
+      expect(competition).to be_invalid_with_errors(scoretaking_software: ["must be set to Integrated Live Results when holding Face Turning Octahedron."])
+    end
+
+    it "rejects adding the event through the WCIF without internal scoretaking" do
+      competition = create(:competition, starts: Competition::FTO_INTRODUCTION_DATE, event_ids: %w[333], scoretaking_software: :wca_live)
+      admin = create(:admin)
+
+      wcif = competition.to_wcif
+      wcif['events'] += [{ 'id' => 'fto', 'rounds' => [] }]
+
+      expect { competition.set_wcif!(wcif, admin) }.to raise_error(ActiveRecord::RecordInvalid, /Integrated Live Results/)
+      expect(competition.reload.event_ids).not_to include('fto')
+    end
+
+    it "accepts a competition starting before the introduction date without the event" do
+      competition = build(:competition, starts: Date.new(2027, 1, 1), event_ids: %w[333])
+      expect(competition).to be_valid
+    end
+
+    it "rejects adding the event to an early competition through the WCIF" do
+      competition = create(:competition, starts: Date.new(2027, 1, 1), event_ids: %w[333])
+      admin = create(:admin)
+
+      wcif = competition.to_wcif
+      wcif['events'] += [{ 'id' => 'fto', 'rounds' => [] }]
+
+      expect { competition.set_wcif!(wcif, admin) }
+        .to raise_error(ActiveRecord::RecordInvalid, /#{Regexp.escape(fto_error)}/)
+      expect(competition.reload.event_ids).not_to include('fto')
+    end
+  end
+
   context "when there is an entry fee" do
     it "correctly identifies there is a fee when there is only a base fee" do
       competition = build(:competition, name: "Foo: Test - 2015", base_entry_fee_lowest_denomination: 10)
@@ -69,6 +116,14 @@ RSpec.describe Competition do
     competition.country_id = nil
     expect(competition.entry_fee_required?).to be false
     expect(competition.guests_entry_fee_required?).to be false
+  end
+
+  it "does not require a guest entry fee when guests are not enabled" do
+    competition = create(:competition, :confirmed, country_id: "USA", guests_enabled: false, guests_entry_fee_lowest_denomination: nil)
+
+    expect(competition.guests_entry_fee_required?).to be false
+
+    expect(competition).to be_valid
   end
 
   it "handles free guest entry status" do
@@ -513,12 +568,12 @@ RSpec.describe Competition do
       expect(competition.warnings_for(nil)[:id]).to be_nil
     end
 
-    it "warns if advancement condition isn't present for a non final round" do
-      create(:round, competition: competition, event_id: "333", number: 1, total_number_of_rounds: 2)
-      create(:round, competition: competition, event_id: "333", number: 2, total_number_of_rounds: 2)
+    it "warns if participation condition isn't present for a non initial round" do
+      initial_round = create(:round, competition: competition, event_id: "333", number: 1, total_number_of_rounds: 2)
+      create(:round, competition: competition, event_id: "333", number: 2, total_number_of_rounds: 2, participation_source: initial_round)
 
       expect(competition).to be_valid
-      expect(competition.warnings_for(nil)[:advancement_conditions]).to eq I18n.t('competitions.messages.advancement_condition_must_be_present_for_all_non_final_rounds')
+      expect(competition.warnings_for(nil)[:participation_conditions]).to eq I18n.t('competitions.messages.advancement_condition_must_be_present_for_all_non_final_rounds')
     end
 
     it "warns if the cutoff is greater than the time limit for any round" do
@@ -1462,6 +1517,17 @@ RSpec.describe Competition do
         expect(competition.to_ics.events.map { |e| e.summary.to_s }).to include(r)
       end
     end
+
+    it "ics export encodes datetimes as UTC with Zulu suffix" do
+      ical = competition.to_ics.to_ical
+      expect(ical).not_to include("TZID")
+
+      lines = ical.split("\r\n")
+      competition.all_activities.each do |activity|
+        expect(lines).to include("DTSTART:#{activity.start_time.utc.strftime('%Y%m%dT%H%M%SZ')}")
+        expect(lines).to include("DTEND:#{activity.end_time.utc.strftime('%Y%m%dT%H%M%SZ')}")
+      end
+    end
   end
 
   context "payment integration methods" do
@@ -1680,7 +1746,7 @@ RSpec.describe Competition do
         it 'integrated payment not enabled when competition is confirmed' do
           confirmed_comp = build(:competition, :confirmed, :bulk_auto_accept, :future)
           expect(confirmed_comp).not_to be_valid
-          expect(confirmed_comp.errors[:auto_accept_preference]).to include("You must enable a payment integration (eg, Stripe) in order to use auto-accept")
+          expect(confirmed_comp.errors[:auto_accept_preference]).to include("You must enable a payment integration (e.g., Stripe) in order to use auto-accept")
         end
 
         it 'any paid-pending registrations exist' do
@@ -1744,7 +1810,7 @@ RSpec.describe Competition do
         it 'integrated payment not enabled when competition is confirmed' do
           confirmed_comp = build(:competition, :confirmed, :live_auto_accept, :future)
           expect(confirmed_comp).not_to be_valid
-          expect(confirmed_comp.errors[:auto_accept_preference]).to include("You must enable a payment integration (eg, Stripe) in order to use auto-accept")
+          expect(confirmed_comp.errors[:auto_accept_preference]).to include("You must enable a payment integration (e.g., Stripe) in order to use auto-accept")
         end
 
         it 'any paid-pending registrations exist' do
@@ -2061,6 +2127,56 @@ RSpec.describe Competition do
         create(:registration, :accepted, competition: not_open)
         expect(not_open.can_show_competitors_page?).to be(true)
       end
+    end
+  end
+
+  describe '#status' do
+    it "is unconfirmed for a draft" do
+      draft = create(:competition, :not_visible)
+
+      expect(draft.status).to eq "unconfirmed"
+    end
+
+    it "is confirmed once confirmed but not yet announced" do
+      confirmed_competition = create(:competition, :confirmed, :not_visible)
+
+      expect(confirmed_competition.status).to eq "confirmed"
+    end
+
+    it "stays confirmed when it is over without ever being announced" do
+      unannounced_past_competition = create(:competition, :confirmed, :not_visible, :past)
+
+      expect(unannounced_past_competition.status).to eq "confirmed"
+    end
+
+    it "is announced once visible" do
+      announced_competition = create(:competition, :confirmed, :visible, :announced, :future)
+
+      expect(announced_competition.status).to eq "announced"
+    end
+
+    it "is results_pending once over without results" do
+      over_competition = create(:competition, :confirmed, :visible, :announced, :past)
+
+      expect(over_competition.status).to eq "results_pending"
+    end
+
+    it "is results_posted once results are posted" do
+      posted_competition = create(:competition, :confirmed, :visible, :announced, :past, :results_posted)
+
+      expect(posted_competition.status).to eq "results_posted"
+    end
+
+    it "is hidden when it was announced but is no longer visible" do
+      hidden_competition = create(:competition, :confirmed, :announced, :not_visible)
+
+      expect(hidden_competition.status).to eq "hidden"
+    end
+
+    it "stays cancelled even though it was announced" do
+      cancelled_competition = create(:competition, :confirmed, :visible, :cancelled)
+
+      expect(cancelled_competition.status).to eq "cancelled"
     end
   end
 end

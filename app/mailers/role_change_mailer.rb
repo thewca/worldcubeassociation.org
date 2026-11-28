@@ -9,6 +9,10 @@ class RoleChangeMailer < ApplicationMailer
     )
   end
 
+  private def status_title(role)
+    I18n.t("enums.user_roles.status.#{role.group_type}.#{role.metadata.status}", locale: 'en')
+  end
+
   private def role_metadata(role)
     metadata = {}
     group = role.group
@@ -17,15 +21,28 @@ class RoleChangeMailer < ApplicationMailer
     case group.group_type
     when UserGroup.group_types[:delegate_regions]
       metadata[:region_name] = group.name
-      metadata[:status] = I18n.t("enums.user_roles.status.delegate_regions.#{role.metadata.status}", locale: 'en')
+      metadata[:status] = status_title(role)
+      metadata[:location] = role.metadata.location
       metadata[:delegated_competitions_count] = role.metadata.total_delegated
+      metadata[:wca_id] = role.user.wca_id
+      metadata[:email] = role.user.email
     when UserGroup.group_types[:translators]
       metadata[:locale] = group.metadata.locale
     when UserGroup.group_types[:teams_committees], UserGroup.group_types[:councils], UserGroup.group_types[:officers]
-      metadata[:status] = I18n.t("enums.user_roles.status.#{group.group_type}.#{role.metadata.status}", locale: 'en')
+      metadata[:status] = status_title(role)
       metadata[:group_name] = group.name
     end
     metadata.compact
+  end
+
+  private def role_title(role)
+    return role.group.name if role.metadata&.status.blank?
+
+    "#{status_title(role)} (#{role.group.name})"
+  end
+
+  private def remaining_staff_roles(role)
+    role.user.active_roles.includes(:group, :metadata).where.not(id: role.id).filter(&:staff?)
   end
 
   def notify_role_start(role, user_who_made_the_change)
@@ -75,6 +92,11 @@ class RoleChangeMailer < ApplicationMailer
         UserRole::UserRoleEmailRecipient.new(
           name: UserGroup.teams_committees_group_wic.name,
           email: UserGroup.teams_committees_group_wic.metadata.email,
+          message: 'Informing as there is a new Delegate appointment.',
+        ),
+        UserRole::UserRoleEmailRecipient.new(
+          name: UserGroup.teams_committees_group_wqac.name,
+          email: UserGroup.teams_committees_group_wqac.metadata.email,
           message: 'Informing as there is a new Delegate appointment.',
         ),
       )
@@ -193,6 +215,11 @@ class RoleChangeMailer < ApplicationMailer
           email: UserGroup.teams_committees_group_weat.metadata.email,
           message: 'Please add this to monthly digest and if necessary create a GSuite account.',
         ),
+        UserRole::UserRoleEmailRecipient.new(
+          name: UserGroup.teams_committees_group_wqac.name,
+          email: UserGroup.teams_committees_group_wqac.metadata.email,
+          message: 'Informing as there was a change in Delegates.',
+        ),
       )
     when UserGroup.group_types[:teams_committees], UserGroup.group_types[:councils]
       @to_list.push(
@@ -237,6 +264,7 @@ class RoleChangeMailer < ApplicationMailer
     @user_who_made_the_change = user_who_made_the_change
     @group_type_name = UserGroup.group_type_name[role.group_type.to_sym]
     @metadata = role_metadata(role)
+    @remaining_staff_role_titles = remaining_staff_roles(role).map { |remaining_role| role_title(remaining_role) }
     @to_list = [wrt_email_recipient]
 
     # Populate the recepient list.
@@ -257,6 +285,11 @@ class RoleChangeMailer < ApplicationMailer
           name: UserGroup.teams_committees_group_wfc.name,
           email: UserGroup.teams_committees_group_wfc.metadata.email,
           message: 'Please take necessary action if there is a pending dues for the Delegate whose role is ended.',
+        ),
+        UserRole::UserRoleEmailRecipient.new(
+          name: UserGroup.teams_committees_group_wqac.name,
+          email: UserGroup.teams_committees_group_wqac.metadata.email,
+          message: "Please suspend the Delegate's Moodle account if necessary.",
         ),
       )
     when UserGroup.group_types[:translators]
@@ -283,6 +316,11 @@ class RoleChangeMailer < ApplicationMailer
           name: 'Team/Committee Leader',
           email: role.group.lead_user&.email,
           message: 'Informing as there is a role end in your Team/Committee.',
+        ),
+        UserRole::UserRoleEmailRecipient.new(
+          name: UserGroup.teams_committees_group_wqac.name,
+          email: UserGroup.teams_committees_group_wqac.metadata.email,
+          message: "Please suspend the member's Moodle account if necessary.",
         ),
       )
     when UserGroup.group_types[:board], UserGroup.group_types[:officers]

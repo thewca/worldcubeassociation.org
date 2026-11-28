@@ -5,9 +5,10 @@ class UsersController < ApplicationController
   before_action :check_recent_authentication, only: %i[enable_2fa disable_2fa regenerate_2fa_backup_codes]
   before_action :check_recent_auth_dangerous, only: %i[update], if: :dangerous_profile_change?
   before_action :set_recent_authentication!, only: %i[edit update enable_2fa disable_2fa]
-  before_action :redirect_if_cannot_edit_user, only: %i[edit update]
+  before_action :redirect_if_cannot_edit_user, only: %i[edit update avatar_data upload_avatar update_avatar delete_avatar]
+  before_action -> { redirect_to_root_unless_user(:can_change_users_avatar?, user_to_edit) }, only: %i[avatar_data upload_avatar update_avatar delete_avatar]
   before_action -> { redirect_to_root_unless_user(:can_admin_results?) }, only: %i[admin_search]
-  before_action -> { redirect_to_root_unless_user(:can_edit_any_user?) }, only: %i[assign_wca_id confirm_wca_id merge clear_claim_wca_id unlink_wca_id show_for_edit]
+  before_action -> { redirect_to_root_unless_user(:can_edit_any_user?) }, only: %i[assign_wca_id confirm_wca_id merge show_for_merge clear_claim_wca_id unlink_wca_id show_for_edit]
   before_action -> { check_edit_access }, only: %i[update_user_data]
 
   RECENT_AUTHENTICATION_DURATION = 10.minutes.freeze
@@ -71,6 +72,9 @@ class UsersController < ApplicationController
     user_details = params.permit(:name, :gender, :dob, :country_iso2)
 
     @user.update!(user_details)
+
+    @user.newcomer_results.update_all(person_name: @user.name) if @user.saved_change_to_name?
+    @user.newcomer_results.update_all(country_id: @user.country&.id) if @user.saved_change_to_country_iso2?
 
     render status: :ok, json: @user.as_json(
       private_attributes: %w[dob],
@@ -320,6 +324,8 @@ class UsersController < ApplicationController
       revoked_by_user: current_user,
       revocation_reason: reason,
     )
+
+    AvatarsMailer.notify_user_of_avatar_removal(current_user, user_avatar.user, reason).deliver_later
 
     render json: { ok: true }
   end

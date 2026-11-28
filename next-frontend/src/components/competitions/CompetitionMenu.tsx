@@ -1,66 +1,86 @@
-import { components } from "@/types/openapi";
-import { hasPassed } from "@/lib/wca/dates";
-import {
-  afterCompetitionTabs,
-  beforeCompetitionTabs,
-} from "@/lib/wca/competitions/tabs";
+import { adminTabs, isTabDisabled, liveTab } from "@/lib/wca/competitions/tabs";
+import { getPermissions } from "@/lib/wca/permissions.server";
 import TabMenu from "@/components/competitions/TabMenu";
-import LiveMenu from "@/components/competitions/LiveMenu";
+import { getT } from "@/lib/i18n/get18n";
+import OpenapiError from "@/components/ui/openapiError";
 import { Alert, Link } from "@chakra-ui/react";
-import I18nHTMLTranslate from "@/components/I18nHTMLTranslate";
+import {
+  competitionStatus,
+  getCompetitionMenuData,
+} from "@/lib/competitionMenu/getCompetitionMenuData";
+import MobileTabMenu from "./MobileTabMenu";
 
-const LIVE_RESULT_BETA = !!process.env.LIVE_RESULT_BETA;
-
-export default function CompetitionMenu({
-  competitionInfo,
-  children,
+export default async function CompetitionMenu({
+  params,
 }: {
-  children: React.ReactNode;
-  competitionInfo: components["schemas"]["CompetitionInfo"];
+  params: Promise<{ competitionId: string }>;
 }) {
-  const { scoretaking_software } = competitionInfo;
-  if (scoretaking_software !== "internal" && LIVE_RESULT_BETA) {
-    return (
-      <Alert.Root status="error">
-        <Alert.Indicator />
-        <Alert.Content>
-          <I18nHTMLTranslate
-            i18nKey={`competitions.live.incompatible.${scoretaking_software}`}
-          />
-          {scoretaking_software === "wca_live" && (
-            <>
-              {" "}
-              <Link
-                href={`https://live.worldcubeassociation.org/link/competitions/${competitionInfo.id}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {competitionInfo.id}
-              </Link>
-            </>
-          )}
-        </Alert.Content>
-      </Alert.Root>
-    );
-  }
+  const { competitionId } = await params;
+  const { t } = await getT();
 
-  if (!hasPassed(competitionInfo.start_date)) {
-    const tabs = beforeCompetitionTabs(competitionInfo);
-    return (
-      <TabMenu competitionInfo={competitionInfo} tabs={tabs}>
-        {children}
-      </TabMenu>
-    );
-  }
+  const [menu, permissions] = await Promise.all([
+    getCompetitionMenuData(competitionId),
+    getPermissions(),
+  ]);
 
-  if (!hasPassed(competitionInfo.end_date) || LIVE_RESULT_BETA) {
-    return <LiveMenu competitionInfo={competitionInfo}>{children}</LiveMenu>;
-  }
-  // TODO: Differentiate if the results have been posted
-  const tabs = afterCompetitionTabs(competitionInfo);
+  if (!menu.ok) return <OpenapiError t={t} response={menu.response} />;
+
+  const tabs = [
+    ...menu.tabs,
+    ...(permissions ? adminTabs(menu.competitionInfo, permissions) : []),
+  ];
+
+  const customTabs = menu.competitionInfo.tabs.map((tab) => tab.name);
+
   return (
-    <TabMenu competitionInfo={competitionInfo} tabs={tabs}>
-      {children}
-    </TabMenu>
+    <>
+      <TabMenu
+        competitionInfo={menu.competitionInfo}
+        tabs={tabs}
+        customTabs={customTabs}
+      />
+      <MobileTabMenu
+        tabs={tabs}
+        customTabs={customTabs}
+        competitionId={competitionId}
+      />
+    </>
+  );
+}
+
+// Streams in on its own, so the tab content above which it sits isn't held back by it.
+export async function AwaitingResultsAlert({
+  params,
+}: {
+  params: Promise<{ competitionId: string }>;
+}) {
+  const { competitionId } = await params;
+  const menu = await getCompetitionMenuData(competitionId);
+
+  // `CompetitionMenu` already renders the error for this same cached request.
+  if (!menu.ok) return null;
+
+  if (!competitionStatus(menu.competitionInfo).isAwaitingResults) return null;
+
+  const { t } = await getT();
+  const competitionLiveTab = liveTab(menu.competitionInfo);
+  const liveResultsHref =
+    competitionLiveTab.type === "tab-with-external-link"
+      ? competitionLiveTab.externalHref
+      : competitionLiveTab.href;
+
+  return (
+    <Alert.Root status="info" marginBottom="4">
+      <Alert.Indicator />
+      <Alert.Content>
+        <Alert.Title>{t("competitions.messages.upload_results")}</Alert.Title>
+        {!isTabDisabled(competitionLiveTab) && (
+          <Alert.Description>
+            {t("competitions.messages.provisional_live_results")}{" "}
+            <Link href={liveResultsHref}>{t("competitions.live.title")}</Link>
+          </Alert.Description>
+        )}
+      </Alert.Content>
+    </Alert.Root>
   );
 }

@@ -7,7 +7,8 @@ class Round < ApplicationRecord
   has_one :competition, through: :competition_event
   delegate :competition_id, to: :competition_event
 
-  has_many :h2h_matches
+  has_many :h2h_matches, -> { order(:match_number) }, inverse_of: :round
+  alias_method :matches, :h2h_matches
 
   has_one :event, through: :competition_event
   # CompetitionEvent uses the cached value
@@ -41,16 +42,10 @@ class Round < ApplicationRecord
   serialize :cutoff, coder: Cutoff
   validates_associated :cutoff
 
-  serialize :advancement_condition, coder: AdvancementConditions::AdvancementCondition
-  validates_associated :advancement_condition
-
-  serialize :round_results, coder: RoundResults
-  validates_associated :round_results
-
   serialize :participation_condition, coder: ResultConditions::ResultCondition
   validates_associated :participation_condition
 
-  belongs_to :participation_source, polymorphic: true, optional: true
+  belongs_to :participation_source, polymorphic: true
   has_many :target_rounds, class_name: "Round", as: :participation_source
 
   has_many :schedule_activities, -> { root_activities }, dependent: :destroy, inverse_of: :round
@@ -81,12 +76,18 @@ class Round < ApplicationRecord
 
   # The event dictates which formats are even allowed in the first place, hence the prefix
   delegate :formats, :format_ids, to: :event, prefix: :allowed
+  delegate :wcif_ids, to: :linked_round, prefix: true, allow_nil: true
   validates :format, inclusion: { in: :allowed_formats, message: ->(round, _args) { "'#{round.format_id}' is not allowed for '#{round.event_id}'" } }
 
-  validates :advancement_condition, presence: { if: :advancement_condition_changed?, unless: :final_round?, message: "cannot be un-set on a non-final round" }, on: :update
-  validates :advancement_condition, absence: { if: :final_round?, message: "cannot be set on a final round" }
+  validates :participation_condition, presence: { if: :participation_condition_changed?, unless: :initial_round?, message: "cannot be un-set on a non-initial round" }, on: :update
+  validates :participation_condition, absence: { if: :initial_round?, message: "cannot be set on an initial round" }
 
   validates :participation_source_type, comparison: { equal_to: LinkedRound.model_name, if: :participation_source_linked?, message: "must be the linked round group when the previous rounds are linked" }
+
+  after_destroy :destroy_orphaned_linked_round
+  private def destroy_orphaned_linked_round
+    self.linked_round&.destroy_if_orphaned
+  end
 
   after_save :reset_linked_round_information, if: :linked_round_previously_changed?
   private def reset_linked_round_information
@@ -148,6 +149,15 @@ class Round < ApplicationRecord
     RoundType.c_find(round_type_id)
   end
 
+  def initial_round?
+    # NOTE: This is not quite the same as `first_round`. That method only checks for number,
+    #   here we actually check for source type. The difference is when your first round(s)
+    #   are linked to each other:
+    #   - `first_round?` only returns `true` for the _very_ first round
+    #   - `initial_round?` returns `true` for every round in the same link as the first.
+    self.participation_source_type == CompetitionEvent.model_name
+  end
+
   def final_round?
     number == total_number_of_rounds
   end
@@ -172,8 +182,16 @@ class Round < ApplicationRecord
     cutoff ? cutoff.to_s(self, short: short) : ""
   end
 
-  def advancement_condition_to_s(short: false)
-    advancement_condition ? advancement_condition.to_s(self, short: short) : ""
+  def participation_condition_to_desc(short: false)
+    # The `presence` and `absence` validations on `participation_condition` make sure that
+    #   the source is always another round or linked round.
+    # If the source is the original competition event (initial round), then the condition will be nil,
+    #   and the code never reaches the actual `to_desc` implementation.
+    self.participation_condition&.to_desc(self.participation_source, short: short)
+  end
+
+  def advancement_condition_to_desc(short: false)
+    target_participation_condition&.to_desc(self, short: short)
   end
 
   def live_podium
@@ -201,14 +219,17 @@ class Round < ApplicationRecord
   def clear_round!(clearing_user)
     LiveAttempt.where(live_result_id: live_result_ids).delete_all
     # We have to use update_all here because live_attempts_count is write protected
-    live_results.update_all(best: 0, average: 0, live_attempts_count: 0, advancing: false, advancing_questionable: false, single_record_tag: nil, average_record_tag: nil)
-    # live_results were changed via raw SQL, refresh the loaded association so lifecycle_state is accurate
-    live_results.reset
-    self.bulk_insert_history(live_result_ids, clearing_user, action_type: :cleared)
+    live_results.update_all(best: 0, average: 0, live_attempts_count: 0, advancing: false, advancing_questionable: false, single_record_tag: nil, average_record_tag: nil).tap do
+      # live_results were changed via raw SQL, refresh the loaded association so lifecycle_state is accurate
+      live_results.reset
+      self.bulk_insert_history(live_result_ids, clearing_user, action_type: :cleared)
+    end
   end
 
-  def close_round!
-    live_results.destroy_all.count
+  def close_round!(closing_user)
+    live_results.destroy_all.count.tap do
+      participation_source.unlock_results(closing_user) unless first_round?
+    end
   end
 
   def open_round!(opening_user)
@@ -256,6 +277,10 @@ class Round < ApplicationRecord
     self.format
   end
 
+  def ranking_event
+    self.event
+  end
+
   def recompute_advancing
     if linked_round.present?
       colinked_done = colinked_rounds.all?(&:score_taking_done?)
@@ -297,9 +322,9 @@ class Round < ApplicationRecord
   def recompute_local_pos
     return if format_id == "h"
 
-    rank_by = format.rank_by_column
+    rank_by = ActiveRecord::Base.connection.quote_column_name(format.rank_by_column)
     # We only want to decide ties by single in events decided by average
-    secondary_rank_by = format.secondary_rank_by_column
+    secondary_rank_by = ActiveRecord::Base.connection.quote_column_name(format.secondary_rank_by_column) if format.secondary_rank_by_column
     # The following query uses an `ORDER BY best <= 0, best ASC` trick. The idea is:
     #   1. The first part of the `ORDER BY` evaluates to a boolean. Booleans are just
     #     `TINYINT` in MySQL with TRUE=1 and FALSE=0, so that FALSE < TRUE.
@@ -343,7 +368,7 @@ class Round < ApplicationRecord
     live_results.includes(:live_attempts).map(&:to_live_state)
   end
 
-  def competitors_live_results_entered
+  def completed_competitors
     if live_results.loaded?
       live_results.count(&:complete?)
     else
@@ -362,15 +387,15 @@ class Round < ApplicationRecord
   end
 
   def score_taking_done?
-    open? && competitors_live_results_entered == total_competitors
+    any_live_results? && completed_competitors == total_competitors
   end
 
   def time_limit_undefined?
     can_change_time_limit? && time_limit == TimeLimit::UNDEF_TL
   end
 
-  def advancement_condition_is_valid?
-    final_round? || advancement_condition
+  def participation_condition_is_valid?
+    initial_round? || participation_condition?
   end
 
   def cutoff_is_greater_than_time_limit?
@@ -409,7 +434,7 @@ class Round < ApplicationRecord
     ScheduleActivity.parse_activity_code(wcif_id)
   end
 
-  def load_live_results!(round_results_wcif, current_user)
+  def load_live_results!(round_results_wcif, current_user, version: Competition::WCIF_STABLE_VERSION)
     person_id_to_registration_id = self.competition.registrations
                                        .to_h { [it.registrant_id, it.id] }
 
@@ -489,12 +514,13 @@ class Round < ApplicationRecord
         results_by_registration_id[registration_id].id
       end
 
+      result_field = LiveAttempt.wcif_result_field(version)
       attempts_to_load = result_wcif_by_id.flat_map do |live_result_id, round_result_wcif|
         round_result_wcif["attempts"].map.with_index(1) do |attempt, attempt_number|
           {
             live_result_id: live_result_id,
             attempt_number: attempt_number,
-            value: attempt["result"],
+            value: attempt[result_field],
           }
         end
       end
@@ -574,38 +600,43 @@ class Round < ApplicationRecord
     }
   end
 
-  def self.load_wcif_advancement_condition(wcif_round, all_wcif_rounds, version: Competition::WCIF_STABLE_VERSION)
+  def self.find_previous_wcif_v1_round(wcif_round, all_wcif_rounds)
+    # WCIF round numbers are 1-based, but we need 0-based array access
+    round_index = self.parse_wcif_id(wcif_round["id"])[:round_number] - 1
+
+    return nil if round_index.zero?
+
+    # This call is safe because we checked `round_index` to be > 0 directly above.
+    previous_wcif_round = all_wcif_rounds[round_index - 1]
+    previous_advancement_condition = previous_wcif_round["advancementCondition"]
+
+    # Linked rounds expressed as V1 can yield "fake" 100% advancement conditions
+    was_fake_dual_condition = previous_advancement_condition.present?
+                              && previous_advancement_condition["type"] == 'percent'
+                              && previous_advancement_condition["level"] == 100
+
+    # Skip over linked rounds (based on heuristic). They're meant to have all identical advancement conditions
+    #   within the same link.
+    return self.find_previous_wcif_v1_round(previous_wcif_round, all_wcif_rounds) if was_fake_dual_condition
+
+    previous_wcif_round
+  end
+
+  def self.load_wcif_participation_condition(wcif_round, all_wcif_rounds, version: Competition::WCIF_STABLE_VERSION)
     if Gem::Version.new(version) >= Gem::Version.new("2.0.0")
-      round_number = self.parse_wcif_id(wcif_round["id"])[:round_number]
-
-      return nil if round_number == all_wcif_rounds.size
-
-      if wcif_round["linkedRounds"].present?
-        last_round_id = wcif_round["linkedRounds"].max_by { self.parse_wcif_id(it)[:round_number] }
-
-        if wcif_round["id"] != last_round_id
-          # Basically faking because our current V1 store does not support dual round advancement.
-          # These will be skipped when re-serializing into WCIF v2
-          return AdvancementConditions::PercentCondition.new(100)
-        end
-      end
-
-      # This call is safe because we have an "if this is last round" guard clause above already
-      next_wcif_round = all_wcif_rounds[round_number] # WCIF numbers are 1-based, so no +1 necessary
-      next_participation_condition = next_wcif_round.dig("participationRuleset", "participationSource", "resultCondition")
-
-      # We know that `next_wcif_round` definitely exists, but historical records (cf. Worlds 2003)
-      #   may not have any advancement data present in our records.
-      return nil if next_participation_condition.nil?
-
-      backported_wcif_v1 = {
-        "type" => next_participation_condition["type"].gsub('resultAchieved', 'attemptResult'),
-        "level" => next_participation_condition["value"],
-      }
-
-      AdvancementConditions::AdvancementCondition.load(backported_wcif_v1)
+      result_condition = wcif_round.dig("participationRuleset", "participationSource", "resultCondition")
+      ResultConditions::ResultCondition.load(result_condition)
     else
-      AdvancementConditions::AdvancementCondition.load(wcif_round["advancementCondition"])
+      previous_wcif_round = self.find_previous_wcif_v1_round(wcif_round, all_wcif_rounds)
+
+      # The first round(s) at the head of an event schedule are not supposed to have any resultCondition
+      #   because their source type will turn out to be `CompetitionEvent` anyways.
+      return nil if previous_wcif_round.blank?
+
+      previous_advancement_condition = previous_wcif_round["advancementCondition"]
+      previous_round_format = Format.c_find(previous_wcif_round["format"])
+
+      ResultConditions::Utils.upcycle_advancement_condition(previous_advancement_condition, previous_round_format)
     end
   end
 
@@ -616,9 +647,8 @@ class Round < ApplicationRecord
       format_id: round_wcif["format"],
       time_limit: event.can_change_time_limit? ? TimeLimit.load(round_wcif["timeLimit"]) : nil,
       cutoff: Cutoff.load(round_wcif["cutoff"]),
-      advancement_condition: self.load_wcif_advancement_condition(round_wcif, all_rounds_wcif, version: version),
+      participation_condition: self.load_wcif_participation_condition(round_wcif, all_rounds_wcif, version: version),
       scramble_set_count: round_wcif["scrambleSetCount"],
-      round_results: RoundResults.load(round_wcif["results"]),
     }
   end
 
@@ -645,18 +675,6 @@ class Round < ApplicationRecord
     previous_round.linked_round || previous_round
   end
 
-  def self.backport_participation_condition(participation_source)
-    case participation_source
-    when CompetitionEvent
-      nil
-    when Round
-      adv_condition = participation_source.advancement_condition
-      ResultConditions::Utils.upcycle_advancement_condition(adv_condition, participation_source)
-    when LinkedRound
-      self.backport_participation_condition(participation_source.last_round_in_link)
-    end
-  end
-
   def self.compute_linked_round(round_wcif, round_model, all_rounds_model)
     linked_round_ids = round_wcif["linkedRounds"]&.sort_by { self.parse_wcif_id(it)[:round_number] }
 
@@ -670,40 +688,87 @@ class Round < ApplicationRecord
     existing_linked_round || round_model.build_linked_round
   end
 
-  def self.backport_participation_ruleset(round_model, all_rounds_model)
-    participation_source = self.backport_participation_source(round_model, all_rounds_model)
-
-    {
-      participation_source: participation_source,
-      participation_condition: self.backport_participation_condition(participation_source),
-    }
+  def lock_results(locking_user)
+    live_results.update_all(locked_by_id: locking_user.id).tap do
+      bulk_insert_history(live_results.ids, locking_user, action_type: :locked)
+    end
   end
 
-  def lock_results(locking_user)
-    count = live_results.update_all(locked_by_id: locking_user.id)
-    self.bulk_insert_history(live_results.ids, locking_user, action_type: :locked)
-    count
+  def unlock_results(unlocking_user)
+    live_results.update_all(locked_by_id: nil).tap do
+      bulk_insert_history(live_results.ids, unlocking_user, action_type: :unlocked)
+    end
   end
 
   STATE_LOCKED = "locked"
   STATE_OPEN = "open"
   STATE_READY = "ready"
   STATE_PENDING = "pending"
+  STATE_BLOCKED = "blocked"
+
+  # Keyed by the clause of https://www.worldcubeassociation.org/regulations/#9m each message describes
+  INSUFFICIENT_COMPETITORS_MESSAGES = {
+    "9m1" => "a round with 99 or fewer competitors must have at most two subsequent rounds",
+    "9m2" => "a round with 15 or fewer competitors must have at most one subsequent round",
+    "9m3" => "a round with 7 or fewer competitors must not have subsequent rounds",
+  }.freeze
+
+  # Minimum number of competitors a previous round needs to satisfy each clause
+  MIN_COMPETITORS_PER_CLAUSE = {
+    "9m1" => 100,
+    "9m2" => 16,
+    "9m3" => 8,
+  }.freeze
 
   def lifecycle_state
     return STATE_LOCKED if locked?
-    return STATE_OPEN if open?
-    return STATE_READY if participation_source.score_taking_done?
+    return STATE_OPEN if any_live_results?
+    return STATE_PENDING unless participation_source.score_taking_done?
+    return STATE_BLOCKED if insufficient_competitors_violation.present?
 
-    STATE_PENDING
+    STATE_READY
   end
 
-  def open?
+  # Returns the violated regulation clause ("9m1"/"9m2"/"9m3") if opening this round
+  # would violate https://www.worldcubeassociation.org/regulations/#9m, which limits
+  # how many rounds an event may hold based on the competitor counts of earlier rounds.
+  def insufficient_competitors_violation
+    # We allow opening all linked rounds even if that would break the rule for a better user experience
+    return nil if linked_round.present?
+
+    # Each earlier round caps the number of the last round the event may hold,
+    #   based on how many competitors it had; the tightest (lowest) cap binds us.
+    binding_cap = participation_source.previous_rounds.map do |previous|
+      subsequent_rounds_allowed = MIN_COMPETITORS_PER_CLAUSE.values.count { previous.total_competitors >= it }
+
+      {
+        max_round_number: previous.number + subsequent_rounds_allowed,
+        subsequent_rounds_allowed: subsequent_rounds_allowed,
+      }
+    end.min_by { it[:max_round_number] }
+
+    return nil if binding_cap.nil?
+
+    enforced_max_round = [binding_cap[:max_round_number], 4].min # 9m: events may have at most four rounds
+    return nil if enforced_max_round >= number
+
+    # The fewer subsequent rounds a previous round allows, the stricter the clause it violates
+    MIN_COMPETITORS_PER_CLAUSE.keys.reverse[binding_cap[:subsequent_rounds_allowed]]
+  end
+
+  # How many competitors the round needs to be allowed under
+  # https://www.worldcubeassociation.org/regulations/#9m. Only linked
+  # rounds can be opened while violating 9m, every other round is STATE_BLOCKED instead.
+  def min_competitors_to_open
+    MIN_COMPETITORS_PER_CLAUSE.values.reverse[number - 2] if number > 1
+  end
+
+  def any_live_results?
     live_results.any?
   end
 
   def locked?
-    return false unless score_taking_done?
+    return false unless any_live_results?
 
     if live_results.loaded?
       live_results.count(&:locked?) == total_competitors
@@ -757,6 +822,12 @@ class Round < ApplicationRecord
 
   def rounds
     [self]
+  end
+
+  # The round-like ancestors that feed into this one, walking back through
+  #   `participation_source` until it bottoms out at the CompetitionEvent.
+  def previous_rounds
+    [self, *participation_source.previous_rounds]
   end
 
   def quit_from_round!(registration_id, quitting_user, to_advance: nil)
@@ -818,7 +889,7 @@ class Round < ApplicationRecord
       format_name: full_format_name(with_short_names: true),
       time_limit: time_limit_to_s,
       cutoff: cutoff_to_s(short: short),
-      advancement: advancement_condition_to_s(short: short),
+      advancement: advancement_condition_to_desc(short: short),
     }
   end
 
@@ -832,7 +903,6 @@ class Round < ApplicationRecord
 
   def to_wcif(include_results: true, version: Competition::WCIF_STABLE_VERSION)
     at_least_v2 = Gem::Version.new(version) >= Gem::Version.new("2.0.0")
-    results = at_least_v2 || competition.scoretaking_software_internal? ? live_results : round_results
 
     base_wcif = {
       "id" => wcif_id,
@@ -840,7 +910,7 @@ class Round < ApplicationRecord
       "timeLimit" => event.can_change_time_limit? ? time_limit&.to_wcif : nil,
       "cutoff" => cutoff&.to_wcif(version: version),
       "scrambleSetCount" => self.scramble_set_count,
-      "results" => include_results ? results.map(&:to_wcif) : nil,
+      "results" => include_results ? live_results.map { it.to_wcif(version: version) } : nil,
       "extensions" => wcif_extensions.map(&:to_wcif),
     }
 
@@ -854,9 +924,40 @@ class Round < ApplicationRecord
       )
     else
       base_wcif.merge(
-        "advancementCondition" => advancement_condition&.to_wcif,
+        "advancementCondition" => target_participation_condition&.to_v1_wcif,
       )
     end
+  end
+
+  RANKING_MODES = {
+    within_round: "round",
+    linked_round: "linked_round",
+    head_to_head: "head_to_head",
+  }.freeze
+
+  # What decides a competitor's final position in this round. `pos` always ranks them within the
+  # round itself; in a Dual Round `global_pos` additionally spans every round of the link, and in
+  # a Head-to-Head round both come from match outcomes rather than from comparing times.
+  def ranking_mode
+    return RANKING_MODES[:head_to_head] if is_h2h_mock?
+    return RANKING_MODES[:linked_round] if linked_round_id?
+
+    RANKING_MODES[:within_round]
+  end
+
+  V1_RESULTS_SERIALIZE_OPTIONS = {
+    only: %w[format_id],
+    methods: %w[wcif_id event_id round_type_id ranking_mode linked_round_wcif_ids],
+  }.freeze
+
+  def to_v1_results_json
+    # The results are sorted here rather than by the association so that the ordering is not
+    # something every caller of `round.results` pays for.
+    sorted_results = results.sort_by { [it.pos, it.person_name] }
+
+    self.as_json(V1_RESULTS_SERIALIZE_OPTIONS)
+        .merge("results" => sorted_results.as_json(Result::V1_ROUND_SERIALIZE_OPTIONS))
+        .compact
   end
 
   def to_live_results_json(only_podiums: false)
@@ -866,20 +967,23 @@ class Round < ApplicationRecord
     #   back together when it needs the combined set.
     competitors = only_podiums ? (linked_round&.live_competitors || live_competitors) : live_competitors
     {
-      **self.to_wcif(include_results: false).compact_blank,
+      **self.to_wcif(include_results: false, version: Competition::WCIF_VERSION_CATALOGUE[:latest]).compact_blank,
       "round_id" => id,
       "competitors" => competitors.includes(:user).map(&:to_live_json),
       "results" => only_podiums ? live_podium : live_results,
       "state_hash" => Live::DiffHelper.state_hash(to_live_state),
       "linked_round_ids" => linked_round&.wcif_ids,
-    }
+      "completed_competitors" => completed_competitors,
+    }.compact
   end
 
   def to_live_info_json
     state = lifecycle_state
     json = {
-      **self.to_wcif(include_results: false).compact_blank,
+      # WCIF v2 so that the frontend knows about linked rounds
+      **self.to_wcif(include_results: false, version: Competition::WCIF_VERSION_CATALOGUE[:latest]).compact_blank,
       "state" => state,
+      "min_competitors_to_open" => min_competitors_to_open,
     }
     if [STATE_OPEN, STATE_LOCKED].include?(state)
       json = json.merge({
@@ -889,10 +993,38 @@ class Round < ApplicationRecord
 
     if state == STATE_OPEN
       json = json.merge({
-                          "competitors_live_results_entered" => competitors_live_results_entered,
+                          "completed_competitors" => completed_competitors,
+                        })
+    end
+
+    if state == STATE_BLOCKED
+      json = json.merge({
+                          "competitor_count_needed" => MIN_COMPETITORS_PER_CLAUSE[insufficient_competitors_violation],
                         })
     end
     json
+  end
+
+  H2H_SERIALIZE_OPTIONS = {
+    only: [],
+    methods: %w[wcif_id event_id round_type_id matches],
+  }.freeze
+
+  # H2H rounds store their final standings either as posted results or, before
+  # posting, as live results. Results are keyed by WCA ID (hence the hop through
+  # Person to reach the user) and live results by registration. Both walk
+  # associations that the caller is expected to preload, so that serializing many
+  # rounds costs a constant number of queries.
+  def h2h_final_positions_by_user_id
+    @h2h_final_positions_by_user_id ||= compute_h2h_final_positions_by_user_id
+  end
+
+  private def compute_h2h_final_positions_by_user_id
+    return live_results.to_h { |live_result| [live_result.registration.user_id, live_result.global_pos] } if results.none?
+
+    # Anonymizing a competitor moves their results to a fresh Person with no user account (see
+    # `User#anonymize` and `Person#anonymize`), so there is no user ID to key their position by.
+    results.filter_map { |result| [result.person.user.id, result.pos] if result.person.user.present? }.to_h
   end
 
   def self.wcif_json_schema(version: Competition::WCIF_STABLE_VERSION)
@@ -908,7 +1040,7 @@ class Round < ApplicationRecord
       "format" => { "type" => "string", "enum" => Format.ids },
       "timeLimit" => TimeLimit.wcif_json_schema,
       "cutoff" => Cutoff.wcif_json_schema(version: version),
-      "results" => { "type" => "array", "items" => RoundResult.wcif_json_schema },
+      "results" => { "type" => "array", "items" => LiveResult.wcif_json_schema(version: version) },
       "scrambleSets" => { "type" => "array" }, # TODO: expand on this
       "scrambleSetCount" => { "type" => "integer" },
       "extensions" => { "type" => "array", "items" => WcifExtension.wcif_json_schema },
@@ -967,7 +1099,13 @@ class Round < ApplicationRecord
       )
     else
       base_properties.merge(
-        "advancementCondition" => AdvancementConditions::AdvancementCondition.wcif_json_schema,
+        "advancementCondition" => {
+          "type" => %w[object null],
+          "properties" => {
+            "type" => { "type" => "string", "enum" => %w[attemptResult percent ranking] },
+            "level" => { "type" => "integer" },
+          },
+        },
       )
     end
   end

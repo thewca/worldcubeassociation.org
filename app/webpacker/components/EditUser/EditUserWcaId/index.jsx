@@ -4,8 +4,6 @@ import {
 } from 'semantic-ui-react';
 import { useQuery } from '@tanstack/react-query';
 import I18n from '../../../lib/i18n';
-import WCAQueryClientProvider from '../../../lib/providers/WCAQueryClientProvider';
-import ConfirmProvider from '../../../lib/providers/ConfirmProvider';
 
 import getUserDetails from '../api/getUserDetails';
 import Loading from '../../Requests/Loading';
@@ -14,17 +12,7 @@ import Errored from '../../Requests/Errored';
 import WcaIdPersonView from './WcaIdPersonView';
 import AssignWcaIdView from './AssignWcaIdView';
 
-export default function Wrapper({ userId }) {
-  return (
-    <WCAQueryClientProvider>
-      <ConfirmProvider>
-        <EditUserWcaId userId={userId} />
-      </ConfirmProvider>
-    </WCAQueryClientProvider>
-  );
-}
-
-export function EditUserWcaId({ userId }) {
+export default function EditUserWcaId({ userId }) {
   const {
     data: userDetails,
     isPending,

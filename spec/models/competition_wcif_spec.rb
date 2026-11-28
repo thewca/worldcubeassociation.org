@@ -46,8 +46,7 @@ RSpec.describe "Competition WCIF" do
   let(:organizer) { competition.organizers.first }
   let(:sixty_second_2_attempt_cutoff) { Cutoff.new(number_of_attempts: 2, attempt_result: 1.minute.in_centiseconds) }
   let(:top_16_average_condition) { ResultConditions::Ranking.new(value: 16, scope: 'average') }
-  let(:top_16_advance) { AdvancementConditions::RankingCondition.new(16) }
-  let(:round333_1) { build(:round, number: 1, cutoff: sixty_second_2_attempt_cutoff, advancement_condition: top_16_advance, scramble_set_count: 16, total_number_of_rounds: 2) }
+  let(:round333_1) { build(:round, number: 1, cutoff: sixty_second_2_attempt_cutoff, scramble_set_count: 16, total_number_of_rounds: 2) }
   let(:round333_2) { build(:round, number: 2, total_number_of_rounds: 2, participation_source: round333_1, participation_condition: top_16_average_condition) }
   let(:event_333) { build(:competition_event, event_id: "333", rounds: [round333_1, round333_2]) }
   let(:round444_1) { build(:round, number: 1) }
@@ -930,6 +929,29 @@ RSpec.describe "Competition WCIF" do
         end.not_to raise_error
       end
 
+      it "passes when an unregistered manager has personal bests" do
+        create(:ranks_single, person_id: delegate.wca_id)
+
+        wcif = competition.to_wcif(version: '2.0.0')
+        manager_wcif = wcif["persons"].find { it["wcaUserId"] == delegate.id }
+
+        expect(manager_wcif["registration"]).to be_nil
+        expect(manager_wcif["personalBests"].first).to include("value")
+
+        expect do
+          Competition.validate_wcif_schema!(wcif, version: '2.0.0')
+        end.not_to raise_error
+      end
+
+      it "passes when activities carry a scrambleSetId" do
+        wcif = competition.to_wcif
+        wcif["schedule"]["venues"].first["rooms"].first["activities"].first["scrambleSetId"] = nil
+
+        expect do
+          Competition.validate_wcif_schema!(wcif)
+        end.not_to raise_error
+      end
+
       it "does not pass on cross-version schema" do
         expect do
           Competition.validate_wcif_schema!(
@@ -1183,7 +1205,7 @@ RSpec.describe "Competition WCIF" do
         # Previously, 333 used to be a "classic" R1 -> R2 -> R3 setup. Now that R1 and R2 are getting linked,
         # R2 cannot point to "only" R1 anymore. Instead, it has to source from the same place as R1,
         # to keep Linked Rounds state consistent.
-        round333_2.update!(linked_round: linked_round, participation_source: round333_1.participation_source)
+        round333_2.update!(linked_round: linked_round, participation_source: round333_1.participation_source, participation_condition: nil)
 
         expect(competition.to_wcif(version: wcif_version)["events"]).not_to eq(wcif_unlinked)
 
@@ -1192,6 +1214,33 @@ RSpec.describe "Competition WCIF" do
 
         # Our cleanup code picks up orphaned rounds, see the model spec for linked_round.rb
         expect(LinkedRound.count).to be 0
+      end
+
+      %w[1.1 2.1.1].each do |removal_version|
+        it "unlinks the remaining round when removing a linked round with WCIF #{removal_version}" do
+          round333_2.update!(cutoff: sixty_second_2_attempt_cutoff)
+
+          linked_round = create(:linked_round)
+
+          round333_1.update!(linked_round: linked_round)
+          round333_2.update!(linked_round: linked_round, participation_source: round333_1.participation_source, participation_condition: nil)
+
+          wcif_events = competition.to_wcif(version: removal_version)["events"]
+          wcif_333_event = wcif_events.find { |e| e["id"] == "333" }
+
+          wcif_333_event["rounds"] = wcif_333_event["rounds"].take(1)
+          if removal_version == '1.1'
+            wcif_333_event["rounds"][0]["advancementCondition"] = nil
+          else
+            wcif_333_event["rounds"][0]["linkedRounds"] = nil
+          end
+
+          competition.set_wcif_events!(wcif_events, delegate, version: removal_version)
+
+          expect(event_333.reload.rounds).to eq([round333_1])
+          expect(round333_1.reload.linked_round).to be_nil
+          expect(LinkedRound.count).to be 0
+        end
       end
 
       context "malformed linked_rounds entries" do
@@ -1262,14 +1311,14 @@ RSpec.describe "Competition WCIF" do
         wcif_333_event["rounds"][0]["results"] = [
           {
             "personId" => competitors[0].registrant_id,
-            "ranking" => 10,
+            "ranking" => 1,
             "attempts" => [{ "result" => 456, "reconstruction" => nil }] * 5,
             "best" => 456,
             "average" => 456,
           },
           {
             "personId" => competitors[1].registrant_id,
-            "ranking" => 5,
+            "ranking" => 2,
             "attempts" => [{ "result" => 784, "reconstruction" => nil }] * 5,
             "best" => 784,
             "average" => 784,
@@ -1281,27 +1330,6 @@ RSpec.describe "Competition WCIF" do
         competition.set_wcif_events!(wcif["events"], delegate)
 
         expect(competition.to_wcif["events"]).to eq(wcif["events"])
-      end
-
-      it "does not persist round_results for internal-scoretaking competitions" do
-        competition.update!(scoretaking_software: :internal)
-
-        competition.set_wcif_events!(wcif["events"], delegate)
-
-        # live_results are still populated from the sync, but round_results stays empty
-        #   since live_results is the source of truth for internal scoretaking.
-        expect(LiveResult.count).to eq(2)
-        expect(competition.rounds.flat_map(&:round_results)).to be_empty
-      end
-
-      it "clears previously-stored round_results once a comp switches to internal scoretaking" do
-        competition.set_wcif_events!(wcif["events"], delegate)
-        expect(competition.rounds.flat_map(&:round_results)).not_to be_empty
-
-        competition.update!(scoretaking_software: :internal)
-        competition.set_wcif_events!(wcif["events"], delegate)
-
-        expect(competition.rounds.reload.flat_map(&:round_results)).to be_empty
       end
 
       it "cleans up orphaned attempts upon syncing" do
@@ -1336,6 +1364,9 @@ RSpec.describe "Competition WCIF" do
         wcif_333_event["rounds"][0]["results"][0]["attempts"] = []
         wcif_333_event["rounds"][0]["results"][0]["best"] = 0
         wcif_333_event["rounds"][0]["results"][0]["average"] = 0
+        # Rankings are recomputed from live_results: the cleared result loses its rank
+        wcif_333_event["rounds"][0]["results"][0]["ranking"] = nil
+        wcif_333_event["rounds"][0]["results"][1]["ranking"] = 1
 
         competition.set_wcif_events!(wcif["events"], delegate)
 
@@ -1483,6 +1514,81 @@ RSpec.describe "Competition WCIF" do
 
       expect(competition_333_event.qualification_latest_date).to eq(Date.new(2021, 7, 1))
       expect(competition_333_event.qualification_condition).not_to be_nil
+    end
+
+    it "ignores an earliest date when importing v1 qualifications" do
+      wcif_333_event = wcif["events"].find { |e| e["id"] == "333" }
+      wcif_333_event["qualification"] = {
+        "resultType" => "average",
+        "type" => "attemptResult",
+        "whenDate" => "2021-07-01",
+        "level" => 6000,
+        "earliestResultDate" => "2021-01-01",
+      }
+
+      competition.set_wcif_events!(wcif["events"], delegate)
+
+      competition_333_event = competition.competition_events.find { it.event_id == '333' }
+      expect(competition_333_event.qualification_earliest_date).to be_nil
+    end
+
+    it "does not export an earliest date in v1" do
+      competition_333_event = competition.competition_events.find { it.event_id == '333' }
+      competition_333_event.update!(
+        qualification_condition: ResultConditions::ResultAchieved.new(scope: 'average', value: 6000),
+        qualification_earliest_date: Date.new(2021, 1, 1),
+        qualification_latest_date: Date.new(2021, 7, 1),
+      )
+
+      wcif_333_event = competition.to_wcif(version: '1.1')["events"].find { |e| e["id"] == "333" }
+      expect(wcif_333_event["qualification"]).not_to have_key("earliestResultDate")
+    end
+
+    context "with WCIF v2 qualifications" do
+      let(:wcif_version) { "2.0.0" }
+      let(:wcif_333_event) { wcif["events"].find { |e| e["id"] == "333" } }
+      let(:competition_333_event) { competition.competition_events.find { it.event_id == '333' } }
+
+      def v2_qualification(earliest_date:)
+        {
+          "earliestResultDate" => earliest_date,
+          "latestResultDate" => "2021-07-01",
+          "resultCondition" => {
+            "type" => "resultAchieved",
+            "scope" => "average",
+            "value" => 6000,
+          },
+        }
+      end
+
+      it "can set an earliest date" do
+        wcif_333_event["qualification"] = v2_qualification(earliest_date: "2021-01-01")
+
+        competition.set_wcif_events!(wcif["events"], delegate, version: wcif_version)
+
+        expect(competition_333_event.qualification_earliest_date).to eq(Date.new(2021, 1, 1))
+        expect(competition_333_event.qualification_latest_date).to eq(Date.new(2021, 7, 1))
+        expect(competition.to_wcif(version: wcif_version)["events"]).to eq(wcif["events"])
+      end
+
+      it "can set a qualification without an earliest date" do
+        wcif_333_event["qualification"] = v2_qualification(earliest_date: nil)
+
+        competition.set_wcif_events!(wcif["events"], delegate, version: wcif_version)
+
+        expect(competition_333_event.qualification_earliest_date).to be_nil
+        expect(competition.to_wcif(version: wcif_version)["events"]).to eq(wcif["events"])
+      end
+
+      it "can clear an existing earliest date" do
+        wcif_333_event["qualification"] = v2_qualification(earliest_date: "2021-01-01")
+        competition.set_wcif_events!(wcif["events"], delegate, version: wcif_version)
+
+        wcif_333_event["qualification"] = v2_qualification(earliest_date: nil)
+        competition.set_wcif_events!(wcif["events"], delegate, version: wcif_version)
+
+        expect(competition_333_event.reload.qualification_earliest_date).to be_nil
+      end
     end
   end
 

@@ -1,6 +1,12 @@
 # syntax=docker.io/docker/dockerfile:1
 
-FROM node:24-alpine AS base
+FROM node:26-alpine AS base
+
+RUN npm install -g corepack
+RUN corepack enable
+
+# Vault is its own stage so that its version sits in a `FROM` line, the only line of a Dockerfile that Dependabot reads.
+FROM hashicorp/vault:1.19.5 AS vault
 
 FROM base AS deps
 
@@ -11,18 +17,10 @@ RUN apk add --no-cache libc6-compat
 #   See https://github.com/newrelic/node-native-metrics?tab=readme-ov-file#musl-libc-systems for details.
 RUN apk add g++ make py3-pip
 
-RUN apk add --update --virtual .deps --no-cache unzip && \
-     wget https://releases.hashicorp.com/vault/1.19.5/vault_1.19.5_linux_amd64.zip && \
-    unzip vault_1.19.5_linux_amd64.zip -d /tmp && \
-    mv /tmp/vault /usr/local/bin/vault && \
-    rm -f vault_1.19.5_linux_amd64.zip && \
-    apk del .deps
-
 WORKDIR /app
 
 COPY package.json yarn.lock* .yarnrc.yml ./
 COPY src/theme.ts ./src/theme.ts
-RUN corepack enable
 RUN yarn install --immutable
 
 # Documentdb cert
@@ -34,21 +32,43 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
 ARG WCA_SITE
+ARG NEXT_ASSET_PREFIX
 
 # Next.js collects completely anonymous telemetry data about general usage.
 # Learn more here: https://nextjs.org/telemetry
 # Uncomment the following line in case you want to disable telemetry during the build.
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN corepack enable
 
 # ENV Needed to be compiled into the static build
 ENV NEXT_PUBLIC_WCA_FRONTEND_API_URL="https://$WCA_SITE/api/"
 ENV NEXT_PUBLIC_WEBSOCKET_URL="https://$WCA_SITE/api/v1/live/cable"
 ENV PROPRIETARY_FONT="TTNormsPro"
+# Next is served from its own subdomain, so the colour mode cookie has to be set
+# on the parent domain for the Rails sign in pages to see it.
+# TODO: Drop this when we launch
+ENV NEXT_PUBLIC_THEME_COOKIE_DOMAIN=".worldcubeassociation.org"
+# Baked into the client bundle at build time, so it cannot be set per task definition
+ENV NEXT_ASSET_PREFIX=$NEXT_ASSET_PREFIX
 # Create the types and build
 RUN LOCALE_DIR="./src/lib/i18n/locales" yarn run build:translations
 RUN yarn types:openapi
-RUN NODE_ENV=production yarn run build
+ # Pages are prerendered against the throwaway MongoDB started by .github/actions/build-js-image,
+#   so these credentials only ever exist inside the CI runner.
+RUN NODE_ENV=production \
+    DATABASE_URI="mongodb://localhost:27017/payload" \
+    DATABASE_USER=root \
+    DATABASE_PASSWORD=root \
+    PAYLOAD_SECRET=build-only \
+    AUTH_SECRET=build-only \
+    MEDIA_BUCKET_CDN="https://assets-nextjs.worldcubeassociation.org" \
+    yarn run build
+
+# Export-only stage. Building with `--target assets --output type=local` writes the
+# client bundle to the local filesystem for the S3 sync. It shares the `builder` stage
+# with the runner image, so the digests S3 serves and the digests the app links to
+# cannot drift apart.
+FROM scratch AS assets
+COPY --from=builder /app/.next/static /_next/static
 
 # Production image, copy all the files and run next
 FROM base AS runner
@@ -69,10 +89,10 @@ COPY --from=builder /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --from=deps /app/global-bundle.pem /app/global-bundle.pem
-COPY --from=deps /usr/local/bin/vault /usr/local/bin/vault
+COPY --from=vault /bin/vault /usr/local/bin/vault
 COPY --from=builder /app/docker-entrypoint.sh /app/docker-entrypoint.sh
-COPY --from=builder /app/export-dump.sh /app/export-dump.sh
 
+# jq = Reading JSON data transmitted from Vault to extract secrets
 RUN apk add --no-cache jq
 
 USER nextjs

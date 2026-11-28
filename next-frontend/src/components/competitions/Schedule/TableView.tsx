@@ -31,13 +31,15 @@ import formats from "@/lib/wca/data/formats";
 import {
   parseActivityCode,
   timeLimitToString,
-  advancementConditionToString,
+  advancementResultCondition,
+  resultConditionToString,
   cutoffToString,
   type WcifEvent,
   type WcifRound,
 } from "@/lib/wca/wcif/rounds";
 import { useT } from "@/lib/i18n/useI18n";
-import EventIcon from "@/components/EventIcon";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { LabelledEventIcon } from "@/components/EventIcon";
 
 interface TableViewProps {
   dates: DateTime[];
@@ -143,9 +145,10 @@ function SingleDayTable({
   wcifEvents,
 }: SingleDayTableProps) {
   const { t } = useT();
+  const lng = useLocale();
 
   const title = t("competitions.schedule.schedule_for_full_date", {
-    date: date.toLocaleString(DateTime.DATE_HUGE),
+    date: date.toLocaleString(DateTime.DATE_HUGE, { locale: lng }),
   });
 
   const hasActivities = groupedActivities.length > 0;
@@ -267,6 +270,7 @@ function ActivityRow({
   wcifEvents,
 }: ActivityRowProps) {
   const { t } = useT();
+  const lng = useLocale();
 
   const representativeActivity = activityGroup[0];
   const { startTime, endTime } = representativeActivity;
@@ -281,7 +285,12 @@ function ActivityRow({
   const activityIds = activityGroup.map((activity) => activity.id);
 
   // note: round may be undefined for custom activities like lunch
-  const { format, timeLimit, cutoff, advancementCondition } = round || {};
+  const { format, timeLimit, cutoff } = round || {};
+
+  const allRounds = wcifEvents.flatMap((event) => event.rounds);
+
+  const resultCondition =
+    round && advancementResultCondition(round.id, allRounds);
 
   const roomsUsed = rooms.filter((room) =>
     room.activities.some((activity) => activityIds.includes(activity.id)),
@@ -291,10 +300,10 @@ function ActivityRow({
     <>
       <SimpleGrid columns={16} hideBelow="lg" columnGap={3}>
         <GridItem colSpan={isExpanded ? 1 : 2}>
-          {getSimpleTimeString(startTime, timeZone)}
+          {getSimpleTimeString(startTime, lng, timeZone)}
         </GridItem>
         <GridItem colSpan={isExpanded ? 1 : 2}>
-          {getSimpleTimeString(endTime, timeZone)}
+          {getSimpleTimeString(endTime, lng, timeZone)}
         </GridItem>
         <GridItem colSpan={isExpanded ? 4 : 7}>{name}</GridItem>
         <GridItem colSpan={isExpanded ? 3 : 5}>
@@ -312,7 +321,7 @@ function ActivityRow({
               )}
             </GridItem>
             <GridItem colSpan={2}>
-              {round && timeLimitToString(t, timeLimit, eventId, wcifEvents)}
+              {round && timeLimitToString(t, timeLimit, eventId, allRounds)}
               {timeLimit && (
                 <>
                   {timeLimit.cumulativeRoundIds.length === 1 && (
@@ -328,30 +337,25 @@ function ActivityRow({
               {cutoff && cutoffToString(t, cutoff, eventId)}
             </GridItem>
             <GridItem colSpan={2}>
-              {advancementCondition &&
-                advancementConditionToString(
-                  t,
-                  advancementCondition,
-                  eventId,
-                  format,
-                )}
+              {resultCondition &&
+                resultConditionToString(t, resultCondition, eventId, format)}
             </GridItem>
           </>
         )}
       </SimpleGrid>
       <SimpleGrid columns={16} hideFrom="lg" gap={3}>
-        <GridItem textAlign="left" colSpan={[6, 4]}>
+        <GridItem textAlign="start" colSpan={[6, 4]}>
           {t("competitions.schedule.range.from")}
           <br />
-          <b>{getSimpleTimeString(startTime, timeZone)}</b>
+          <b>{getSimpleTimeString(startTime, lng, timeZone)}</b>
         </GridItem>
         <GridItem textAlign="center" colSpan={[4, 8]}>
-          <EventIcon eventId={eventId} size="2xl" />
+          <LabelledEventIcon eventId={eventId} size="2xl" />
         </GridItem>
-        <GridItem textAlign="right" colSpan={[6, 4]}>
+        <GridItem textAlign="end" colSpan={[6, 4]}>
           {t("competitions.schedule.range.to")}
           <br />
-          <b>{getSimpleTimeString(endTime, timeZone)}</b>
+          <b>{getSimpleTimeString(endTime, lng, timeZone)}</b>
         </GridItem>
         <GridItem textAlign="center" colSpan={[16, 10]}>
           <b>{name}</b>
@@ -363,10 +367,10 @@ function ActivityRow({
           <>
             {format && (
               <>
-                <GridItem textAlign="left" colSpan={[6, 4]}>
+                <GridItem textAlign="start" colSpan={[6, 4]}>
                   {t("competitions.events.format")}
                 </GridItem>
-                <GridItem textAlign="right" colSpan={[10, 4]}>
+                <GridItem textAlign="end" colSpan={[10, 4]}>
                   <b>
                     {cutoff &&
                       `${formats.byId[cutoff.numberOfAttempts].short_name} / `}
@@ -377,13 +381,13 @@ function ActivityRow({
             )}
             {timeLimit && (
               <>
-                <GridItem textAlign="left" colSpan={[6, 4]}>
+                <GridItem textAlign="start" colSpan={[6, 4]}>
                   {t("competitions.events.time_limit")}
                 </GridItem>
-                <GridItem textAlign="right" colSpan={[10, 4]}>
+                <GridItem textAlign="end" colSpan={[10, 4]}>
                   <b>
                     {round &&
-                      timeLimitToString(t, timeLimit, eventId, wcifEvents)}
+                      timeLimitToString(t, timeLimit, eventId, allRounds)}
                     {timeLimit.cumulativeRoundIds.length === 1 && (
                       <a href="#cumulative-time-limit">*</a>
                     )}
@@ -396,24 +400,24 @@ function ActivityRow({
             )}
             {cutoff && (
               <>
-                <GridItem textAlign="left" colSpan={[6, 4]}>
+                <GridItem textAlign="start" colSpan={[6, 4]}>
                   {t("competitions.events.cutoff")}
                 </GridItem>
-                <GridItem textAlign="right" colSpan={[10, 4]}>
+                <GridItem textAlign="end" colSpan={[10, 4]}>
                   <b>{cutoffToString(t, cutoff, eventId)}</b>
                 </GridItem>
               </>
             )}
-            {advancementCondition && (
+            {resultCondition && (
               <>
-                <GridItem textAlign="left" colSpan={[6, 4]}>
+                <GridItem textAlign="start" colSpan={[6, 4]}>
                   {t("competitions.events.proceed")}
                 </GridItem>
-                <GridItem textAlign="right" colSpan={[10, 4]}>
+                <GridItem textAlign="end" colSpan={[10, 4]}>
                   <b>
-                    {advancementConditionToString(
+                    {resultConditionToString(
                       t,
-                      advancementCondition,
+                      resultCondition,
                       eventId,
                       format,
                     )}
