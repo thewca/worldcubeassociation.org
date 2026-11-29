@@ -1,10 +1,12 @@
 # frozen_string_literal: true
 
 module GeoCalculation
+  EARTH_RADIUS_KM = 6371
+
   module_function
 
   # Source http://www.movable-type.co.uk/scripts/latlong.html
-  def haversine_distance(lat_rad_from, long_rad_from, lat_rad_to, long_rad_to)
+  def haversine_distance_km(lat_rad_from, long_rad_from, lat_rad_to, long_rad_to)
     delta_lat = lat_rad_to - lat_rad_from
     delta_long = long_rad_to - long_rad_from
 
@@ -13,7 +15,7 @@ module GeoCalculation
 
     c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
 
-    6371 * c
+    EARTH_RADIUS_KM * c
   end
 
   def to_radians(degrees)

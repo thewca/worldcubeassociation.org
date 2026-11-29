@@ -1321,7 +1321,7 @@ class Competition < ApplicationRecord
   end
 
   def kilometers_to(competition)
-    GeoCalculation.haversine_distance(
+    GeoCalculation.haversine_distance_km(
       self.latitude_radians,
       self.longitude_radians,
       competition.latitude_radians,
