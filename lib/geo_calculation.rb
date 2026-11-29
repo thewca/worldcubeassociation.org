@@ -3,10 +3,8 @@
 module GeoCalculation
   EARTH_RADIUS_KM = 6371
 
-  module_function
-
   # Source http://www.movable-type.co.uk/scripts/latlong.html
-  def haversine_distance_km(lat_rad_from, long_rad_from, lat_rad_to, long_rad_to)
+  def self.haversine_distance_km(lat_rad_from, long_rad_from, lat_rad_to, long_rad_to)
     delta_lat = lat_rad_to - lat_rad_from
     delta_long = long_rad_to - long_rad_from
 
@@ -18,7 +16,7 @@ module GeoCalculation
     EARTH_RADIUS_KM * c
   end
 
-  def to_radians(degrees)
+  def self.to_radians(degrees)
     degrees * Math::PI / 180
   end
 end
