@@ -221,6 +221,7 @@ pt:
     user:
       wca_id: ID da WCA
       representing: Representando
+      profile_picture: Fotografia de perfil
     all_regions: Todas as regiões
     errors:
       invalid: inválido
@@ -239,6 +240,17 @@ pt:
       unit_moves: movimentos
     back_to_top: Voltar ao topo
     back: Voltar
+    ranking_abbreviations:
+      position: Pos
+      world: WR
+      continental: CR
+      national: NR
+    more_information: Mais informações
+    confirm_dialog:
+      title: Confirmar ação
+      message: Tem a certeza? Esta ação não pode ser desfeita.
+      type_to_confirm_html: Escreva <code>%{input}</code> para confirmar
+      input_mismatch: O texto introduzido não corresponde. Tente novamente.
   oauth:
     applications:
       your_apps: As suas aplicações OAuth
@@ -599,6 +611,14 @@ pt:
       description: 'Se o erro persistir, comunique-o à WST com os detalhes listados
         abaixo'
       details: Detalhes do erro
+      session_outdated: A sua sessão está desatualizada. Termine a sessão e 
+        inicie sessão novamente.
+      load_error:
+        podiums: Erro ao carregar os pódios
+        results: Erro ao carregar os resultados
+        schedule: Erro ao carregar o horário da competição
+        person: Erro ao carregar a pessoa
+        competitions: Ocorreu um erro ao carregar as suas competições
     messages:
       wrong_size: 'tem o tamanho errado (deverá ser %{file_size})'
       size_too_small: 'é demasiado pequeno (deve ser pelo menos %{file_size})'
@@ -875,6 +895,7 @@ pt:
         wqac: Painel WQAC
       switch_to_dark_mode: Mudar para o modo escuro
       switch_to_light_mode: Mudar para o modo claro
+      toggle_navigation: Alternar navegação
   page:
     translators:
       title: Tradutores
@@ -1128,6 +1149,7 @@ pt:
       close: Fechar
       person_not_found: Não foi encontrada nenhuma pessoa com o ID da WCA 
         %{wca_id}
+      board: Direção
   homepage:
     learn_more: Saber mais
     title: Bem-vindo à World Cube Association
@@ -1816,6 +1838,7 @@ pt:
         already_registered: Esta pessoa já tinha um registo.
       ots_before_registration_open: O registo no local só pode ser utilizado 
         depois das inscrições abrirem.
+      add_on_the_spot: Adicionar inscrição no local
   competitions:
     messages:
       not_visible: Esta competição não está visível para o público.
@@ -1925,6 +1948,8 @@ pt:
         one: 1 vaga disponível
         many: '%{count} vagas disponíveis'
         other: '%{count} vagas disponíveis'
+      administering: Está a administrar esta competição
+      back_to_public_page: Voltar à página pública
     live:
       title: Resultados em direto
       connection:
@@ -2017,14 +2042,37 @@ pt:
               Dupla ainda não está aberta, terá de o adicionar separadamente.
             other: Adicionar o competidor à ronda. Como a segunda ronda da Ronda
               Dupla ainda não está aberta, terá de o adicionar separadamente.
+          title: Adicionar Competidor
+          all_added: Todos os competidores já fazem parte da ronda
         open: Abrir
         add_to_batch: Adicionar ao Lote
         remove_from_batch: Remover do Lote
         batch_mode: Modo Lote
         submit_batch: Submeter Lote (%{count})
+        double_check_description: Aqui pode percorrer os resultados ordenados 
+          pela hora de introdução (os mais recentes primeiro). Ao fazer a 
+          verificação dupla, pode colocar uma folha de resultados ao lado do 
+          formulário para comparar rapidamente os resultados das tentativas. 
+          Para uma melhor experiência, certifique-se de que coloca sempre a 
+          folha de resultados introduzida/atualizada no topo da pilha.
+        type_to_search: Escreva para pesquisar
+        no_cutoff: Nenhum
+        exit_batch_mode_confirm: Tem a certeza de que pretende sair do Modo de 
+          Lote? Todos os resultados não submetidos serão perdidos.
+        scoretakers:
+          title: Anotadores de resultados
+          manage: Gerir anotadores de resultados
+          add: Adicionar como anotador de resultados
+          remove: Remover
+          no_registrations: Nenhuma inscrição encontrada.
       results:
         competitor: Competidor
         mean: Média
+        attempts: Tentativas
+        all_results: Todos os resultados
+        show_combined: Mostrar resultados combinados
+        forecast_view: Vista de previsão
+        processing: Em processamento
       manage_rounds: Gerir Rondas
       incompatible:
         external: Esta competição utiliza software externo para o registo dos 
@@ -2044,6 +2092,9 @@ pt:
         no_upcoming: Não há próximas competições com resultados em direto.
         search: Procurar competições
       combined_title: Rondas Duplas Combinadas
+      projector:
+        play: Reproduzir
+        pause: Pausar
     my_competitions:
       title: Minhas competições
       disclaimer: >-
@@ -2218,6 +2269,7 @@ pt:
       waiting_list_size: Tamanho da lista de espera
       view_more_members: Ver mais %{count} membros da equipa
       see_more: + mais %{count}
+      refund_policy: Política de reembolso
     index:
       title: Competições
       all_events: Todos
@@ -2324,6 +2376,9 @@ pt:
         name_asc: 'Nome: A-Z'
         name_desc: 'Nome: Z-A'
       date_and_city: '%{date} – %{city}'
+      why_compete_title: Porquê competir?
+      why_compete_image_alt: Um competidor a resolver um puzzle numa competição 
+        da WCA
     my_competitions_table:
       edit: Editar
       registrations: Inscrições
@@ -2986,6 +3041,10 @@ pt:
         '-7005': >-
           Não é possível aceitar inscrições automaticamente enquanto o registo
           não estiver aberto
+      preview:
+        notice: Isto é uma pré-visualização. Recomendamos que se inscreva 
+          através do painel normal.
+        link: Ir para a página de inscrição atual
     errors:
       must_use_wca_registration: >-
         A aceitação automática só pode ser utilizada se estiver a utilizar o
@@ -3251,6 +3310,8 @@ pt:
         por email sobre quaisquer alterações importantes.
       select_a_timezone: Selecione um fuso horário
       select_a_venue_to_view: Para ver o horário, selecione um local acima.
+      no_schedule: Esta competição não tem horário.
+      no_timezone_selected: Nada selecionado
     nav:
       menu:
         results: Resultados
@@ -3276,6 +3337,8 @@ pt:
         competitors: Competidores
         scrambles: Embaralhamentos
         competitor_results: Resultados dos competidores
+        upload_and_check_results: Carregar e verificar resultados
+        check_existing_results: Verificar resultados existentes
       general: Geral
       more: Mais
       admin: Administração
@@ -3302,6 +3365,7 @@ pt:
     scrambles_table:
       group: Grupo
       scramble: Embaralhamento
+      extra: Extra %{number}
     competition_series_fields:
       add_series: Adicionar a Série
       remove_series: Remover de Série
@@ -3317,6 +3381,11 @@ pt:
       semifinal_stage: Fase das Meias-Finais
       final_stage: Fase Final
       third_place: Terceiro Lugar
+      match_number: Partida %{number}
+      score:
+        win: V %{own}–%{opponent}
+        loss: D %{own}–%{opponent}
+        tie: = %{own}–%{opponent}
   competition_tabs:
     headers:
       tabs: Abas
@@ -3339,6 +3408,7 @@ pt:
         informações da competição.
     edit:
       edit_tab_title: 'Editar aba %{tab_name}'
+    not_found: O separador não existe
   results:
     rankings:
       title: Rankings
@@ -3525,6 +3595,31 @@ pt:
       national_records: Histórico de Recordes Nacionais
       dual: Dupla
       round: Ronda
+      not_found: A pessoa não existe
+      record_levels:
+        world: Mundial
+        continental: Continental
+        national: Nacional
+      achievements:
+        title: Conquistas
+        explanation_title: Conquistas do perfil explicadas
+        explanation: Os competidores podem desbloquear 'Conquistas' que são 
+          exibidas no seu perfil. Estas abrangem principalmente conquistas 
+          baseadas em resultados, mas não exclusivamente.
+        badges_intro: 'Os emblemas que podem ser obtidos ou exibidos (neste momento)
+          são:'
+        career: Carreira
+        career_length: Duração da carreira
+        years:
+          one: Ano
+          many: Anos
+          other: Anos
+        medals: Medalhas
+        medals_won: Medalhas conquistadas
+      h2h_summary:
+        one: '%{count} Partida · %{wins}V %{losses}D'
+        many: '%{count} Partidas · %{wins}V %{losses}D'
+        other: '%{count} Partidas · %{wins}V %{losses}D'
   posts:
     confirm_delete_post: Tem a certeza que quer apagar este post? Esta ação é 
       irreversível.
@@ -3534,6 +3629,10 @@ pt:
     search: Pesquisar anúncios
     no_announcements: Ainda não há anúncios.
     no_search_results: Nenhum anúncio corresponde à sua pesquisa.
+    read_more: Ler mais
+    share: Partilhar
+    previous_page: Página anterior
+    next_page: Página seguinte
   contacts:
     dob:
       title: Formulário de Alteração de Data de Nascimento
@@ -4008,6 +4107,8 @@ pt:
         title: Grupos de competição
         description: Ver grupos de competição para qualquer competição em 
           andamento
+    guide: Guia
+    sources: Código-fonte
   logo:
     title: Logótipo da WCA
     intro: >-
@@ -4714,3 +4815,126 @@ pt:
       "yes": Sim
       "no": Não
       submit: Submeter aplicação
+  beta_disclaimer:
+    title: Aviso sobre a versão beta do novo site da WCA
+    description_html: Está a ver a versão beta, disponível apenas em inglês, do 
+      novo site da WCA. Esta versão destina-se a dar à comunidade uma antevisão 
+      do site, para recolher comentários e promover a discussão. <br /> Deve 
+      contar com falhas e problemas ao navegar no site - quando os encontrar, 
+      reporte-os através do <a>formulário de feedback</a>.
+    accept: Compreendo, deixem-me entrar!
+  regulations_viewer:
+    search: Pesquisar nos Regulamentos…
+    no_matches: Nenhum Regulamento corresponde à pesquisa.
+  regulations_history:
+    title: Regulamentos da WCA
+    older_versions: Versões anteriores dos Regulamentos
+    maintainers_html: Até 2011, os Regulamentos foram mantidos por Ron van 
+      Bruchem e pelo Conselho da WCA. Desde então, o <a 
+      href="mailto:wrc@worldcubeassociation.org">Comité de Regulamentos da 
+      WCA</a> é responsável por eles.
+    guidelines_merge: Anteriormente, desde a versão de 1 de janeiro de 2013 até 
+      à versão de 1 de janeiro de 2025, os Regulamentos da WCA estavam divididos
+      em Regulamentos da WCA e Orientações da WCA. O conteúdo anterior de ambos 
+      os documentos foi combinado nos Regulamentos da WCA na versão de 17 de 
+      julho de 2025.
+    changes_html: (<a href="%{changes_url}">Alterações</a>)
+    changes_with_summary_html: (<a href="%{changes_url}">Alterações</a>, <a 
+      href="%{summary_url}">Resumo das alterações</a>)
+    current_updates_html: As atualizações atuais dos Regulamentos estão 
+      disponíveis <a href="https://github.com/thewca/wca-regulations/">no 
+      GitHub</a>
+  regulations_scrambles:
+    title: Embaralhamentos da WCA
+    current_program_html: O programa oficial de embaralhamento atual é o 
+      <i>%{version}</i>. Gera sequências de embaralhamento de alta qualidade 
+      para todas as modalidades de uma competição de uma só vez.
+    download: 'Descarregue o programa oficial de embaralhamento:'
+    last_change: 'Última alteração oficial: 1 de janeiro de 2026'
+    delegates:
+      title: Notas importantes para Delegados
+      current_version_html: As competições oficiais têm de usar sempre uma 
+        versão atual do programa oficial de embaralhamento (ver <a 
+        href="/regulations#4b">Regulamento 4b</a>).
+      no_public_server: Os Delegados devem descarregar o TNoodle para o executar
+        num computador. Não devem usar o TNoodle a correr num servidor público 
+        (por razões de segurança).
+      save_scrambles_html: Os Delegados têm de guardar todas as sequências de 
+        embaralhamento geradas para uma competição oficial e enviá-las 
+        juntamente com os resultados (ver a <a 
+        href="https://documents.worldcubeassociation.org/documents/policies/external/Competition%20Requirements.pdf">Política
+        de Requisitos de Competições WCA</a>).
+    secrecy:
+      title: Sigilo dos embaralhamentos
+      encrypt_html: Encripte <b>sempre</b> os seus embaralhamentos no TNoodle 
+        com uma palavra-passe impossível de adivinhar. A palavra-passe tem de 
+        ser totalmente alheia à competição ou a dados pessoais (nome, data de 
+        nascimento) de qualquer um dos Delegados.
+      digital_display_html: Se estiver a apresentar os embaralhamentos num 
+        dispositivo digital, partilhe apenas <code>[Competition Name] - Computer
+        Display PDFs.zip</code>.
+      delegates_only: Certifique-se de que apenas os Delegados têm acesso a 
+        quaisquer outros ficheiros.
+      guest_account: Se estiver a usar o computador de um Delegado, use o 
+        sistema operativo para criar uma conta de utilizador convidado e 
+        partilhe com ela apenas os PDF de apresentação em computador protegidos 
+        por código de acesso.
+      passcode_timing_html: Entregue os códigos de acesso aos embaralhadores 
+        quando os grupos correspondentes começarem, mas <b>nunca antes</b>. (Em 
+        particular, não entregue aos embaralhadores os códigos de acesso de 
+        todos os conjuntos de embaralhamentos de uma ronda no início dessa 
+        ronda.)
+      passcode_delegation: Não encarregue outra pessoa dos códigos de acesso, a 
+        não ser que seja absolutamente necessário, e entregue-lhe apenas o 
+        número mínimo de códigos de acesso necessários.
+      accountability_html: Estão descritas precauções adicionais na <a 
+        href="https://documents.worldcubeassociation.org/documents/policies/external/Scramble%20Accountability.pdf">Política
+        de Responsabilização dos Embaralhamentos</a>.
+    instructions:
+      title: Instruções detalhadas para o TNoodle
+      java_html: O TNoodle requer que o <a 
+        href="https://www.java.com/en/">Java</a> esteja instalado no seu 
+        computador.
+      run_html: Execute o ficheiro <code>%{jarfile}</code> no seu computador.
+      open_page_html: Irá abrir a página <a 
+        href="http://localhost:2014/scramble">http://localhost:2014/scramble</a>
+        no seu navegador.
+      enter_details: Introduza os detalhes da sua competição (nome da 
+        competição, número de rondas de cada modalidade, detalhes de cada 
+        ronda).
+      password: Se quiser proteger o ficheiro com uma palavra-passe, introduza 
+        uma palavra-passe.
+      wait: Aguarde até que a barra de carregamento termine e clique no botão 
+        "Scramble!" que aparece.
+      zip_html: Será transferido um ficheiro <code>.zip</code> no seu navegador.
+    notes:
+      title: Notas
+      four_by_four_html: As sequências de embaralhamento de 4x4x4 <strong>podem 
+        demorar alguns minutos</strong> a inicializar e a ser geradas. Se 
+        estiver a gerar sequências de embaralhamento de 4x4x4, seja paciente, 
+        pois a barra de carregamento pode parecer estar parada.
+      resources_html: O TNoodle cria uma pasta <code>tnoodle_resources</code> 
+        com alguns MB de ficheiros (sobretudo tabelas em cache) na mesma pasta 
+        onde é executado.
+      resources_keep: Mantenha esta pasta se quiser gerar mais sequências de 
+        embaralhamento de 4x4x4 mais rapidamente no futuro, mas pode eliminá-la 
+        se precisar de libertar espaço em disco.
+      filtering_html: O TNoodle faz a filtragem dos embaralhamentos de acordo 
+        com o <a 
+        href="https://www.worldcubeassociation.org/regulations/#4b3">Regulamento
+        4b3</a>.
+    about:
+      title: Sobre o TNoodle
+      description_html: O TNoodle usa código desenvolvido ou adaptado por Jeremy
+        Fleischman, Ryan Zheng, Clément Gallet, Shuang Chen, Bruce Norskog e 
+        Lucas Garron. Consulte o <a 
+        href="https://github.com/thewca/tnoodle">projeto TNoodle no GitHub</a> 
+        para ver o código-fonte, reportar um problema ou contribuir para o seu 
+        desenvolvimento.
+    history:
+      title: Histórico de versões oficiais
+      description: As versões antigas não podem ser usadas. Estas são 
+        disponibilizadas caso queira verificar o comportamento de uma versão 
+        mais antiga.
+  privacy:
+    title: Declaração de Privacidade da WCA
