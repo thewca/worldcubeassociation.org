@@ -827,7 +827,7 @@ class Competition < ApplicationRecord
 
   private def id_from_cell_name
     cell_name_without_year, year = split_name_and_year(cell_name)
-    return unless year
+    return unless year.present?
 
     id_from_name_and_year(cell_name_without_year, year)
   end
