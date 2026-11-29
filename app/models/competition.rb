@@ -835,6 +835,7 @@ class Competition < ApplicationRecord
     return unless year
 
     # The cell_name must be set first, because the id is derived from it.
+    # WCRP 1.13.2: The competition ID should be the same as the short name without spaces.
     if cell_name.blank? || force_override
       max_length = MAX_CELL_NAME_LENGTH - (year.length + 1)
       self.cell_name = "#{name_without_year.truncate(max_length)} #{year}"
