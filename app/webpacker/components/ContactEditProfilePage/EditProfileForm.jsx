@@ -14,10 +14,10 @@ import EditGenderField from './fields/EditGenderField';
 import EditDobField from './fields/EditDobField';
 
 const EDITABLE_FIELDS = [
-  { name: 'name', Component: EditNameField },
-  { name: 'country_iso2', Component: EditRegionField },
-  { name: 'gender', Component: EditGenderField },
-  { name: 'dob', Component: EditDobField },
+  { name: 'name', Component: EditNameField, requireReason: true },
+  { name: 'country_iso2', Component: EditRegionField, requireReason: true },
+  { name: 'gender', Component: EditGenderField, requireReason: false },
+  { name: 'dob', Component: EditDobField, requireReason: true },
 ];
 
 export default function EditProfileForm({
@@ -52,11 +52,11 @@ export default function EditProfileForm({
     if (!profileDetails || !captchaValue) return true;
     if (editOthersProfileMode && !verified) return true;
 
-    const changedFields = Object.keys(editedProfileDetails).filter(hasFieldBeenChanged);
+    const changedFields = EDITABLE_FIELDS.filter(({ name }) => hasFieldBeenChanged(name));
 
     const noChanges = changedFields.length === 0;
     const hasMissingReason = changedFields.some(
-      (field) => !editedProfileDetails[field].editReason.trim(),
+      ({ name, requireReason }) => requireReason && !editedProfileDetails[name].editReason.trim(),
     );
 
     return noChanges || hasMissingReason;
