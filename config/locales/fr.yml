@@ -3266,9 +3266,9 @@ fr:
         Le nombre de places réservées pour le mois des nouveaux venus souhaité dépasse
         le nombre de places réservables
       invalid_name_message: >-
-        doit se terminer par une année et doit contenir uniquement des
-        caractères alphanumériques, ainsi que des tirets(-), esperluettes(&),
-        points(.), deux-points(:), apostrophes(') et espaces( ).
+        doit se terminer par une année et doit contenir uniquement des caractères
+        alphanumériques, ainsi que des tirets(-), esperluettes(&), points(.), deux-points(:),
+        apostrophes(') et espaces( )
       cannot_manage: Ne peut pas gérer la compétition.
       cannot_delete_public: Impossible de supprimer une compétition visible 
         publiquement.
