@@ -54,7 +54,7 @@ fr:
     333oh: 3x3x3 à une main
     333ft: 3x3x3 avec les pieds
     clock: Clock
-    minx: Megaminx
+    minx: Mégaminx
     pyram: Pyraminx
     skewb: Skewb
     sq1: Square-1
@@ -734,7 +734,7 @@ fr:
             Les codes de secours peuvent être utilisés en lieu et place d'un code
             à usage unique si vous n'avez pas accès à votre appareil équipé de l'application
             de double authentification. Chaque code ne peut être utilisé qu'une fois.
-            Faites attention à les stocker dans un endroit sûr!
+            Faites attention à les stocker dans un endroit sûr !
           no_backup_codes: >-
             Vous n'avez pas encore généré de code de secours. Cliquez sur le
             bouton ci-dessous pour les générer.
@@ -1453,7 +1453,7 @@ fr:
       cannot_edit:
         msg: "Vous ne pouvez pas changer votre nom, votre date de naissance, votre
           sexe ou votre région. Raison : %{reason}. Contactez l'<a href='%{wrt_contact_path}'
-          target='_blank'>équipe de résultats de la WCA (WRT)</a> ou votre <a href='%{delegate_url}'>Délégué·e</a>
+          target='_blank'>équipe des résultats de la WCA (WRT)</a> ou votre <a href='%{delegate_url}'>Délégué·e</a>
           si vous devez modifier l’un de ces éléments."
         reason:
           no_access: vous n'avez pas accès pour modifier l'utilisateur
@@ -1546,17 +1546,17 @@ fr:
         de contacter l'équipe des résultats de la WCA (WRT) via <a
         href="%{dob_form_path}">ce formulaire dédié</a>.
       wca_id_no_gender_html: >-
-        Nous n'avons pas de genre enregistré pour cet ID WCA. Merci de contacter
-        <a href='%{wrt_contact_path}' target='_blank'>l'équipe de résultats de
-        la WCA (WRT)</a> (en Anglais) pour résoudre ce problème.
+        Nous n'avons pas de genre enregistré pour cet ID WCA. Merci de contacter <a
+        href='%{wrt_contact_path}' target='_blank'>l'équipe des résultats de la WCA
+        (WRT)</a> (en Anglais) pour résoudre ce problème.
       wca_id_no_citizenship_html: >-
-        Nous n'avons pas de nationalité enregistrée pour cet ID WCA. Merci de
-        contacter <a href=='%{wrt_contact_path}' target='_blank'>l'équipe de
-        résultats de la WCA (WRT)</a> (en Anglais) pour résoudre ce problème.
+        Nous n'avons pas de nationalité enregistrée pour cet ID WCA. Merci de contacter
+        <a href='%{wrt_contact_path}' target='_blank'>l'équipe des résultats de la
+        WCA (WRT)</a> (en Anglais) pour résoudre ce problème.
       wca_id_no_name_html: >-
-        Nous n'avons pas de nom enregistré pour cet ID WCA. Merci de contacter
-        <a href='%{wrt_contact_path}' target='_blank'>l'équipe de résultats de
-        la WCA (WRT)</a> (en Anglais) pour résoudre ce problème.
+        Nous n'avons pas de nom enregistré pour cet ID WCA. Merci de contacter <a
+        href='%{wrt_contact_path}' target='_blank'>l'équipe des résultats de la WCA
+        (WRT)</a> (en Anglais) pour résoudre ce problème.
       email_used_by_locked_account_html: >-
         est déjà utilisé par un autre compte. Il a été créé automatiquement à la
         suite de votre inscription à une compétition par l'intermédiaire d'un
@@ -2002,8 +2002,8 @@ fr:
         Les résultats de cette compétition sont visibles mais n'ont pas encore
         été postés.
       results_still_processing: >-
-        Nous sommes occupés à traiter les résultats de cette compétition; ils
-        devraient être disponibles sous peu.
+        Nous sommes occupés à traiter les résultats de cette compétition ; ils devraient
+        être disponibles sous peu.
       results_already_posted: Les résultats ont déjà été postés.
       results_preview_alert: Vous visualisez des résultats qui n'ont pas encore 
         été postés.
@@ -2403,7 +2403,7 @@ fr:
         nar: Records d'Amérique du Nord
         sar: Records d'Amérique du Sud
       regional_single_record: '%{event_name} %{result} (single)'
-      regional_average_record: '%{event_name} %{result} (average)'
+      regional_average_record: '%{event_name} %{result} (moyenne)'
       bookmark: Ajouter cette compétition aux favoris
       is_bookmarked: Vous avez ajouté cette compétition aux favoris
       number_of_bookmarks: Nombre de personne ayant cette compétition en favoris
@@ -3023,9 +3023,8 @@ fr:
             autres dans l'ordre où ils se sont inscrits. Vous pouvez ajuster
             manuellement l'ordre en mode édition si nécessaire.
           skipped_warning: >-
-            Vous avez ignoré %{count} inscription(s) sur la liste d'attente.
-            Êtes-vous sûr de vouloir approuver la ou les inscriptions
-            sélectionnées?
+            Vous avez ignoré %{count} inscription(s) sur la liste d'attente. Êtes-vous
+            sûr de vouloir approuver la ou les inscriptions sélectionnées ?
         approved:
           title: Inscriptions approuvées
           pending_waitlist_combined_skipped_warning: >-
@@ -3071,7 +3070,7 @@ fr:
         being_updated: L'inscription est en cours de mise à jour...
         being_deleted: L'inscription est en cours de suppression...
         update_confirm: Êtes-vous sûr·e de vouloir mettre à jour votre 
-          inscription?
+          inscription ?
         organizer_update_confirm: >-
           Êtes-vous sûr de vouloir mettre à jour l'inscription de l'utilisateur
           ?
@@ -3260,15 +3259,14 @@ fr:
         La limite d'inscriptions acceptées automatiquement ne peut être
         inférieure à 0.
       auto_accept_accept_paid_pending: >-
-        Impossible d'activer l'acceptation automatique s'il y a des inscriptions
-        payées en suspens - il faut soit les accepter, soit les placer sur la
-        liste d'attente.
+        Impossible d'activer l'acceptation automatique s'il y a des inscriptions payées
+        en suspens - il faut soit les accepter, soit les placer sur la liste d'attente
       auto_accept_accept_waitlisted: >-
         Impossible d'activer l'acceptation automatique - veuillez accepter
         autant d'utilisateurs de la liste d'attente que possible.
       auto_close_exceed_paid: >-
-        Le seuil de fermeture automatique doit être supérieur au nombre
-        d'inscriptions actuellement payées.
+        Le seuil de fermeture automatique doit être supérieur au nombre d'inscriptions
+        actuellement payées
       auto_close_positive_nonzero: Le seuil de fermeture automatique doit être 
         supérieur à 0
       must_exceed_competitor_limit: >-
@@ -3279,8 +3277,8 @@ fr:
       newcomer_month_reservations_percentage: ne pas réserver plus de 50 % des 
         places aux nouveaux venus
       newcomer_month_reservations_available: >-
-        Le nombre de places réservées pour le mois des nouveaux venus souhaité
-        dépasse le nombre de places réservables.
+        Le nombre de places réservées pour le mois des nouveaux venus souhaité dépasse
+        le nombre de places réservables
       invalid_name_message: >-
         doit se terminer par une année et doit contenir uniquement des
         caractères alphanumériques, ainsi que des tirets(-), esperluettes(&),
@@ -3910,7 +3908,7 @@ fr:
       '2':
         title: Comment puis-je trouver une compétition WCA ?
         content:
-          '1': Allez voir la liste des <a href='/competitions'>compétitions</a>.
+          '1': Allez voir la liste des <a href='/competitions'>compétitions</a>
       '3':
         title: >-
           Comment puis-je m'inscrire à une compétition ? À qui puis-je
@@ -4147,9 +4145,9 @@ fr:
       title: Structure
       board:
         description: >-
-          Le Conseil d'administration de la WCA est chargé de diriger
-          l'organisation dans son ensemble et de remplir toutes les fonctions
-          qui ne sont pas remplies par d'autres équipes et comités.
+          Le Conseil d'administration de la WCA est chargé de diriger l'organisation
+          dans son ensemble et de remplir toutes les fonctions qui ne sont pas remplies
+          par d'autres équipes et comités
       users:
         profile: 'Profil de %{user_name}'
       operations_html: >-
@@ -4252,8 +4250,8 @@ fr:
         '4': Respecter l'ensemble des règles WCA applicables
         '5': Accepter et respecter les décisions des bénévoles de la WCA
         '6': >-
-          Garder et fournir à la WCA une copie électronique de ses statuts et,
-          si applicable, règlements.
+          Garder et fournir à la WCA une copie électronique de ses statuts et, si
+          applicable, règlements
     application_instructions:
       title: Instructions pour la candidature
       description_html: >-
@@ -5195,7 +5193,7 @@ fr:
       password: Si vous souhaitez protéger le fichier par un mot de passe, 
         saisissez un mot de passe.
       wait: Attendez la fin de la barre de chargement et cliquez sur le bouton «
-        Scramble! » qui apparaît.
+        Scramble ! » qui apparaît.
       zip_html: Un fichier <code>.zip</code> sera téléchargé dans votre 
         navigateur.
     notes:
