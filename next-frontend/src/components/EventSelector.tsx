@@ -146,7 +146,6 @@ export function MultiEventSelector({
           );
         })}
       </CheckboxGroup>
-      {/* {`${selectedEvents.length} events selected`} */}
       {t("registrations.number_events_selected", {
         count: selectedEvents.length,
       })}
