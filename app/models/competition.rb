@@ -321,6 +321,7 @@ class Competition < ApplicationRecord
   NEARBY_DISTANCE_KM_WARNING = 250
   NEARBY_DISTANCE_KM_DANGER = 30
   NEARBY_DISTANCE_KM_INFO = 100
+  VENUE_DISTANCE_KM_WARNING = 0.1
   NEARBY_DAYS_WARNING = 180
   NEARBY_DAYS_DANGER = 5
   NEARBY_DAYS_INFO = 365
@@ -609,7 +610,7 @@ class Competition < ApplicationRecord
       warnings[:id_casing] = I18n.t('competitions.messages.id_starts_with_lowercase') unless /^[[:upper:]]|^\d/.match?(self.id)
 
       warnings[:venue_coordinates] = I18n.t('competitions.messages.venue_coordinates_too_far_away') if competition_venues.any? do |venue|
-        venue.kilometers_to(self) > 0.1
+        venue.kilometers_to(self) > VENUE_DISTANCE_KM_WARNING
       end
 
       warnings[:events] = I18n.t('competitions.messages.must_have_events') if no_events?
