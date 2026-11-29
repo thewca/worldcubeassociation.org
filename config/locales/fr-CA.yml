@@ -54,7 +54,7 @@ fr-CA:
     333oh: 3x3x3 à une main
     333ft: 3x3x3 avec les pieds
     clock: Clock
-    minx: Megaminx
+    minx: Mégaminx
     pyram: Pyraminx
     skewb: Skewb
     sq1: Square-1
@@ -303,8 +303,8 @@ fr-CA:
         region: Région
         subRegion: Sous-région
         receive_developer_mails: >-
-          Je souhaite recevoir des notifications concernant les modifications
-          apportées aux ressources logicielles de la WCA.
+          Je souhaite recevoir des notifications concernant les modifications apportées
+          aux ressources logicielles de la WCA
         receive_delegate_reports: Je souhaite recevoir les rapports des 
           compétitions WCA par courriel
         delegate_reports_region: >-
@@ -421,11 +421,11 @@ fr-CA:
         teams_committees:
           member: Membre
           senior_member: Membre expérimenté
-          leader: Leader
+          leader: Responsable
         councils:
           member: Membre
           senior_member: Membre expérimenté
-          leader: Leader
+          leader: Responsable
         officers:
           chair: Président·e de la WCA
           executive_director: Directeur·rice Exécutif·ve de la WCA
@@ -614,7 +614,7 @@ fr-CA:
       contact_wrt:
         wca_id: ID WCA
     competition_link_html: 'Cliquez <a href=''%{url}''>ici</a> pour accéder à la page
-      de la compétition.'
+      de la compétition'
     errors:
       dob_contact:
         dob_invalid: est mal formatée
@@ -622,8 +622,8 @@ fr-CA:
     next_frontend:
       title: Une erreur s'est produite lors du rendu de la page
       description: >-
-        Si cette erreur persiste, signalez-la à WST en fournissant les
-        informations détaillées ci-dessous.
+        Si cette erreur persiste, signalez-la au WST en fournissant les informations
+        détaillées ci-dessous
       details: Détails de l'erreur
       session_outdated: Votre session n'est plus à jour. Veuillez vous 
         déconnecter puis vous reconnecter.
@@ -947,9 +947,9 @@ fr-CA:
         le Secrétaire assure le maintien des documents de l'association et le
         Trésorier gère les affaires financières de la WCA.
       board_description: >-
-        Le Conseil d'administration de la WCA est chargé de diriger
-        l'organisation dans son ensemble et de remplir toutes les fonctions qui
-        ne sont pas remplies par d'autres équipes et comités.
+        Le Conseil d'administration de la WCA est chargé de diriger l'organisation
+        dans son ensemble et de remplir toutes les fonctions qui ne sont pas remplies
+        par d'autres équipes et comités
     teams_committees_councils:
       title: Équipes et Comités
       description: >-
@@ -1228,8 +1228,8 @@ fr-CA:
       title: Produits Dérivés
       ad_new: Nouveau
       text_html: >-
-        Allez jeter un œil à nos nouveaux produits dérivés incluant une
-        sélection de vêtements (t-shirts, chandails à capuchon...)
+        Allez jeter un œil à nos nouveaux produits dérivés incluant une sélection
+        de vêtements (t-shirts, chandails à capuchon...).
       link_title: Lien vers la boutique
     records:
       title: Records
@@ -1551,9 +1551,9 @@ fr-CA:
         <a href='%{wrt_contact_path}' target='_blank'>l'équipe de résultats de
         la WCA (WRT)</a> (en Anglais) pour résoudre ce problème.
       wca_id_no_citizenship_html: >-
-        Nous n'avons pas de nationalité enregistrée pour cet ID WCA. Merci de
-        contacter <a href=='%{wrt_contact_path}' target='_blank'>l'équipe de
-        résultats de la WCA (WRT)</a> (en Anglais) pour résoudre ce problème.
+        Nous n'avons pas de nationalité enregistrée pour cet ID WCA. Merci de contacter
+        <a href='%{wrt_contact_path}' target='_blank'>l'équipe de résultats de la
+        WCA (WRT)</a> (en Anglais) pour résoudre ce problème.
       wca_id_no_name_html: >-
         Nous n'avons pas de nom enregistré pour cet ID WCA. Merci de contacter
         <a href='%{wrt_contact_path}' target='_blank'>l'équipe de résultats de
@@ -1658,7 +1658,7 @@ fr-CA:
         many: personnes
         other: personnes
     flash:
-      not_using_wca: Cette compétition n'utilise pas les inscriptions WCA.
+      not_using_wca: Cette compétition n'utilise pas les inscriptions WCA
       updated: Inscription mise à jour
       registered: >-
         Formulaire d’inscription envoyé - vérifiez que vous avez suivi toutes
@@ -1799,8 +1799,8 @@ fr-CA:
     entry_fees_pay_again: Je veux payer à nouveau
     will_pay_here: Vous les paierez ici après avoir soumis votre inscription
     wont_pay_here: >-
-      Veuillez consulter les informations relatives à la compétition pour
-      connaître les modalités de paiement.
+      Veuillez consulter les informations relatives à la compétition pour connaître
+      les modalités de paiement
     refund_form:
       labels:
         refund_amount: Montant à rembourser
@@ -1935,8 +1935,8 @@ fr-CA:
         ajouter les inscriptions ayant lieu sur place.
       add: Ajouter l'inscription
       ots_not_enabled: >-
-        Les inscriptions sont terminées et l'inscription sur place n'est pas
-        activée - vous devez d'abord modifier la compétition pour l'activer.
+        Les inscriptions sont terminées et l'inscription sur place n'est pas activée
+        - vous devez d'abord modifier la compétition pour l'activer
       ots_before_registration_open: >-
         L'inscription sur place ne sera possible qu'une fois que les
         inscriptions auront été ouvertes.
@@ -2116,11 +2116,10 @@ fr-CA:
             Il y a au moins un DNS suivi d'un résultat valide. Assurez-vous
             qu'il s'agit bien d'un DNS et non d'un DNF.
           impossible: >-
-            Le résultat que vous essayez de soumettre semble impossible : la
-            %{attempt_number}e tentative a été effectuée en moins de 30 secondes
-            par cube. Si vous souhaitez saisir un temps en minutes, n'oubliez
-            pas d'ajouter deux zéros à la fin du score pour indiquer les
-            centièmes de secondes.
+            Le résultat que vous essayez de soumettre semble impossible : la %{attempt_number}e
+            tentative a été effectuée en moins de 30 secondes par cube. Si vous souhaitez
+            saisir un temps en minutes, n'oubliez pas d'ajouter deux zéros à la fin
+            du score pour indiquer les centièmes de secondes
           inconsistent: >-
             Les résultats que vous essayez de soumettre semblent incohérents. Il
             y a un écart important entre le meilleur (%{best_single}) et le pire
@@ -2153,7 +2152,7 @@ fr-CA:
             name: Nom
             select_all: Tout sélectionner
           quit_menu: Supprimer
-          no_next: Aucun autre compétiteur ne se qualifie
+          no_next: Aucun autre compétiteur ne se qualifie.
           cancel: Annuler
           failed_to_fetch: Impossible de récupérer le compétiteur qualifié 
             suivant
@@ -2322,9 +2321,9 @@ fr-CA:
         pouvez changer les épreuves auxquelles vous êtes inscrit·e jusqu'au
         %{event_change_deadline} en contactant l'équipe organisatrice.
       event_change_deadline_edits_allowed_html: >-
-        Si vous êtes un compétiteur inscrit/une compétitrice inscrite, vous
-        pouvez changer les épreuves auxquelles vous êtes inscrit·e jusqu'au
-        %{event_change_deadline} sur l'onglet %{register}
+        Si vous êtes un compétiteur inscrit/une compétitrice inscrite, vous pouvez
+        changer les épreuves auxquelles vous êtes inscrit·e jusqu'au %{event_change_deadline}
+        sur l'onglet %{register}.
       event_change_deadline_default_html: >-
         Nous vous encourageons à vous inscrire aux épreuves auxquelles vous
         voulez participer lors de votre inscription en ligne, cependant vous
@@ -2405,7 +2404,7 @@ fr-CA:
         nar: Records d'Amérique du Nord
         sar: Records d'Amérique du Sud
       regional_single_record: '%{event_name} %{result} (single)'
-      regional_average_record: '%{event_name} %{result} (average)'
+      regional_average_record: '%{event_name} %{result} (moyenne)'
       bookmark: Ajouter cette compétition aux favoris
       is_bookmarked: Vous avez ajouté cette compétition aux favoris
       number_of_bookmarks: Nombre de personne ayant cette compétition en favoris
@@ -2908,7 +2907,7 @@ fr-CA:
         competitor_limit:
           enabled:
             'true': Je veux spécifier une limite au nombre de compétiteurs
-            'false': Je ne veux PAS spécifier de limite pour les compétiteurs.
+            'false': Je ne veux PAS spécifier de limite pour les compétiteurs
           auto_accept_preference:
             disabled: Désactiver le bouton « Acceptation automatique groupée »
             bulk: >-
@@ -2958,8 +2957,8 @@ fr-CA:
       auto_accept:
         bulk_auto_accept: Approuver automatiquement les compétiteurs
         cant_bulk_auto_accept: >-
-          Une erreur s'est produite lors de la tentative d'acceptation
-          automatique - contactez le WST pour obtenir de l'aide si nécessaire.
+          Une erreur s'est produite lors de la tentative d'acceptation automatique
+          - contactez le WST pour obtenir de l'aide si nécessaire
         bulk_auto_accepted: Acceptation automatique réussie
         nothing_to_accept: Aucune inscription n'est éligible à l'acceptation 
           automatique
@@ -3040,7 +3039,7 @@ fr-CA:
             inscrits.
         cancelled:
           title: Inscriptions annulées
-          information: Les compétiteurs ayant annulé peuvent se réinscrire
+          information: Les compétiteurs ayant annulé peuvent se réinscrire.
         rejected:
           title: Inscriptions rejetées
           information: Les compétiteurs rejetés ne peuvent pas se réinscrire.
@@ -3223,8 +3222,8 @@ fr-CA:
         '-4012': Vous n’êtes pas qualifié pour participer aux épreuves 
           sélectionnées
         '-4013': >-
-          Ne peut accepter un non-nouveau venu lorsqu'il ne reste que des places
-          réservées aux nouveaux venus.
+          Ne peut accepter un non-nouveau venu lorsqu'il ne reste que des places réservées
+          aux nouveaux venus
         '-4014': Vous êtes déjà inscrit à cette compétition.
         '-4015': >-
           Veuillez indiquer un nombre raisonnable d'invités, ou contactez les
@@ -3251,27 +3250,26 @@ fr-CA:
         link: Aller à la page d'inscription actuelle
     errors:
       must_use_wca_registration: >-
-        L'acceptation automatique ne peut être utilisée que si vous utilisez le
-        site web de la WCA pour les inscriptions.
+        L'acceptation automatique ne peut être utilisée que si vous utilisez le site
+        web de la WCA pour les inscriptions
       must_use_payment_integration: >-
-        Vous devez activer une intégration de paiement (par exemple, Stripe)
-        afin d'utiliser l'acceptation automatique.
+        Vous devez activer une intégration de paiement (par exemple, Stripe) afin
+        d'utiliser l'acceptation automatique
       auto_accept_limit: >-
-        La limite d'inscriptions acceptées automatiquement doit être inférieure
-        à la limite de compétiteurs.
+        La limite d'inscriptions acceptées automatiquement doit être inférieure à
+        la limite de compétiteurs
       auto_accept_not_negative: >-
         La limite d'inscriptions acceptées automatiquement ne peut être
         inférieure à 0.
       auto_accept_accept_paid_pending: >-
-        Impossible d'activer l'acceptation automatique s'il y a des inscriptions
-        payées en suspens - il faut soit les accepter, soit les placer sur la
-        liste d'attente.
+        Impossible d'activer l'acceptation automatique s'il y a des inscriptions payées
+        en suspens - il faut soit les accepter, soit les placer sur la liste d'attente
       auto_accept_accept_waitlisted: >-
         Impossible d'activer l'acceptation automatique - veuillez accepter
         autant d'utilisateurs de la liste d'attente que possible.
       auto_close_exceed_paid: >-
-        Le seuil de fermeture automatique doit être supérieur au nombre
-        d'inscriptions actuellement payées.
+        Le seuil de fermeture automatique doit être supérieur au nombre d'inscriptions
+        actuellement payées
       auto_close_positive_nonzero: Le seuil de fermeture automatique doit être 
         supérieur à 0
       must_exceed_competitor_limit: >-
@@ -3282,12 +3280,12 @@ fr-CA:
       newcomer_month_reservations_percentage: ne pas réserver plus de 50 % des 
         places aux nouveaux venus
       newcomer_month_reservations_available: >-
-        Le nombre de places réservées pour le mois des nouveaux venus souhaité
-        dépasse le nombre de places réservables.
+        Le nombre de places réservées pour le mois des nouveaux venus souhaité dépasse
+        le nombre de places réservables
       invalid_name_message: >-
-        doit se terminer par une année et doit contenir uniquement des
-        caractères alphanumériques, ainsi que des tirets(-), esperluettes(&),
-        points(.), deux-points(:), apostrophes(') et espaces( ).
+        doit se terminer par une année et doit contenir uniquement des caractères
+        alphanumériques, ainsi que des tirets(-), esperluettes(&), points(.), deux-points(:),
+        apostrophes(') et espaces( )
       cannot_manage: Ne peut pas gérer la compétition.
       cannot_delete_public: Impossible de supprimer une compétition visible 
         publiquement.
@@ -3913,7 +3911,7 @@ fr-CA:
       '2':
         title: Comment puis-je trouver une compétition WCA ?
         content:
-          '1': Allez voir la liste des <a href='/competitions'>compétitions</a>.
+          '1': Allez voir la liste des <a href='/competitions'>compétitions</a>
       '3':
         title: >-
           Comment puis-je m'inscrire à une compétition ? À qui puis-je
@@ -4150,9 +4148,9 @@ fr-CA:
       title: Structure
       board:
         description: >-
-          Le Conseil d'administration de la WCA est chargé de diriger
-          l'organisation dans son ensemble et de remplir toutes les fonctions
-          qui ne sont pas remplies par d'autres équipes et comités.
+          Le Conseil d'administration de la WCA est chargé de diriger l'organisation
+          dans son ensemble et de remplir toutes les fonctions qui ne sont pas remplies
+          par d'autres équipes et comités
       users:
         profile: 'Profil de %{user_name}'
       operations_html: >-
@@ -4255,8 +4253,8 @@ fr-CA:
         '4': Respecter l'ensemble des règles WCA applicables
         '5': Accepter et respecter les décisions des bénévoles de la WCA
         '6': >-
-          Garder et fournir à la WCA une copie électronique de ses statuts et,
-          si applicable, règlements.
+          Garder et fournir à la WCA une copie électronique de ses statuts et, si
+          applicable, règlements
     application_instructions:
       title: Instructions pour la candidature
       description_html: >-
