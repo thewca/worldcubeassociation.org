@@ -10,7 +10,12 @@ import deleteInboxPersons from '../../api/competitionResult/deleteInboxPersons';
 import { updateTicketMetadata } from '../../../../lib/helpers/update-ticket-query-data';
 
 export default function CreateWcaIdsNonWcaRegistrations({ ticketDetails }) {
-  const { ticket: { id, metadata: { competition_id: competitionId } } } = ticketDetails;
+  const {
+    ticket: {
+      id,
+      metadata: { status, competition_id: competitionId },
+    },
+  } = ticketDetails;
 
   const queryClient = useQueryClient();
   const {
@@ -89,7 +94,7 @@ export default function CreateWcaIdsNonWcaRegistrations({ ticketDetails }) {
         {resultNoWcaIdCount === 0 && (
           <Button
             primary
-            onClick={() => deleteInboxPersonsMutate({ ticketId: id })}
+            onClick={() => deleteInboxPersonsMutate({ ticketId: id, currentStatus: status })}
           >
             Delete the inbox rows
           </Button>
