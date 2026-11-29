@@ -811,10 +811,7 @@ class Competition < ApplicationRecord
   alias_attribute :longitude_microdegrees, :longitude
 
   private def split_name_and_year(name)
-    match = VALID_NAME_RE.match(name)
-    return unless match
-
-    [match[1], match[2]]
+    VALID_NAME_RE.match(name)&.captures
   end
 
   # Generate competition id from name
