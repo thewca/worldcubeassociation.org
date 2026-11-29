@@ -609,8 +609,9 @@ class Competition < ApplicationRecord
 
       warnings[:id_casing] = I18n.t('competitions.messages.id_starts_with_lowercase') unless /^[[:upper:]]|^\d/.match?(self.id)
 
-      warnings[:venue_coordinates] = I18n.t('competitions.messages.venue_coordinates_too_far_away') if competition_venues.any? do |venue|
-        venue.kilometers_to(self) > VENUE_DISTANCE_KM_WARNING
+      if self.latitude.present? && self.longitude.present? &&
+         competition_venues.any? { |venue| venue.kilometers_to(self) > VENUE_DISTANCE_KM_WARNING }
+        warnings[:venue_coordinates] = I18n.t('competitions.messages.venue_coordinates_too_far_away')
       end
 
       warnings[:events] = I18n.t('competitions.messages.must_have_events') if no_events?
