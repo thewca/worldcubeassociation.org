@@ -186,6 +186,7 @@ sl:
     deadline:
       description: Kvalifikacijski rok
       by_date: 'do %{date}'
+    preview: Predogled kvalifikacijskih pogojev
   activity:
     registration: Prijava na licu mesta
     checkin: Registracije

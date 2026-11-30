@@ -810,6 +810,10 @@ en:
     #context: the link in <a> leads to the feedback form
     description_html: "You are viewing the English-only beta version of the redesigned WCA Website. This is intended to give the community a sneak peek at the website, for feedback and discussion. <br /> You should expect to find glitches and issues when browsing the website - when you do, please report them via <a>the feedback form</a>."
     accept: "I understand, let me in!"
+  translation_disclaimer:
+    title: "Translation Disclaimer"
+    description: "Translations are provided by volunteers from within the speedcubing community. This means that sometimes translations will be incomplete. If you would like to help with translating for your language, please contact your local delegate."
+    accept: "I understand"
   page:
     translators:
       title: "Translators"
@@ -817,6 +821,7 @@ en:
       title: "Executives"
       joined_wca: "Joined WCA"
       joined_executives: "Joined Executives Team"
+      board: "Board"
       more_information: "More Information"
       close: "Close"
       person_not_found: "No person found with WCA ID %{wca_id}"
@@ -1855,13 +1860,17 @@ en:
       #context: titles for the competitions list
       titles:
         in_progress: "Competitions in progress"
-        #context: in_progress is still used in legacy, so we keep them separated for now
+        #context: the titles without a count are still used in legacy, so we keep them separated for now
         in_progress_count: "Competitions in progress (%{count})"
         #context: when selecting a specific year ('year' is a number)
-        past: "Past competitions from %{year} (%{count})"
-        past_all: "Past competitions from all years (%{count})"
+        past: "Past competitions from %{year}"
+        #context: when selecting a specific year ('year' is a number)
+        past_count: "Past competitions from %{year} (%{count})"
+        past_all: "Past competitions from all years"
+        past_all_count: "Past competitions from all years (%{count})"
         recent: "Recent competitions (last %{count} days)"
-        upcoming: "Upcoming competitions (%{count})"
+        upcoming: "Upcoming competitions"
+        upcoming_count: "Upcoming competitions (%{count})"
         ongoing_and_upcoming: "Ongoing and upcoming competitions"
         custom: "Competitions in the selected period of time"
         by_announcement: "Competitions sorted by announcement date, newest on top"
@@ -2514,6 +2523,8 @@ en:
         register: "Register"
         competitors: "Competitors"
         scrambles: "Scrambles"
+        upload_and_check_results: "Upload and check results"
+        check_existing_results: "Check existing results"
         competitor_results: "Competitor results"
       general: "General"
       more: "More"
@@ -3164,8 +3175,7 @@ en:
     no_matches: "No matching Regulations."
   #context: Older versions of the regulations
   regulations_history:
-    title: "WCA Regulations"
-    older_versions: "Older versions of the Regulations"
+    title: "WCA Regulations History"
     maintainers_html: 'Until 2011, the Regulations were maintained by Ron van Bruchem and the WCA Board. Since then, the <a href="mailto:wrc@worldcubeassociation.org">WCA Regulations Committee</a> is in charge of them.'
     guidelines_merge: "Previously, from the January 1st, 2013 release until the January 1st, 2025 release, the WCA Regulations were split into the WCA Regulations and the WCA Guidelines. The former contents of both documents were combined into the WCA Regulations for the July 17th, 2025 release."
     #context: shown after the version, links to the list of changes of that version

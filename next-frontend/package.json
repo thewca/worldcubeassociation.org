@@ -19,7 +19,7 @@
     "postinstall": "chakra typegen ./src/theme.ts"
   },
   "dependencies": {
-    "@aws-sdk/credential-providers": "^3.1169.0",
+    "@aws-sdk/credential-providers": "^3.1179.0",
     "@chakra-ui/react": "^3.38.0",
     "@delmaredigital/payload-better-auth": "0.14.2",
     "@emotion/cache": "^11.14.0",
@@ -123,7 +123,7 @@
     "prettier": "^3.10.1",
     "typescript": "^6",
     "vite": "^8",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.2"
   },
   "scarfSettings": {
     "enabled": false
