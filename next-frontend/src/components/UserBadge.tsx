@@ -15,6 +15,7 @@ import { route } from "nextjs-routes";
 import { components } from "@/types/openapi";
 import EmailCopyButton from "@/components/EmailCopyButton";
 import { TFunction } from "i18next";
+import missingAvatarThumb from "@/assets/missing_avatar_thumb.png";
 
 interface UserBadgeData {
   t: TFunction;
@@ -51,7 +52,7 @@ const UserBadge: React.FC<UserBadgeData> = ({
           <Image
             src={
               profilePicture.is_default
-                ? "/missing_avatar_thumb.png"
+                ? missingAvatarThumb.src
                 : (profilePicture.thumb_url ?? profilePicture.url)
             }
             alt={t("common.user.profile_picture")}
