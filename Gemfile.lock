@@ -913,7 +913,7 @@ GEM
     superconfig (3.0.0)
     terminal-table (4.0.0)
       unicode-display_width (>= 1.1.1, < 4)
-    terser (1.2.8)
+    terser (1.2.9)
       execjs (>= 0.3.0, < 3)
     thor (1.5.0)
     tilt (2.7.0)
@@ -1485,7 +1485,7 @@ CHECKSUMS
   stripe (21.1.0) sha256=6186d4621b054621f418cf8e51fc222938ed4b0dd0bd1e61af460c6d412d423d
   superconfig (3.0.0) sha256=2f89acd3635ecf8783fcc881b3768ec4b088987f1d4113351f1c9810bba22133
   terminal-table (4.0.0) sha256=f504793203f8251b2ea7c7068333053f0beeea26093ec9962e62ea79f94301d2
-  terser (1.2.8) sha256=64931851d173bc5be0a90bd4570d751be5e83b2b063ccb750dbdc11a7b1d14db
+  terser (1.2.9) sha256=9c45e10daa7bcbc8e54ca062d494a89b711438832a258729a210ad230ec7d61f
   thor (1.5.0) sha256=e3a9e55fe857e44859ce104a84675ab6e8cd59c650a49106a05f55f136425e73
   tilt (2.7.0) sha256=0d5b9ba69f6a36490c64b0eee9f6e9aad517e20dcc848800a06eb116f08c6ab3
   timecop (0.9.11) sha256=41284dc6e5041f2184f781ace766f942108c842f8d8c1386a26e6343decc7542
