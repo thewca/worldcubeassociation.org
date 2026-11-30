@@ -378,7 +378,7 @@ export function InfoCard({
             <BookmarkButton
               competitionId={competitionInfo.id}
               initialBookmark={bookmark}
-              verticalAlign="top"
+              verticalAlign="20%"
               ms="2"
             />
           )}

@@ -60,7 +60,7 @@ export default function BookmarkButton({
     <Tooltip content={label}>
       <Button
         {...buttonProps}
-        variant={bookmark.bookmarked ? "solid" : "ghost"}
+        variant={bookmark.bookmarked ? "solid" : "subtle"}
         aria-label={label}
         aria-pressed={bookmark.bookmarked}
         loading={addBookmark.isPending || removeBookmark.isPending}
