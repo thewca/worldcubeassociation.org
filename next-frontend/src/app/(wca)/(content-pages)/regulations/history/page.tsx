@@ -41,7 +41,6 @@ export default async function RegulationsHistory() {
   return (
     <VStack gap="8" alignItems="left">
       <Heading size="5xl">{t("regulations_history.title")}</Heading>
-      <Heading size="2xl">{t("regulations_history.older_versions")}</Heading>
       <Text>
         <TransWithLinks i18nKey="regulations_history.maintainers_html" />
       </Text>
