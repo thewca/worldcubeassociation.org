@@ -831,7 +831,7 @@ class Competition < ApplicationRecord
 
   def create_id_and_cell_name(force_override: false)
     name_without_year, year = split_name_and_year(name)
-    return unless year
+    return if year.blank?
 
     # The cell_name must be set first, because the id is derived from it.
     # WCRP 1.13.2: The competition ID should be the same as the short name without spaces.
