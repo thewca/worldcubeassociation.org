@@ -49,6 +49,7 @@ import {
   Dispatch,
   ReactNode,
   SetStateAction,
+  useEffect,
   useReducer,
   useState,
 } from "react";
@@ -94,7 +95,6 @@ import useIsScrolled from "@/lib/hooks/useIsScrolled";
 import BackToTopButton from "@/components/BackToTopButton";
 
 const DEBOUNCE_MS = 600;
-const debouncedUpdateSearchParams = _.debounce(updateSearchParams, DEBOUNCE_MS);
 
 const COMPETITIONS_PER_PAGE = 50;
 
@@ -168,6 +168,15 @@ export default function CompetitionsPage() {
     competitionFilterReducer,
     searchParams,
     createFilterState,
+  );
+
+  const [debouncedUpdateSearchParams] = useState(() =>
+    _.debounce(updateSearchParams, DEBOUNCE_MS),
+  );
+
+  useEffect(
+    () => () => debouncedUpdateSearchParams.cancel(),
+    [debouncedUpdateSearchParams],
   );
 
   const dispatchFilter = (action: CompetitionFilterAction) => {
