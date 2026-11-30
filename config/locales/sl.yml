@@ -4682,14 +4682,6 @@ sl:
       "yes": Da
       "no": Ne
       submit: Oddaj vlogo
-  beta_disclaimer:
-    title: Obvestilo o beta različici prenovljene spletne strani WCA
-    accept: Razumem, nadaljuj!
-    description_html: Ogledujete si beta različico prenovljene spletne strani 
-      WCA, ki je na voljo samo v angleščini. Skupnosti želimo omogočiti 
-      predogled spletne strani ter zbrati povratne informacije in spodbuditi 
-      razpravo. <br/> Med brskanjem lahko naletite na napake in druge težave. 
-      Sporočite nam jih prek <a>obrazca za povratne informacije</a>.
   regulations_viewer:
     search: Išči po pravilniku…
     no_matches: Nobeno pravilo ne ustreza iskanju.

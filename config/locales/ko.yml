@@ -3631,12 +3631,6 @@ ko:
       "yes": 예
       "no": 아니요
       submit: 신청서 제출
-  beta_disclaimer:
-    title: WCA 웹사이트 개편 베타 안내
-    description_html: 개편된 WCA 웹사이트의 영어 전용 베타 버전을 보고 계십니다. 이 버전은 웹사이트를 미리 살펴보고 
-      의견을 나눌 수 있도록 커뮤니티에 공개되었습니다. <br /> 웹사이트를 둘러보는 동안 오류나 문제가 발견될 수 있습니다. 그런 경우
-      <a>피드백 양식</a>을 통해 알려 주세요.
-    accept: 알겠습니다. 접속할게요!
   regulations_viewer:
     search: 규정 검색…
     no_matches: 일치하는 규정이 없습니다.
