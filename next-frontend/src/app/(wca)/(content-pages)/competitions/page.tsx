@@ -49,12 +49,15 @@ import {
   Dispatch,
   ReactNode,
   SetStateAction,
+  useEffect,
   useReducer,
   useState,
 } from "react";
 import {
   competitionFilterReducer,
   createFilterState,
+  getDisplayMode,
+  updateSearchParams,
   type CompetitionFilterAction,
   type CompetitionFilterState,
 } from "@/lib/wca/competitions/filterUtils";
@@ -92,6 +95,7 @@ import useIsScrolled from "@/lib/hooks/useIsScrolled";
 import BackToTopButton from "@/components/BackToTopButton";
 
 const DEBOUNCE_MS = 600;
+
 const COMPETITIONS_PER_PAGE = 50;
 
 // Units offered by the "within X of me" filter. `toKm` converts a radius in that unit to the
@@ -160,11 +164,29 @@ export default function CompetitionsPage() {
 
   const searchParams = useSearchParams();
 
-  const [filterState, dispatchFilter] = useReducer(
+  const [filterState, dispatchFilterState] = useReducer(
     competitionFilterReducer,
     searchParams,
     createFilterState,
   );
+
+  const [debouncedUpdateSearchParams] = useState(() =>
+    _.debounce(updateSearchParams, DEBOUNCE_MS),
+  );
+
+  useEffect(
+    () => () => debouncedUpdateSearchParams.cancel(),
+    [debouncedUpdateSearchParams],
+  );
+
+  const dispatchFilter = (action: CompetitionFilterAction) => {
+    dispatchFilterState(action);
+    debouncedUpdateSearchParams(
+      new URLSearchParams(searchParams),
+      competitionFilterReducer(filterState, action),
+      getDisplayMode(searchParams),
+    );
+  };
 
   const { isScrolledDown, topSentinelRef } = useIsScrolled({
     scrollThreshold: "100px",
@@ -814,16 +836,9 @@ function AdvancedFilters({
 
   const changeTimeOrder = (value: string | null) => {
     if (!value) return;
-    const isPresent = value === "present";
     dispatchFilter({
       type: "set_time_order",
       timeOrder: value,
-    });
-
-    // If past or recent are selected, we want to sort order by start date descending by default, so that the most recent competitions are shown first.
-    dispatchFilter({
-      type: "set_sort_order",
-      sort: isPresent ? "start_date" : "-start_date",
     });
   };
 
