@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, ButtonProps } from "@chakra-ui/react";
+import { IconButton, ButtonProps } from "@chakra-ui/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import BookmarkIcon from "@/components/icons/BookmarkIcon";
 import { Tooltip } from "@/components/ui/tooltip";
@@ -58,7 +58,7 @@ export default function BookmarkButton({
 
   return (
     <Tooltip content={label}>
-      <Button
+      <IconButton
         {...buttonProps}
         variant={bookmark.bookmarked ? "solid" : "subtle"}
         aria-label={label}
@@ -69,7 +69,7 @@ export default function BookmarkButton({
         }
       >
         <BookmarkIcon boxSize="5" />
-      </Button>
+      </IconButton>
     </Tooltip>
   );
 }
