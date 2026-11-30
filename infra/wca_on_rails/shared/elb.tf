@@ -462,54 +462,91 @@ resource "aws_lb_listener_rule" "rails_forward_staging" {
 
 # The rules below forward every path the Next frontend serves; anything else
 # falls through to Rails (the listener default on production, priority 60 on
-# staging). They are split across several rules only because an ALB rule
-# accepts at most 5 condition values and the host header spends one of them,
-# leaving 4 patterns each.
+# staging). Page rules only forward GET and HEAD, because Rails still answers
+# writes on the same paths, such as PATCH /competitions/:id from the edit form.
+#
+# An ALB rule accepts at most 5 condition values, and the host header and the
+# two methods spend 3 of them, which leaves 2 patterns per page rule. Assets
+# keep every method because auth and Payload are written to through them.
 #
 # Every pattern is anchored, and the id-shaped ones are deliberately narrow: a
 # looser `[^/]+` would also swallow Rails-only pages that sit at the same shape,
 # such as /competitions/new, /persons/new_id and /persons/results.
 locals {
-  next_path_patterns = {
+  next_forward_rules = [
+    {
+      name                 = "assets"
+      forwards_all_methods = true
+      patterns             = ["^/_next/.*$", "^/api/(auth|payload)/.*$", "^/payload(/.*)?$"]
+    },
     # Next serves competition tabs under /custom-tabs/ so that this cannot
     # collide with Rails' /tabs/new, which creates one. The ALB decodes %2F
     # before matching, so a tab name like "Travel / Anreise" arrives with a
     # slash in it, which is why the tab name is not limited to one segment.
-    live = [
-      "^/competitions/[^/]+/live(/.*)?$",
-      "^/competitions/[^/]+/custom-tabs/.+$",
-      "^/(icon\\.svg|apple-icon\\.png)$",
-    ]
+    {
+      name                 = "live"
+      forwards_all_methods = false
+      patterns             = ["^/competitions/[^/]+/live(/.*)?$", "^/competitions/[^/]+/custom-tabs/.+$"]
+    },
     # `/posts` is broader than the two routes Next has, but it is what staging
     # has always forwarded, so leave it be: posts are addressed by slug, and a
     # tighter pattern risks sending real post URLs to the wrong backend.
-    assets = ["^/_next/.*$", "^/api/(auth|payload)/.*$", "^/payload(/.*)?$", "^/posts.*$"]
-    pages = [
-      "^/(about|dashboard|delegates|disclaimer|documents|faq|logo|privacy|search|translators)?$",
-      "^/(executives|officers-and-board|organizations|score-tools|speedcubing-history|teams-committees)$",
-      "^/results/(rankings|records)$",
-      "^/export/(developer|results)$",
-    ]
-    records = [
-      "^/regulations(/(about|history|scrambles|translations))?$",
-      "^/regulations/(history/official|translations)/[^/]+$",
-      "^/persons/[0-9]{4}[A-Z]{4}[0-9]{2}$",
-      "^/incidents(/[0-9]+)?$",
-    ]
+    {
+      name                 = "icons_and_posts"
+      forwards_all_methods = false
+      patterns             = ["^/(icon\\.svg|apple-icon\\.png)$", "^/posts.*$"]
+    },
+    {
+      name                 = "pages"
+      forwards_all_methods = false
+      patterns = [
+        "^/(about|dashboard|delegates|disclaimer|documents|faq|logo|privacy|search|translators)?$",
+        "^/(executives|officers-and-board|organizations|score-tools|speedcubing-history|teams-committees)$",
+      ]
+    },
+    {
+      name                 = "results"
+      forwards_all_methods = false
+      patterns             = ["^/results/(rankings|records)$", "^/export/(developer|results)$"]
+    },
+    {
+      name                 = "regulations"
+      forwards_all_methods = false
+      patterns             = ["^/regulations(/(about|history|scrambles|translations))?$", "^/regulations/(history/official|translations)/[^/]+$"]
+    },
+    {
+      name                 = "records"
+      forwards_all_methods = false
+      patterns             = ["^/persons/[0-9]{4}[A-Z]{4}[0-9]{2}$", "^/incidents(/[0-9]+)?$"]
+    },
     # Competition ids all end in a four digit year, which keeps /competitions/new
     # and /competitions/for_senior on Rails.
-    competitions = [
-      "^/competitions(/mine)?$",
-      "^/competitions/[A-Za-z0-9]+[0-9]{4}$",
-      "^/competitions/[^/]+/(admin|competitors|events|podiums|register|schedule|scrambles)$",
-      "^/competitions/[^/]+/results/(all|byPerson)$",
-    ]
+    {
+      name                 = "competitions"
+      forwards_all_methods = false
+      patterns             = ["^/competitions(/mine)?$", "^/competitions/[A-Za-z0-9]+[0-9]{4}$"]
+    },
+    {
+      name                 = "competition_tabs"
+      forwards_all_methods = false
+      patterns             = ["^/competitions/[^/]+/(admin|competitors|events|podiums|register|schedule|scrambles)$", "^/competitions/[^/]+/results/(all|byPerson)$"]
+    },
+  ]
+
+  # Staging's must stay ahead of rails_forward_staging_api (40), which would
+  # otherwise take /api/auth. Neither range overlaps the priorities these rules
+  # used before, so applying the change cannot collide with the old rules.
+  next_forward_first_priority = {
+    staging    = 21
+    production = 61
   }
 }
 
 resource "aws_lb_listener_rule" "rails_forward_next_staging" {
+  for_each = { for index, rule in local.next_forward_rules : rule.name => merge(rule, { index = index }) }
+
   listener_arn = aws_lb_listener.https.arn
-  priority     = 36
+  priority     = local.next_forward_first_priority.staging + each.value.index
 
   action {
     type             = "forward"
@@ -522,112 +559,28 @@ resource "aws_lb_listener_rule" "rails_forward_next_staging" {
     }
   }
 
-  condition {
-    path_pattern {
-      regex_values = local.next_path_patterns.assets
-    }
-  }
-}
+  dynamic "condition" {
+    for_each = each.value.forwards_all_methods ? [] : [["GET", "HEAD"]]
 
-resource "aws_lb_listener_rule" "rails_forward_next_staging_pages" {
-  listener_arn = aws_lb_listener.https.arn
-  priority     = 37
-
-  action {
-    type             = "forward"
-    target_group_arn = aws_lb_target_group.nextjs-staging.arn
-  }
-
-  condition {
-    host_header {
-      values = ["staging.worldcubeassociation.org"]
+    content {
+      http_request_method {
+        values = condition.value
+      }
     }
   }
 
   condition {
     path_pattern {
-      regex_values = local.next_path_patterns.pages
-    }
-  }
-}
-
-resource "aws_lb_listener_rule" "rails_forward_next_staging_records" {
-  listener_arn = aws_lb_listener.https.arn
-  priority     = 38
-
-  action {
-    type             = "forward"
-    target_group_arn = aws_lb_target_group.nextjs-staging.arn
-  }
-
-  condition {
-    host_header {
-      values = ["staging.worldcubeassociation.org"]
-    }
-  }
-
-  condition {
-    path_pattern {
-      regex_values = local.next_path_patterns.records
-    }
-  }
-}
-
-resource "aws_lb_listener_rule" "rails_forward_next_staging_competitions" {
-  listener_arn = aws_lb_listener.https.arn
-  priority     = 39
-
-  action {
-    type             = "forward"
-    target_group_arn = aws_lb_target_group.nextjs-staging.arn
-  }
-
-  condition {
-    host_header {
-      values = ["staging.worldcubeassociation.org"]
-    }
-  }
-
-  condition {
-    path_pattern {
-      regex_values = local.next_path_patterns.competitions
-    }
-  }
-}
-
-resource "aws_lb_listener_rule" "rails_forward_next_staging_live" {
-  listener_arn = aws_lb_listener.https.arn
-  priority     = 30
-
-  action {
-    type             = "forward"
-    target_group_arn = aws_lb_target_group.nextjs-staging.arn
-  }
-
-  condition {
-    host_header {
-      values = ["staging.worldcubeassociation.org"]
-    }
-  }
-
-  condition {
-    path_pattern {
-      regex_values = local.next_path_patterns.live
+      regex_values = each.value.patterns
     }
   }
 }
 
 resource "aws_lb_listener_rule" "rails_forward_next_production" {
-  for_each = {
-    live         = 41
-    assets       = 42
-    pages        = 43
-    records      = 44
-    competitions = 45
-  }
+  for_each = { for index, rule in local.next_forward_rules : rule.name => merge(rule, { index = index }) }
 
   listener_arn = aws_lb_listener.https.arn
-  priority     = each.value
+  priority     = local.next_forward_first_priority.production + each.value.index
 
   action {
     type             = "forward"
@@ -640,9 +593,19 @@ resource "aws_lb_listener_rule" "rails_forward_next_production" {
     }
   }
 
+  dynamic "condition" {
+    for_each = each.value.forwards_all_methods ? [] : [["GET", "HEAD"]]
+
+    content {
+      http_request_method {
+        values = condition.value
+      }
+    }
+  }
+
   condition {
     path_pattern {
-      regex_values = local.next_path_patterns[each.key]
+      regex_values = each.value.patterns
     }
   }
 }
