@@ -61,7 +61,7 @@ locals {
     },
     {
       name = "BETTER_AUTH_URL"
-      value = "https://www.worldcubeassociation.org"
+      value = var.ROOT_URL
     },
     {
       name = "TASK_ROLE",

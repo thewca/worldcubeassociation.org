@@ -433,7 +433,7 @@ resource "aws_lb_listener_rule" "next_redirect_prod" {
 
     redirect {
       host        = "www.worldcubeassociation.org"
-      status_code = "HTTP_301"
+      status_code = "HTTP_302"
     }
   }
 
