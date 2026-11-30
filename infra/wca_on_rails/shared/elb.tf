@@ -472,10 +472,12 @@ resource "aws_lb_listener_rule" "rails_forward_staging" {
 locals {
   next_path_patterns = {
     # Next serves competition tabs under /custom-tabs/ so that this cannot
-    # collide with Rails' /tabs/new, which creates one.
+    # collide with Rails' /tabs/new, which creates one. The ALB decodes %2F
+    # before matching, so a tab name like "Travel / Anreise" arrives with a
+    # slash in it, which is why the tab name is not limited to one segment.
     live = [
       "^/competitions/[^/]+/live(/.*)?$",
-      "^/competitions/[^/]+/custom-tabs/[^/]+$",
+      "^/competitions/[^/]+/custom-tabs/.+$",
       "^/(icon\\.svg|apple-icon\\.png)$",
     ]
     # `/posts` is broader than the two routes Next has, but it is what staging
