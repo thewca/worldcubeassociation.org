@@ -599,7 +599,7 @@ class Competition < ApplicationRecord
         unless self.name.to_s.end_with?(year) &&
                self.id.to_s.end_with?(year) &&
                self.cell_name.to_s.end_with?(year)
-          warnings[:year] = I18n.t('competitions.messages.name_must_end_with_year')
+          warnings[:year] = I18n.t('competitions.messages.name_must_end_with_start_year')
         end
       end
 

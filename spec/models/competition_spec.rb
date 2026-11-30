@@ -602,13 +602,13 @@ RSpec.describe Competition do
     it "warns if competition name does not end with the year of the start date" do
       competition = build(:competition, name: "Foo Comp 2015", starts: Date.new(2016, 1, 1))
       expect(competition).to be_valid
-      expect(competition.warnings_for(nil)[:year]).to eq I18n.t('competitions.messages.name_must_end_with_year')
+      expect(competition.warnings_for(nil)[:year]).to eq I18n.t('competitions.messages.name_must_end_with_start_year')
     end
 
     it "warns if competition id does not end with the year of the start date" do
       competition = build(:competition, name: "Foo Comp 2015", id: "FooComp2016", starts: Date.new(2015, 1, 1))
       expect(competition).to be_valid
-      expect(competition.warnings_for(nil)[:year]).to eq I18n.t('competitions.messages.name_must_end_with_year')
+      expect(competition.warnings_for(nil)[:year]).to eq I18n.t('competitions.messages.name_must_end_with_start_year')
     end
 
     it "does not warn if name, id and short name all end with the year of the start date" do
