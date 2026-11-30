@@ -1220,7 +1220,7 @@ pt:
         confirmation_link: Confirmar a minha conta.
         activate: >-
           Após a ativação poderá entrar na sua conta no website da World Cube Association:
-          
+
         login_form: formulário de login
         addendum: >-
           Este email é gerado automaticamente. Se não registou uma conta no
@@ -4828,7 +4828,6 @@ pt:
     no_matches: Nenhum Regulamento corresponde à pesquisa.
   regulations_history:
     title: Regulamentos da WCA
-    older_versions: Versões anteriores dos Regulamentos
     maintainers_html: Até 2011, os Regulamentos foram mantidos por Ron van 
       Bruchem e pelo Conselho da WCA. Desde então, o <a 
       href="mailto:wrc@worldcubeassociation.org">Comité de Regulamentos da 

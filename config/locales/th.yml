@@ -4457,7 +4457,6 @@ th:
     no_matches: ไม่มีกติกาที่สอดคล้องกัน
   regulations_history:
     title: WCA Regulations
-    older_versions: กติกาฉบับก่อนหน้า
     maintainers_html: กฎกติกาต่าง ๆ อยู่ภายใต้การดูแลของ Ron van Bruchem 
       และคณะกรรมการ WCA จนกระทั่งถึงปี ค.ศ. 2011 หลังจากนั้นเป็นต้นมา 
       หน้าที่ดังกล่าวได้ตกเป็นความรับผิดชอบของ <a 
