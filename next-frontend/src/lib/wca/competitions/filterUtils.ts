@@ -45,6 +45,7 @@ const LEGACY_DISPLAY_MODE_ADMIN = "admin";
 const LEGACY_YEARS_ALL = "all";
 const CHAMPIONSHIP_ONLY_TRUE = "on";
 const DEFAULT_SORT_ORDER = "start_date";
+const DEFAULT_SORT_ORDER_DESCENDING = "-start_date";
 
 export type CompetitionFilterState = {
   timeOrder: string;
@@ -76,11 +77,17 @@ const sanitizeMode = (mode: string | null) => {
   return DEFAULT_DISPLAY_MODE;
 };
 
-const sanitizeSortOrder = (order: string | null) => {
+// If past or recent are selected, we want to sort order by start date descending by default, so that the most recent competitions are shown first.
+const defaultSortOrderFor = (timeOrder: string) =>
+  timeOrder === DEFAULT_TIME_ORDER
+    ? DEFAULT_SORT_ORDER
+    : DEFAULT_SORT_ORDER_DESCENDING;
+
+const sanitizeSortOrder = (order: string | null, timeOrder: string) => {
   const normalized = order?.toLowerCase().trim();
   const exists = sortOrderValues.some((o) => o.value === normalized);
   if (exists && normalized) return normalized;
-  return DEFAULT_SORT_ORDER;
+  return defaultSortOrderFor(timeOrder);
 };
 
 const timeOrders = ["present", "recent", "past", "by_announcement", "custom"];
@@ -154,13 +161,14 @@ export const getDisplayMode = (searchParams: URLSearchParams) =>
 export const createFilterState = (searchParams: URLSearchParams) => {
   const customStartDate = sanitizeDate(searchParams.get(START_DATE));
   const customEndDate = sanitizeDate(searchParams.get(END_DATE));
+  const timeOrder = withCustomDatesApplied(
+    sanitizeTimeOrder(searchParams.get(TIME_ORDER), searchParams.get(YEAR)),
+    customStartDate,
+    customEndDate,
+  );
 
   return {
-    timeOrder: withCustomDatesApplied(
-      sanitizeTimeOrder(searchParams.get(TIME_ORDER), searchParams.get(YEAR)),
-      customStartDate,
-      customEndDate,
-    ),
+    timeOrder,
     selectedYear: sanitizeYear(searchParams.get(YEAR)),
     customStartDate,
     customEndDate,
@@ -178,7 +186,7 @@ export const createFilterState = (searchParams: URLSearchParams) => {
     ),
     shouldShowChampionshipOnly:
       searchParams.get(CHAMPIONSHIP_ONLY) === CHAMPIONSHIP_ONLY_TRUE,
-    sort: sanitizeSortOrder(searchParams.get(SORT_ORDER) || DEFAULT_SORT_ORDER),
+    sort: sanitizeSortOrder(searchParams.get(SORT_ORDER), timeOrder),
   };
 };
 
@@ -230,7 +238,7 @@ export const updateSearchParams = (
   searchParams.delete(SEARCH, DEFAULT_SEARCH);
 
   searchParams.set(SORT_ORDER, sort);
-  searchParams.delete(SORT_ORDER, DEFAULT_SORT_ORDER);
+  searchParams.delete(SORT_ORDER, defaultSortOrderFor(timeOrder));
 
   // first, delete previously selected events, then add new events.
   // If no custom events are selected, this code does not change the URL, which is what we want.
@@ -318,11 +326,10 @@ export const competitionFilterReducer = (
     case "clear_events":
       return { ...state, selectedEvents: [] };
     case "set_time_order":
-      // If past or recent are selected, we want to sort order by start date descending by default, so that the most recent competitions are shown first.
       return {
         ...state,
         timeOrder: action.timeOrder,
-        sort: action.timeOrder === "present" ? "start_date" : "-start_date",
+        sort: defaultSortOrderFor(action.timeOrder),
       };
     case "set_custom_start_date":
     case "set_custom_end_date": {

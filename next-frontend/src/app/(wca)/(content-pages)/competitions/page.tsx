@@ -94,6 +94,8 @@ import useIsScrolled from "@/lib/hooks/useIsScrolled";
 import BackToTopButton from "@/components/BackToTopButton";
 
 const DEBOUNCE_MS = 600;
+const debouncedUpdateSearchParams = _.debounce(updateSearchParams, DEBOUNCE_MS);
+
 const COMPETITIONS_PER_PAGE = 50;
 
 // Units offered by the "within X of me" filter. `toKm` converts a radius in that unit to the
@@ -170,7 +172,7 @@ export default function CompetitionsPage() {
 
   const dispatchFilter = (action: CompetitionFilterAction) => {
     dispatchFilterState(action);
-    updateSearchParams(
+    debouncedUpdateSearchParams(
       new URLSearchParams(searchParams),
       competitionFilterReducer(filterState, action),
       getDisplayMode(searchParams),
