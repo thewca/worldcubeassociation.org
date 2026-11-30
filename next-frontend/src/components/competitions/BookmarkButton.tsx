@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@chakra-ui/react";
+import { Button, ButtonProps } from "@chakra-ui/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import BookmarkIcon from "@/components/icons/BookmarkIcon";
 import { Tooltip } from "@/components/ui/tooltip";
@@ -14,7 +14,8 @@ type CompetitionBookmark = components["schemas"]["CompetitionBookmark"];
 export default function BookmarkButton({
   competitionId,
   initialBookmark,
-}: {
+  ...buttonProps
+}: ButtonProps & {
   competitionId: string;
   initialBookmark: CompetitionBookmark;
 }) {
@@ -58,6 +59,7 @@ export default function BookmarkButton({
   return (
     <Tooltip content={label}>
       <Button
+        {...buttonProps}
         variant={bookmark.bookmarked ? "solid" : "ghost"}
         aria-label={label}
         aria-pressed={bookmark.bookmarked}
@@ -66,7 +68,7 @@ export default function BookmarkButton({
           toggleMutation.mutate({ params: { path: { competitionId } } })
         }
       >
-        <BookmarkIcon boxSize="6" />
+        <BookmarkIcon boxSize="5" />
       </Button>
     </Tooltip>
   );

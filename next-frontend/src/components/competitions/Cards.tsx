@@ -372,14 +372,14 @@ export function InfoCard({
   return (
     <Card.Root>
       <Card.Body>
-        <Heading textStyle="h2" display="flex" alignItems="center">
-          <Text as="span" minW={0} overflowWrap="anywhere">
-            {competitionInfo.name}
-          </Text>
+        <Heading textStyle="h2" overflowWrap="anywhere">
+          {competitionInfo.name}
           {bookmark && (
             <BookmarkButton
               competitionId={competitionInfo.id}
               initialBookmark={bookmark}
+              verticalAlign="top"
+              ms="2"
             />
           )}
         </Heading>
