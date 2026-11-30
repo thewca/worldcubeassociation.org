@@ -317,6 +317,13 @@ export const competitionFilterReducer = (
       return { ...state, selectedEvents: WCA_EVENT_IDS };
     case "clear_events":
       return { ...state, selectedEvents: [] };
+    case "set_time_order":
+      // If past or recent are selected, we want to sort order by start date descending by default, so that the most recent competitions are shown first.
+      return {
+        ...state,
+        timeOrder: action.timeOrder,
+        sort: action.timeOrder === "present" ? "start_date" : "-start_date",
+      };
     case "set_custom_start_date":
     case "set_custom_end_date": {
       const customStartDate =

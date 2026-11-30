@@ -55,6 +55,8 @@ import {
 import {
   competitionFilterReducer,
   createFilterState,
+  getDisplayMode,
+  updateSearchParams,
   type CompetitionFilterAction,
   type CompetitionFilterState,
 } from "@/lib/wca/competitions/filterUtils";
@@ -160,11 +162,20 @@ export default function CompetitionsPage() {
 
   const searchParams = useSearchParams();
 
-  const [filterState, dispatchFilter] = useReducer(
+  const [filterState, dispatchFilterState] = useReducer(
     competitionFilterReducer,
     searchParams,
     createFilterState,
   );
+
+  const dispatchFilter = (action: CompetitionFilterAction) => {
+    dispatchFilterState(action);
+    updateSearchParams(
+      new URLSearchParams(searchParams),
+      competitionFilterReducer(filterState, action),
+      getDisplayMode(searchParams),
+    );
+  };
 
   const { isScrolledDown, topSentinelRef } = useIsScrolled({
     scrollThreshold: "100px",
@@ -814,16 +825,9 @@ function AdvancedFilters({
 
   const changeTimeOrder = (value: string | null) => {
     if (!value) return;
-    const isPresent = value === "present";
     dispatchFilter({
       type: "set_time_order",
       timeOrder: value,
-    });
-
-    // If past or recent are selected, we want to sort order by start date descending by default, so that the most recent competitions are shown first.
-    dispatchFilter({
-      type: "set_sort_order",
-      sort: isPresent ? "start_date" : "-start_date",
     });
   };
 
