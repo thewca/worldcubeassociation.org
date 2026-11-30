@@ -4654,11 +4654,3 @@ eu:
       "yes": Bai
       "no": Ez
       submit: Eskaera bidali
-  beta_disclaimer:
-    title: WCAko webgunearen birdiseinatze betaren oharpena
-    description_html: WCAko webgunearen ingelesezko bertsio beta birdiseinatua 
-      ikusten ari zara. Hau komunitateari webgune berriaren aurrerapen bat 
-      emateko da, feedback eta eztabaidarako. <br /> Segurenik, akats eta 
-      arazoak aurkituko dituzu webgunean nabigatzean. Aurkitzekotan, emaguzu 
-      horren berri <a>feedback inprimakiaren bidez</a>.
-    accept: Ulertzen dut, utzi ikusten!

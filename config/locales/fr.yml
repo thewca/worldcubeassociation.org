@@ -5081,15 +5081,6 @@ fr:
       region_and_references: Région et références
       region: Dans quelle région de délégué vivez-vous actuellement ?
       region_placeholder: Sélectionnez votre région
-  beta_disclaimer:
-    title: Avertissement concernant la version bêta du nouveau site de la WCA
-    description_html: Vous consultez la version bêta, disponible uniquement en 
-      anglais, du nouveau site de la WCA. Elle a pour but de donner un aperçu du
-      site à la communauté, afin de recueillir ses retours et d'en discuter. <br
-      /> Attendez-vous à rencontrer des bugs et des problèmes en naviguant sur 
-      le site. Si c'est le cas, merci de les signaler via <a>le formulaire de 
-      retour</a>.
-    accept: J'ai compris, laissez-moi entrer !
   regulations_viewer:
     search: Rechercher dans le Règlement…
     no_matches: Aucune règle correspondante.

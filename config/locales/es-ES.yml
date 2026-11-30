@@ -4968,15 +4968,6 @@ es-ES:
       "yes": Sí
       "no": No
       submit: Enviar solicitud
-  beta_disclaimer:
-    title: Aviso de la versión beta del rediseño de la página web de la WCA
-    description_html: Estás viendo la versión beta, solo en inglés, del rediseño
-      de la página web de la WCA. Su objetivo es ofrecer a la comunidad un 
-      adelanto de la página web, para recibir comentarios y generar debate. <br 
-      /> Es de esperar que encuentres fallos y problemas al navegar por la 
-      página web; cuando eso ocurra, por favor, infórmanos a través del 
-      <a>formulario de comentarios</a>.
-    accept: Lo entiendo, ¡déjame entrar!
   regulations_viewer:
     search: Buscar en el Reglamento…
     no_matches: No hay coincidencias en el Reglamento.

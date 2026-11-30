@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import React, { Suspense } from "react";
-import Script from "next/script";
 import WCAQueryClientProvider from "@/providers/WCAQueryClientProvider";
 import { Provider as UiProvider } from "@/components/ui/provider";
 import Navbar from "./navbar";
@@ -16,7 +15,6 @@ import { EmotionRegistry } from "@/components/ui/emotion-registry";
 import { Toaster } from "@/components/ui/toaster";
 import LocaleProvider from "@/lib/i18n/LocaleProvider";
 import { getT } from "@/lib/i18n/get18n";
-import { isLiveSite } from "@/lib/wca/isLiveSite";
 
 export const metadata: Metadata = {
   title: {
@@ -53,9 +51,6 @@ export default async function RootLayout({
   return (
     <html suppressHydrationWarning>
       <body className={appFont.className}>
-        {isLiveSite() && (
-          <Script src="https://e049388b9e9e.us-west-2.sdk.awswaf.com/e049388b9e9e/53e2df08ab2b/challenge.js" />
-        )}
         <ThemeProvider
           attribute="class"
           storage="hybrid"

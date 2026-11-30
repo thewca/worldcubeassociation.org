@@ -480,11 +480,13 @@ locals {
       patterns             = ["^/_next/.*$", "^/api/(auth|payload)/.*$", "^/payload(/.*)?$"]
     },
     # Next serves competition tabs under /custom-tabs/ so that this cannot
-    # collide with Rails' /tabs/new, which creates one.
+    # collide with Rails' /tabs/new, which creates one. The ALB decodes %2F
+    # before matching, so a tab name like "Travel / Anreise" arrives with a
+    # slash in it, which is why the tab name is not limited to one segment.
     {
       name                 = "live"
       forwards_all_methods = false
-      patterns             = ["^/competitions/[^/]+/live(/.*)?$", "^/competitions/[^/]+/custom-tabs/[^/]+$"]
+      patterns             = ["^/competitions/[^/]+/live(/.*)?$", "^/competitions/[^/]+/custom-tabs/.+$"]
     },
     # `/posts` is broader than the two routes Next has, but it is what staging
     # has always forwarded, so leave it be: posts are addressed by slug, and a
