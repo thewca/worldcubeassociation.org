@@ -605,7 +605,7 @@ class Competition < ApplicationRecord
 
       warnings[:name] = I18n.t('competitions.messages.name_too_long') if self.name.length > 32
 
-      warnings[:id] = I18n.t('competitions.messages.id_must_match_short_name') unless self.id == id_from_cell_name
+      warnings[:id] = I18n.t('competitions.messages.id_should_be_short_name_without_spaces') unless self.id == id_from_cell_name
 
       warnings[:id_casing] = I18n.t('competitions.messages.id_starts_with_lowercase') unless /^[[:upper:]]|^\d/.match?(self.id)
 

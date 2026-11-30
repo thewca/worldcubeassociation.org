@@ -584,7 +584,7 @@ RSpec.describe Competition do
     it "warns if competition id does not match the short name" do
       competition = build(:competition, name: "Foo Comp 2015", cell_name: "Foo Comp 2015", id: "FooCompetition2015")
       expect(competition).to be_valid
-      expect(competition.warnings_for(nil)[:id]).to eq I18n.t('competitions.messages.id_must_match_short_name')
+      expect(competition.warnings_for(nil)[:id]).to eq I18n.t('competitions.messages.id_should_be_short_name_without_spaces')
     end
 
     it "does not warn if competition id is generated from the short name" do
