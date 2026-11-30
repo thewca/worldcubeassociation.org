@@ -9,7 +9,7 @@ export default async function WCALogo() {
 
   return (
     <IconButton asChild variant="ghost" aria-label={t("logo.title")}>
-      <Link href="/">
+      <Link href="/" prefetch={false}>
         <WcaLogoIcon boxSize={10} color="fg" />
       </Link>
     </IconButton>

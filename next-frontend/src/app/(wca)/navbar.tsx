@@ -83,16 +83,18 @@ function LinkWrapper<T extends string>({
   ...extraProps
 }: {
   navbarEntry: LinkNavbarEntry<T>;
-  linkComponent: React.ComponentType<{ href: T }> | "a";
+  linkComponent: React.ComponentType<{ href: T; prefetch?: boolean }> | "a";
   isExternal?: boolean;
   hideResponsive?: boolean;
 } & React.ComponentPropsWithoutRef<"a">) {
   const externalProps = isExternal ? LINK_EXTERNAL_PROPS : {};
+  const prefetchProps = LinkComponent === "a" ? {} : { prefetch: false };
 
   return (
     <LinkComponent
       {...extraProps}
       {...externalProps}
+      {...prefetchProps}
       href={navbarEntry.targetLink}
     >
       <TextWrapper
