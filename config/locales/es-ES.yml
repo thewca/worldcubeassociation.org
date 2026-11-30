@@ -1199,9 +1199,8 @@ es-ES:
     about_us:
       title: Sobre nosotros
       text: >-
-        La World Cube Association regula competiciones de puzzles mecánicos que
-        son operados girando grupos de piezas, comúnmente conocidos como 'twisty
-        puzzles'.
+        La World Cube Association regula competiciones de puzles mecánicos que son
+        operados girando grupos de piezas, comúnmente conocidos como «puzles secuenciales».
     competitions:
       title: Competiciones
       text_html: >-
@@ -2479,7 +2478,7 @@ es-ES:
         name_desc: 'Nombre: Z-A'
       date_and_city: '%{date} – %{city}'
       why_compete_title: ¿Por qué competir?
-      why_compete_image_alt: Un competidor resolviendo un puzzle en una 
+      why_compete_image_alt: Un competidor resolviendo un puzle en una 
         competición de la WCA
     my_competitions_table:
       edit: Editar
@@ -2630,9 +2629,9 @@ es-ES:
             reason: Razones y detalles para no permitir registrarse a debutantes
           early_puzzle_submission:
             enabled: >-
-              Me gustaría exigir a los competidores que entreguen los puzzles en
-              una hora específica antes de que comience la categoría
-            reason: Razón y detalles para entregar los puzzles pronto
+              Me gustaría exigir a los competidores que entreguen los puzles en una
+              hora específica antes de que comience la categoría
+            reason: Razón y detalles para entregar los puzles pronto
           qualification_results:
             enabled: >-
               Me gustaría utilizar resultados de clasificación para limitar
@@ -2817,9 +2816,8 @@ es-ES:
               en tu competición. ¡Por favor, rellénalo en inglés!
           early_puzzle_submission:
             reason: >-
-              Por favor, explica aquí por qué te gustaría requerir que los
-              competidores entreguen sus puzzles con antelación. ¡Por favor,
-              rellena esto en inglés!
+              Por favor, explica aquí por qué te gustaría requerir que los competidores
+              entreguen sus puzles con antelación. ¡Por favor, rellena esto en inglés!
           qualification_results:
             reason: >-
               Por favor, explica aquí por qué te gustaría usar tiempos de
@@ -3927,36 +3925,31 @@ es-ES:
             correo electrónico sobre el envío de sus resultados <a
             href='%{preferences_edit_path}'>aquí</a>.
       regulations1:
-        title: ¿Es mi puzzle válido para competición?
+        title: ¿Es mi puzle válido para competición?
         content:
           '1': >-
-            Puedes encontrar el reglamento sobre puzzles en el <a
-            href='https://www.worldcubeassociation.org/regulations/#3'>Artículo
-            3</a>. Todos los puzzles tienen que ser aprobados por un Delegado de
-            la WCA. Si no estás seguro, pregunta al Delegado de tu competición.
-            Para no arriesgarte, deberías traer un puzzle de repuesto por si no
-            te permitieran usarlo.
+            Puedes encontrar el reglamento sobre puzles en el <a href='https://www.worldcubeassociation.org/regulations/#3'>Artículo
+            3</a>. Todos los puzles tienen que ser aprobados por un Delegado de la
+            WCA. Si no estás seguro, pregunta al Delegado de tu competición. Para
+            no arriesgarte, deberías traer un puzle de repuesto por si no te permitieran
+            usarlo.
       regulations2:
-        title: ¿Puedo usar un puzzle magnético en una competición oficial de la 
+        title: ¿Puedo usar un puzle magnético en una competición oficial de la 
           WCA?
         content:
           '1': >-
-            Puedes utilizar puzzles magnéticos siempre y cuando cumplan el <a
-            target='_blank'
-            href='https://www.worldcubeassociation.org/regulations/'>Reglamento
-            de la WCA</a>. Por favor, presta especial atención a la <a
-            href='https://www.worldcubeassociation.org/regulations/#3h'>Regla
+            Puedes utilizar puzles magnéticos siempre y cuando cumplan el <a target='_blank'
+            href='https://www.worldcubeassociation.org/regulations/'>Reglamento de
+            la WCA</a>. Por favor, presta especial atención a la <a href='https://www.worldcubeassociation.org/regulations/#3h'>Regla
             3h</a>.
       regulations3:
         title: >-
-          He perdido una tapa de un centro de mi puzzle. ¿Puedo usarlo de todas
-          formas?
+          He perdido una tapa de un centro de mi puzle. ¿Puedo usarlo de todas formas?
         content:
           '1': >-
-            No puedes usar ese puzzle. Los puzzles no pueden tener desperfectos
-            u otras diferencias que permitan distinguir claramente una pieza de
-            otra similar (ver la <a
-            href='https://www.worldcubeassociation.org/regulations/#3j'>Regla
+            No puedes usar ese puzle. Los puzles no pueden tener desperfectos u otras
+            diferencias que permitan distinguir claramente una pieza de otra similar
+            (ver la <a href='https://www.worldcubeassociation.org/regulations/#3j'>Regla
             3j</a>).
       regulations4:
         title: >-
@@ -3976,45 +3969,41 @@ es-ES:
     mission_footer: Declaración del Objetivo de la WCA
     who_we_are_title: Quienes somos
     who_we_are_content_html: >-
-      <p>La World Cube Association gobierna competiciones sobre puzzles
-      mecánicos que funcionan aplicando giros a grupos de piezas, comúnmente
-      conocidos como «puzzles secuenciales». El más conocido de estos puzzles es
-      el Cubo de Rubik, inventado por el profesor Rubik de Hungría. Una
-      selección de estos puzzles han sido seleccionados como categorías
-      oficiales de la WCA.</p><p>Durante la evolución de la WCA en la última
-      década, más de 245.000 personas han competido en nuestras competiciones.
-      Pese a este crecimiento, seguimos siendo una organización que funciona
-      completamente con voluntarios, desde organizadores locales a Delegados de
-      la WCA a incluso la Junta Directiva de la WCA. Estamos muy agradecidos a
-      todos los que ceden tiempo de sus vidas para permitir que la WCA funcione.
-      Con mayor soporte económico, esperamos incorporar un aún mayor nivel de
-      profesionalidad a nuestras competiciones mientras continuamos apoyando más
-      eventos a lo largo del mundo.</p>
+      <p>La World Cube Association gobierna competiciones sobre puzles mecánicos que
+      funcionan aplicando giros a grupos de piezas, comúnmente conocidos como «puzles
+      secuenciales». El más conocido de estos puzles es el Cubo de Rubik, inventado
+      por el profesor Rubik de Hungría. Una selección de estos puzles han sido seleccionados
+      como categorías oficiales de la WCA.</p><p>Durante la evolución de la WCA en
+      la última década, más de 245.000 personas han competido en nuestras competiciones.
+      Pese a este crecimiento, seguimos siendo una organización que funciona completamente
+      con voluntarios, desde organizadores locales a Delegados de la WCA a incluso
+      la Junta Directiva de la WCA. Estamos muy agradecidos a todos los que ceden
+      tiempo de sus vidas para permitir que la WCA funcione. Con mayor soporte económico,
+      esperamos incorporar un aún mayor nivel de profesionalidad a nuestras competiciones
+      mientras continuamos apoyando más eventos a lo largo del mundo.</p>
     spirit: >-
       Nuestros Valores son Comunidad, Justicia, Diversión, Excelencia y
       Voluntariado.
     spirit_footer: Valores de la WCA
     our_goals_title: Nuestros objetivos
     our_goals_content_html: >-
-      <p>La World Cube Association quiere brindar oportunidades para pertenecer
-      y liderar comunidades a gente joven alrededor del mundo mediante el
-      aumento de la accesibilidad de nuestras competiciones de «puzzles
-      secuenciales». Creemos que las experiencias en las competiciones y dentro
-      de nuestra comunidad genera oportunidades de crecimiento para gente joven
-      involucrada y que introducir estos eventos a nuevos grupos de gente
-      permite fortalecerse a nuestra comunidad general. Se puede encontrar <a
-      href="https://documents.worldcubeassociation.org/documents/WCA_Strategic_Plan.pdf">aquí</a>
-      un documento que contiene el Plan Estratégico de la Junta Directiva para
-      la WCA .</p>
+      <p>La World Cube Association quiere brindar oportunidades para pertenecer y
+      liderar comunidades a gente joven alrededor del mundo mediante el aumento de
+      la accesibilidad de nuestras competiciones de «puzles secuenciales». Creemos
+      que las experiencias en las competiciones y dentro de nuestra comunidad genera
+      oportunidades de crecimiento para gente joven involucrada y que introducir estos
+      eventos a nuevos grupos de gente permite fortalecerse a nuestra comunidad general.
+      Se puede encontrar <a href="https://documents.worldcubeassociation.org/documents/WCA_Strategic_Plan.pdf">aquí</a>
+      un documento que contiene el Plan Estratégico de la Junta Directiva para la
+      WCA .</p>
     whats_next_title: ¿Qué es lo próximo para la WCA?
     whats_next_content_html: >-
-      <p>La World Cube Association ha tenido más de 245.000 competidores únicos
-      de 158 regiones distintas, ¡y no pretendemos desacelerar de momento! La
-      comunidad cubera ha crecido de manera constante desde nuestra fundación en
-      2004 y queremos animar a que esto continúe en el futuro aumentando la
-      accesibilidad de competiciones a nuevas áreas. En el futuro, esperamos
-      apoyar a nuestra comunidad más aún mediante colaboraciones y contactos con
-      aquellos que se preocupan por los puzzles.</p>
+      <p>La World Cube Association ha tenido más de 245.000 competidores únicos de
+      158 regiones distintas, ¡y no pretendemos desacelerar de momento! La comunidad
+      cubera ha crecido de manera constante desde nuestra fundación en 2004 y queremos
+      animar a que esto continúe en el futuro aumentando la accesibilidad de competiciones
+      a nuevas áreas. En el futuro, esperamos apoyar a nuestra comunidad más aún mediante
+      colaboraciones y contactos con aquellos que se preocupan por los puzles.</p>
     world_championship_title: Campeonato Mundial
     world_championship_content_html: >-
       <p>Cada dos años, sancionamos la competición que determina al campeón del
