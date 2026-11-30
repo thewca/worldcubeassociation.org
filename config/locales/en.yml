@@ -3171,7 +3171,6 @@ en:
   #context: Older versions of the regulations
   regulations_history:
     title: "WCA Regulations History"
-    older_versions: "Older versions of the Regulations"
     maintainers_html: 'Until 2011, the Regulations were maintained by Ron van Bruchem and the WCA Board. Since then, the <a href="mailto:wrc@worldcubeassociation.org">WCA Regulations Committee</a> is in charge of them.'
     guidelines_merge: "Previously, from the January 1st, 2013 release until the January 1st, 2025 release, the WCA Regulations were split into the WCA Regulations and the WCA Guidelines. The former contents of both documents were combined into the WCA Regulations for the July 17th, 2025 release."
     #context: shown after the version, links to the list of changes of that version
