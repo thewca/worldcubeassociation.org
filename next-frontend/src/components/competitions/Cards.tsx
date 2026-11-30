@@ -372,7 +372,7 @@ export function InfoCard({
   return (
     <Card.Root>
       <Card.Body>
-        <Heading textStyle="h2" display="flex" alignItems="center" asChild>
+        <Heading textStyle="h2" display="flex" alignItems="center">
           <Text as="span" minW={0} overflowWrap="anywhere">
             {competitionInfo.name}
           </Text>
