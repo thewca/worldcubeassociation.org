@@ -1,6 +1,7 @@
 "use client";
 
-import { IconButton, ButtonProps } from "@chakra-ui/react";
+import type { ComponentPropsWithoutRef } from "react";
+import { IconButton } from "@chakra-ui/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import BookmarkIcon from "@/components/icons/BookmarkIcon";
 import { Tooltip } from "@/components/ui/tooltip";
@@ -15,7 +16,7 @@ export default function BookmarkButton({
   competitionId,
   initialBookmark,
   ...buttonProps
-}: ButtonProps & {
+}: ComponentPropsWithoutRef<typeof IconButton> & {
   competitionId: string;
   initialBookmark: CompetitionBookmark;
 }) {
