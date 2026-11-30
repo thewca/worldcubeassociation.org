@@ -24,7 +24,7 @@ locals {
     },
     {
       name  = "NEXT_FRONTEND_URL"
-      value = "https://${var.shared.next_url}"
+      value = var.ROOT_URL
     },
     {
       name  = "OIDC_ISSUER"
