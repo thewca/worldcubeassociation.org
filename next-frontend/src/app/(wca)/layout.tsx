@@ -3,13 +3,11 @@ import React, { Suspense } from "react";
 import Script from "next/script";
 import WCAQueryClientProvider from "@/providers/WCAQueryClientProvider";
 import { Provider as UiProvider } from "@/components/ui/provider";
-import { ClientOnly } from "@chakra-ui/react";
 import Navbar from "./navbar";
 import Footer from "./footer";
 import { ThemeProvider } from "@wrksz/themes/next";
 import { appFont } from "@/styles/fonts";
 import NextTopLoader from "nextjs-toploader";
-import BetaDisclaimer from "@/components/BetaDisclaimer";
 import TranslationDisclaimer from "@/components/TranslationDisclaimer";
 import Loading from "@/components/ui/loading";
 import NavbarSkeleton from "./navbar-skeleton";
@@ -69,17 +67,6 @@ export default async function RootLayout({
           <WCAQueryClientProvider>
             <EmotionRegistry>
               <UiProvider>
-                {/* The flag is only set at runtime, so the Suspense boundary has to stay outside of
-                    the check. Otherwise the tree doesn't match the shell prerendered at build time. */}
-                <Suspense>
-                  <WithLocale>
-                    {!process.env.LIVE_RESULT_BETA && (
-                      <ClientOnly>
-                        <BetaDisclaimer />
-                      </ClientOnly>
-                    )}
-                  </WithLocale>
-                </Suspense>
                 <Suspense>
                   <TranslationDisclaimer />
                 </Suspense>
