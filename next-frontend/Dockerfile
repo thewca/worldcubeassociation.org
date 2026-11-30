@@ -6,7 +6,7 @@ RUN npm install -g corepack
 RUN corepack enable
 
 # Vault is its own stage so that its version sits in a `FROM` line, the only line of a Dockerfile that Dependabot reads.
-FROM hashicorp/vault:1.19.5 AS vault
+FROM hashicorp/vault:1.21.4 AS vault
 
 FROM base AS deps
 
