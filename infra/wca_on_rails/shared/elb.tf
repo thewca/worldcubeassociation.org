@@ -534,10 +534,11 @@ locals {
   ]
 
   # Staging's must stay ahead of rails_forward_staging_api (40), which would
-  # otherwise take /api/auth. Neither range overlaps the priorities these rules
-  # used before, so applying the change cannot collide with the old rules.
+  # otherwise take /api/auth. The listener also holds rules created outside
+  # Terraform (e.g. the /contact/website redirect at 29), so check the live
+  # listener before moving either range.
   next_forward_first_priority = {
-    staging    = 21
+    staging    = 11
     production = 61
   }
 }
@@ -709,6 +710,191 @@ resource "aws_lb_listener_rule" "pma_forward_staging" {
   condition {
     path_pattern {
       values = ["/results/database*"]
+    }
+  }
+}
+
+# The rules below were created by hand and later imported (see ../imports.tf).
+# Their target groups belong to other services and are not managed here: the
+# statistics one comes from thewca/statistics (iac/alb.tf), the others were
+# created by hand.
+locals {
+  external_target_group_arns = {
+    moodle         = "arn:aws:elasticloadbalancing:us-west-2:285938427530:targetgroup/MoodlePoCTargetGroup/bd005e5f7b17ed33"
+    weblate        = "arn:aws:elasticloadbalancing:us-west-2:285938427530:targetgroup/wca-weblate-pilot/d80ae93fcc438c70"
+    tnoodle_api    = "arn:aws:elasticloadbalancing:us-west-2:285938427530:targetgroup/kctg120240106024456273500000001/3196baab67fa9dd2"
+    statistics_api = "arn:aws:elasticloadbalancing:us-west-2:285938427530:targetgroup/stttg220230801215338540400000002/18bf7a30de906c0a"
+  }
+}
+
+resource "aws_lb_listener_rule" "contact_website_redirect" {
+  listener_arn = aws_lb_listener.https.arn
+  priority     = 29
+
+  action {
+    type = "redirect"
+
+    redirect {
+      protocol    = "HTTPS"
+      port        = "#{port}"
+      host        = "#{host}"
+      path        = "/contact"
+      query       = "#{query}"
+      status_code = "HTTP_301"
+    }
+  }
+
+  condition {
+    path_pattern {
+      values = ["/contact/website"]
+    }
+  }
+}
+
+resource "aws_lb_listener_rule" "moodle_forward" {
+  listener_arn = aws_lb_listener.https.arn
+  priority     = 70
+
+  action {
+    type             = "forward"
+    target_group_arn = local.external_target_group_arns.moodle
+  }
+
+  condition {
+    host_header {
+      values = ["moodle.worldcubeassociation.org"]
+    }
+  }
+
+  tags = {
+    Name = "MoodlePoc"
+  }
+}
+
+resource "aws_lb_listener_rule" "apex_to_www_redirect" {
+  listener_arn = aws_lb_listener.https.arn
+  priority     = 80
+
+  action {
+    type = "redirect"
+
+    redirect {
+      protocol    = "HTTPS"
+      port        = "443"
+      host        = "www.#{host}"
+      path        = "/#{path}"
+      query       = "#{query}"
+      status_code = "HTTP_301"
+    }
+  }
+
+  condition {
+    host_header {
+      values = ["worldcubeassociation.org"]
+    }
+  }
+
+  tags = {
+    Name = "non www to www"
+  }
+}
+
+resource "aws_lb_listener_rule" "tnoodle_jar_redirect" {
+  listener_arn = aws_lb_listener.https.arn
+  priority     = 90
+
+  action {
+    type = "redirect"
+
+    redirect {
+      protocol    = "HTTPS"
+      port        = "443"
+      host        = "github.com"
+      path        = "/thewca/tnoodle/releases/download/v1.2.2/TNoodle-WCA-1.2.2.jar"
+      query       = ""
+      status_code = "HTTP_301"
+    }
+  }
+
+  condition {
+    path_pattern {
+      values = ["/regulations/scrambles/tnoodle/TNoodle-WCA-1.2.2.jar"]
+    }
+  }
+
+  tags = {
+    Name = "tnoodle_redirect"
+  }
+}
+
+resource "aws_lb_listener_rule" "legacy_results_php_redirect" {
+  listener_arn = aws_lb_listener.https.arn
+  priority     = 100
+
+  action {
+    type = "redirect"
+
+    redirect {
+      protocol    = "HTTPS"
+      port        = "443"
+      host        = "www.worldcubeassociation.org"
+      path        = "/results/records"
+      query       = "show=mixed"
+      status_code = "HTTP_301"
+    }
+  }
+
+  condition {
+    path_pattern {
+      values = ["/results/*.php"]
+    }
+  }
+}
+
+resource "aws_lb_listener_rule" "weblate_forward" {
+  listener_arn = aws_lb_listener.https.arn
+  priority     = 120
+
+  action {
+    type             = "forward"
+    target_group_arn = local.external_target_group_arns.weblate
+  }
+
+  condition {
+    host_header {
+      values = ["translate.worldcubeassociation.org"]
+    }
+  }
+}
+
+resource "aws_lb_listener_rule" "tnoodle_api_forward" {
+  listener_arn = aws_lb_listener.https.arn
+  priority     = 1001
+
+  action {
+    type             = "forward"
+    target_group_arn = local.external_target_group_arns.tnoodle_api
+  }
+
+  condition {
+    host_header {
+      values = ["tnoodle-api.worldcubeassociation.org"]
+    }
+  }
+}
+
+resource "aws_lb_listener_rule" "statistics_api_forward" {
+  listener_arn = aws_lb_listener.https.arn
+  priority     = 1002
+
+  action {
+    type             = "forward"
+    target_group_arn = local.external_target_group_arns.statistics_api
+  }
+
+  condition {
+    host_header {
+      values = ["statistics-api.worldcubeassociation.org"]
     }
   }
 }
