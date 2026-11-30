@@ -484,7 +484,7 @@ locals {
     assets = ["^/_next/.*$", "^/api/(auth|payload)/.*$", "^/payload(/.*)?$", "^/posts.*$"]
     pages = [
       "^/(about|dashboard|delegates|disclaimer|documents|faq|logo|privacy|search|translators)?$",
-      "^/(officers-and-board|organizations|score-tools|speedcubing-history|teams-committees)$",
+      "^/(executives|officers-and-board|organizations|score-tools|speedcubing-history|teams-committees)$",
       "^/results/(rankings|records)$",
       "^/export/(developer|results)$",
     ]
