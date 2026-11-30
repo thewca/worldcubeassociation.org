@@ -4815,14 +4815,6 @@ pt:
       "yes": Sim
       "no": Não
       submit: Submeter aplicação
-  beta_disclaimer:
-    title: Aviso sobre a versão beta do novo site da WCA
-    description_html: Está a ver a versão beta, disponível apenas em inglês, do 
-      novo site da WCA. Esta versão destina-se a dar à comunidade uma antevisão 
-      do site, para recolher comentários e promover a discussão. <br /> Deve 
-      contar com falhas e problemas ao navegar no site - quando os encontrar, 
-      reporte-os através do <a>formulário de feedback</a>.
-    accept: Compreendo, deixem-me entrar!
   regulations_viewer:
     search: Pesquisar nos Regulamentos…
     no_matches: Nenhum Regulamento corresponde à pesquisa.
