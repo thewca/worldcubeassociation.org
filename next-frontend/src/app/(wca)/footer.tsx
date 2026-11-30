@@ -21,7 +21,9 @@ function FooterLink({ item }: { item: FooterNavItem | FooterSocialItem }) {
   if (item.blockType === "FooterLinkItem") {
     return (
       <ChakraLink asChild textStyle="headerLink">
-        <Link href={item.targetLink}>{item.displayText}</Link>
+        <Link href={item.targetLink} prefetch={false}>
+          {item.displayText}
+        </Link>
       </ChakraLink>
     );
   }
