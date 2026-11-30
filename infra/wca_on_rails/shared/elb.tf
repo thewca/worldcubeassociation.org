@@ -152,30 +152,6 @@ resource "aws_lb_target_group" "nextjs-production" {
   }
 }
 
-resource "aws_lb_target_group" "nextjs-production-results" {
-  name        = "nextjs-production-results"
-  port        = 3000
-  protocol    = "HTTP"
-  vpc_id      = aws_default_vpc.default.id
-  target_type = "ip"
-
-  deregistration_delay = 10
-  health_check {
-    interval            = 30
-    path                = "/api/health"
-    port                = "traffic-port"
-    protocol            = "HTTP"
-    timeout             = 10
-    healthy_threshold   = 2
-    unhealthy_threshold = 5
-    matcher             = 200
-  }
-  tags = {
-    Name = "${var.name_prefix}-nextjs"
-    Env = "production"
-  }
-}
-
 resource "aws_lb_target_group" "auxiliary" {
   name        = "wca-auxiliary"
   port        = 80
@@ -442,22 +418,28 @@ resource "aws_lb_listener_rule" "pma_forward_prod" {
   }
 }
 
-locals {
-  next_url = "next.worldcubeassociation.org"
+moved {
+  from = aws_lb_listener_rule.next_forward_prod
+  to   = aws_lb_listener_rule.next_redirect_prod
 }
 
-resource "aws_lb_listener_rule" "next_forward_prod" {
+# Next is served from www now, so send links to the old beta host there.
+resource "aws_lb_listener_rule" "next_redirect_prod" {
   listener_arn = aws_lb_listener.https.arn
   priority     = 110
 
   action {
-    type             = "forward"
-    target_group_arn = aws_lb_target_group.nextjs-production.arn
+    type = "redirect"
+
+    redirect {
+      host        = "www.worldcubeassociation.org"
+      status_code = "HTTP_301"
+    }
   }
 
   condition {
     host_header {
-      values = [local.next_url]
+      values = ["next.worldcubeassociation.org"]
     }
   }
 }
@@ -478,14 +460,51 @@ resource "aws_lb_listener_rule" "rails_forward_staging" {
   }
 }
 
-# The rules below forward every path the Next frontend serves on staging;
-# anything else falls through to Rails at priority 60. They are split across
-# several rules only because an ALB rule accepts at most 5 condition values and
-# the host header spends one of them, leaving 4 patterns each.
+# The rules below forward every path the Next frontend serves; anything else
+# falls through to Rails (the listener default on production, priority 60 on
+# staging). They are split across several rules only because an ALB rule
+# accepts at most 5 condition values and the host header spends one of them,
+# leaving 4 patterns each.
 #
 # Every pattern is anchored, and the id-shaped ones are deliberately narrow: a
 # looser `[^/]+` would also swallow Rails-only pages that sit at the same shape,
 # such as /competitions/new, /persons/new_id and /persons/results.
+locals {
+  next_path_patterns = {
+    # Next serves competition tabs under /custom-tabs/ so that this cannot
+    # collide with Rails' /tabs/new, which creates one.
+    live = [
+      "^/competitions/[^/]+/live(/.*)?$",
+      "^/competitions/[^/]+/custom-tabs/[^/]+$",
+      "^/(icon\\.svg|apple-icon\\.png)$",
+    ]
+    # `/posts` is broader than the two routes Next has, but it is what staging
+    # has always forwarded, so leave it be: posts are addressed by slug, and a
+    # tighter pattern risks sending real post URLs to the wrong backend.
+    assets = ["^/_next/.*$", "^/api/(auth|payload)/.*$", "^/payload(/.*)?$", "^/posts.*$"]
+    pages = [
+      "^/(about|dashboard|delegates|disclaimer|documents|faq|logo|privacy|search|translators)?$",
+      "^/(officers-and-board|organizations|score-tools|speedcubing-history|teams-committees)$",
+      "^/results/(rankings|records)$",
+      "^/export/(developer|results)$",
+    ]
+    records = [
+      "^/regulations(/(about|history|scrambles|translations))?$",
+      "^/regulations/(history/official|translations)/[^/]+$",
+      "^/persons/[0-9]{4}[A-Z]{4}[0-9]{2}$",
+      "^/incidents(/[0-9]+)?$",
+    ]
+    # Competition ids all end in a four digit year, which keeps /competitions/new
+    # and /competitions/for_senior on Rails.
+    competitions = [
+      "^/competitions(/mine)?$",
+      "^/competitions/[A-Za-z0-9]+[0-9]{4}$",
+      "^/competitions/[^/]+/(admin|competitors|events|podiums|register|schedule|scrambles)$",
+      "^/competitions/[^/]+/results/(all|byPerson)$",
+    ]
+  }
+}
+
 resource "aws_lb_listener_rule" "rails_forward_next_staging" {
   listener_arn = aws_lb_listener.https.arn
   priority     = 36
@@ -503,10 +522,7 @@ resource "aws_lb_listener_rule" "rails_forward_next_staging" {
 
   condition {
     path_pattern {
-      # `/posts` is broader than the two routes Next has, but it is what staging
-      # has always forwarded, so leave it be: posts are addressed by slug, and a
-      # tighter pattern risks sending real post URLs to the wrong backend.
-      regex_values = ["^/_next/.*$", "^/api/(auth|payload)/.*$", "^/payload(/.*)?$", "^/posts.*$"]
+      regex_values = local.next_path_patterns.assets
     }
   }
 }
@@ -528,12 +544,7 @@ resource "aws_lb_listener_rule" "rails_forward_next_staging_pages" {
 
   condition {
     path_pattern {
-      regex_values = [
-        "^/(about|dashboard|delegates|disclaimer|documents|faq|logo|privacy|search|translators)?$",
-        "^/(officers-and-board|organizations|score-tools|speedcubing-history|teams-committees)$",
-        "^/results/(rankings|records)$",
-        "^/export/(developer|results)$",
-      ]
+      regex_values = local.next_path_patterns.pages
     }
   }
 }
@@ -555,12 +566,7 @@ resource "aws_lb_listener_rule" "rails_forward_next_staging_records" {
 
   condition {
     path_pattern {
-      regex_values = [
-        "^/regulations(/(about|history|scrambles|translations))?$",
-        "^/regulations/(history/official|translations)/[^/]+$",
-        "^/persons/[0-9]{4}[A-Z]{4}[0-9]{2}$",
-        "^/incidents(/[0-9]+)?$",
-      ]
+      regex_values = local.next_path_patterns.records
     }
   }
 }
@@ -582,14 +588,7 @@ resource "aws_lb_listener_rule" "rails_forward_next_staging_competitions" {
 
   condition {
     path_pattern {
-      # Competition ids all end in a four digit year, which keeps /competitions/new
-      # and /competitions/for_senior on Rails.
-      regex_values = [
-        "^/competitions(/mine)?$",
-        "^/competitions/[A-Za-z0-9]+[0-9]{4}$",
-        "^/competitions/[^/]+/(admin|competitors|events|podiums|register|schedule|scrambles)$",
-        "^/competitions/[^/]+/results/(all|byPerson)$",
-      ]
+      regex_values = local.next_path_patterns.competitions
     }
   }
 }
@@ -611,12 +610,37 @@ resource "aws_lb_listener_rule" "rails_forward_next_staging_live" {
 
   condition {
     path_pattern {
-      # Next serves competition tabs under /custom-tabs/ so that this cannot
-      # collide with Rails' /tabs/new, which creates one.
-      regex_values = [
-        "^/competitions/[^/]+/live(/.*)?$",
-        "^/competitions/[^/]+/custom-tabs/[^/]+$",
-      ]
+      regex_values = local.next_path_patterns.live
+    }
+  }
+}
+
+resource "aws_lb_listener_rule" "rails_forward_next_production" {
+  for_each = {
+    live         = 41
+    assets       = 42
+    pages        = 43
+    records      = 44
+    competitions = 45
+  }
+
+  listener_arn = aws_lb_listener.https.arn
+  priority     = each.value
+
+  action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.nextjs-production.arn
+  }
+
+  condition {
+    host_header {
+      values = ["www.worldcubeassociation.org"]
+    }
+  }
+
+  condition {
+    path_pattern {
+      regex_values = local.next_path_patterns[each.key]
     }
   }
 }
@@ -661,51 +685,6 @@ resource "aws_lb_listener_rule" "anycable_forward_prod" {
   condition {
     path_pattern {
       values = [var.anycable_path]
-    }
-  }
-}
-
-resource "aws_lb_listener_rule" "rails_forward_next_production" {
-  listener_arn = aws_lb_listener.https.arn
-  priority     = 33
-
-  action {
-    type             = "forward"
-    target_group_arn = aws_lb_target_group.nextjs-production-results.arn
-  }
-
-  condition {
-    host_header {
-      values = ["www.worldcubeassociation.org"]
-    }
-  }
-
-  condition {
-    path_pattern {
-      values = ["/competitions/*/live*", "/_next/*", "/api/auth/*", "/competitions/*/competitors"]
-    }
-  }
-}
-
-# Separate from `rails_forward_next_production` because a rule can hold at most five condition values.
-resource "aws_lb_listener_rule" "rails_forward_next_icons_production" {
-  listener_arn = aws_lb_listener.https.arn
-  priority     = 32
-
-  action {
-    type             = "forward"
-    target_group_arn = aws_lb_target_group.nextjs-production-results.arn
-  }
-
-  condition {
-    host_header {
-      values = ["www.worldcubeassociation.org"]
-    }
-  }
-
-  condition {
-    path_pattern {
-      values = ["/icon.svg", "/apple-icon.png"]
     }
   }
 }
@@ -792,10 +771,6 @@ output "nextjs-production" {
   value = aws_lb_target_group.nextjs-production
 }
 
-output "nextjs-production-results" {
-  value = aws_lb_target_group.nextjs-production-results
-}
-
 output "nextjs_staging" {
   value = aws_lb_target_group.nextjs-staging
 }
@@ -826,8 +801,4 @@ output "pma_staging"{
 
 output "mailcatcher"{
   value = aws_lb_target_group.mailcatcher-staging
-}
-
-output "next_url" {
-  value = local.next_url
 }
