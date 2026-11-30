@@ -500,36 +500,36 @@ locals {
       name                 = "pages"
       forwards_all_methods = false
       patterns = [
-        "^/(about|dashboard|delegates|disclaimer|documents|faq|logo|privacy|search|translators)?$",
-        "^/(executives|officers-and-board|organizations|score-tools|speedcubing-history|teams-committees)$",
+        "^/((about|dashboard|delegates|disclaimer|documents|faq|logo|privacy|search|translators)/?)?$",
+        "^/(executives|officers-and-board|organizations|score-tools|speedcubing-history|teams-committees)/?$",
       ]
     },
     {
       name                 = "results"
       forwards_all_methods = false
-      patterns             = ["^/results/(rankings|records)$", "^/export/(developer|results)$"]
+      patterns             = ["^/results/(rankings|records)/?$", "^/export/(developer|results)/?$"]
     },
     {
       name                 = "regulations"
       forwards_all_methods = false
-      patterns             = ["^/regulations(/(about|history|scrambles|translations))?$", "^/regulations/(history/official|translations)/[^/]+$"]
+      patterns             = ["^/regulations(/(about|history|scrambles|translations))?/?$", "^/regulations/(history/official|translations)/[^/]+/?$"]
     },
     {
       name                 = "records"
       forwards_all_methods = false
-      patterns             = ["^/persons/[0-9]{4}[A-Z]{4}[0-9]{2}$", "^/incidents(/[0-9]+)?$"]
+      patterns             = ["^/persons/[0-9]{4}[A-Z]{4}[0-9]{2}/?$", "^/incidents(/[0-9]+)?/?$"]
     },
     # Competition ids all end in a four digit year, which keeps /competitions/new
     # and /competitions/for_senior on Rails.
     {
       name                 = "competitions"
       forwards_all_methods = false
-      patterns             = ["^/competitions(/mine)?$", "^/competitions/[A-Za-z0-9]+[0-9]{4}$"]
+      patterns             = ["^/competitions(/mine)?/?$", "^/competitions/[A-Za-z0-9]+[0-9]{4}/?$"]
     },
     {
       name                 = "competition_tabs"
       forwards_all_methods = false
-      patterns             = ["^/competitions/[^/]+/(admin|competitors|events|podiums|register|schedule|scrambles)$", "^/competitions/[^/]+/results/(all|byPerson)$"]
+      patterns             = ["^/competitions/[^/]+/(admin|competitors|events|podiums|register|schedule|scrambles)/?$", "^/competitions/[^/]+/results/(all|byPerson)/?$"]
     },
   ]
 
