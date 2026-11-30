@@ -1,6 +1,6 @@
 {
   "dependencies": {
-    "@babel/runtime": "^7.29.15",
+    "@babel/runtime": "^7.29.16",
     "@cubing/icons": "^3.0.5",
     "@fullcalendar/core": "^6.1.22",
     "@fullcalendar/interaction": "^6.1.22",
@@ -10,8 +10,8 @@
     "@hello-pangea/dnd": "^18.0.1",
     "@rails/ujs": "^7.1.600",
     "@stripe/react-stripe-js": "^7.1.0",
-    "@stripe/stripe-js": "^10.3.0",
-    "@tanstack/react-query": "^5.108.3",
+    "@stripe/stripe-js": "^10.4.0",
+    "@tanstack/react-query": "^5.108.4",
     "@tanstack/react-table": "^8.21.3",
     "autonumeric": "^4.10.10",
     "autosize": "^6.0.1",
@@ -38,7 +38,7 @@
     "make-plural": "^8.2.0",
     "mini-css-extract-plugin": "^2.10.2",
     "path-complete-extname": "^1.0.0",
-    "postcss": "^8.5.33",
+    "postcss": "^8.5.34",
     "postcss-flexbugs-fixes": "^5.0.2",
     "postcss-import": "^17.0.1",
     "postcss-loader": "^8.2.2",
@@ -71,7 +71,7 @@
     "not dead"
   ],
   "devDependencies": {
-    "@babel/core": "^7.29.13",
+    "@babel/core": "^7.29.16",
     "@babel/plugin-transform-runtime": "^7.29.7",
     "@babel/preset-env": "^7.29.14",
     "@babel/preset-react": "^7.29.7",

@@ -2523,6 +2523,8 @@ en:
         register: "Register"
         competitors: "Competitors"
         scrambles: "Scrambles"
+        upload_and_check_results: "Upload and check results"
+        check_existing_results: "Check existing results"
         competitor_results: "Competitor results"
       general: "General"
       more: "More"
@@ -2748,6 +2750,7 @@ en:
       world_records: "History of World Records"
       continental_records: "History of Continental Records"
       national_records: "History of National Records"
+      copy_profile_link: "Copy link to profile"
       #context: number of head-to-head matches and the result, with W/L short for won/lost
       h2h_summary:
         one: "%{count} Match · %{wins}W %{losses}L"
@@ -3172,8 +3175,7 @@ en:
     no_matches: "No matching Regulations."
   #context: Older versions of the regulations
   regulations_history:
-    title: "WCA Regulations"
-    older_versions: "Older versions of the Regulations"
+    title: "WCA Regulations History"
     maintainers_html: 'Until 2011, the Regulations were maintained by Ron van Bruchem and the WCA Board. Since then, the <a href="mailto:wrc@worldcubeassociation.org">WCA Regulations Committee</a> is in charge of them.'
     guidelines_merge: "Previously, from the January 1st, 2013 release until the January 1st, 2025 release, the WCA Regulations were split into the WCA Regulations and the WCA Guidelines. The former contents of both documents were combined into the WCA Regulations for the July 17th, 2025 release."
     #context: shown after the version, links to the list of changes of that version

@@ -3642,7 +3642,6 @@ ko:
     no_matches: 일치하는 규정이 없습니다.
   regulations_history:
     title: WCA 규정
-    older_versions: 이전 버전의 규정
     maintainers_html: 2011년까지 규정은 Ron van Bruchem과 WCA 이사회가 관리했습니다. 그 이후로는 <a 
       href="mailto:wrc@worldcubeassociation.org">WCA 규정위원회</a>가 규정을 담당하고 있습니다.
     guidelines_merge: 이전에는 2013년 1월 1일 공개본부터 2025년 1월 1일 공개본까지 WCA 규정이 WCA 규정과 

@@ -2,6 +2,7 @@ import {
   Card,
   FormatNumber,
   Heading,
+  Link,
   SimpleGrid,
   Text,
   Stat,
@@ -30,6 +31,7 @@ import LocalDateTime from "@/components/LocalDateTime";
 import RefundPolicyText from "@/components/competitions/RefundPolicyText";
 import BookmarkButton from "@/components/competitions/BookmarkButton";
 import { hasNotPassed, hasPassed } from "@/lib/wca/dates";
+import { googleMapsPlaceUrl } from "@/lib/wca/maps";
 
 function formatDateRange(start: Date, end: Date): string {
   const sameDay = start.toDateString() === end.toDateString();
@@ -71,6 +73,14 @@ export async function VenueDetailsCard({
 }) {
   const { t } = await getT();
 
+  const { address, latitude_degrees, longitude_degrees } =
+    competitionInfo.location;
+
+  const addressMapUrl =
+    latitude_degrees !== null && longitude_degrees !== null
+      ? googleMapsPlaceUrl(latitude_degrees, longitude_degrees)
+      : undefined;
+
   return (
     <Card.Root width="inherit">
       <Card.Body>
@@ -96,7 +106,19 @@ export async function VenueDetailsCard({
               <MapIcon />
               {t("competitions.competition_info.address")}
             </Stat.Label>
-            <Stat.ValueText>{competitionInfo.location.address}</Stat.ValueText>
+            <Stat.ValueText>
+              {addressMapUrl ? (
+                <Link
+                  href={addressMapUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {address}
+                </Link>
+              ) : (
+                address
+              )}
+            </Stat.ValueText>
           </Stat.Root>
 
           {competitionInfo.location.details && (
@@ -348,11 +370,11 @@ export async function EventCard({
               eventId={event_id}
               boxSize="8"
               color={
-                event_id === competitionInfo.events.main_event_id &&
-                event_id !== "333"
+                event_id === competitionInfo.events.main_event_id
                   ? "green.solid"
                   : "currentColor"
               }
+              t={t}
             />
           ))}
         </Wrap>
@@ -373,14 +395,14 @@ export function InfoCard({
   return (
     <Card.Root>
       <Card.Body>
-        <Heading textStyle="h2" display="flex" alignItems="center" asChild>
-          <Text as="span" minW={0} overflowWrap="anywhere">
-            {competitionInfo.name}
-          </Text>
+        <Heading textStyle="h2" overflowWrap="anywhere">
+          {competitionInfo.name}
           {bookmark && (
             <BookmarkButton
               competitionId={competitionInfo.id}
               initialBookmark={bookmark}
+              verticalAlign="20%"
+              ms="2"
             />
           )}
         </Heading>
