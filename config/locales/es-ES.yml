@@ -983,14 +983,13 @@ es-ES:
           apoyar una cultura positiva de amistad, transparencia, inclusión,
           apertura, y responsabilidad.
         wcat: >-
-          El Equipo de Anuncio de Competiciones de la WCA (WCAT) aprueba y
-          anuncia Competiciones de la WCA enviadas por Delegados de la WCA, y se
-          asegura de que dichos anuncios cumplan con todos los estándares de
-          calidad de la WCA. Este equipo también es responsable de mantener un
-          protocolo apropiado de envío de competiciones tomando como base
-          documentos como la Política de Requisitos de Competiciones de la WCA.
-          El WCAT NO es responsable de la organización de competiciones
-          individuales.
+          El Equipo de Anuncio de Competiciones de la WCA (WCAT) aprueba y anuncia
+          Competiciones de la WCA enviadas por Delegados de la WCA, y se asegura de
+          que dichos anuncios cumplan con todos los estándares de calidad de la WCA.
+          Este equipo también es responsable de mantener un protocolo apropiado de
+          envío de competiciones tomando como base documentos como la Política de
+          Requisitos de las Competiciones de la WCA. El WCAT NO es responsable de
+          la organización de competiciones individuales.
         wic: >-
           El Comité de Integridad de la WCA (WIC) realiza investigaciones
           independientes acerca de miembros de la comunidad de la WCA e
@@ -1200,7 +1199,7 @@ es-ES:
       title: Sobre nosotros
       text: >-
         La World Cube Association regula competiciones de puzles mecánicos que son
-        operados girando grupos de piezas, comúnmente conocidos como «puzles secuenciales».
+        operados girando grupos de piezas, comúnmente conocidos como «puzles giratorios».
     competitions:
       title: Competiciones
       text_html: >-
@@ -2667,10 +2666,9 @@ es-ES:
           menos de %{short_name_limit} caracteres, esto no debería ser editado y
           debería ser igual que el nombre normal.
         name_reason_html: >-
-          Una breve explicación del nombre de la competición. El nombre tiene
-          que cumplir con la <a
-          href='https://documents.worldcubeassociation.org/documents/policies/external/Competition%20Requirements.pdf'>Política
-          de Requisitos de Competiciones de la WCA</a>.
+          Una breve explicación del nombre de la competición. El nombre tiene que
+          cumplir con la <a href='https://documents.worldcubeassociation.org/documents/policies/external/Competition%20Requirements.pdf'>Política
+          de Requisitos de las Competiciones de la WCA</a>.
         venue:
           city_name: >-
             Nombre de la ciudad y provincia donde tendrá lugar la competición.
@@ -3971,7 +3969,7 @@ es-ES:
     who_we_are_content_html: >-
       <p>La World Cube Association gobierna competiciones sobre puzles mecánicos que
       funcionan aplicando giros a grupos de piezas, comúnmente conocidos como «puzles
-      secuenciales». El más conocido de estos puzles es el Cubo de Rubik, inventado
+      giratorios». El más conocido de estos puzles es el Cubo de Rubik, inventado
       por el profesor Rubik de Hungría. Una selección de estos puzles han sido seleccionados
       como categorías oficiales de la WCA.</p><p>Durante la evolución de la WCA en
       la última década, más de 245.000 personas han competido en nuestras competiciones.
@@ -3989,11 +3987,11 @@ es-ES:
     our_goals_content_html: >-
       <p>La World Cube Association quiere brindar oportunidades para pertenecer y
       liderar comunidades a gente joven alrededor del mundo mediante el aumento de
-      la accesibilidad de nuestras competiciones de «puzles secuenciales». Creemos
-      que las experiencias en las competiciones y dentro de nuestra comunidad genera
-      oportunidades de crecimiento para gente joven involucrada y que introducir estos
-      eventos a nuevos grupos de gente permite fortalecerse a nuestra comunidad general.
-      Se puede encontrar <a href="https://documents.worldcubeassociation.org/documents/WCA_Strategic_Plan.pdf">aquí</a>
+      la accesibilidad de nuestras competiciones de «puzles giratorios». Creemos que
+      las experiencias en las competiciones y dentro de nuestra comunidad genera oportunidades
+      de crecimiento para gente joven involucrada y que introducir estos eventos a
+      nuevos grupos de gente permite fortalecerse a nuestra comunidad general. Se
+      puede encontrar <a href="https://documents.worldcubeassociation.org/documents/WCA_Strategic_Plan.pdf">aquí</a>
       un documento que contiene el Plan Estratégico de la Junta Directiva para la
       WCA .</p>
     whats_next_title: ¿Qué es lo próximo para la WCA?
@@ -4823,14 +4821,13 @@ es-ES:
         en la página Administrar categorías de la competición.
     events:
       not_333_main_event_warning: >-
-        La categoría principal seleccionada es %{main_event_id}. Aunque esto fue
-        aprobado por el WCAT ANTES de la competición, el WRT tiene que
-        asegurarse DESPUÉS de la competición de que se han cumplido las
-        directrices acerca de la categoría principal de la Política de
-        Requisitos de Competiciones de la WCA. Por favor, indica al menos una
-        acción realizada para tratar a %{main_event_id} como la categoría
-        principal DURANTE la competición (ejemplos válidos: ganador anunciado de
-        la competición, mayor cantidad de rondas, mayor premio).
+        La categoría principal seleccionada es %{main_event_id}. Aunque esto fue aprobado
+        por el WCAT ANTES de la competición, el WRT tiene que asegurarse DESPUÉS de
+        la competición de que se han cumplido las directrices acerca de la categoría
+        principal de la Política de Requisitos de las Competiciones de la WCA. Por
+        favor, indica al menos una acción realizada para tratar a %{main_event_id}
+        como la categoría principal DURANTE la competición (ejemplos válidos: ganador
+        anunciado de la competición, mayor cantidad de rondas, mayor premio).
       no_main_event_warning: >-
         No hay categoría principal seleccionada para esta competición. Por
         favor, indica al WRT que esto es correcto.
@@ -4985,7 +4982,6 @@ es-ES:
     no_matches: No hay coincidencias en el Reglamento.
   regulations_history:
     title: Reglamento de la WCA
-    older_versions: Versiones anteriores del Reglamento
     maintainers_html: Hasta 2011, del Reglamento se encargaban Ron van Bruchem y
       la Junta Directiva de la WCA. Desde entonces, el <a 
       href="mailto:wrc@worldcubeassociation.org">Comité de Reglamento de la 
@@ -5020,7 +5016,7 @@ es-ES:
         de mezcla generadas para una competición oficial y enviarlas junto con 
         los resultados (ver la <a 
         href="https://documents.worldcubeassociation.org/documents/policies/external/Competition%20Requirements.pdf">Política
-        de Requisitos de Competiciones de la WCA</a>).
+        de Requisitos de las Competiciones de la WCA</a>).
     secrecy:
       title: Secreto de las mezclas
       encrypt_html: <b>Cifra siempre</b> tus mezclas en TNoodle con una 
