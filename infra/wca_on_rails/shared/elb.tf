@@ -143,7 +143,7 @@ resource "aws_lb_target_group" "nextjs-production" {
     protocol            = "HTTP"
     timeout             = 10
     healthy_threshold   = 2
-    unhealthy_threshold = 5
+    unhealthy_threshold = 10
     matcher             = 200
   }
   tags = {

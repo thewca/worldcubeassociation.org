@@ -152,13 +152,6 @@ resource "aws_ecs_task_definition" "nextjs" {
         }
       }
       environment = local.nextjs_environment
-      healthCheck       = {
-        command            = ["CMD-SHELL", "wget --spider -q http://localhost:3000/api/health || exit 1"]
-        interval           = 30
-        retries            = 3
-        startPeriod        = 5
-        timeout            = 10
-      }
     }
     ])
 
@@ -178,11 +171,11 @@ resource "aws_ecs_service" "nextjs" {
   # container image, so we want use data.aws_ecs_task_definition to
   # always point to the active task definition
   task_definition                    = data.aws_ecs_task_definition.nextjs.arn
-  desired_count                      = 5
+  desired_count                      = 3
   scheduling_strategy                = "REPLICA"
   deployment_maximum_percent         = 200
-  deployment_minimum_healthy_percent = 50
-  health_check_grace_period_seconds  = 30
+  deployment_minimum_healthy_percent = 100
+  health_check_grace_period_seconds  = 60
 
   capacity_provider_strategy {
     capacity_provider = var.shared.t3_capacity_provider.name
@@ -223,5 +216,35 @@ resource "aws_ecs_service" "nextjs" {
   }
   tags = {
     Name = var.name_prefix
+  }
+
+  lifecycle {
+    # The desired count is modified by Application Auto Scaling
+    ignore_changes = [desired_count]
+  }
+}
+
+resource "aws_appautoscaling_target" "nextjs" {
+  service_namespace  = "ecs"
+  resource_id        = "service/${var.shared.ecs_cluster.name}/${aws_ecs_service.nextjs.name}"
+  scalable_dimension = "ecs:service:DesiredCount"
+  min_capacity       = 3
+  max_capacity       = 20
+}
+
+resource "aws_appautoscaling_policy" "nextjs_cpu" {
+  name               = "${var.name_prefix}-nextjs-cpu"
+  policy_type        = "TargetTrackingScaling"
+  service_namespace  = aws_appautoscaling_target.nextjs.service_namespace
+  resource_id        = aws_appautoscaling_target.nextjs.resource_id
+  scalable_dimension = aws_appautoscaling_target.nextjs.scalable_dimension
+
+  target_tracking_scaling_policy_configuration {
+    predefined_metric_specification {
+      predefined_metric_type = "ECSServiceAverageCPUUtilization"
+    }
+    target_value       = 50
+    scale_out_cooldown = 180
+    scale_in_cooldown  = 300
   }
 }
