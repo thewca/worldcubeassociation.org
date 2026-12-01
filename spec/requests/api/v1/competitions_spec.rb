@@ -433,6 +433,88 @@ RSpec.describe "API v1 Competitions" do
     end
   end
 
+  describe "GET #permissions" do
+    let(:manage_scope) { Doorkeeper::OAuth::Scopes.from_string("manage_competitions") }
+    let(:visible_competition) { create(:competition, :visible, :with_delegate, :with_organizer) }
+    let(:unannounced_competition) { create(:competition, :not_visible, :with_organizer) }
+
+    it "requires the user to be logged in" do
+      get api_v1_competition_permissions_path(visible_competition)
+
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it "denies managing to a user who is not involved with the competition" do
+      api_sign_in_as(create(:user), scopes: manage_scope)
+
+      get api_v1_competition_permissions_path(visible_competition)
+
+      expect(response).to be_successful
+      expect(response.parsed_body).to include("can_manage_competition" => false, "can_scoretake_competition" => false, "can_view_delegate_report" => false)
+    end
+
+    it "grants managing to the organizers" do
+      api_sign_in_as(visible_competition.organizers.first, scopes: manage_scope)
+
+      get api_v1_competition_permissions_path(visible_competition)
+
+      expect(response.parsed_body).to include("can_manage_competition" => true, "can_scoretake_competition" => true, "can_view_delegate_report" => false)
+    end
+
+    it "grants the delegate report to the delegates" do
+      api_sign_in_as(visible_competition.delegates.first, scopes: manage_scope)
+
+      get api_v1_competition_permissions_path(visible_competition)
+
+      expect(response.parsed_body).to include("can_manage_competition" => true, "can_view_delegate_report" => true)
+    end
+
+    it "grants managing to the senior delegate of the competition's delegates" do
+      senior_delegate_role = create(:senior_delegate_role)
+      delegate_role = create(:delegate_role, group: senior_delegate_role.group)
+      competition = create(:competition, :visible, delegates: [delegate_role.user])
+      api_sign_in_as(senior_delegate_role.user, scopes: manage_scope)
+
+      get api_v1_competition_permissions_path(competition)
+
+      expect(response.parsed_body).to include("can_manage_competition" => true)
+    end
+
+    it "grants scoretaking without managing to the scoretakers" do
+      scoretaker = create(:user)
+      visible_competition.scoretakers << scoretaker
+      api_sign_in_as(scoretaker, scopes: manage_scope)
+
+      get api_v1_competition_permissions_path(visible_competition)
+
+      expect(response.parsed_body).to include("can_manage_competition" => false, "can_scoretake_competition" => true)
+    end
+
+    it "is not found for an unannounced competition the user cannot manage" do
+      api_sign_in_as(create(:user), scopes: manage_scope)
+
+      get api_v1_competition_permissions_path(unannounced_competition)
+
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "is not found for the organizers of an unannounced competition when their token lacks the manage_competitions scope" do
+      api_sign_in_as(unannounced_competition.organizers.first)
+
+      get api_v1_competition_permissions_path(unannounced_competition)
+
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "is returned to the organizers of an unannounced competition" do
+      api_sign_in_as(unannounced_competition.organizers.first, scopes: manage_scope)
+
+      get api_v1_competition_permissions_path(unannounced_competition)
+
+      expect(response.parsed_body).to include("can_manage_competition" => true)
+    end
+  end
+
   describe "unknown competition" do
     it "returns not found for the results" do
       get api_v1_competition_results_path("NotAComp2026")

@@ -1,0 +1,34 @@
+type: object
+required:
+  - can_manage_competition
+  - can_scoretake_competition
+  - can_admin_competitions
+  - can_create_competitions
+  - can_check_newcomers_data
+  - can_upload_competition_results
+  - can_admin_results
+  - can_view_delegate_report
+properties:
+  can_manage_competition:
+    type: boolean
+    description: Organizers, Delegates and their Senior and Regional Delegates, WCAT, WIC, WAPC and admins.
+  can_scoretake_competition:
+    type: boolean
+    description: Everyone who can manage the competition, plus its scoretakers.
+  can_admin_competitions:
+    type: boolean
+    description: Not specific to this competition; WCAT and Results admins.
+  can_create_competitions:
+    type: boolean
+    description: Not specific to this competition; Delegates and Results admins.
+  can_check_newcomers_data:
+    type: boolean
+  can_upload_competition_results:
+    type: boolean
+    description: Takes the competition's announcement, start date and posting state into account.
+  can_admin_results:
+    type: boolean
+    description: Not specific to this competition.
+  can_view_delegate_report:
+    type: boolean
+    description: Takes into account whether the report has been posted.
