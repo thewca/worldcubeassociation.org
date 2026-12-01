@@ -13,7 +13,7 @@
     <%= f.input :public_summary, input_html: { class: "markdown-editor" } %>
     <hr/>
     <%= f.input :tags %>
-    <script>
+    <script nonce="<%= content_security_policy_nonce %>">
       $('input#incident_tags').selectize(window.wca.defaultSelectizeOptions(<%= all_to_options(IncidentTag) %>));
     </script>
     <hr/>

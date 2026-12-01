@@ -15,7 +15,7 @@
         This poll is open to <%= link_to "voting", polls_vote_path(@poll) %>. Editing question or options is not allowed.
       <% end %>
     <% end %>
-    <script>
+    <script nonce="<%= content_security_policy_nonce %>">
     $(document).ready(function() {
       $("#poll_question").prop("disabled", true);
       //$("#poll_multiple").prop("readonly", true);

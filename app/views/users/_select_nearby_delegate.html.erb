@@ -73,7 +73,7 @@
       </label>
     </span>
   </div>
-  <script>
+  <script nonce="<%= content_security_policy_nonce %>">
     (function() {
       // Make dob verification field visible.
       $("div.user_dob_verification").toggle(true);

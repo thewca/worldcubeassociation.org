@@ -188,7 +188,7 @@
       }) %>
     </div>
   </div>
-  <script>
+  <script nonce="<%= content_security_policy_nonce %>">
     $('a[href="#<%=j tab_to_show(params[:section]) %>"]').tab('show');
   </script>
 </div>
