@@ -3751,6 +3751,7 @@ es-ES:
         one: Un enfrentamiento · %{wins}V %{losses}D
         many: '%{count} de enfrentamientos · %{wins}V %{losses}D'
         other: '%{count} enfrentamientos · %{wins}V %{losses}D'
+      copy_profile_link: Copiar enlace al perfil
   posts:
     confirm_delete_post: >-
       ¿Estás seguro de querer eliminar esta publicación? Esta acción no es
@@ -4972,7 +4973,7 @@ es-ES:
     search: Buscar en el Reglamento…
     no_matches: No hay coincidencias en el Reglamento.
   regulations_history:
-    title: Reglamento de la WCA
+    title: Historial del Reglamento de la WCA
     maintainers_html: Hasta 2011, del Reglamento se encargaban Ron van Bruchem y
       la Junta Directiva de la WCA. Desde entonces, el <a 
       href="mailto:wrc@worldcubeassociation.org">Comité de Reglamento de la 
@@ -5079,3 +5080,11 @@ es-ES:
         quieres comprobar el comportamiento de una versión anterior.
   privacy:
     title: Declaración de privacidad de la WCA
+  translation_disclaimer:
+    title: Aviso sobre las traducciones
+    description_html: Las traducciones las realizan <a 
+      href='/translators'>voluntarios de la comunidad del speedcubing</a>. Esto 
+      significa que a veces las traducciones estarán incompletas. Si te gustaría
+      ayudar a traducir a tu idioma, por favor, ponte en contacto con tu <a 
+      href='/delegates'>delegado local</a>.
+    accept: Entendido
