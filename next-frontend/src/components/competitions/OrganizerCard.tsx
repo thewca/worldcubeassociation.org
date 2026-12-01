@@ -193,6 +193,7 @@ export default function OrganizationTeamCard({
   );
 
   const isPlural = (arr: OrganizerPerson[]) => arr.length > 1;
+  console.log(competitionInfo.contact);
 
   return (
     // No width floor: from `md` the page puts this card in one of two columns *beside*
@@ -227,7 +228,7 @@ export default function OrganizationTeamCard({
         <Stat.Root variant="competition">
           <Stat.Label>{t("competitions.competition_info.contact")}</Stat.Label>
           {competitionInfo.contact ? (
-            <ChakraMarkdown paragraphAs={Stat.ValueText}>
+            <ChakraMarkdown paragraphAs={Stat.ValueText} flexWrap="wrap">
               {competitionInfo.contact}
             </ChakraMarkdown>
           ) : (
