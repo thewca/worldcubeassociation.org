@@ -17,7 +17,10 @@ import {
   useBreakpointValue,
 } from "@chakra-ui/react";
 import { Link as ChakraLink } from "@chakra-ui/react";
-import { ChakraMarkdown } from "@/components/Markdown";
+import {
+  ChakraMarkdown,
+  wrapSpacedLinkDestinations,
+} from "@/components/Markdown";
 import {
   LuChevronRight,
   // LuFlag,
@@ -227,8 +230,8 @@ export default function OrganizationTeamCard({
         <Stat.Root variant="competition">
           <Stat.Label>{t("competitions.competition_info.contact")}</Stat.Label>
           {competitionInfo.contact ? (
-            <ChakraMarkdown paragraphAs={Stat.ValueText}>
-              {competitionInfo.contact}
+            <ChakraMarkdown paragraphAs={Stat.ValueText} flexWrap="wrap">
+              {wrapSpacedLinkDestinations(competitionInfo.contact)}
             </ChakraMarkdown>
           ) : (
             <Stat.ValueText>
