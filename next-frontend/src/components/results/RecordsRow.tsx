@@ -25,13 +25,6 @@ interface SeparateRecordsRowProp {
 
 interface HistoryRowProps {
   record: components["schemas"]["Record"];
-  mixed?: boolean;
-  t: TFunction;
-}
-
-interface SlimRecordsRowProp {
-  singles: components["schemas"]["Record"][];
-  averages: components["schemas"]["Record"][];
   t: TFunction;
 }
 
@@ -76,7 +69,7 @@ export function MixedRecordsRow({ record, t }: MixedRecordsRowProp) {
   );
 }
 
-export function HistoryRow({ record, mixed = false, t }: HistoryRowProps) {
+export function HistoryRow({ record, t }: HistoryRowProps) {
   const {
     definedAttempts: attempts,
     bestResultIndex,
@@ -88,7 +81,7 @@ export function HistoryRow({ record, mixed = false, t }: HistoryRowProps) {
   return (
     <Table.Row>
       <Table.Cell>{record.start_date}</Table.Cell>
-      {mixed && <EventCell eventId={record.event_id} t={t} />}
+      <EventCell eventId={record.event_id} t={t} />
       <PersonCell personId={record.person_id} personName={record.person_name} />
       {record.type === "single" ? (
         <Table.Cell>{formattedValue}</Table.Cell>
@@ -148,59 +141,4 @@ export function SeparateRecordsRow({ record, t }: SeparateRecordsRowProp) {
       )}
     </Table.Row>
   );
-}
-
-export function SlimRecordsRow({ singles, averages, t }: SlimRecordsRowProp) {
-  const rowLengths = Math.max(singles.length, averages.length);
-
-  return _.range(rowLengths).map((i) => {
-    const single = singles[i];
-    const average = averages[i];
-    // The row count is the longer of the two lists, so either side can be missing: multi-blind
-    //   holds a single record but no average at all.
-    const rowRecord = single ?? average;
-    const averageAttempts = average && recordAttempts(average);
-
-    if (!rowRecord) return null;
-
-    return (
-      <Table.Row key={`${single?.id}-${average?.id}`}>
-        {single ? (
-          <>
-            <PersonCell
-              personId={single.person_id}
-              personName={single.person_name}
-            />
-            <Table.Cell>
-              {formatAttemptResult(single.value, single.event_id)}
-            </Table.Cell>
-          </>
-        ) : (
-          <>
-            <Table.Cell />
-            <Table.Cell />
-          </>
-        )}
-        <EventCell eventId={rowRecord.event_id} t={t} />
-        {average && averageAttempts && (
-          <>
-            <PersonCell
-              personId={average.person_id}
-              personName={average.person_name}
-            />
-            <Table.Cell>
-              {formatAttemptResult(average.value, average.event_id)}
-            </Table.Cell>
-            <AttemptsCells
-              attempts={averageAttempts.definedAttempts}
-              bestResultIndex={averageAttempts.bestResultIndex}
-              worstResultIndex={averageAttempts.worstResultIndex}
-              eventId={average.event_id}
-              attemptCount={maxAttemptCountForEvent(average.event_id)}
-            />
-          </>
-        )}
-      </Table.Row>
-    );
-  });
 }
