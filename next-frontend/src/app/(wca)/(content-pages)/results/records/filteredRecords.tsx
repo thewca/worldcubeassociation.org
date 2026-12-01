@@ -55,6 +55,10 @@ export default function FilteredRecords() {
     setGender: (gender: string) => updateFilters({ gender }),
     setGroupBy: (groupBy: RecordsFilters["groupBy"]) =>
       updateFilters({ groupBy }),
+    setView: (view: string) => {
+      // reset all other filters
+      updateFilters(getFilters(new URLSearchParams({ view })));
+    },
   };
   const { eventIds, view, groupBy } = filters;
   const { t } = useT();
@@ -75,9 +79,7 @@ export default function FilteredRecords() {
         })}
       <Tabs.Root
         value={view}
-        onValueChange={({ value }) =>
-          updateFilters({ view: value === "history" ? "history" : "current" })
-        }
+        onValueChange={({ value }) => filterActions.setView(value)}
         variant="line"
         width="full"
       >
