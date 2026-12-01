@@ -18,10 +18,7 @@ export default async function TranslationDisclaimer() {
 
   if (!hasChosenLocale || lng === fallbackLng) return null;
 
-  const { hiddenLocales } = await getCachedGlobal(
-    "translation-disclaimer",
-    lng,
-  );
+  const { hiddenLocales } = await getCachedGlobal("translation-disclaimer");
 
   const isHiddenForLocale = hiddenLocales?.includes(lng);
 

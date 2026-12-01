@@ -2,6 +2,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import { applySetCookies, getSessionCookie } from "better-auth/cookies";
 import { auth } from "@/auth";
 import { WCA_APP_NAME } from "@/auth.config";
+import { publicPathname } from "@/lib/i18n/publicPathname";
+import { resolveLanguage } from "@/lib/i18n/resolveLanguage";
+import { storageKey } from "@/lib/i18n/settings";
 
 /**
  * Load-bearing, not a leftover. Reading the session rotates the Rails access token, and
@@ -13,28 +16,37 @@ import { WCA_APP_NAME } from "@/auth.config";
  * which covers authorization but not rotating an upstream token that server components read.
  */
 export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const destination = request.nextUrl.clone();
+  const shouldRewrite = publicPathname(pathname) === pathname;
+
+  if (shouldRewrite) {
+    const lng = resolveLanguage(
+      request.cookies.get(storageKey)?.value,
+      request.headers.get("Accept-Language"),
+    );
+    destination.pathname = pathname === "/" ? `/${lng}` : `/${lng}${pathname}`;
+  }
+
   // Most traffic on a public site is signed out, and there is nothing to rotate for it.
-  if (!getSessionCookie(request, { cookiePrefix: WCA_APP_NAME })) {
-    return NextResponse.next();
-  }
-
-  const { headers } = await auth.api.getSession({
-    headers: request.headers,
-    returnHeaders: true,
-  });
-
-  const setCookies = headers.getSetCookie();
-
-  if (setCookies.length === 0) {
-    return NextResponse.next();
-  }
-
-  // Merging into the request headers is what lets the server components rendering this same
-  //   request see the rotated cookies, rather than reading the stale ones and rotating again.
   const requestHeaders = new Headers(request.headers);
-  applySetCookies(requestHeaders, setCookies);
+  const setCookies = getSessionCookie(request, { cookiePrefix: WCA_APP_NAME })
+    ? (
+        await auth.api.getSession({
+          headers: requestHeaders,
+          returnHeaders: true,
+        })
+      ).headers.getSetCookie()
+    : [];
 
-  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  if (setCookies.length > 0) {
+    // Pass the rotated cookies into the render so it sees the refreshed session.
+    applySetCookies(requestHeaders, setCookies);
+  }
+  const options = { request: { headers: requestHeaders } };
+  const response = shouldRewrite
+    ? NextResponse.rewrite(destination, options)
+    : NextResponse.next(options);
 
   for (const setCookie of setCookies) {
     response.headers.append("set-cookie", setCookie);
@@ -44,5 +56,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"],
+  // Public files are at the root or under /payload. Nested page slugs can contain dots.
+  matcher: ["/((?!api(?:/|$)|_next(?:/|$)|payload(?:/|$)|[^/]+\\.[^/]+$).*)"],
 };
