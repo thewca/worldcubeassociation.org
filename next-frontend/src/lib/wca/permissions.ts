@@ -3,7 +3,6 @@ import { components } from "@/types/openapi";
 export interface PermissionFunctions {
   canAccessPanel: (panel: string) => boolean;
   canAdministerCompetition: (competition: string) => boolean;
-  canScoretakeCompetition: (competition: string) => boolean;
   canAttendCompetition: (competition: string) => boolean;
   canOrganizeCompetitions: (competition: string) => boolean;
   canEditDelegateReport: (competition: string) => boolean;
@@ -26,7 +25,6 @@ export interface PermissionFunctions {
   canManageRegionalOrganizations: () => boolean;
   canAccessCms: () => boolean;
   canCreateCompetitions: () => boolean;
-  canAdminCompetitions: () => boolean;
   canSeeAdminCompetitions: () => boolean;
 }
 
@@ -56,14 +54,6 @@ export const hydrateUserPermissions = (
       allOrSpecificScope(
         competition,
         rawPermissions.can_administer_competitions.scope,
-      ),
-    ),
-  canScoretakeCompetition: (competition) =>
-    Boolean(
-      rawPermissions &&
-      allOrSpecificScope(
-        competition,
-        rawPermissions.can_scoretake_competitions.scope,
       ),
     ),
   canAttendCompetition: (competition) =>
@@ -143,8 +133,6 @@ export const hydrateUserPermissions = (
   canAccessCms: () => rawPermissions?.can_access_cms.scope === "*",
   canCreateCompetitions: () =>
     rawPermissions?.can_organize_competitions.scope === "*",
-  canAdminCompetitions: () =>
-    rawPermissions?.can_administer_competitions.scope === "*",
   canSeeAdminCompetitions: () =>
     rawPermissions?.can_see_admin_competitions.scope === "*",
 });

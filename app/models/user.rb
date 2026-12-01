@@ -893,6 +893,19 @@ class User < ApplicationRecord
     permissions
   end
 
+  def competition_permissions(competition)
+    {
+      can_manage_competition: can_manage_competition?(competition),
+      can_scoretake_competition: can_scoretake_competition?(competition),
+      can_admin_competitions: can_admin_competitions?,
+      can_create_competitions: can_create_competitions?,
+      can_check_newcomers_data: can_check_newcomers_data?(competition),
+      can_upload_competition_results: can_upload_competition_results?(competition),
+      can_admin_results: can_admin_results?,
+      can_view_delegate_report: can_view_delegate_report?(competition.delegate_report),
+    }
+  end
+
   def has_permission?(permission_name, scope = nil)
     permission = permissions[permission_name.to_sym]
     permission.present? && (permission[:scope] == "*" || permission[:scope].include?(scope))

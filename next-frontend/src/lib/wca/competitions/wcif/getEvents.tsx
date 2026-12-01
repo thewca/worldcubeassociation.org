@@ -2,7 +2,7 @@ import {
   serializableServerClientWithToken,
   serverClient,
 } from "@/lib/wca/wcaAPI";
-import { fetchWithManagerFallback } from "@/lib/wca/competitions/fetchWithManagerFallback";
+import { fetchWithManagerAccess } from "@/lib/wca/competitions/fetchWithManagerAccess";
 
 import { cacheLife } from "next/cache";
 import { cache } from "react";
@@ -27,7 +27,8 @@ const getManagedEvents = cache(
 );
 
 export async function getEvents(competitionId: string) {
-  return fetchWithManagerFallback(
+  return fetchWithManagerAccess(
+    competitionId,
     () => getPublicEvents(competitionId),
     (authToken) => getManagedEvents(competitionId, authToken),
   );

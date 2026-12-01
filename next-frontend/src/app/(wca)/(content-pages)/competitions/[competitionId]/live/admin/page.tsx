@@ -10,8 +10,8 @@ export default async function LiveOverview({
 
   return (
     <PermissionCheck
-      requiredPermission="canScoretakeCompetition"
-      item={competitionId}
+      requiredPermission="can_scoretake_competition"
+      competitionId={competitionId}
     >
       <RoundAdmin competitionId={competitionId} />
     </PermissionCheck>

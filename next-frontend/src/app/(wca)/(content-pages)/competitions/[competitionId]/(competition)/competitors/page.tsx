@@ -3,7 +3,7 @@ import { getCompetitionInfo } from "@/lib/wca/competitions/getCompetitionInfo";
 import { hasPassed, hasPassedEndOfDay } from "@/lib/wca/dates";
 import OpenapiError from "@/components/ui/openapiError";
 import { getT } from "@/lib/i18n/get18n";
-import getPermissions from "@/lib/wca/permissions.server";
+import { getCompetitionPermissions } from "@/lib/wca/permissions.server";
 import { Button, Link } from "@chakra-ui/react";
 import { Suspense } from "react";
 
@@ -52,9 +52,9 @@ async function AddOnTheSpotButton({
 }: {
   competitionId: string;
 }) {
-  const permissions = await getPermissions();
+  const competitionPermissions = await getCompetitionPermissions(competitionId);
 
-  if (!permissions?.canAdministerCompetition(competitionId)) return null;
+  if (!competitionPermissions?.can_manage_competition) return null;
 
   const { t } = await getT();
 

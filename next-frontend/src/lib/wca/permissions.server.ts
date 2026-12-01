@@ -16,6 +16,28 @@ const fetchPermissions = cache(async (authToken: string) => {
   return await client.GET("/v0/users/me/permissions");
 });
 
+const fetchCompetitionPermissions = cache(
+  async (competitionId: string, authToken: string) =>
+    serverClientWithToken(authToken).GET(
+      "/v1/competitions/{competitionId}/permissions",
+      { params: { path: { competitionId } } },
+    ),
+);
+
+// Answers 404 for a competition the user cannot see, which leaves the permissions undefined.
+export const getCompetitionPermissions = async (competitionId: string) => {
+  const session = await getSession();
+
+  if (!session) return undefined;
+
+  const { data: competitionPermissions } = await fetchCompetitionPermissions(
+    competitionId,
+    session.accessToken,
+  );
+
+  return competitionPermissions;
+};
+
 export const getPermissions = async () => {
   const session = await getSession();
 

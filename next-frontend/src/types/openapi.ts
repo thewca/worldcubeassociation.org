@@ -242,6 +242,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/competitions/{competitionId}/permissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the current user's permissions for a competition
+         * @description What the current user may do at this competition. Follows the same visibility rules as the competition itself, so an unannounced competition answers 404 unless the user can manage it and their OAuth token has the `manage_competitions` scope. Cached for a few hours per user.
+         */
+        get: operations["v1CompetitionPermissions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/competitions/{competitionId}/scoretakers": {
         parameters: {
             query?: never;
@@ -1736,6 +1756,23 @@ export interface components {
             round_type_id: string;
             matches: components["schemas"]["H2hMatch"][];
         };
+        V1CompetitionPermissions: {
+            /** @description Organizers, Delegates and their Senior and Regional Delegates, WCAT, WIC, WAPC and admins. */
+            can_manage_competition: boolean;
+            /** @description Everyone who can manage the competition, plus its scoretakers. */
+            can_scoretake_competition: boolean;
+            /** @description Not specific to this competition; WCAT and Results admins. */
+            can_admin_competitions: boolean;
+            /** @description Not specific to this competition; Delegates and Results admins. */
+            can_create_competitions: boolean;
+            can_check_newcomers_data: boolean;
+            /** @description Takes the competition's announcement, start date and posting state into account. */
+            can_upload_competition_results: boolean;
+            /** @description Not specific to this competition. */
+            can_admin_results: boolean;
+            /** @description Takes into account whether the report has been posted. */
+            can_view_delegate_report: boolean;
+        };
         Scoretaker: {
             user_id: number;
             name: string;
@@ -3194,6 +3231,30 @@ export interface operations {
                     "application/json": components["schemas"]["H2hRound"][];
                 };
             };
+        };
+    };
+    v1CompetitionPermissions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                competitionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V1CompetitionPermissions"];
+                };
+            };
+            401: components["responses"]["NotLoggedIn"];
+            404: components["responses"]["CompetitionNotFound"];
         };
     };
     listScoretakers: {

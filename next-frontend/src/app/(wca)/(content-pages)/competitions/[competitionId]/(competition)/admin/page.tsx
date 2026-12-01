@@ -28,8 +28,8 @@ export default async function CompetitionOverview({
   return (
     <VStack align="center">
       <PermissionCheck
-        requiredPermission="canAdministerCompetition"
-        item={competitionId}
+        requiredPermission="can_manage_competition"
+        competitionId={competitionId}
       >
         <Text>{t("competitions.messages.administering")}</Text>
         <Text>

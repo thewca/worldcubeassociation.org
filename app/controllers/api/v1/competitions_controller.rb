@@ -2,12 +2,16 @@
 
 class Api::V1::CompetitionsController < Api::V1::ApiController
   # Posted results are public data — the competition results pages render them for signed-out visitors.
-  skip_before_action :require_user!
+  skip_before_action :require_user!, except: %i[permissions]
 
   # Mirrors the WCA Live landing page, which lists everything from one month back.
   LIVE_COMPETITIONS_LOOKBACK = 1.month
 
   MANAGE_COMPETITIONS_SCOPE = 'manage_competitions'
+
+  # Role changes reaching the frontend a few hours late is acceptable for navigation and page guards;
+  # every mutating endpoint still checks the live permissions itself.
+  PERMISSIONS_CACHE_DURATION = 3.hours
 
   def live
     competitions = Competition.visible
@@ -31,6 +35,16 @@ class Api::V1::CompetitionsController < Api::V1::ApiController
     competition = competition_from_params(associations: Competition::V1_INFO_INCLUDES)
 
     render json: competition.to_v1_info_json
+  end
+
+  def permissions
+    competition = competition_from_params
+
+    permissions = Rails.cache.fetch(["competition-permissions", competition.id, authenticated_user.id], expires_in: PERMISSIONS_CACHE_DURATION) do
+      authenticated_user.competition_permissions(competition)
+    end
+
+    render json: permissions
   end
 
   # Every round of the competition with its results nested, ordered by event and round number.

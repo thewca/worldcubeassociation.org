@@ -1,0 +1,28 @@
+get:
+  summary: Get the current user's permissions for a competition
+  description: >-
+    What the current user may do at this competition. Follows the same visibility rules as the
+    competition itself, so an unannounced competition answers 404 unless the user can manage it and
+    their OAuth token has the `manage_competitions` scope. Cached for a few hours per user.
+  tags:
+    - competitions
+  operationId: v1CompetitionPermissions
+  security:
+    - bearerAuth: []
+  parameters:
+    - name: competitionId
+      in: path
+      required: true
+      schema:
+        type: string
+  responses:
+    '200':
+      description: Successful response
+      content:
+        application/json:
+          schema:
+            $ref: '../../schemas/competitions/V1CompetitionPermissions.yaml'
+    '401':
+      $ref: '../../errorResponses/NotLoggedIn.yaml'
+    '404':
+      $ref: '../../errorResponses/CompetitionNotFound.yaml'

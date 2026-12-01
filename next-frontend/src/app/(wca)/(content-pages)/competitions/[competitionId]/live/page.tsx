@@ -3,7 +3,7 @@ import { earliestWithLongestTieBreaker } from "@/lib/wca/wcif/activities";
 import LiveView from "@/components/competitions/Schedule/LiveView";
 import { getT } from "@/lib/i18n/get18n";
 import OpenapiError from "@/components/ui/openapiError";
-import getPermissions from "@/lib/wca/permissions.server";
+import { getCompetitionPermissions } from "@/lib/wca/permissions.server";
 
 export default async function LiveOverview({
   params,
@@ -13,9 +13,9 @@ export default async function LiveOverview({
   const { competitionId } = await params;
   const { t } = await getT();
 
-  const [scheduleResult, permissions] = await Promise.all([
+  const [scheduleResult, competitionPermissions] = await Promise.all([
     getSchedule(competitionId),
-    getPermissions(),
+    getCompetitionPermissions(competitionId),
   ]);
 
   const {
@@ -28,8 +28,7 @@ export default async function LiveOverview({
     return <OpenapiError t={t} response={scheduleResponse} />;
   }
 
-  const canManage =
-    !!permissions && permissions.canScoretakeCompetition(competitionId);
+  const canManage = Boolean(competitionPermissions?.can_scoretake_competition);
 
   const eventActivitiesSorted = wcifSchedule.venues
     .flatMap((venue) => venue.rooms)

@@ -5,8 +5,6 @@ import type { RouteLiteral } from "nextjs-routes";
 import { getRoundTypeId, parseActivityCode } from "@/lib/wca/wcif/rounds";
 import _ from "lodash";
 import { EventId } from "@/lib/wca/data/events";
-import { hasPassed } from "@/lib/wca/dates";
-import type { PermissionFunctions } from "@/lib/wca/permissions";
 import { railsHref } from "@/components/RailsLink";
 
 interface TabBase {
@@ -300,31 +298,20 @@ export const afterCompetitionTabs = (
   ];
 };
 
-// Mirrors the permission-gated links of the legacy `competitions/_nav.html.erb`, approximated
-// from `/users/me/permissions`. The Rails pages enforce the exact permissions themselves.
+// Mirrors the permission-gated links of the legacy `competitions/_nav.html.erb`.
 export const adminTabs = (
   competitionInfo: components["schemas"]["V1CompetitionInfo"],
-  permissions: PermissionFunctions,
+  competitionPermissions: components["schemas"]["V1CompetitionPermissions"],
 ): TabWithChildren[] => {
   const competitionId = competitionInfo.id;
 
-  const canManage = permissions.canAdministerCompetition(competitionId);
-  const canAdminCompetitions = permissions.canAdminCompetitions();
-  const canAdminResults = permissions.canAdminResults();
-  // `can_edit_delegate_report` is scoped to "Results admin or Delegate of this competition".
-  const isResultsAdminOrDelegate =
-    permissions.canEditDelegateReport(competitionId);
-
-  const isAnnounced =
-    competitionInfo.status !== "unconfirmed" &&
-    competitionInfo.status !== "confirmed";
-  const resultsPosted = competitionInfo.status === "results_posted";
-
+  const canManage = competitionPermissions.can_manage_competition;
+  const canAdminCompetitions = competitionPermissions.can_admin_competitions;
+  const canAdminResults = competitionPermissions.can_admin_results;
   const canUploadResults =
-    isResultsAdminOrDelegate &&
-    isAnnounced &&
-    hasPassed(competitionInfo.start_date) &&
-    (canAdminResults || !resultsPosted);
+    competitionPermissions.can_upload_competition_results;
+
+  const resultsPosted = competitionInfo.status === "results_posted";
 
   const railsLink = (
     i18nKey: string,
@@ -369,13 +356,13 @@ export const adminTabs = (
             "/registrations/import",
             "Upload",
           )),
-    permissions.canCreateCompetitions() &&
+    competitionPermissions.can_create_competitions &&
       railsLink(
         "competitions.nav.menu.clone",
         "/edit/clone_competition",
         "Clone",
       ),
-    isResultsAdminOrDelegate &&
+    competitionPermissions.can_check_newcomers_data &&
       railsLink(
         "competitions.nav.menu.newcomer_checks",
         "/newcomer-checks",
@@ -407,7 +394,7 @@ export const adminTabs = (
         "/admin/check-existing-results",
         "List Checks",
       ),
-    permissions.canViewDelegateReport(competitionId) &&
+    competitionPermissions.can_view_delegate_report &&
       railsLink(
         "competitions.nav.menu.delegate_report",
         "/report",
