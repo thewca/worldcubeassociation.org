@@ -949,11 +949,10 @@ function AdvancedFilters({
         <Switch.Root
           minHeight="10"
           onCheckedChange={() =>
-            window.location.assign(
-              new URL(
-                "/competitions?show_admin_details=yes",
-                process.env.NEXT_PUBLIC_WCA_FRONTEND_API_URL,
-              ),
+            window.open(
+              "https://classic.worldcubeassociation.org/competitions?show_admin_details=yes",
+              "_blank",
+              "noopener",
             )
           }
         >
