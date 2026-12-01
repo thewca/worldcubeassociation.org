@@ -2,7 +2,20 @@
 
 import React from "react";
 import _ from "lodash";
-import { Alert, Heading, Tabs, VStack } from "@chakra-ui/react";
+import {
+  Alert,
+  Box,
+  Circle,
+  Collapsible,
+  Float,
+  Heading,
+  HStack,
+  IconButton,
+  Tabs,
+  Text,
+  VStack,
+} from "@chakra-ui/react";
+import { LuFilter } from "react-icons/lu";
 import Loading from "@/components/ui/loading";
 import RecordsTable from "@/components/results/RecordsTable";
 import { RecordsFilterBox } from "@/components/results/FilterBox";
@@ -64,6 +77,10 @@ export default function FilteredRecords() {
   const { t } = useT();
   const currentRecords = data?.records ?? {};
   const lng = useLocale();
+  const hasActiveFilters =
+    eventIds.length > 0 ||
+    filters.region !== REGION_WORLD ||
+    filters.gender !== GENDER_ALL;
 
   const filteredRecords =
     eventIds.length === 0 ? currentRecords : _.pick(currentRecords, eventIds);
@@ -73,26 +90,43 @@ export default function FilteredRecords() {
       <Heading size={{ base: "3xl", md: "5xl" }}>
         {t("results.records.title")}
       </Heading>
-      {data &&
-        t("results.last_updated_html", {
-          timestamp: getMediumDateString(data.timestamp, lng),
-        })}
-      <Tabs.Root
-        value={view}
-        onValueChange={({ value }) => filterActions.setView(value)}
-        variant="line"
-        width="full"
-      >
-        <Tabs.List aria-label={t("results.records.title")}>
-          <Tabs.Trigger value="current">
-            {t("results.records.current")}
-          </Tabs.Trigger>
-          <Tabs.Trigger value="history">
-            {t("results.selector_elements.show_selector.history")}
-          </Tabs.Trigger>
-        </Tabs.List>
-      </Tabs.Root>
-      <RecordsFilterBox filterState={filters} filterActions={filterActions} />
+      {data && (
+        <Text textStyle={{ base: "xs", md: "body" }} color="fg.muted">
+          {t("results.last_updated_html", {
+            timestamp: getMediumDateString(data.timestamp, lng),
+          })}
+        </Text>
+      )}
+      <Collapsible.Root width="full" mb={2} overflowPadding lazyMount>
+        <HStack justify="space-between" borderBottom="sm" borderColor="border">
+          <Tabs.Root
+            value={view}
+            onValueChange={({ value }) => filterActions.setView(value)}
+            variant="line"
+          >
+            <Tabs.List
+              aria-label={t("results.records.title")}
+              borderBottomWidth="0"
+            >
+              <Tabs.Trigger value="current">
+                {t("results.records.current")}
+              </Tabs.Trigger>
+              <Tabs.Trigger value="history">
+                {t("results.selector_elements.show_selector.history")}
+              </Tabs.Trigger>
+            </Tabs.List>
+          </Tabs.Root>
+          <RecordsFilterToggle hasActiveFilters={hasActiveFilters} />
+        </HStack>
+        <Collapsible.Content>
+          <Box py={3}>
+            <RecordsFilterBox
+              filterState={filters}
+              filterActions={filterActions}
+            />
+          </Box>
+        </Collapsible.Content>
+      </Collapsible.Root>
       {isFetching && <Loading />}
       {error ? (
         <Alert.Root status="error">
@@ -109,5 +143,43 @@ export default function FilteredRecords() {
         )
       )}
     </VStack>
+  );
+}
+
+function RecordsFilterToggle({
+  hasActiveFilters,
+}: {
+  hasActiveFilters: boolean;
+}) {
+  const { t } = useT();
+
+  return (
+    <Collapsible.Trigger asChild>
+      <IconButton
+        aria-label={t("common.filter")}
+        aria-description={
+          hasActiveFilters ? t("results.records.filters_applied") : undefined
+        }
+        variant="ghost"
+        colorPalette={hasActiveFilters ? "blue" : undefined}
+        size="sm"
+      >
+        <Box as="span" position="relative" display="inline-flex">
+          <LuFilter />
+          {hasActiveFilters && (
+            <Float placement="top-end" pointerEvents="none">
+              <Circle
+                as="span"
+                size="1.5"
+                bg="colorPalette.solid"
+                outline="{borders.md}"
+                outlineColor="bg"
+                aria-hidden="true"
+              />
+            </Float>
+          )}
+        </Box>
+      </IconButton>
+    </Collapsible.Trigger>
   );
 }
