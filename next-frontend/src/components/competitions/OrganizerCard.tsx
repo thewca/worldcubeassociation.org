@@ -17,7 +17,10 @@ import {
   useBreakpointValue,
 } from "@chakra-ui/react";
 import { Link as ChakraLink } from "@chakra-ui/react";
-import { ChakraMarkdown } from "@/components/Markdown";
+import {
+  ChakraMarkdown,
+  wrapSpacedLinkDestinations,
+} from "@/components/Markdown";
 import {
   LuChevronRight,
   // LuFlag,
@@ -193,7 +196,6 @@ export default function OrganizationTeamCard({
   );
 
   const isPlural = (arr: OrganizerPerson[]) => arr.length > 1;
-  console.log(competitionInfo.contact);
 
   return (
     // No width floor: from `md` the page puts this card in one of two columns *beside*
@@ -229,7 +231,7 @@ export default function OrganizationTeamCard({
           <Stat.Label>{t("competitions.competition_info.contact")}</Stat.Label>
           {competitionInfo.contact ? (
             <ChakraMarkdown paragraphAs={Stat.ValueText} flexWrap="wrap">
-              {competitionInfo.contact}
+              {wrapSpacedLinkDestinations(competitionInfo.contact)}
             </ChakraMarkdown>
           ) : (
             <Stat.ValueText>
