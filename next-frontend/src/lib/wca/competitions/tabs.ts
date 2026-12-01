@@ -4,7 +4,7 @@ import type { IconName, LucideIconName } from "@/components/icons/iconMap";
 import type { RouteLiteral } from "nextjs-routes";
 import { getRoundTypeId, parseActivityCode } from "@/lib/wca/wcif/rounds";
 import _ from "lodash";
-import { EventId } from "@/lib/wca/data/events";
+import events from "@/lib/wca/data/events";
 import { hasPassed } from "@/lib/wca/dates";
 import type { PermissionFunctions } from "@/lib/wca/permissions";
 import { railsHref } from "@/components/RailsLink";
@@ -155,6 +155,13 @@ export const duringCompetitionTabs = (
     (r) => parseActivityCode(r.id).eventId,
   );
 
+  // Object key order can't be trusted here: integer-like event IDs ("222", "333", ...)
+  // are always enumerated first, so we explicitly sort by the official WCA event rank.
+  const roundsByEventIdInWcaOrder = _.sortBy(
+    _.toPairs(roundsByEventId),
+    ([eventId]) => events.byId[eventId]?.rank ?? Infinity,
+  );
+
   return [
     {
       type: "tab-link",
@@ -191,7 +198,7 @@ export const duringCompetitionTabs = (
       menuKey: "competitors",
       icon: "Competitors",
     },
-    ..._.map(roundsByEventId, (rounds, eventId: EventId): TabWithChildren => ({
+    ...roundsByEventIdInWcaOrder.map(([eventId, rounds]): TabWithChildren => ({
       type: "tab-with-children",
       i18nKey: `events.${eventId}`,
       menuKey: eventId,
