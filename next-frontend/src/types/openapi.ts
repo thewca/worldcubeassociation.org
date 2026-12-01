@@ -1599,6 +1599,8 @@ export interface components {
                 /** Format: date-time */
                 waiting_list_deadline: string | null;
                 /** @enum {string} */
+                guest_entry_status: "unclear" | "free" | "restricted";
+                /** @enum {string} */
                 competitor_can_cancel: "not_accepted" | "always" | "unpaid";
                 fees: {
                     /** @example USD */

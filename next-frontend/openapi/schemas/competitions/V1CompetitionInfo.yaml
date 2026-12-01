@@ -151,6 +151,7 @@ properties:
       - external_registration_page
       - event_change_deadline
       - waiting_list_deadline
+      - guest_entry_status
       - competitor_can_cancel
       - fees
       - refund_policy
@@ -186,6 +187,9 @@ properties:
       waiting_list_deadline:
         type: [string, "null"]
         format: date-time
+      guest_entry_status:
+        type: string
+        enum: [unclear, free, restricted]
       competitor_can_cancel:
         type: string
         enum: [not_accepted, always, unpaid]

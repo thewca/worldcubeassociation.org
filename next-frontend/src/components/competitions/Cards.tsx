@@ -207,6 +207,7 @@ export async function RegistrationCard({
 
   const registrationNotYetOpen = hasNotPassed(registrationInfo.opens_at);
   const registrationClosed = hasPassed(registrationInfo.closes_at);
+
   const spotsLeft = registrationInfo.spots_left;
   const hasNoCompetitorLimit = spotsLeft === null || competitorLimit === null;
   const showWaitingList =
@@ -214,6 +215,13 @@ export async function RegistrationCard({
     spotsLeft <= 0 &&
     !registrationNotYetOpen &&
     !registrationClosed;
+
+  const guestEntryFee = registrationInfo.fees.guests_entry_lowest_denomination;
+  const guestEntryStatus = registrationInfo.guest_entry_status;
+  const hasPaidGuestEntry = guestEntryFee !== null && guestEntryFee > 0;
+  const showGuestEntryFee =
+    hasPaidGuestEntry ||
+    (guestEntryFee !== null && guestEntryStatus !== "unclear");
 
   return (
     <Card.Root>
@@ -270,26 +278,28 @@ export async function RegistrationCard({
             </Stat.ValueText>
           </Stat.Root>
 
-          <Stat.Root variant="competition">
-            <Stat.Label>
-              <SpectatorsIcon />
-              {t(
-                "competitions.competition_form.labels.entry_fees.guest_entry_fee",
-              )}
-            </Stat.Label>
-            <Stat.ValueText>
-              {registrationInfo.fees.guests_entry_lowest_denomination ? (
-                <CurrencyValue
-                  lowestDenomination={
-                    registrationInfo.fees.guests_entry_lowest_denomination
-                  }
-                  currencyCode={registrationInfo.fees.currency_code}
-                />
-              ) : (
-                t("competitions.competition_info.guests_free.free")
-              )}
-            </Stat.ValueText>
-          </Stat.Root>
+          {showGuestEntryFee && (
+            <Stat.Root variant="competition">
+              <Stat.Label>
+                <SpectatorsIcon />
+                {t(
+                  "competitions.competition_form.labels.entry_fees.guest_entry_fee",
+                )}
+              </Stat.Label>
+              <Stat.ValueText>
+                {hasPaidGuestEntry ? (
+                  <CurrencyValue
+                    lowestDenomination={guestEntryFee}
+                    currencyCode={registrationInfo.fees.currency_code}
+                  />
+                ) : (
+                  t(
+                    `competitions.competition_info.guests_free.${guestEntryStatus}`,
+                  )
+                )}
+              </Stat.ValueText>
+            </Stat.Root>
+          )}
 
           {showWaitingList ? (
             <Stat.Root variant="competition">
