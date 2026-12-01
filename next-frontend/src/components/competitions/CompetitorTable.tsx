@@ -26,8 +26,12 @@ export default function CompetitorTable({
       <Table.Root width="100%">
         <Table.Header>
           <Table.Row>
-            <Table.ColumnHeader>Name</Table.ColumnHeader>
-            <Table.ColumnHeader>Representing</Table.ColumnHeader>
+            <Table.ColumnHeader>
+              {t("results.table_elements.name")}
+            </Table.ColumnHeader>
+            <Table.ColumnHeader>
+              {t("common.user.representing")}
+            </Table.ColumnHeader>
             {eventIds.map((eventId) => (
               <Table.ColumnHeader
                 key={eventId}
@@ -35,10 +39,12 @@ export default function CompetitorTable({
                 cursor="pointer"
                 _hover={{ bg: "grey.solid", color: "wcawhite.contrast" }}
               >
-                <LabelledEventIcon eventId={eventId} />
+                <LabelledEventIcon eventId={eventId} t={t} />
               </Table.ColumnHeader>
             ))}
-            <Table.ColumnHeader>Total</Table.ColumnHeader>
+            <Table.ColumnHeader>
+              {t("registrations.list.total")}
+            </Table.ColumnHeader>
           </Table.Row>
         </Table.Header>
 
@@ -94,7 +100,7 @@ export default function CompetitorTable({
                 {eventIds.map((eventId) => (
                   <Table.Cell key={eventId}>
                     {registration.competing.event_ids.includes(eventId) ? (
-                      <LabelledEventIcon eventId={eventId} />
+                      <LabelledEventIcon eventId={eventId} t={t} />
                     ) : null}
                   </Table.Cell>
                 ))}

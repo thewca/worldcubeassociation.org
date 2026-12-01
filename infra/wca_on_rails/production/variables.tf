@@ -112,6 +112,7 @@ variable "shared" {
     }),
     lb: object({
       id: string
+      arn_suffix: string
     })
     https_listener: object({
       arn: string
@@ -122,9 +123,6 @@ variable "shared" {
     nextjs-production: object({
       arn: string
     })
-    nextjs-production-results: object({
-      arn: string
-    })
     pma_production: object({
       arn: string
     })
@@ -132,15 +130,14 @@ variable "shared" {
       id: string,
       root_resource_id: string
     })
-    next_url: string
     account_id: string
     redis_subnet_group: object({
       name: string
     })
-    redis_cache_parameter_group: object({
+    valkey_cache_parameter_group: object({
       name: string
     })
-    redis_sidekiq_parameter_group: object({
+    valkey_sidekiq_parameter_group: object({
       name: string
     })
     # These are booth arrays
