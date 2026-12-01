@@ -2,7 +2,7 @@ import {
   serializableServerClientWithToken,
   serverClient,
 } from "@/lib/wca/wcaAPI";
-import { fetchWithManagerFallback } from "@/lib/wca/competitions/fetchWithManagerFallback";
+import { fetchWithManagerAccess } from "@/lib/wca/competitions/fetchWithManagerAccess";
 
 import { cacheLife } from "next/cache";
 import { cache } from "react";
@@ -24,7 +24,8 @@ const getManagedTabs = cache(async (competitionId: string, authToken: string) =>
 );
 
 export async function getTabs(competitionId: string) {
-  return fetchWithManagerFallback(
+  return fetchWithManagerAccess(
+    competitionId,
     () => getPublicTabs(competitionId),
     (authToken) => getManagedTabs(competitionId, authToken),
   );
