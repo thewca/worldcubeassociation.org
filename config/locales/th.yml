@@ -3333,6 +3333,7 @@ th:
       round: รอบ
       h2h_summary:
         other: '%{count} คู่ · %{wins}W %{losses}L'
+      copy_profile_link: คัดลอกลิงก์ไปยังโปรไฟล์
   posts:
     confirm_delete_post: คุณแน่ใจที่จะลบโพสต์นี้หรือไม่? 
       หากลบแล้วจะไม่สามารถย้อนกลับได้
@@ -4447,7 +4448,7 @@ th:
     search: ค้นหากติกา…
     no_matches: ไม่มีกติกาที่สอดคล้องกัน
   regulations_history:
-    title: WCA Regulations
+    title: ประวัติกติกา WCA
     maintainers_html: กฎกติกาต่าง ๆ อยู่ภายใต้การดูแลของ Ron van Bruchem 
       และคณะกรรมการ WCA จนกระทั่งถึงปี ค.ศ. 2011 หลังจากนั้นเป็นต้นมา 
       หน้าที่ดังกล่าวได้ตกเป็นความรับผิดชอบของ <a 
@@ -4548,3 +4549,11 @@ th:
         โดยเวอร์ชันเหล่านี้มีไว้เพื่อให้คุณสามารถตรวจสอบการทำงานของเวอร์ชันเก่าได้เท่านั้น
   privacy:
     title: WCA Privacy Statement
+  translation_disclaimer:
+    title: ข้อสงวนสิทธิ์เกี่ยวกับการแปล
+    description_html: คำแปลเหล่านี้จัดทำขึ้นโดย <a 
+      href='/translators'>อาสาสมัครภายใน speedcubing community</a> 
+      ซึ่งหมายความว่าในบางกรณีคำแปลอาจยังไม่สมบูรณ์ 
+      หากคุณต้องการมีส่วนร่วมในการแปลเป็นภาษาของคุณ โปรดติดต่อ <a 
+      href='/delegates'>delegate ในพื้นที่ของคุณ</a>
+    accept: ฉันเข้าใจ
