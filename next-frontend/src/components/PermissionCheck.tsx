@@ -1,21 +1,21 @@
 import React from "react";
 
-import { getPermissions } from "@/lib/wca/permissions.server";
-import { PermissionFunctions } from "@/lib/wca/permissions";
+import { getCompetitionPermissions } from "@/lib/wca/permissions.server";
 import { getT } from "@/lib/i18n/get18n";
+import { components } from "@/types/openapi";
 
 export default async function PermissionCheck({
   children,
   requiredPermission,
-  item,
+  competitionId,
 }: {
   children: React.ReactNode;
-  requiredPermission: keyof PermissionFunctions;
-  item: string;
+  requiredPermission: keyof components["schemas"]["V1CompetitionPermissions"];
+  competitionId: string;
 }) {
-  const permissions = await getPermissions();
+  const competitionPermissions = await getCompetitionPermissions(competitionId);
 
-  if (permissions && permissions[requiredPermission](item)) {
+  if (competitionPermissions?.[requiredPermission]) {
     return children;
   }
 
