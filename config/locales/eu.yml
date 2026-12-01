@@ -244,6 +244,8 @@ eu:
       message: Ziur zaude? Ekintza hau ezin da desegin.
       type_to_confirm_html: Idatzi <code>%{input}</code> baieztatzeko
       input_mismatch: Idatzitakoa ez da berdina. Saiatu berriro mesedez.
+    ranking_abbreviations:
+      position: Pos
   oauth:
     applications:
       your_apps: Zure OAuth Aplikazioak
@@ -2732,9 +2734,8 @@ eu:
       info:
         download: Lehiaketako zehaztasun guztiak deskargatu
         payment_missing: >-
-          Zure erregistroa ez da onartuko berau ordaintzen duzun arte,
-          antolatzaileekin bestelako akordiorik egin baduzu edo modu altrenatibo
-          baten bidez ordaindu baduzu kenduta.
+          Zure erregistroa ez da onartuko berau ordaintzen duzun arte, ez baduzu antolatzaileekin
+          bestelako akordiorik egin edo modu altrenatibo baten bidez ordaindu.
         needs_approval: >-
           Ez dezazula zure bidaiarako erreserbaziorik egin oraino,
           antolatzaileek oraino zure erregistroa eskuz onartu behar dute eta.
@@ -3467,8 +3468,8 @@ eu:
       medal_collection: Medailak
       record_collection: Errekorrak
       medals:
-        gold: Urrea
-        silver: Zilarra
+        gold: Urre
+        silver: Zilar
         bronze: Brontze
       competition: Lehiaketa
       results: Emaitzak
