@@ -72,6 +72,7 @@ function RankCell({
               pathname: "/results/rankings",
               query: { event_id: eventId, region, type: rankingType },
             })}
+            prefetch={false}
           >
             {rank}
           </NextLink>
