@@ -529,7 +529,7 @@ locals {
     {
       name                 = "competition_tabs"
       forwards_all_methods = false
-      patterns             = ["^/competitions/[^/]+/(admin|competitors|events|podiums|register|schedule|scrambles)/?$", "^/competitions/[^/]+/results/(all|byPerson)/?$"]
+      patterns             = ["^/competitions/[^/]+/(admin|competitors|events|podiums|register|schedule|scrambles)/?$", "^/competitions/[^/]+/results/(all|by-person)/?$"]
     },
   ]
 
