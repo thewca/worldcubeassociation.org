@@ -29,8 +29,8 @@ export default async function ResultPage({
     <RoundInfoProvider roundId={roundId}>
       <RoundOpenCheck>
         <PermissionCheck
-          requiredPermission="canScoretakeCompetition"
-          item={competitionId}
+          requiredPermission="can_scoretake_competition"
+          competitionId={competitionId}
         >
           <VStack align="left">
             <LiveResultProvider

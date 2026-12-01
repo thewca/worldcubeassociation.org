@@ -7,7 +7,7 @@ import {
 import LiveUpdatingResultsTable from "@/components/live/LiveUpdatingResultsTable";
 import OpenapiError from "@/components/ui/openapiError";
 import { getT } from "@/lib/i18n/get18n";
-import getPermissions from "@/lib/wca/permissions.server";
+import { getCompetitionPermissions } from "@/lib/wca/permissions.server";
 import RoundOpenCheck from "@/components/live/RoundOpenCheck";
 import { RoundInfoProvider } from "@/providers/RoundInfoProvider";
 import RoundResults from "@/app/(wca)/(content-pages)/competitions/[competitionId]/live/rounds/[roundId]/RoundResults";
@@ -33,10 +33,9 @@ export default async function ResultPage({
 
   const { id, linked_round_ids } = data;
 
-  const permissions = await getPermissions();
+  const competitionPermissions = await getCompetitionPermissions(competitionId);
 
-  const canManage =
-    !!permissions && permissions.canScoretakeCompetition(competitionId);
+  const canManage = Boolean(competitionPermissions?.can_scoretake_competition);
 
   if (linked_round_ids) {
     const eventName = events.byId[parseActivityCode(id).eventId].name;

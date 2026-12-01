@@ -40,8 +40,8 @@ export default async function DoubleCheckPage({
     <RoundInfoProvider roundId={id}>
       <RoundOpenCheck>
         <PermissionCheck
-          requiredPermission="canScoretakeCompetition"
-          item={competitionId}
+          requiredPermission="can_scoretake_competition"
+          competitionId={competitionId}
         >
           <LiveResultProvider initialRound={data} competitionId={competitionId}>
             <LiveResultAdminProvider

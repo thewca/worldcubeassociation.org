@@ -10,8 +10,8 @@ export default async function ScoretakersPage({
 
   return (
     <PermissionCheck
-      requiredPermission="canAdministerCompetition"
-      item={competitionId}
+      requiredPermission="can_manage_competition"
+      competitionId={competitionId}
     >
       <ScoretakerManager competitionId={competitionId} />
     </PermissionCheck>

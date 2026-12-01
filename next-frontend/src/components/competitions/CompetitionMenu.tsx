@@ -1,5 +1,5 @@
 import { adminTabs, isTabDisabled, liveTab } from "@/lib/wca/competitions/tabs";
-import { getPermissions } from "@/lib/wca/permissions.server";
+import { getCompetitionPermissions } from "@/lib/wca/permissions.server";
 import TabMenu from "@/components/competitions/TabMenu";
 import { getT } from "@/lib/i18n/get18n";
 import OpenapiError from "@/components/ui/openapiError";
@@ -18,16 +18,18 @@ export default async function CompetitionMenu({
   const { competitionId } = await params;
   const { t } = await getT();
 
-  const [menu, permissions] = await Promise.all([
+  const [menu, competitionPermissions] = await Promise.all([
     getCompetitionMenuData(competitionId),
-    getPermissions(),
+    getCompetitionPermissions(competitionId),
   ]);
 
   if (!menu.ok) return <OpenapiError t={t} response={menu.response} />;
 
   const tabs = [
     ...menu.tabs,
-    ...(permissions ? adminTabs(menu.competitionInfo, permissions) : []),
+    ...(competitionPermissions
+      ? adminTabs(menu.competitionInfo, competitionPermissions)
+      : []),
   ];
 
   const customTabs = menu.competitionInfo.tabs.map((tab) => tab.name);
