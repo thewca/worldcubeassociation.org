@@ -4,7 +4,7 @@ import type { IconName, LucideIconName } from "@/components/icons/iconMap";
 import type { RouteLiteral } from "nextjs-routes";
 import { getRoundTypeId, parseActivityCode } from "@/lib/wca/wcif/rounds";
 import _ from "lodash";
-import { EventId } from "@/lib/wca/data/events";
+import { WCA_EVENT_IDS } from "@/lib/wca/data/events";
 import { hasPassed } from "@/lib/wca/dates";
 import type { PermissionFunctions } from "@/lib/wca/permissions";
 import { railsHref } from "@/components/RailsLink";
@@ -155,6 +155,10 @@ export const duringCompetitionTabs = (
     (r) => parseActivityCode(r.id).eventId,
   );
 
+  const roundsOfEventsHeld = WCA_EVENT_IDS.filter(
+    (eventId) => roundsByEventId[eventId],
+  ).map((eventId) => ({ eventId, rounds: roundsByEventId[eventId] }));
+
   return [
     {
       type: "tab-link",
@@ -191,7 +195,7 @@ export const duringCompetitionTabs = (
       menuKey: "competitors",
       icon: "Competitors",
     },
-    ..._.map(roundsByEventId, (rounds, eventId: EventId): TabWithChildren => ({
+    ...roundsOfEventsHeld.map(({ eventId, rounds }): TabWithChildren => ({
       type: "tab-with-children",
       i18nKey: `events.${eventId}`,
       menuKey: eventId,
