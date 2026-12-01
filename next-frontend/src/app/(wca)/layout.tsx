@@ -2,13 +2,12 @@ import type { Metadata } from "next";
 import React, { Suspense } from "react";
 import WCAQueryClientProvider from "@/providers/WCAQueryClientProvider";
 import { Provider as UiProvider } from "@/components/ui/provider";
-import { ClientOnly } from "@chakra-ui/react";
 import Navbar from "./navbar";
 import Footer from "./footer";
 import { ThemeProvider } from "@wrksz/themes/next";
 import { appFont } from "@/styles/fonts";
 import NextTopLoader from "nextjs-toploader";
-import BetaDisclaimer from "@/components/BetaDisclaimer";
+import TranslationDisclaimer from "@/components/TranslationDisclaimer";
 import Loading from "@/components/ui/loading";
 import NavbarSkeleton from "./navbar-skeleton";
 import FooterSkeleton from "./footer-skeleton";
@@ -63,15 +62,9 @@ export default async function RootLayout({
           <WCAQueryClientProvider>
             <EmotionRegistry>
               <UiProvider>
-                {!process.env.LIVE_RESULT_BETA && (
-                  <Suspense>
-                    <WithLocale>
-                      <ClientOnly>
-                        <BetaDisclaimer />
-                      </ClientOnly>
-                    </WithLocale>
-                  </Suspense>
-                )}
+                <Suspense>
+                  <TranslationDisclaimer />
+                </Suspense>
                 <Suspense fallback={<NavbarSkeleton />}>
                   <WithLocale>
                     <Navbar />

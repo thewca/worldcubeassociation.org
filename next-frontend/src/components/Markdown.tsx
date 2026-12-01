@@ -35,6 +35,27 @@ const spaceLooseHeadings = (markdown: Options["children"]) =>
 
 const YOUTUBE_OPENING = "youtube(";
 
+const INLINE_LINK_TARGET = /\]\(((?:[^()\n]|\([^()\n]*\))*)\)/g;
+const LINK_TITLE_START = /\s["']/;
+
+// Competition contacts can be written as `[Organizers](mailto:…?subject=My Competition Inquiry)`.
+//   Redcarpet (used by the rest of the WCA website) accepts the spaces in that link, but CommonMark
+//   ends the link at the first space, so it renders as literal text. Wrapping the destination in
+//   `<…>`, CommonMark's syntax for destinations with spaces, makes it a valid link again; this has
+//   to happen before parsing, since a broken link never reaches the syntax tree.
+export const wrapSpacedLinkDestinations = (markdown: string) =>
+  markdown.replace(INLINE_LINK_TARGET, (match, target: string) => {
+    const titleStart = target.search(LINK_TITLE_START);
+    const destination =
+      titleStart === -1 ? target : target.slice(0, titleStart);
+    const trimmed = destination.trim();
+
+    // Only destinations with spaces need wrapping; `<` and `>` can't appear inside `<…>`.
+    if (!/\s/.test(trimmed) || /[<>]/.test(trimmed)) return match;
+
+    return `](<${trimmed}>${target.slice(destination.length)})`;
+  });
+
 const youtubeEmbedUrl = (href: string) => {
   const url = URL.parse(href);
 

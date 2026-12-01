@@ -205,6 +205,7 @@ de:
     user:
       wca_id: WCA-ID
       representing: Repräsentiert
+      profile_picture: Profilbild
     all_regions: Alle Gebiete
     errors:
       invalid: ungültig
@@ -222,6 +223,19 @@ de:
       unit_moves: Züge
     back_to_top: Zurück zum Anfang
     back: Zurück
+    ranking_abbreviations:
+      position: Pos.
+      world: WR
+      continental: CR
+      national: NR
+    more_information: Weitere Informationen
+    confirm_dialog:
+      title: Aktion bestätigen
+      message: Bist du sicher? Diese Aktion kann nicht rückgängig gemacht 
+        werden.
+      type_to_confirm_html: Gib zur Bestätigung <code>%{input}</code> ein
+      input_mismatch: Die Eingabe stimmt nicht mit dem vorgegebenen Text 
+        überein. Bitte versuche es erneut.
   oauth:
     applications:
       your_apps: Deine OAuth-Anwendungen
@@ -601,6 +615,14 @@ de:
       description: Wenn dieser Fehler weiterhin auftritt, melde ihn dem WST mit 
         den unten aufgeführten Details
       details: Fehlerdetails
+      session_outdated: Deine Sitzung ist nicht mehr aktuell. Bitte melde dich 
+        ab und wieder an.
+      load_error:
+        podiums: Fehler beim Abrufen der Podien
+        results: Fehler beim Abrufen der Ergebnisse
+        schedule: Fehler beim Abrufen des Turnierzeitplans
+        person: Fehler beim Abrufen der Personendaten
+        competitions: Beim Abrufen deiner Turniere ist ein Fehler aufgetreten
   devise:
     passwords:
       edit:
@@ -882,6 +904,7 @@ de:
         wqac: WQAC-Übersicht
       switch_to_dark_mode: Zum Darkmode wechseln
       switch_to_light_mode: Zum Lightmode wechseln
+      toggle_navigation: Navigationsmenü ein- oder ausblenden
   homepage:
     learn_more: Erfahre mehr
     title: Willkommen bei der World Cube Association
@@ -1561,6 +1584,7 @@ de:
         werden, wenn die Anmeldung geöffnet wurde.
       competition_over: Du kannst nach dem Ende des Wettbewerbs keine 
         Anmeldungen vor Ort hinzufügen.
+      add_on_the_spot: Vor-Ort-Anmeldung hinzufügen
     entry_fees_partially_paid: Du hast %{paid} von %{total} bezahlt. Kläre mit 
       den Organisatoren, ob du den Rest bezahlen musst.
     entry_fees_fully_refunded: Deine Anmeldegebühren wurden vollständig 
@@ -1682,6 +1706,8 @@ de:
         one: Noch ein Platz frei
         other: Noch %{count} Plätze frei
       no_spots_left: Wettbewerb ausgebucht
+      administering: Du verwaltest dieses Turnier
+      back_to_public_page: Zurück zur öffentlichen Seite
     my_competitions:
       title: Meine Wettbewerbe
       disclaimer: >-
@@ -1854,6 +1880,7 @@ de:
         gewonnen.'
       h2h_first_runner_up: '%{first_runner_up} wurde Zweiter'
       h2h_second_runner_up: '%{second_runner_up} wurde Dritter.'
+      refund_policy: Rückerstattungsbedingungen
     index:
       title: Wettbewerbe
       all_events: Alle
@@ -1887,6 +1914,10 @@ de:
         by_announcement: 'Wettbewerbe sortiert nach Datum der Ankündigung, neueste
           oben'
         ongoing_and_upcoming: Laufende und bevorstehende Wettbewerbe
+        in_progress_count: Laufende Turniere (%{count})
+        past_count: Vergangene Turniere aus dem Jahr %{year} (%{count})
+        past_all_count: Vergangene Turniere aus allen Jahren (%{count})
+        upcoming_count: Bevorstehende Turniere (%{count})
       tooltips:
         hourglass:
           ended: 'Vor %{days} beendet'
@@ -1948,12 +1979,16 @@ de:
         open: Offen
         not_open: Noch nicht offen
         closed: Geschlossen
+        all: Alle
       register_now: Jetzt anmelden
       view_competition: Wettbewerb ansehen
       no_more_comps: Keine weiteren Wettbewerbe.
       why_compete_description_html: |-
         <p>Bei Wettbewerben geht es nicht nur darum, herauszufinden, wer am schnellsten ist – sie sind auch soziale Veranstaltungen! Alle, die einen Würfel lösen können, sind willkommen, vorbeizukommen und einen neuen persönlichen Rekord aufzustellen. Es ist leicht, Freundschaften zu schließen, denn alle arbeiten zusammen, damit der Wettbewerb reibungslos abläuft.</p>
         <p>Nutze die Suchfunktion unten, um einen Wettbewerb in deiner Nähe zu finden und deine Cubing-Reise zu beginnen!</p>
+      why_compete_title: Warum an einem Turnier teilnehmen?
+      why_compete_image_alt: Eine teilnehmende Person löst bei einem WCA-Turnier
+        ein Puzzle
     my_competitions_table:
       edit: Bearbeiten
       registrations: Anmeldungen
@@ -2583,6 +2618,8 @@ de:
       schedule_change_warning: Zeitpläne können angepasst werden, insbesondere 
         sobald die Gesamtzahl der Anmeldungen bekannt ist. Angemeldete 
         Teilnehmende werden per E-Mail über wesentliche Änderungen informiert.
+      no_schedule: Für dieses Turnier gibt es keinen Zeitplan.
+      no_timezone_selected: Keine Zeitzone ausgewählt
     nav:
       menu:
         results: Ergebnisse
@@ -2607,6 +2644,14 @@ de:
         scrambles: Scrambles
         newcomer_checks: Überprüfung von Neulingen
         upload_scrambles: Scrambles hochladen
+        upload_and_check_results: Ergebnisse hochladen und prüfen
+        check_existing_results: Vorhandene Ergebnisse prüfen
+        competitor_results: Ergebnisse der Teilnehmenden
+      general: Allgemein
+      more: Mehr
+      admin: Verwaltung
+      results: Ergebnisse
+      events: Disziplinen
     results_table:
       wca_profile: WCA-Profil
       event: Disziplin
@@ -2629,6 +2674,7 @@ de:
     scrambles_table:
       group: Gruppe
       scramble: Scramble
+      extra: Extra %{number}
     competition_series_fields:
       add_series: Zur Serie hinzufügen
       remove_series: Von der Serie entfernen
@@ -2729,6 +2775,25 @@ de:
             ist.
           round_closed: Du kannst Teilnehmende nicht zu einer bereits 
             abgeschlossenen Runde hinzufügen
+          title: Teilnehmende hinzufügen
+          all_added: Alle Teilnehmenden sind bereits in dieser Runde
+        double_check_description: Hier kannst du die Ergebnisse in der 
+          Reihenfolge ihrer Eingabe durchgehen (die zuletzt eingegebenen 
+          zuerst). Bei der Zweitkontrolle kannst du ein Scoresheet neben das 
+          Formular legen, um die Ergebnisse der einzelnen Versuche schnell 
+          abzugleichen. Damit das möglichst reibungslos klappt, lege jedes 
+          Scoresheet nach der Eingabe oder Aktualisierung der Ergebnisse oben 
+          auf den Stapel.
+        type_to_search: Zum Suchen tippen
+        no_cutoff: Keines
+        exit_batch_mode_confirm: Möchtest du den Stapeleingabemodus wirklich 
+          verlassen? Alle noch nicht übermittelten Ergebnisse gehen verloren.
+        scoretakers:
+          title: Scoretakers
+          manage: Scoretakers verwalten
+          add: Als Scoretaker hinzufügen
+          remove: Entfernen
+          no_registrations: Keine Anmeldungen gefunden.
       title: Live-Ergebnisse
       combined_title: Kombinierte Doppelrunden
       overview:
@@ -2755,8 +2820,16 @@ de:
       results:
         competitor: Teilnehmender
         mean: Mittelwert
+        attempts: Versuche
+        all_results: Alle Ergebnisse
+        show_combined: Ergebnisse beider Runden gemeinsam anzeigen
+        forecast_view: Prognoseansicht
+        processing: Wird gespeichert
       errors:
         round_closed: Die Runde ist noch nicht geöffnet
+      projector:
+        play: Abspielen
+        pause: Pausieren
     registration_v2:
       register:
         panel:
@@ -3013,6 +3086,10 @@ de:
         '-7004': Der Wettbewerb hat auto_accept_disable_threshold erreicht
         '-7005': Anmeldungen können nicht automatisch akzeptiert werden, solange
           die Anmeldung nicht geöffnet ist
+      preview:
+        notice: Dies ist eine Vorschau. Wir empfehlen dir, dich über das 
+          reguläre Anmeldeformular anzumelden.
+        link: Zur aktuellen Anmeldeseite
     announce_confirm: Bist du sicher, dass du diesen Wettbewerb ankündigen 
       möchtest?
     user_preferences: Benutzereinstellungen
@@ -3025,6 +3102,16 @@ de:
       semifinal_stage: Halbfinalrunde
       final_stage: Finalrunde
       third_place: Dritter Platz
+      match_number: Match %{number}
+      score:
+        win: S %{own}–%{opponent}
+        loss: N %{own}–%{opponent}
+        tie: = %{own}–%{opponent}
+    results:
+      query_search: Nach Name oder WCA-ID suchen
+      country_search: Nach Land filtern
+      no_results: Keine Ergebnisse gefunden
+      all_countries: Alle Länder
   competition_tabs:
     headers:
       tabs: Tabs
@@ -3047,6 +3134,7 @@ de:
         Informationsseite des Wettbewerbs angezeigt werden.
     edit:
       edit_tab_title: 'Bearbeite %{tab_name}-Tab'
+    not_found: Dieser Tab existiert nicht
   results:
     rankings:
       title: Rangliste
@@ -3133,7 +3221,31 @@ de:
       world_records: Übersicht der Weltrekorde
       continental_records: Übersicht der kontinentalen Rekorde
       national_records: Übersicht der nationalen Rekorde
-      dual: Doppelte Staatsangehörigkeit
+      dual: Dual
+      not_found: Diese Person existiert nicht
+      record_levels:
+        world: Weltweit
+        continental: Kontinental
+        national: National
+      achievements:
+        title: Errungenschaften
+        explanation_title: Errungenschaften im Profil
+        explanation: Teilnehmende können Errungenschaften freischalten, die in 
+          ihrem Profil angezeigt werden. Die meisten davon beruhen auf 
+          Turnierergebnissen, manche aber auch auf anderen Kriterien.
+        badges_intro: 'Diese Abzeichen können derzeit verdient oder angezeigt werden:'
+        career: Turnierlaufbahn
+        career_length: Dauer der Turnierlaufbahn
+        years:
+          one: Jahr
+          other: Jahre
+        medals: Medaillen
+        medals_won: Gewonnene Medaillen
+      round: Runde
+      copy_profile_link: Link zum Profil kopieren
+      h2h_summary:
+        one: '%{count} Match · %{wins} S %{losses} N'
+        other: '%{count} Matches · %{wins} S %{losses} N'
   posts:
     confirm_delete_post: >-
       Bist Du dir sicher, dass Du diesen Post löschen willst? Diese Aktion lässt
@@ -3144,6 +3256,10 @@ de:
     search: Ankündigungen durchsuchen
     no_announcements: Es gibt noch keine Ankündigungen.
     no_search_results: Keine Ankündigungen entsprechen deiner Suche.
+    read_more: Weiterlesen
+    share: Teilen
+    previous_page: Vorherige Seite
+    next_page: Nächste Seite
   contacts:
     dob:
       title: Formular zur Änderung des Geburtsdatums
@@ -3628,6 +3744,8 @@ de:
       groups:
         title: Competition groups
         description: Zeige Gruppen eines beliebigen laufenden Wettbewerbs
+    guide: Anleitung
+    sources: Quellcode
   logo:
     title: WCA-Logo
     headings:
@@ -4429,6 +4547,7 @@ de:
       more_information: Weitere Informationen
       close: Schließen
       person_not_found: Keine Person mit der WCA-ID %{wca_id} gefunden
+      board: Vorstand
     officers_and_board:
       title: WCA-Amtsträger und WCA Board
       officers_description: Die Amtsträger der WCA übernehmen Aufgaben im 
@@ -4676,3 +4795,119 @@ de:
       erforderlich. Bitte gib dein Geburtsdatum ein und versuche anschließend 
       erneut, auf das Forum zuzugreifen.
     refresh: Aktualisieren
+  translation_disclaimer:
+    title: Hinweis zu Übersetzungen
+    description_html: Die Übersetzungen stammen von <a 
+      href='/translators'>Freiwilligen aus der Speedcubing-Community</a>. 
+      Deshalb sind manche Übersetzungen unvollständig. Wenn du bei der 
+      Übersetzung in deine Sprache helfen möchtest, wende dich bitte an deinen 
+      <a href='/delegates'>WCA-Delegierten vor Ort</a>.
+    accept: Verstanden
+  regulations_viewer:
+    search: Regeln durchsuchen…
+    no_matches: Keine Regeln entsprechen deiner Suche.
+  regulations_history:
+    title: Versionsgeschichte der WCA-Regeln
+    maintainers_html: Bis 2011 wurden die WCA-Regeln von Ron van Bruchem und dem
+      WCA-Vorstand gepflegt. Seitdem ist das <a 
+      href="mailto:wrc@worldcubeassociation.org">WCA-Regelungskomitee</a> dafür 
+      zuständig.
+    guidelines_merge: Von der Ausgabe vom 1. Januar 2013 bis einschließlich der 
+      Ausgabe vom 1. Januar 2025 war das WCA-Regelwerk in die WCA-Regeln und die
+      WCA-Richtlinien unterteilt. Für die Ausgabe vom 17. Juli 2025 wurden die 
+      bisherigen Inhalte beider Dokumente in den WCA-Regeln zusammengeführt.
+    changes_html: (<a href="%{changes_url}">Änderungen</a>)
+    changes_with_summary_html: (<a href="%{changes_url}">Änderungen</a>, <a 
+      href="%{summary_url}">Zusammenfassung der Änderungen</a>)
+    current_updates_html: Aktuelle Änderungen an den Regeln sind <a 
+      href="https://github.com/thewca/wca-regulations/">auf GitHub</a> verfügbar
+  regulations_scrambles:
+    title: WCA-Scrambles
+    current_program_html: Das aktuelle offizielle Scramble-Programm ist 
+      <i>%{version}</i>. Es erzeugt in einem Durchgang hochwertige 
+      Scramblesequenzen für alle Disziplinen eines Turniers.
+    download: 'Offizielles Scramble-Programm herunterladen:'
+    last_change: 'Letzte offizielle Änderung: 1. Januar 2026'
+    delegates:
+      title: Wichtige Hinweise für Delegierte
+      current_version_html: Bei offiziellen Turnieren muss stets eine aktuelle 
+        Version des offiziellen Scramble-Programms verwendet werden (siehe <a 
+        href="/regulations#4b">Regel 4b</a>).
+      no_public_server: Delegierte sollten TNoodle herunterladen und lokal auf 
+        einem Computer ausführen. Aus Sicherheitsgründen sollten sie keine 
+        TNoodle-Instanz verwenden, die auf einem öffentlichen Server läuft.
+      save_scrambles_html: Delegierte müssen alle für ein offizielles Turnier 
+        erzeugten Scramblesequenzen speichern und zusammen mit den Ergebnissen 
+        einreichen (siehe <a 
+        href="https://documents.worldcubeassociation.org/documents/policies/external/Competition%20Requirements.pdf">WCA
+        Competition Requirements Policy</a>).
+    secrecy:
+      title: Geheimhaltung der Scrambles
+      encrypt_html: Verschlüssle deine Scrambles in TNoodle <b>immer</b> mit 
+        einem Passwort, das sich nicht erraten lässt. Das Passwort darf weder 
+        mit dem Turnier noch mit den persönlichen Daten (Name, Geburtsdatum) 
+        eines der Delegierten etwas zu tun haben.
+      digital_display_html: Wenn du Scrambles auf einem digitalen Gerät 
+        anzeigst, gib nur die Datei <code>[Competition Name] - Computer Display 
+        PDFs.zip</code> weiter.
+      delegates_only: Stelle sicher, dass nur Delegierte Zugriff auf alle 
+        übrigen Dateien haben.
+      guest_account: Wenn du den Computer eines Delegierten verwendest, richte 
+        im Betriebssystem ein Gastkonto ein und gib für dieses Konto nur die 
+        passcodegeschützten PDFs zur Anzeige am Bildschirm frei.
+      passcode_timing_html: Gib den Scramblern die Passcodes zu Beginn der 
+        jeweiligen Gruppe, aber <b>nicht früher</b>. (Gib den Scramblern 
+        insbesondere nicht schon zu Beginn einer Runde die Passcodes für alle 
+        Scramble-Sätze dieser Runde.)
+      passcode_delegation: Übertrage die Verantwortung für die Passcodes nur 
+        dann an eine andere Person, wenn es unbedingt nötig ist. Gib ihr in 
+        diesem Fall nur so viele Passcodes wie unbedingt erforderlich.
+      accountability_html: Weitere Vorsichtsmaßnahmen sind in der <a 
+        href="https://documents.worldcubeassociation.org/documents/policies/external/Scramble%20Accountability.pdf">Richtlinie
+        zum verantwortungsvollen Umgang mit Scrambles</a> beschrieben.
+    instructions:
+      title: Ausführliche Anleitung für TNoodle
+      java_html: Damit du TNoodle verwenden kannst, muss <a 
+        href="https://www.java.com/en/">Java</a> auf deinem Computer installiert
+        sein.
+      run_html: Führe die Datei <code>%{jarfile}</code> auf deinem Computer aus.
+      open_page_html: Dadurch öffnet sich die Seite <a 
+        href="http://localhost:2014/scramble">http://localhost:2014/scramble</a>
+        in deinem Browser.
+      enter_details: Gib die Angaben zu deinem Turnier ein (Name des Turniers, 
+        Anzahl der Runden pro Disziplin und Details zu jeder Runde).
+      password: Wenn du die Datei mit einem Passwort schützen möchtest, gib ein 
+        Passwort ein.
+      wait: Warte, bis der Fortschrittsbalken vollständig gefüllt ist, und 
+        klicke dann auf die Schaltfläche „Scramble!“, die daraufhin erscheint.
+      zip_html: Dein Browser lädt eine <code>.zip</code>-Datei herunter.
+    notes:
+      title: Hinweise
+      four_by_four_html: 'Die Initialisierung und das Erzeugen von 4x4x4-Scramblesequenzen
+        <strong>können einige Minuten dauern</strong>. Hab beim Erzeugen von 4x4x4-Scramblesequenzen
+        etwas Geduld: Der Fortschrittsbalken kann so aussehen, als würde er sich nicht
+        mehr bewegen.'
+      resources_html: TNoodle legt im Ordner, in dem es ausgeführt wird, den 
+        Ordner <code>tnoodle_resources</code> an. Darin liegen einige MB an 
+        Dateien, größtenteils zwischengespeicherte Tabellen.
+      resources_keep: Behalte diesen Ordner, wenn du künftig weitere 
+        4x4x4-Scramblesequenzen schneller erzeugen möchtest. Wenn du 
+        Speicherplatz freigeben musst, kannst du ihn löschen.
+      filtering_html: TNoodle filtert Scrambles gemäß <a 
+        href="https://www.worldcubeassociation.org/regulations/#4b3">Regel 
+        4b3</a>.
+    about:
+      title: Über TNoodle
+      description_html: TNoodle verwendet Code, den Jeremy Fleischman, Ryan 
+        Zheng, Clément Gallet, Shuang Chen, Bruce Norskog und Lucas Garron 
+        entwickelt oder angepasst haben. Im <a 
+        href="https://github.com/thewca/tnoodle">TNoodle-Projekt auf GitHub</a> 
+        kannst du den Quellcode einsehen, ein Problem melden oder zur 
+        Weiterentwicklung beitragen.
+    history:
+      title: Übersicht der offiziellen Versionen
+      description: Alte Versionen dürfen nicht verwendet werden. Sie stehen hier
+        zur Verfügung, falls du das Verhalten einer älteren Version überprüfen 
+        möchtest.
+  privacy:
+    title: Datenschutzerklärung der WCA
