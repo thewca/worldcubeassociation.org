@@ -83,11 +83,7 @@ export default function FilteredRecords() {
   const lng = useLocale();
 
   const filteredRecords =
-    eventIds.length === 0
-      ? currentRecords
-      : Object.fromEntries(
-          eventIds.map((eventId) => [eventId, currentRecords[eventId] ?? []]),
-        );
+    eventIds.length === 0 ? currentRecords : _.pick(currentRecords, eventIds);
 
   return (
     <VStack align="left" gap={2}>
