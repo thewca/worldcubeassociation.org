@@ -948,6 +948,7 @@ ko:
       more_information: 추가 정보
       close: 닫기
       person_not_found: WCA ID가 %{wca_id}인 사람을 찾을 수 없습니다
+      board: 이사회
   homepage:
     learn_more: 더 알아보기
     title: 세계 큐브 협회에 오신 것을 환영합니다
@@ -1859,6 +1860,7 @@ ko:
         <p>대회는 누가 가장 빠른지 알아보는 자리만은 아닙니다. 사람들과 어울리는 자리이기도 합니다! 큐브를 맞출 수 있는 사람이라면 누구나 대회에 참가해 개인 최고 기록을 세울 수 있습니다. 모두가 대회가 원활히 진행되도록 함께 힘을 보태기 때문에 친구를 사귀기도 쉽습니다.</p>
         <p>아래 도구를 사용해 가까운 대회를 찾고 큐빙을 시작해 보세요!</p>
       why_compete_title: 왜 대회에 참가하나요?
+      why_compete_image_alt: WCA 대회에서 퍼즐을 맞추는 선수
     my_competitions_table:
       edit: 수정
       registrations: 참가 신청
@@ -2516,6 +2518,7 @@ ko:
         일정은 조정될 수 있으며, 특히 참가자 수가 확정된 후 변경될 가능성이 있습니다. 주요 변경 사항이 발생하면 참가 신청한
         선수들에게 이메일로 안내됩니다.
       no_timezone_selected: 선택된 항목 없음
+      no_schedule: 이 대회에는 일정이 없습니다.
     nav:
       menu:
         results: 결과
@@ -2541,6 +2544,8 @@ ko:
         competitors: 참가자 명단
         scrambles: 스크램블
         competitor_results: 선수 결과
+        upload_and_check_results: 결과 업로드 및 확인
+        check_existing_results: 기존 결과 확인
       general: 일반
       more: 더 보기
       admin: 관리자
@@ -2579,6 +2584,11 @@ ko:
       semifinal_stage: 4강
       final_stage: 결승
       third_place: 3위 결정전
+      match_number: 경기 %{number}
+      score:
+        win: 승 %{own}–%{opponent}
+        loss: 패 %{own}–%{opponent}
+        tie: 무 %{own}–%{opponent}
   competition_tabs:
     headers:
       tabs: 탭
@@ -2773,6 +2783,9 @@ ko:
         medals: 메달
         medals_won: 획득한 메달
       round: 라운드
+      copy_profile_link: 프로필 링크 복사
+      h2h_summary:
+        other: 경기 %{count}회 · %{wins}승 %{losses}패
   posts:
     confirm_delete_post: 이 게시물을 삭제할까요? 이 작업은 되돌릴 수 없습니다.
     announcement_info_html: '%{date_time}에 %{author_name}에 의해 공지됨'
@@ -3635,7 +3648,7 @@ ko:
     search: 규정 검색…
     no_matches: 일치하는 규정이 없습니다.
   regulations_history:
-    title: WCA 규정
+    title: WCA 규정 역사
     maintainers_html: 2011년까지 규정은 Ron van Bruchem과 WCA 이사회가 관리했습니다. 그 이후로는 <a 
       href="mailto:wrc@worldcubeassociation.org">WCA 규정위원회</a>가 규정을 담당하고 있습니다.
     guidelines_merge: 이전에는 2013년 1월 1일 공개본부터 2025년 1월 1일 공개본까지 WCA 규정이 WCA 규정과 
@@ -3711,3 +3724,9 @@ ko:
       description: 이전 버전을 사용해서는 안 됩니다. 이전 버전의 동작을 확인하려는 목적으로만 제공됩니다.
   privacy:
     title: WCA 개인정보 보호 정책
+  translation_disclaimer:
+    title: 번역 면책 조항
+    description_html: 번역은 <a href='/translators'>스피드큐빙 커뮤니티의 자원봉사자들</a>이 제공합니다. 
+      이로 인해 번역이 완전하지 않을 수 있습니다. 해당 언어의 번역에 도움을 주고 싶으시다면 <a href='/delegates'>지역 
+      파견위원</a>에게 문의해 주세요.
+    accept: 이해했습니다
