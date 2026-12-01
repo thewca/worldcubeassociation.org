@@ -54,6 +54,7 @@ required:
   - delegates
   - organizers
   - waiting_list_count
+  - competitors_with_results_count
   - tabs
   - class
 properties:
@@ -223,6 +224,12 @@ properties:
   waiting_list_count:
     type: integer
     example: 7
+  competitors_with_results_count:
+    description: Number of distinct people with results. Null until results are posted.
+    type:
+      - integer
+      - "null"
+    example: 112
   tabs:
     type: array
     items:

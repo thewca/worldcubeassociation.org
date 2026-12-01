@@ -30,6 +30,7 @@ import LocalDateTime from "@/components/LocalDateTime";
 import RefundPolicyText from "@/components/competitions/RefundPolicyText";
 import BookmarkButton from "@/components/competitions/BookmarkButton";
 import { hasNotPassed, hasPassed } from "@/lib/wca/dates";
+import type { ReactNode } from "react";
 
 function formatDateRange(start: Date, end: Date): string {
   const sameDay = start.toDateString() === end.toDateString();
@@ -155,6 +156,65 @@ export function RefundPolicyCard({
   );
 }
 
+function getCompetitorStat({
+  competitionInfo,
+  registrationNotYetOpen,
+  registrationClosed,
+  t,
+}: {
+  competitionInfo: components["schemas"]["CompetitionInfo"];
+  registrationNotYetOpen: boolean;
+  registrationClosed: boolean;
+  t: TFunction;
+}): { label: string; value: ReactNode } {
+  const competitorsWithResultsCount =
+    competitionInfo.competitors_with_results_count;
+  const spotsLeft = competitionInfo.spots_left;
+
+  if (competitorsWithResultsCount != null) {
+    return {
+      label: t("competitions.nav.menu.competitors"),
+      value: <FormatNumber value={competitorsWithResultsCount} />,
+    };
+  }
+
+  if (spotsLeft == null) {
+    return {
+      label: t("competitions.competition_info.competitor_limit"),
+      value: t("competitions.competition_info.no_competitor_limit"),
+    };
+  }
+
+  if (registrationNotYetOpen) {
+    return {
+      label: t("competitions.competition_info.competitor_limit"),
+      value: <FormatNumber value={competitionInfo.competitor_limit} />,
+    };
+  }
+
+  const registeredCount =
+    competitionInfo.competitor_limit - Math.max(spotsLeft, 0);
+
+  if (registrationClosed) {
+    return {
+      label: t("competitions.nav.menu.competitors"),
+      value: <FormatNumber value={registeredCount} />,
+    };
+  }
+
+  return {
+    label: t("competitions.my_competitions_table.registrations"),
+    value: (
+      <>
+        <FormatNumber value={registeredCount} />
+        {/* Escape character for "/" */}
+        <span>&#47;</span>
+        <FormatNumber value={competitionInfo.competitor_limit} />
+      </>
+    ),
+  };
+}
+
 export async function RegistrationCard({
   competitionInfo,
   columns = 2,
@@ -168,7 +228,12 @@ export async function RegistrationCard({
     competitionInfo.registration_open,
   );
   const registrationClosed = hasPassed(competitionInfo.registration_close);
-  const spotsLeft = competitionInfo.spots_left;
+  const competitorStat = getCompetitorStat({
+    competitionInfo,
+    registrationNotYetOpen,
+    registrationClosed,
+    t,
+  });
   const showWaitingList =
     competitionInfo["registration_full?"] &&
     !registrationNotYetOpen &&
@@ -202,34 +267,9 @@ export async function RegistrationCard({
           <Stat.Root variant="competition">
             <Stat.Label>
               <SpotsLeftIcon />
-              {spotsLeft == null || registrationNotYetOpen
-                ? t("competitions.competition_info.competitor_limit")
-                : registrationClosed
-                  ? t("competitions.nav.menu.competitors")
-                  : t("competitions.my_competitions_table.registrations")}
+              {competitorStat.label}
             </Stat.Label>
-            <Stat.ValueText>
-              {spotsLeft == null ? (
-                t("competitions.competition_info.no_competitor_limit")
-              ) : registrationNotYetOpen ? (
-                <FormatNumber value={competitionInfo.competitor_limit} />
-              ) : (
-                <>
-                  <FormatNumber
-                    value={
-                      competitionInfo.competitor_limit - Math.max(spotsLeft, 0)
-                    }
-                  />
-                  {!registrationClosed && (
-                    <>
-                      {/* Escape character for "/" */}
-                      <span>&#47;</span>
-                      <FormatNumber value={competitionInfo.competitor_limit} />
-                    </>
-                  )}
-                </>
-              )}
-            </Stat.ValueText>
+            <Stat.ValueText>{competitorStat.value}</Stat.ValueText>
           </Stat.Root>
 
           <Stat.Root variant="competition">

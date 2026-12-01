@@ -2051,6 +2051,11 @@ export interface components {
             spots_left?: number | null;
             /** @example 7 */
             waiting_list_count: number;
+            /**
+             * @description Number of distinct people with results. Null until results are posted.
+             * @example 112
+             */
+            competitors_with_results_count: number | null;
             tabs: {
                 id: number;
                 name: string;
