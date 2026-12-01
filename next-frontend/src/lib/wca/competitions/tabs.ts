@@ -72,7 +72,7 @@ const eventsAndScheduleTabs = (
 export const beforeCompetitionTabs = (
   competitionInfo: components["schemas"]["V1CompetitionInfo"],
 ): TabWithLink[] => {
-  return [
+  return _.compact<TabWithLink>([
     {
       type: "tab-link",
       i18nKey: "competitions.nav.menu.info",
@@ -83,7 +83,7 @@ export const beforeCompetitionTabs = (
       menuKey: "general",
       icon: "Information",
     },
-    {
+    !competitionInfo.registration_info.external_registration_page && {
       type: "tab-link",
       i18nKey: "competitions.nav.menu.register",
       href: route({
@@ -104,7 +104,7 @@ export const beforeCompetitionTabs = (
       icon: "Competitors",
     },
     ...eventsAndScheduleTabs(competitionInfo),
-  ];
+  ]);
 };
 
 export const liveTab = (
