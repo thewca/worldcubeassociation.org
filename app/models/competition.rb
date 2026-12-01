@@ -2386,6 +2386,7 @@ class Competition < ApplicationRecord
         "external_registration_page" => external_registration_page,
         "event_change_deadline" => event_change_deadline_date,
         "waiting_list_deadline" => waiting_list_deadline_date,
+        "guest_entry_status" => guest_entry_status,
         "competitor_can_cancel" => competitor_can_cancel,
         "fees" => {
           "currency_code" => currency_code,
