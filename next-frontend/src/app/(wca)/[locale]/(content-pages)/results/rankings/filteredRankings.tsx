@@ -72,7 +72,10 @@ export default function FilteredRankings() {
     setRegion: (region: string) =>
       updateFilters({ region: region || REGION_WORLD }),
     setGender: (gender: string) => updateFilters({ gender }),
-    setShow: (show: string) => updateFilters({ show }),
+    setShow: (show: string) => {
+      // reset all other filters
+      updateFilters(getRankingsFilters(new URLSearchParams({ show })));
+    },
     setType: (rankingType: string) => updateFilters({ rankingType }),
   };
 
