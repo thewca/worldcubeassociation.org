@@ -341,13 +341,11 @@ es-ES:
         incidents: Incidentes
         setup_images: Imágenes de la disposición de la competición
         wrc_feedback_requested: >-
-          Me gustaría recibir retroalimentación del WRC sobre alguno de los
-          incidentes anteriores.
-        wrc_incidents: Incidentes que necesitan retroalimentación del WRC
+          Me gustaría recibir comentarios del WRC sobre alguno de los incidentes anteriores.
+        wrc_incidents: Incidentes que necesitan comentarios del WRC
         wic_feedback_requested: >-
-          Me gustaría recibir retroalimentación del WIC sobre alguno de los
-          incidentes anteriores.
-        wic_incidents: Incidentes que necesitan retroalimentación del WIC
+          Me gustaría recibir comentarios del WIC sobre alguno de los incidentes anteriores.
+        wic_incidents: Incidentes que necesitan comentarios del WIC
         remarks: Observaciones
       person:
         wca_id: Persona
@@ -543,11 +541,10 @@ es-ES:
           informe completo. Úsalos a tu discreción. ¡Por favor, elimina las
           partes sin usar!
         incidents: >-
-          Por favor, reporta todos los incidentes no genéricos. Numéralos,
-          empezando por el 1., de tal forma que otros Delegados puedan referirse
-          a ellos por su número. Si todos los incidentes han sido genéricos,
-          enumera al menos los casos más notorios. Marca las casillas apropiadas
-          si deseas retroalimentación.
+          Por favor, reporta todos los incidentes no genéricos. Numéralos, empezando
+          por el 1., de tal forma que otros Delegados puedan referirse a ellos por
+          su número. Si todos los incidentes han sido genéricos, enumera al menos
+          los casos más notorios. Marca las casillas apropiadas si deseas comentarios.
         setup_images: >-
           Tienes que incluir al menos %{image_count} imágenes que muestren las
           zonas de mezclas y de competición de la competición actual,
@@ -559,22 +556,21 @@ es-ES:
           actuales de la zona de competición y/o de la zona de mezclas mientras
           se utilizan, explica por qué.
         wrc_incidents: >-
-          Lista de números referenciando los incidentes de los cuales te
-          gustaría obtener retroalimentación del WRC.
+          Lista de números referenciando los incidentes de los cuales te gustaría
+          obtener comentarios del WRC.
         wic_incidents_html: >-
-          Lista de números referenciando los incidentes de los cuales te
-          gustaría obtener retroalimentación del WIC. <br>
-          <strong>%{wic_incident_alert}</strong>
+          Lista de números referenciando los incidentes de los cuales te gustaría
+          obtener comentarios del WIC. <br> <strong>%{wic_incident_alert}</strong>
         wic_incident_alert: >-
           Si el incidente del WIC es sensible (entre otros: crímenes, acoso, agresión,
           etc.), por favor, exclúyelo de tu informe y envíalo al WIC por correo electrónico
           por separado. Para otros incidentes para el WIC, utiliza una versión breve
           y anonimizada del mismo y ponte en contacto con el WIC por privado para
-          continuar con el desarrollo del mismo. El WIC dará retroalimentación sobre
-          el incidente anonimizado de todas formas para conocimiento general. Para
-          todos los incidentes del WIC que involucren a un Voluntario de la WCA, por
-          favor excluye todos los detalles del informe y ponte en contacto con el
-          WIC de forma privada.
+          continuar con el desarrollo del mismo. El WIC dará comentarios sobre el
+          incidente anonimizado de todas formas para conocimiento general. Para todos
+          los incidentes del WIC que involucren a un Voluntario de la WCA, por favor
+          excluye todos los detalles del informe y ponte en contacto con el WIC de
+          forma privada.
         remarks: >-
           Habla acerca de otros detalles que quieras compartir (por ejemplo,
           progreso o regresión dentro de la comunidad o planes de futuro para la
@@ -622,7 +618,7 @@ es-ES:
         dob_invalid: no tiene el formato correcto
   errors:
     next_frontend:
-      title: Ha ocurrido un error renderizando la página
+      title: Ha ocurrido un error al cargar la página
       description: >-
         Si este error persiste, informa sobre ello al WST con los detalles que
         se indican a continuación
@@ -810,11 +806,9 @@ es-ES:
         help:
           https_info: Se requiere HTTPS a no ser que el host sea «localhost»
           scopes_html: >-
-            Separa los alcances con espacios. Déjalo en blanco para usar los
-            alcances por defecto. <a
-            href="https://github.com/thewca/worldcubeassociation.org/blob/main/config/initializers/doorkeeper.rb#L4-L10"
-            target="_blank">Aquí</a> puedes consultar la lista de alcances
-            soportados.
+            Separa los alcances con espacios. Déjalo en blanco para usar los alcances
+            por defecto. <a href="https://github.com/thewca/worldcubeassociation.org/blob/main/config/initializers/doorkeeper.rb#L4-L10"
+            target="_blank">Aquí</a> puedes consultar la lista de alcances admitidos.
           confidential: La aplicación se usará en un entorno donde el secreto 
             del cliente pueda mantenerse confidencial. Las aplicaciones móviles 
             nativas y las aplicaciones de página única se consideran no 
@@ -855,7 +849,7 @@ es-ES:
       delegates: Delegados de la WCA
       organizations: Organizaciones Regionales
       translators: Traductores
-      faq: Preguntas Más Frecuentes
+      faq: Preguntas frecuentes
       forum: Foro
       teams: Equipos y Comités
       education: Recursos educativos
@@ -1044,20 +1038,18 @@ es-ES:
           el reconocimiento de la WCA como una organización deportiva
           internacional.
         wapc: >-
-          El Comité de Apelaciones de la WCA (WAC) revisa y resuelve apelaciones
-          contra decisiones hechas por otros Voluntarios de la WCA. El WAC
-          provee un proceso de revisión independiente e imparcial para asegurar
-          que las decisiones son justas, razonables y de acuerdo con las
-          políticas y el reglamento de la WCA.
+          El Comité de Apelaciones de la WCA (WAC) revisa y resuelve apelaciones contra
+          decisiones hechas por otros Voluntarios de la WCA. El WAC provee un proceso
+          de revisión independiente e imparcial para asegurar que las decisiones son
+          justas, razonables y de acuerdo con las políticas y reglas de la WCA.
       empty: No se han encontrado equipos o comités. Por favor, compruébalo más 
         tarde.
     contacts:
       title: Formulario de Contacto de la WCA
       faq_note_html: >-
-        Antes de hacer una pregunta, podrías echarle un vistazo a nuestras <a
-        href="/faq">Preguntas Frecuentes</a>. Si deseas contactar con un comité
-        o equipo en concreto que no se lista a continuación, busca sus detalles
-        en esta <a href="/teams-committees">página</a>.
+        Antes de hacer una pregunta, podrías echarle un vistazo a nuestras <a href="/faq">Preguntas
+        frecuentes</a>. Si deseas ponerte en contacto con un comité o equipo en concreto
+        que no se lista a continuación, busca sus detalles en esta <a href="/teams-committees">página</a>.
       success_message: Correo electrónico enviado. Nos pondremos en contacto 
         contigo en breve.
       prefilled: >-
@@ -1071,25 +1063,25 @@ es-ES:
           email:
             label: Correo electrónico
         contact_recipient:
-          label: ¿A quién quieres contactar?
+          label: ¿Con quién te quieres poner en contacto?
           competition:
             label: >-
-              Contactar con los organizadores/delegados de una competición (para
-              preguntar sobre esa competición en particular, incluyendo
-              resultados aún no publicados en la web de la WCA)
+              Ponerse en contacto con los organizadores/delegados de una competición
+              (para preguntar sobre esa competición en particular, incluyendo resultados
+              aún no publicados en la web de la WCA)
           wct:
             label: >-
-              Contactar con la WCA para consultas generales (puede incluir desde
-              ID de la WCA/perfil, organizar competiciones, reglamento, material
+              Ponerse en contacto con la WCA para consultas generales (puede incluir
+              desde ID de la WCA/perfil, organizar competiciones, reglamento, material
               audiovisual de competiciones, etc.)
           wrt:
             label: >-
-              Contactar con el Equipo de Resultados (para cualquier cosa
+              Ponerse en contacto con el Equipo de Resultados (para cualquier cosa
               relacionada con resultados o datos personales en la web de la WCA)
           wst:
             label: >-
-              Contactar con el Equipo de Software (para reportar problemas con
-              la web de la WCA o para preguntas relacionadas con software)
+              Ponerse en contacto con el Equipo de Software (para reportar problemas
+              con la web de la WCA o para preguntas relacionadas con software)
         competition:
           competition:
             label: Competición
@@ -1224,18 +1216,17 @@ es-ES:
         ¡Participa! La WCA tiene vacantes para voluntarios en diferentes
         equipos. No hace falta ser speedcuber para ser voluntario.
     faq:
-      title: FAQ
+      title: Preguntas frecuentes
       text: >-
-        Échale un vistazo a nuestra lista de Preguntas Más Frecuentes si
-        necesitas ayuda con cualquier cosa. Muchas preguntas que tengas pueden
-        tener respuesta allí.
+        Échale un vistazo a nuestra lista de preguntas frecuentes si necesitas ayuda
+        con cualquier cosa. Muchas preguntas que tengas pueden tener respuesta allí.
     contact:
       title: Contacto
       text_html: >-
-        Si quieres contactarnos, puedes hacerlo a través de nuestro formulario
-        de contacto. Si tienes alguna pregunta acerca de los distintos procesos
-        de la WCA, ¡asegúrate de revisar nuestras %{faq_link}!
-      faq: Preguntas Más Frecuentes
+        Si quieres ponerte en contacto con nosotros, puedes hacerlo a través de nuestro
+        formulario de contacto. Si tienes alguna pregunta acerca de los distintos
+        procesos de la WCA, ¡asegúrate de revisar nuestras %{faq_link}!
+      faq: Preguntas frecuentes
       button: Llévame al Formulario de Contacto de la WCA
     support:
       title: Apoya a la WCA
@@ -1592,11 +1583,11 @@ es-ES:
         many: Tienes que registrarte entre una y %{count} categorías.
         other: Tienes que registrarte entre una y %{count} categorías.
       banned_html: >-
-        Estás baneado. Si crees que se trata de un error, por favor ponte en
-        contacto con el <a href='mailto:integrity@worldcubeassociation.org'
-        target='_blank'>WIC</a>.
-      banned_until: 'Tu ban termina el %{date}.'
-      undelete_banned: es un competidor baneado y no se le puede volver a añadir
+        Estás suspendido. Si crees que se trata de un error, por favor ponte en contacto
+        con el <a href='mailto:integrity@worldcubeassociation.org' target='_blank'>WIC</a>.
+      banned_until: 'Tu suspensión termina el %{date}.'
+      undelete_banned: es un competidor suspendido y no se le puede volver a 
+        añadir
       series_more_than_one_accepted: Solo puedes ser aceptado en una competición
         en serie a la vez.
       can_only_register_for_qualified_events: No puedes registrarte en 
@@ -1688,7 +1679,7 @@ es-ES:
           competition_canceled: La competición ha sido cancelada
       formerly_banned:
         ban_count: >-
-          El competidor ha sido baneado %{ban_count} veces, con los siguientes
+          El competidor ha sido suspendido %{ban_count} veces, con los siguientes
           alcances y razones:
         scope_and_reason: 'Alcance: %{ban_scope}, Razón: %{ban_reason}'
         wic_message: >-
@@ -1889,8 +1880,7 @@ es-ES:
         invalid_wcif: El archivo JSON no contiene datos validos del WCIF.
         empty_file: El archivo está vacío.
         unsupported_file_format: >-
-          Formato de archivo no soportado. Por favor, sube un archivo JSON o
-          CSV.
+          Formato de archivo no compatible. Por favor, sube un archivo JSON o CSV.
     add:
       title: 'Añadir registros para %{comp}'
       info: >-
@@ -2513,8 +2503,8 @@ es-ES:
         Esta competición es visible públicamente, ¡cualquier cambio que hagas se
         mostrará al público!
       pending_confirmation_html: >-
-        Rellena todos los campos y pide a tu Delegado que pinche en 'Confirmar'
-        cuando estés listo para que el %{contact} apruebe esta competición.
+        Rellena todos los campos y pide a tu Delegado que pinche en «Confirmar» cuando
+        estés listo para que el %{contact} apruebe esta competición.
       submit_create_value: Crear competición
       submit_update_value: Actualizar competición
       submit_confirm_value: Confirmar
@@ -3116,7 +3106,7 @@ es-ES:
         '-1001': >-
           Error al cargar los detalles de la competición, por favor inténtalo de nuevo
           más tarde
-        '-2001': Estás baneado de competir en competiciones de la WCA
+        '-2001': Estás suspendido de competir en Competiciones de la WCA
         '-2002': Tu perfil está incompleto
         '-2003': No tienes los permisos para completar esta acción
         '-2004': >-
@@ -3622,10 +3612,10 @@ es-ES:
         acción no se puede deshacer.
       edit_account: Editar cuenta
       supported_currency_warning: >-
-        Por favor, asegúrate de que la divisa seleccionada es soportada por tu
-        integración de pagos. Las divisas soportadas dependerán del país de la
-        cuenta, las cuales puedes controlar a continuación:
-      supported_currencies: 'Divisas soportadas por %{provider}'
+        Por favor, asegúrate de que la divisa seleccionada es compatible con tu integración
+        de pagos. Las divisas admitidas dependerán del país de la cuenta, las cuales
+        puedes comprobar a continuación:
+      supported_currencies: 'Divisas compatibles con %{provider}'
       provider_heading: 'Pagos de %{provider}'
       accept_payments_header: Aceptar pagos de registros
       manual_payments_header: Configurar pagos manuales
