@@ -9,7 +9,7 @@ class UsersController < ApplicationController
   before_action -> { redirect_to_root_unless_user(:can_change_users_avatar?, user_to_edit) }, only: %i[avatar_data upload_avatar update_avatar delete_avatar]
   before_action -> { redirect_to_root_unless_user(:can_admin_results?) }, only: %i[admin_search]
   before_action -> { redirect_to_root_unless_user(:can_edit_any_user?) }, only: %i[merge show_for_merge]
-  before_action -> { check_edit_access }, only: %i[update_user_data]
+  before_action -> { check_edit_access }, only: %i[show_for_edit update_user_data]
 
   rescue_from WcaExceptions::ApiException do |e|
     if html_wca_id_claim_request?
@@ -29,12 +29,6 @@ class UsersController < ApplicationController
   end
 
   RECENT_AUTHENTICATION_DURATION = 10.minutes.freeze
-  EDIT_USER_SERIALIZE_OPTIONS = {
-    only: User::DEFAULT_SERIALIZE_OPTIONS[:only] | %w[unconfirmed_wca_id dummy_account],
-    private_attributes: %w[dob],
-    methods: [],
-    include: [],
-  }.freeze
 
   def index
     params[:order] = params[:order] == "asc" ? "asc" : "desc"
@@ -80,11 +74,13 @@ class UsersController < ApplicationController
     render status: :unauthorized, json: { error: cannot_edit_reason } if cannot_edit_reason.present?
   end
 
-  before_action :require_can_edit_any_user, only: %i[show_for_edit confirm_wca_id clear_claim_wca_id assign_wca_id unlink_wca_id]
-  before_action :set_target_user_from_id, only: %i[show_for_edit]
-
   def show_for_edit
-    render status: :ok, json: serialize_user_for_edit(@target_user)
+    render status: :ok, json: @user.as_json(
+      only: %w[id name gender country_iso2],
+      private_attributes: %w[dob],
+      methods: [],
+      include: [],
+    )
   end
 
   def update_user_data
@@ -135,13 +131,12 @@ class UsersController < ApplicationController
     render status: :ok, json: { success: true }
   end
 
-  # Guarded by `before_action :require_can_edit_any_user` declared above `show_for_edit`.
-  before_action :set_target_user_from_user_id, only: %i[confirm_wca_id clear_claim_wca_id assign_wca_id unlink_wca_id]
-  before_action :reject_dummy_account, only: %i[confirm_wca_id clear_claim_wca_id assign_wca_id unlink_wca_id]
-  before_action :reject_special_account, only: %i[confirm_wca_id assign_wca_id unlink_wca_id]
+  before_action :require_can_edit_any_user, only: %i[confirm_wca_id clear_claim_wca_id assign_wca_id]
+  before_action :set_target_user_from_user_id, only: %i[confirm_wca_id clear_claim_wca_id assign_wca_id]
+  before_action :reject_dummy_account, only: %i[confirm_wca_id clear_claim_wca_id assign_wca_id]
+  before_action :reject_special_account, only: %i[confirm_wca_id assign_wca_id]
   before_action :set_and_validate_assignable_person, only: %i[confirm_wca_id assign_wca_id]
   before_action :validate_unconfirmed_wca_id_claim, only: %i[confirm_wca_id]
-  before_action :require_existing_wca_id, only: %i[unlink_wca_id]
 
   def confirm_wca_id
     ActiveRecord::Base.transaction do
@@ -152,7 +147,7 @@ class UsersController < ApplicationController
     if html_wca_id_claim_request?
       redirect_to edit_user_path(@target_user), flash: { success: "Successfully confirmed WCA ID #{@target_person.wca_id}." }
     else
-      render status: :ok, json: serialize_user_for_edit(@target_user)
+      render status: :ok, json: @target_user.as_json(only: User::DEFAULT_SERIALIZE_OPTIONS[:only], methods: [], include: [])
     end
   end
 
@@ -160,44 +155,24 @@ class UsersController < ApplicationController
     cleared_wca_id = @target_user.unconfirmed_wca_id
     @target_user.update!(**User::CLEAR_WCA_ID_CLAIM_ATTRIBUTES)
 
-    if html_wca_id_claim_request?
-      redirect_to edit_user_path(@target_user), flash: { success: "Successfully cleared claim for WCA ID #{cleared_wca_id}." }
-    else
-      render status: :ok, json: serialize_user_for_edit(@target_user)
-    end
+    redirect_to edit_user_path(@target_user), flash: { success: "Successfully cleared claim for WCA ID #{cleared_wca_id}." }
   end
 
   def assign_wca_id
     @target_user.assign_wca_id(@target_person.wca_id)
 
-    render status: :ok, json: serialize_user_for_edit(@target_user)
-  end
-
-  def unlink_wca_id
-    @target_user.update!(wca_id: nil)
-
-    render status: :ok, json: serialize_user_for_edit(@target_user)
-  end
-
-  private def serialize_user_for_edit(target_user)
-    target_user.as_json(EDIT_USER_SERIALIZE_OPTIONS).merge(
-      is_special_account: target_user.special_account?,
-    )
+    render status: :ok, json: @target_user.as_json(only: User::DEFAULT_SERIALIZE_OPTIONS[:only], methods: [], include: [])
   end
 
   # TODO: Remove once confirm_wca_id and clear_claim_wca_id HTML links are removed from edit.html.erb.
   private def html_wca_id_claim_request?
-    action_name.in?(%w[confirm_wca_id clear_claim_wca_id]) && !request.format.json? && !request.content_mime_type&.json?
+    action_name == "clear_claim_wca_id" || (action_name == "confirm_wca_id" && !request.format.json? && !request.content_mime_type&.json?)
   end
 
   private def require_can_edit_any_user
     return if current_user&.can_edit_any_user?
 
     raise WcaExceptions::NotPermitted.new(I18n.t("users.errors.wca_id_actions.not_permitted"))
-  end
-
-  private def set_target_user_from_id
-    @target_user = User.find(params.require(:id))
   end
 
   private def set_target_user_from_user_id
@@ -229,10 +204,6 @@ class UsersController < ApplicationController
     return if @target_user.unconfirmed_wca_id == @target_person.wca_id
 
     raise WcaExceptions::BadApiParameter.new(I18n.t("users.errors.wca_id_actions.wca_id_not_claimed", wca_id: @target_person.wca_id))
-  end
-
-  private def require_existing_wca_id
-    raise WcaExceptions::BadApiParameter.new(I18n.t("users.errors.wca_id_actions.user_has_no_wca_id")) if @target_user.wca_id.blank?
   end
 
   private def user_to_edit
