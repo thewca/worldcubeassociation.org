@@ -513,6 +513,7 @@ RSpec.describe UsersController do
       parsed_body = response.parsed_body
       expect(parsed_body["id"]).to eq target_user.id
       expect(parsed_body["wca_id"]).to eq target_user.wca_id
+      expect(parsed_body["unconfirmed_wca_id"]).to eq target_user.unconfirmed_wca_id
       expect(parsed_body["dob"]).to eq target_user.dob.iso8601
       expect(parsed_body["dummy_account"]).to be false
       expect(parsed_body["is_special_account"]).to be false
