@@ -6,6 +6,7 @@ import { getT } from "@/lib/i18n/get18n";
 import getPermissions from "@/lib/wca/permissions.server";
 import { Button, Link } from "@chakra-ui/react";
 import { Suspense } from "react";
+import { connection } from "next/server";
 
 export default async function Competitors({
   params,
@@ -25,6 +26,7 @@ export default async function Competitors({
     return <OpenapiError response={response} t={t} />;
   }
 
+  await connection();
   const isLive =
     hasPassed(competitionInfo.start_date) &&
     !hasPassedEndOfDay(competitionInfo.end_date);

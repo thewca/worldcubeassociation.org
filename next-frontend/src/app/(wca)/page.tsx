@@ -51,6 +51,7 @@ import Link from "next/link";
 import { route } from "nextjs-routes";
 import { getT } from "@/lib/i18n/get18n";
 import { draftMode } from "next/headers";
+import { connection } from "next/server";
 import { MediaImage } from "@/components/MediaImage";
 import { getCompetitionInfo } from "@/lib/wca/competitions/getCompetitionInfo";
 import CompetitionShortlist from "@/components/competitions/CompetitionShortlist";
@@ -305,6 +306,7 @@ const FeaturedCompetition = async ({
 
   if (error) return <OpenapiError t={t} response={response} />;
 
+  await connection();
   const featuredCompetition = {
     city: competition.location.city,
     country_iso2: competition.location.country_iso2,

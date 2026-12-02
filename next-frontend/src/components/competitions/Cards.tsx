@@ -31,6 +31,7 @@ import LocalDateTime from "@/components/LocalDateTime";
 import RefundPolicyText from "@/components/competitions/RefundPolicyText";
 import BookmarkButton from "@/components/competitions/BookmarkButton";
 import { hasNotPassed, hasPassed } from "@/lib/wca/dates";
+import { connection } from "next/server";
 import { googleMapsPlaceUrl } from "@/lib/wca/maps";
 
 function formatDateRange(start: Date, end: Date): string {
@@ -205,6 +206,7 @@ export async function RegistrationCard({
   const registrationInfo = competitionInfo.registration_info;
   const competitorLimit = registrationInfo.competitor_limit;
 
+  await connection();
   const registrationNotYetOpen = hasNotPassed(registrationInfo.opens_at);
   const registrationClosed = hasPassed(registrationInfo.closes_at);
 
