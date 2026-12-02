@@ -484,6 +484,59 @@ RSpec.describe UsersController do
     end
   end
 
+  describe 'GET #show_for_edit' do
+    let(:target_user) { create(:user_with_wca_id) }
+
+    it 'forbids regular users' do
+      sign_in create(:user)
+
+      get :show_for_edit, params: { id: target_user.id }
+
+      expect(response).to have_http_status :forbidden
+      expect(response.parsed_body["error"]).to eq I18n.t("users.errors.wca_id_actions.not_permitted")
+    end
+
+    it 'forbids view-only staff who cannot edit any user' do
+      sign_in create(:user, :board_member)
+
+      get :show_for_edit, params: { id: target_user.id }
+
+      expect(response).to have_http_status :forbidden
+    end
+
+    it 'returns user details including WCA ID fields and special account flag for delegates' do
+      sign_in create(:delegate)
+
+      get :show_for_edit, params: { id: target_user.id }
+
+      expect(response).to have_http_status :ok
+      parsed_body = response.parsed_body
+      expect(parsed_body["id"]).to eq target_user.id
+      expect(parsed_body["wca_id"]).to eq target_user.wca_id
+      expect(parsed_body["dob"]).to eq target_user.dob.iso8601
+      expect(parsed_body["dummy_account"]).to be false
+      expect(parsed_body["is_special_account"]).to be false
+    end
+
+    it 'marks special accounts accurately' do
+      special_user = create(:user, :banned)
+      sign_in create(:delegate)
+
+      get :show_for_edit, params: { id: special_user.id }
+
+      expect(response).to have_http_status :ok
+      expect(response.parsed_body["is_special_account"]).to be true
+    end
+
+    it 'raises RecordNotFound for unknown user' do
+      sign_in create(:delegate)
+
+      expect do
+        get :show_for_edit, params: { id: 0 }
+      end.to raise_error(ActiveRecord::RecordNotFound)
+    end
+  end
+
   describe 'POST #assign_wca_id' do
     let(:delegate) { create(:delegate) }
     let(:person) { create(:person) }
@@ -695,6 +748,58 @@ RSpec.describe UsersController do
 
         expect(response).to redirect_to edit_user_path(dummy_user)
         expect(flash[:danger]).to eq I18n.t("users.errors.wca_id_actions.dummy_account")
+      end
+    end
+  end
+
+  describe 'POST #unlink_wca_id' do
+    let(:target_user) { create(:user_with_wca_id) }
+
+    it 'forbids regular users' do
+      sign_in create(:user)
+
+      post :unlink_wca_id, params: { userId: target_user.id }, as: :json
+
+      expect(response).to have_http_status :forbidden
+      expect(target_user.reload.wca_id).not_to be_nil
+    end
+
+    context 'when signed in as a delegate' do
+      before { sign_in create(:delegate) }
+
+      it 'unlinks the WCA ID and returns the updated user' do
+        post :unlink_wca_id, params: { userId: target_user.id }, as: :json
+
+        expect(response).to have_http_status :ok
+        expect(target_user.reload.wca_id).to be_nil
+        expect(response.parsed_body["wca_id"]).to be_nil
+      end
+
+      it 'fails if the user does not have a WCA ID' do
+        user_without_wca_id = create(:user)
+
+        post :unlink_wca_id, params: { userId: user_without_wca_id.id }, as: :json
+
+        expect(response).to have_http_status :unprocessable_content
+        expect(response.parsed_body["error"]).to eq I18n.t("users.errors.wca_id_actions.user_has_no_wca_id")
+      end
+
+      it 'forbids unlinking a special account WCA ID' do
+        special_user = create(:user_with_wca_id, :banned)
+
+        post :unlink_wca_id, params: { userId: special_user.id }, as: :json
+
+        expect(response).to have_http_status :forbidden
+        expect(special_user.reload.wca_id).not_to be_nil
+      end
+
+      it 'forbids unlinking a dummy account WCA ID' do
+        dummy_user = create(:dummy_user)
+
+        post :unlink_wca_id, params: { userId: dummy_user.id }, as: :json
+
+        expect(response).to have_http_status :forbidden
+        expect(dummy_user.reload.wca_id).not_to be_nil
       end
     end
   end

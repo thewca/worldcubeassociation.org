@@ -1234,6 +1234,7 @@ en:
         user_already_has_wca_id: "User already has a WCA ID: %{wca_id}."
         wca_id_already_assigned: "WCA ID %{wca_id} is already assigned to user %{user_id}."
         wca_id_not_claimed: "User has not claimed WCA ID %{wca_id}."
+        user_has_no_wca_id: "User does not have a WCA ID."
     #context: when an action was successful
     successes:
       messages:
