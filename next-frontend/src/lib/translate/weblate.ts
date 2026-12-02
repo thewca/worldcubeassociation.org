@@ -136,6 +136,9 @@ export async function pushSource(units: Record<string, Unit>): Promise<void> {
   });
 }
 
+// The largest page Weblate's units endpoints allow.
+const WEBLATE_MAX_PAGE_SIZE = 10000;
+
 interface SourceUnit {
   id: number;
   context: string;
@@ -154,7 +157,7 @@ export async function setMaxLengthFlags(
   if (_.isEmpty(maxLengths)) return;
 
   const res = await call(
-    `/translations/${project}/${component}/en/units/?page_size=10000`,
+    `/translations/${project}/${component}/en/units/?page_size=${WEBLATE_MAX_PAGE_SIZE}`,
   );
   const body: { results: SourceUnit[] } = await res.json();
 
@@ -164,8 +167,11 @@ export async function setMaxLengthFlags(
     const flag = `max-length:${maxLength}`;
     const otherFlags = unit.extra_flags
       .split(",")
-      .map((f) => f.trim())
-      .filter((f) => f !== "" && !f.startsWith("max-length:"));
+      .map((existingFlag) => existingFlag.trim())
+      .filter(
+        (existingFlag) =>
+          existingFlag !== "" && !existingFlag.startsWith("max-length:"),
+      );
     const extraFlags = [...otherFlags, flag].join(", ");
     return extraFlags === unit.extra_flags ? [] : [{ id: unit.id, extraFlags }];
   });

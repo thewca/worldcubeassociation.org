@@ -1,10 +1,4 @@
-import {
-  type CollectionSlug,
-  type GlobalSlug,
-  type Payload,
-  type TypedLocale,
-  ValidationError,
-} from "payload";
+import type { CollectionSlug, GlobalSlug, Payload, TypedLocale } from "payload";
 import _ from "lodash";
 import { fallbackLng, languages } from "@/lib/i18n/settings";
 import {
@@ -72,9 +66,9 @@ export interface ApplyResult {
    */
   unresolved: { document: string; key: string }[];
   /**
-   * Documents Payload refused to save, e.g. a translation over a field's
-   * `maxLength`. Held back so the rest of the sync still runs; the fix is to
-   * correct the translation in Weblate.
+   * Documents held back because a translation is longer than its field's
+   * `maxLength`, which Payload would reject on write. The fix is to shorten
+   * the translation in Weblate.
    */
   rejected: { document: string; errors: string[] }[];
 }
@@ -185,6 +179,22 @@ async function applyDocument(
     };
   }
 
+  // Payload rejects the whole document if any value exceeds its field's
+  // `maxLength`, so hold it back rather than let the write fail.
+  const tooLong = resolved.flatMap(({ leaf, value }) =>
+    leaf.field.maxLength !== undefined &&
+    typeof value === "string" &&
+    value.length > leaf.field.maxLength
+      ? [`${leaf.baseKey}: ${value.length}/${leaf.field.maxLength} characters`]
+      : [],
+  );
+  if (tooLong.length > 0) {
+    return {
+      ...NOTHING,
+      rejected: [{ document: docLabel(source), errors: tooLong }],
+    };
+  }
+
   // Only read what Payload holds when something is untranslated — that is the
   // one case whose existing value has to be preserved.
   const existing = resolved.some(({ value }) => value === undefined)
@@ -207,35 +217,19 @@ async function applyDocument(
   );
   const data = _.pick(filled.doc, topLevel);
 
-  try {
-    if (source.type === "global") {
-      await payload.updateGlobal({
-        slug: source.slug as GlobalSlug,
-        locale,
-        data,
-      });
-    } else {
-      await payload.update({
-        collection: source.slug as CollectionSlug,
-        id: source.docId,
-        locale,
-        data,
-      });
-    }
-  } catch (error) {
-    if (!(error instanceof ValidationError)) throw error;
-    return {
-      ...NOTHING,
-      unresolved,
-      rejected: [
-        {
-          document: docLabel(source),
-          errors: error.data.errors.map(
-            ({ path, message }) => `${path}: ${message}`,
-          ),
-        },
-      ],
-    };
+  if (source.type === "global") {
+    await payload.updateGlobal({
+      slug: source.slug as GlobalSlug,
+      locale,
+      data,
+    });
+  } else {
+    await payload.update({
+      collection: source.slug as CollectionSlug,
+      id: source.docId,
+      locale,
+      data,
+    });
   }
 
   return { ...NOTHING, written: filled.written, unresolved };
@@ -374,9 +368,9 @@ export function logSyncReport(
     }
   }
   for (const r of report.applied) {
-    for (const x of r.rejected) {
+    for (const rejection of r.rejected) {
       log(
-        `  ${r.locale}: ${x.document} rejected by Payload, fix in Weblate: ${x.errors.join("; ")}`,
+        `  ${r.locale}: ${rejection.document} held back, translation too long, fix in Weblate: ${rejection.errors.join("; ")}`,
       );
     }
   }
