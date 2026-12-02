@@ -278,6 +278,7 @@ module DatabaseDumper
           person_name
           pos
           global_pos
+          is_4_pad
           regional_average_record
           regional_single_record
           round_type_id

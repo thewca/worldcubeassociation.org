@@ -155,6 +155,7 @@ class LiveResult < ApplicationRecord
       round_type_id: self.round_type_id,
       best: self.best,
       average: self.average,
+      is_4_pad: self.is_4_pad,
       value1: attempt_values[0],
       value2: attempt_values[1] || 0,
       value3: attempt_values[2] || 0,
