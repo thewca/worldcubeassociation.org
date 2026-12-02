@@ -4,7 +4,7 @@ import { List, Message } from 'semantic-ui-react';
 import getPendingClaims from './api/getPendingClaims';
 import Loading from '../Requests/Loading';
 import Errored from '../Requests/Errored';
-import { viewUrls } from '../../lib/requests/routes.js.erb';
+import { editPersonUrl } from '../../lib/requests/routes.js.erb';
 
 export default function WcaIdClaimCancelWarning({ wcaId, userId }) {
   const {
@@ -12,8 +12,10 @@ export default function WcaIdClaimCancelWarning({ wcaId, userId }) {
   } = useQuery({
     queryKey: ['pending-claims', wcaId],
     queryFn: () => getPendingClaims({ wcaId }),
+    enabled: Boolean(wcaId),
   });
 
+  if (!wcaId) return null;
   if (isFetching) return <Loading />;
   if (isError) return <Errored error={error} />;
 
@@ -38,7 +40,7 @@ export default function WcaIdClaimCancelWarning({ wcaId, userId }) {
           {otherUsers.map((u) => (
             <List.Item key={u.id}>
               <a
-                href={viewUrls.users.showForEdit(u.id)}
+                href={editPersonUrl(u.id)}
                 target="_blank"
                 rel="noreferrer"
               >
