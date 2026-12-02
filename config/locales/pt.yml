@@ -1220,7 +1220,7 @@ pt:
         confirmation_link: Confirmar a minha conta.
         activate: >-
           Após a ativação poderá entrar na sua conta no website da World Cube Association:
-
+          
         login_form: formulário de login
         addendum: >-
           Este email é gerado automaticamente. Se não registou uma conta no
@@ -3618,6 +3618,7 @@ pt:
         one: '%{count} Partida · %{wins}V %{losses}D'
         many: '%{count} Partidas · %{wins}V %{losses}D'
         other: '%{count} Partidas · %{wins}V %{losses}D'
+      copy_profile_link: Copiar ligação para o perfil
   posts:
     confirm_delete_post: Tem a certeza que quer apagar este post? Esta ação é 
       irreversível.
@@ -4817,7 +4818,7 @@ pt:
     search: Pesquisar nos Regulamentos…
     no_matches: Nenhum Regulamento corresponde à pesquisa.
   regulations_history:
-    title: Regulamentos da WCA
+    title: Histórico dos Regulamentos da WCA
     maintainers_html: Até 2011, os Regulamentos foram mantidos por Ron van 
       Bruchem e pelo Conselho da WCA. Desde então, o <a 
       href="mailto:wrc@worldcubeassociation.org">Comité de Regulamentos da 
@@ -4927,3 +4928,11 @@ pt:
         mais antiga.
   privacy:
     title: Declaração de Privacidade da WCA
+  translation_disclaimer:
+    title: Aviso sobre traduções
+    description_html: As traduções são feitas por <a 
+      href='/translators'>voluntários da comunidade de speedcubing</a>. Isto 
+      significa que, por vezes, as traduções estarão incompletas. Se quiser 
+      ajudar a traduzir para a sua língua, por favor contacte o seu <a 
+      href='/delegates'>Delegado local</a>.
+    accept: Compreendo
