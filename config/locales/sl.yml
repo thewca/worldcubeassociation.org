@@ -3066,9 +3066,6 @@ sl:
         prihodnosti.
       fto_not_yet_allowed: Discipline oktaeder ni možno izvesti na tekmovanjih, 
         ki se začnejo pred %{date}.
-      fto_requires_internal_scoretaking: mora biti nastavljen na možnost 
-        »Integrirani rezultati v živo«, če tekmovanje vključuje disciplino 
-        oktaeder.
     new:
       create_competition: Ustvari tekmovanje
       note_clone: >-
