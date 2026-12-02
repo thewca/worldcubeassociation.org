@@ -42,8 +42,8 @@ const groupTabsMap = new Map([
   ["general", "general"],
   ["register", "register"],
   ["competitors", "general"],
-  ["events", "general"],
   ["schedule", "general"],
+  ["events", "general"],
   ["podiums", "results"],
   ["all", "results"],
   ["scrambles", "results"],
@@ -86,6 +86,27 @@ const itemStyle: SystemStyleObject = {
   _open: { bg: "colorPalette.subtle", color: "colorPalette.contrast" },
 };
 
+// Display order of tabs inside each mobile group.
+// Tabs not listed here (custom tabs, per-event tabs, …) keep their original relative order at the end.
+const TAB_ORDER = [
+  "general",
+  "competitors",
+  "schedule",
+  "events",
+  "register",
+  "podiums",
+  "all",
+  "scrambles",
+  "by-person",
+  "live",
+  "admin",
+];
+
+const tabOrderIndex = (menuKey: string): number => {
+  const index = TAB_ORDER.indexOf(menuKey);
+  return index === -1 ? Number.MAX_SAFE_INTEGER : index;
+};
+
 type GroupedTab = Record<string, CompetitionNavTab[]>;
 
 export default function MobileTabMenu({
@@ -97,6 +118,7 @@ export default function MobileTabMenu({
   customTabs?: string[];
   competitionId: string;
 }) {
+  console.log(tabs);
   const { t } = useT();
   const pathName = usePathname();
   const isAdminRoute = pathName.includes("/admin");
@@ -129,6 +151,9 @@ export default function MobileTabMenu({
     .concat(_.map(customNavTabs, (tab) => ({ group: "more", tab })))
     .groupBy("group")
     .mapValues((entries) => _.map(entries, "tab"))
+    .mapValues((groupTabs) =>
+      _.sortBy(groupTabs, (tab) => tabOrderIndex(tab.menuKey)),
+    )
     .mapValues((groupTabs) =>
       groupTabs.length === 1 && groupTabs[0].type === "tab-with-children"
         ? groupTabs[0].children
