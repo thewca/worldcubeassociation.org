@@ -90,8 +90,8 @@ const itemStyle: SystemStyleObject = {
 // Tabs not listed here (custom tabs, per-event tabs, …) keep their original relative order at the end.
 const TAB_ORDER = [
   "general",
-  "competitors",
   "schedule",
+  "competitors",
   "events",
   "register",
   "podiums",
