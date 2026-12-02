@@ -64,26 +64,17 @@ RSpec.describe UsersController do
       sign_in delegate
     end
 
-    it "works when not explicitly clearing unconfirmed_wca_id" do
-      patch :update, params: { id: user, user: { wca_id: user.unconfirmed_wca_id } }
-      user.reload
-      expect(user.wca_id).to eq person.wca_id
-      expect(user.unconfirmed_wca_id).to be_nil
-      expect(user.delegate_to_handle_wca_id_claim).to be_nil
+    it "does not allow updating wca_id directly via #update" do
+      expect do
+        patch :update, params: { id: user, user: { wca_id: user.unconfirmed_wca_id } }
+      end.to raise_error(ActionController::ParameterMissing)
+      expect(user.reload.wca_id).to be_nil
     end
 
-    it "works when explicitly clearing unconfirmed_wca_id" do
-      patch :update, params: { id: user, user: { wca_id: user.unconfirmed_wca_id, unconfirmed_wca_id: "" } }
-      user.reload
-      expect(user.wca_id).to eq person.wca_id
-      expect(user.unconfirmed_wca_id).to be_nil
-      expect(user.delegate_to_handle_wca_id_claim).to be_nil
-    end
-
-    it "can set id to something not claimed if the details match" do
+    it "can set id to something not claimed via #assign_wca_id if the details match" do
       person2 = create(:person, name: user.name, country_id: user.country.id,
                                 dob: user.dob, gender: user.gender)
-      patch :update, params: { id: user, user: { wca_id: person2.wca_id } }
+      post :assign_wca_id, params: { userId: user.id, wcaId: person2.wca_id }, as: :json
       user.reload
       expect(user.wca_id).to eq person2.wca_id
       expect(user.unconfirmed_wca_id).to eq person.wca_id
