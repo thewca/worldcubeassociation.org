@@ -2447,8 +2447,6 @@ de:
         Plätze
       fto_not_yet_allowed: Face Turning Octahedron darf bei Wettbewerben, die 
         vor dem %{date} beginnen, nicht ausgetragen werden.
-      fto_requires_internal_scoretaking: muss auf „Integrierte Live-Ergebnisse“ 
-        eingestellt sein, wenn Face Turning Octahedron durchgeführt wird.
       must_contain_organizer: muss mindestens einen Organisator enthalten
       on_the_spot_with_past_event_change_deadline: Anmeldungen vor Ort können 
         nicht aktiviert werden, wenn die Frist zum Aktualisieren der Disziplinen

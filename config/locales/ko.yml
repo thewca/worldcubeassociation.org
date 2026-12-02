@@ -2387,7 +2387,6 @@ ko:
         원래 값보다 앞서 설정되었습니다.'
       edited_deadline_not_in_future: '미래의 마감일만 입력할 수 있지만, %{new_timestamp}는 미래의 값이
         아닙니다.'
-      fto_requires_internal_scoretaking: FTO를 개최할 때는 통합 실시간 결과(ILR)로 설정해야 합니다.
     new:
       create_competition: 대회 생성하기
       note_clone: 기존 대회를 복제하려면 해당 대회의 정보 페이지로 가서 메뉴에서 "복제" 링크를 클릭해 주세요.

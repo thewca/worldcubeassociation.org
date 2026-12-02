@@ -3152,8 +3152,6 @@ pl:
       edited_deadline_not_in_future: >-
         Możesz ustawiać jedynie przyszłe terminy, a %{new_timestamp} nie jest w
         przyszłości.
-      fto_requires_internal_scoretaking: musi być ustawione na Integrated Live 
-        Results w przypadku Face Turning Octahedron.
     new:
       create_competition: Utwórz zawody
       note_clone: >-
