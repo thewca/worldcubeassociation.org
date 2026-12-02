@@ -448,10 +448,10 @@ const customConfig = defineConfig({
           fg: { value: "{colors.link}" },
         },
         recordMarkers: {
-          personal: { value: "{colors.orange.fg}" },
+          personal: { value: "{colors.blue.fg}" },
           national: { value: "{colors.green.fg}" },
-          continental: { value: "{colors.red.fg}" },
-          world: { value: "{colors.blue.fg}" },
+          continental: { value: "{colors.yellow.fg}" },
+          world: { value: "{colors.red.fg}" },
         },
         wcaWhite: {
           // values different from Chakra's `gray` scale: They use an "almost-white" palette in dark mode
