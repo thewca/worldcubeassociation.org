@@ -1220,6 +1220,16 @@ en:
       wca_id_no_name_html: "We do not have a name recorded for this WCA ID. Please contact the <a href='%{wrt_contact_path}' target='_blank'>WCA Results Team</a> to resolve this."
       email_used_by_locked_account_html: "is already used by another account. It has been created automatically as a result of you registering for a competition via an external service. If you are the owner of this email, you can use the account after resetting your password <a href='/users/password/new'>here</a>."
       must_match_person: "must match person details corresponding to the WCA ID"
+      wca_id_actions:
+        not_permitted: "You are not allowed to edit this user."
+        user_not_found: "User %{user_id} does not exist."
+        dummy_account: "Cannot modify the WCA ID of a dummy account."
+        special_account: "Cannot modify the WCA ID of a special account."
+        wca_id_not_found: "WCA ID %{wca_id} does not exist."
+        user_already_has_wca_id: "User already has a WCA ID: %{wca_id}."
+        wca_id_already_assigned: "WCA ID %{wca_id} is already assigned to user %{user_id}."
+        wca_id_not_claimed: "User has not claimed WCA ID %{wca_id}."
+        user_has_no_wca_id: "User does not have a WCA ID."
     #context: when an action was successful
     successes:
       messages:
