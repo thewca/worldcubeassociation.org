@@ -136,6 +136,51 @@ export async function pushSource(units: Record<string, Unit>): Promise<void> {
   });
 }
 
+interface SourceUnit {
+  id: number;
+  context: string;
+  extra_flags: string;
+}
+
+/**
+ * Put Payload's `maxLength` on the matching English units as a `max-length`
+ * flag, so Weblate warns translators before they save a translation Payload
+ * would reject. WebExtension JSON cannot carry flags in the file, so this goes
+ * through the units API, and only units whose flag differs are patched.
+ */
+export async function setMaxLengthFlags(
+  maxLengths: Record<string, number>,
+): Promise<void> {
+  if (_.isEmpty(maxLengths)) return;
+
+  const res = await call(
+    `/translations/${project}/${component}/en/units/?page_size=10000`,
+  );
+  const body: { results: SourceUnit[] } = await res.json();
+
+  const patches = body.results.flatMap((unit) => {
+    const maxLength = maxLengths[unit.context];
+    if (maxLength === undefined) return [];
+    const flag = `max-length:${maxLength}`;
+    const otherFlags = unit.extra_flags
+      .split(",")
+      .map((f) => f.trim())
+      .filter((f) => f !== "" && !f.startsWith("max-length:"));
+    const extraFlags = [...otherFlags, flag].join(", ");
+    return extraFlags === unit.extra_flags ? [] : [{ id: unit.id, extraFlags }];
+  });
+
+  await Promise.all(
+    patches.map(({ id, extraFlags }) =>
+      call(`/units/${id}/`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ extra_flags: extraFlags }),
+      }),
+    ),
+  );
+}
+
 /**
  * Seed an existing translation into Weblate. Only used by the one-time
  * `seed` migration — routine syncs must never push translations upward or

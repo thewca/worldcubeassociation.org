@@ -58,6 +58,8 @@ export interface LocalizedField {
   required: boolean;
   /** The field's admin description, shown to translators as a hint. */
   description?: string;
+  /** Payload rejects a longer value on write, in every locale. */
+  maxLength?: number;
 }
 
 /** A concrete translatable string, resolved against a specific document. */
@@ -230,6 +232,7 @@ function walk(
               typeof field.admin?.description === "string"
                 ? field.admin.description
                 : undefined,
+            maxLength: field.type === "richText" ? undefined : field.maxLength,
           },
         ];
       }
