@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_13_120806) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
   create_table "active_storage_attachments", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", precision: nil, null: false
@@ -831,6 +831,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_13_120806) do
     t.integer "best", default: 0, null: false
     t.datetime "created_at", null: false
     t.integer "global_pos"
+    t.boolean "is_4_pad", default: false, null: false
     t.datetime "last_attempt_entered_at", null: false
     t.integer "live_attempts_count", default: 0, null: false
     t.integer "local_pos"
@@ -1213,6 +1214,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_13_120806) do
     t.string "event_id", limit: 6, default: "", null: false
     t.string "format_id", limit: 1, default: "", null: false
     t.integer "global_pos", limit: 2, default: 0, null: false
+    t.boolean "is_4_pad", default: false, null: false
     t.string "person_id", limit: 10, default: "", null: false
     t.string "person_name", limit: 80, default: "", null: false
     t.integer "pos", limit: 2, default: 0, null: false
