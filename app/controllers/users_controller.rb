@@ -174,16 +174,11 @@ class UsersController < ApplicationController
   end
 
   private def set_target_user_from_id
-    load_target_user(params.require(:id))
+    @target_user = User.find(params.require(:id))
   end
 
   private def set_target_user_from_user_id
-    load_target_user(params.require(:userId))
-  end
-
-  private def load_target_user(user_id)
-    @target_user = User.find_by(id: user_id)
-    raise WcaExceptions::NotFound.new(I18n.t("users.errors.wca_id_actions.user_not_found", user_id: user_id)) if @target_user.nil?
+    @target_user = User.find(params.require(:userId))
   end
 
   private def reject_dummy_account
