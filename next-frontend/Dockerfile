@@ -91,6 +91,7 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --from=deps /app/global-bundle.pem /app/global-bundle.pem
 COPY --from=vault /bin/vault /usr/local/bin/vault
 COPY --from=builder /app/docker-entrypoint.sh /app/docker-entrypoint.sh
+COPY --from=builder /app/purge-stale-cache.mjs /app/purge-stale-cache.mjs
 
 # jq = Reading JSON data transmitted from Vault to extract secrets
 RUN apk add --no-cache jq
