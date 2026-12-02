@@ -1,4 +1,10 @@
-import type { CollectionSlug, GlobalSlug, Payload, TypedLocale } from "payload";
+import {
+  type CollectionSlug,
+  type GlobalSlug,
+  type Payload,
+  type TypedLocale,
+  ValidationError,
+} from "payload";
 import _ from "lodash";
 import { fallbackLng, languages } from "@/lib/i18n/settings";
 import {
@@ -6,6 +12,7 @@ import {
   pullTranslations,
   pushSource,
   pushTranslations,
+  setMaxLengthFlags,
 } from "./weblate";
 import { applyLexicalTexts, lexicalUnits } from "./lexical";
 import { resolveLeaf } from "./registry";
@@ -13,6 +20,7 @@ import {
   collectExistingTranslations,
   collectSourceDocs,
   docLabel,
+  maxLengthsFromDocs,
   readDoc,
   unitsFromDocs,
 } from "./documents";
@@ -63,6 +71,12 @@ export interface ApplyResult {
    * shapes agree again.
    */
   unresolved: { document: string; key: string }[];
+  /**
+   * Documents Payload refused to save, e.g. a translation over a field's
+   * `maxLength`. Held back so the rest of the sync still runs; the fix is to
+   * correct the translation in Weblate.
+   */
+  rejected: { document: string; errors: string[] }[];
 }
 
 /** One leaf paired with what Weblate has for it; `undefined` means nothing yet. */
@@ -113,9 +127,15 @@ interface DocumentResult {
   written: number;
   pending: ApplyResult["pending"];
   unresolved: ApplyResult["unresolved"];
+  rejected: ApplyResult["rejected"];
 }
 
-const NOTHING: DocumentResult = { written: 0, pending: [], unresolved: [] };
+const NOTHING: DocumentResult = {
+  written: 0,
+  pending: [],
+  unresolved: [],
+  rejected: [],
+};
 
 /**
  * Write Weblate's translations for one document in `locale`.
@@ -187,22 +207,38 @@ async function applyDocument(
   );
   const data = _.pick(filled.doc, topLevel);
 
-  if (source.type === "global") {
-    await payload.updateGlobal({
-      slug: source.slug as GlobalSlug,
-      locale,
-      data,
-    });
-  } else {
-    await payload.update({
-      collection: source.slug as CollectionSlug,
-      id: source.docId,
-      locale,
-      data,
-    });
+  try {
+    if (source.type === "global") {
+      await payload.updateGlobal({
+        slug: source.slug as GlobalSlug,
+        locale,
+        data,
+      });
+    } else {
+      await payload.update({
+        collection: source.slug as CollectionSlug,
+        id: source.docId,
+        locale,
+        data,
+      });
+    }
+  } catch (error) {
+    if (!(error instanceof ValidationError)) throw error;
+    return {
+      ...NOTHING,
+      unresolved,
+      rejected: [
+        {
+          document: docLabel(source),
+          errors: error.data.errors.map(
+            ({ path, message }) => `${path}: ${message}`,
+          ),
+        },
+      ],
+    };
   }
 
-  return { written: filled.written, pending: [], unresolved };
+  return { ...NOTHING, written: filled.written, unresolved };
 }
 
 /** Write Weblate's translations for `locale` into Payload, document by document. */
@@ -229,6 +265,7 @@ async function applyLocale(
     stringsWritten: _.sumBy(documentResults, ({ written }) => written),
     pending: documentResults.flatMap(({ pending }) => pending),
     unresolved: documentResults.flatMap(({ unresolved }) => unresolved),
+    rejected: documentResults.flatMap(({ rejected }) => rejected),
   };
 }
 
@@ -283,6 +320,7 @@ export async function runSync(
   const source = unitsFromDocs(docs);
 
   await pushSource(source);
+  await setMaxLengthFlags(maxLengthsFromDocs(docs));
 
   // Sequential on purpose: one language at a time keeps the write load on
   // Payload and on Weblate to what a single locale produces.
@@ -332,6 +370,13 @@ export function logSyncReport(
     for (const p of r.pending) {
       log(
         `  ${r.locale}: ${p.document} held back, ${p.missing}/${p.total} required strings still untranslated`,
+      );
+    }
+  }
+  for (const r of report.applied) {
+    for (const x of r.rejected) {
+      log(
+        `  ${r.locale}: ${x.document} rejected by Payload, fix in Weblate: ${x.errors.join("; ")}`,
       );
     }
   }
