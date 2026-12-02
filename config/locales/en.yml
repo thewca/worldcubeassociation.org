@@ -1228,7 +1228,6 @@ en:
       must_match_person: "must match person details corresponding to the WCA ID"
       wca_id_actions:
         not_permitted: "You are not allowed to edit this user."
-        user_not_found: "User %{user_id} does not exist."
         dummy_account: "Cannot modify the WCA ID of a dummy account."
         special_account: "Cannot modify the WCA ID of a special account."
         wca_id_not_found: "WCA ID %{wca_id} does not exist."

@@ -528,12 +528,12 @@ RSpec.describe UsersController do
       expect(response.parsed_body["is_special_account"]).to be true
     end
 
-    it 'returns not_found for unknown user' do
+    it 'raises RecordNotFound for unknown user' do
       sign_in create(:delegate)
 
-      get :show_for_edit, params: { id: 0 }
-
-      expect(response).to have_http_status :not_found
+      expect do
+        get :show_for_edit, params: { id: 0 }
+      end.to raise_error(ActiveRecord::RecordNotFound)
     end
   end
 
