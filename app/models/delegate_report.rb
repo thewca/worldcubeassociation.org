@@ -2,6 +2,7 @@
 
 class DelegateReport < ApplicationRecord
   REPORTS_ENABLED_DATE = Date.new(2016, 6, 1)
+  MAX_UPLOAD_SIZE = 5.megabytes
   # Any potentially available section, regardless of versioning.
   #   Use with care, some sections may not be available for some versions!
   AVAILABLE_SECTIONS = %i[
@@ -74,7 +75,7 @@ class DelegateReport < ApplicationRecord
   validates :wrc_incidents, presence: true, if: :wrc_feedback_requested
   validates :wic_incidents, presence: true, if: :wic_feedback_requested
 
-  validates :setup_images, blob: { content_type: :web_image },
+  validates :setup_images, blob: { content_type: :web_image, size_range: 1..MAX_UPLOAD_SIZE },
                            length: { minimum: :required_setup_images_count, if: %i[posted? requires_setup_images?] }
 
   def schedule_and_discussion_urls_required?
