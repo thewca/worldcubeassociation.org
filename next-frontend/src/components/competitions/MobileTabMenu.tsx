@@ -182,7 +182,6 @@ export default function MobileTabMenu({
                 key={group}
                 group={group}
                 tabs={groupTabs}
-                selected={group === activeGroup}
                 activeMenuKey={activeMenuKey}
                 t={t}
                 isAdminRoute={isAdminRoute}
@@ -242,7 +241,6 @@ function LinkItem({ tab, selected, t, isAdminRoute }: ItemProps) {
 interface GroupProps {
   group: string;
   tabs: CompetitionNavTab[];
-  selected: boolean;
   activeMenuKey: string;
   t: TFunction;
   isAdminRoute: boolean;
@@ -251,7 +249,6 @@ interface GroupProps {
 function GroupItem({
   group,
   tabs,
-  selected,
   activeMenuKey,
   t,
   isAdminRoute,
@@ -260,13 +257,7 @@ function GroupItem({
   return (
     <Menu.Root positioning={{ placement: "top", gutter: 12 }}>
       <Menu.Trigger asChild>
-        <Button
-          unstyled
-          type="button"
-          css={itemStyle}
-          data-selected={selected ? "" : undefined}
-          outline="none"
-        >
+        <Button unstyled type="button" css={itemStyle} outline="none">
           <ItemLabel
             text={t(`competitions.nav.${group}`)}
             icon={<Icon boxSize="1.5em">{groupIcon}</Icon>}
