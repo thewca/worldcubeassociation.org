@@ -116,9 +116,7 @@ function TotalsRow({
     ]),
   );
 
-  const eventRegistrationCount = _.sum(
-    Object.values(registrationCountByEvent),
-  );
+  const eventRegistrationCount = _.sum(Object.values(registrationCountByEvent));
 
   const peopleLabel = t("registrations.registration_info_people.person", {
     count: registrations.length,
@@ -217,65 +215,57 @@ export default function CompetitorTable({
               {t("registrations.list.total")}
             </SortableColumnHeader>
           </Table.Row>
-          <TotalsRow
-            eventIds={eventIds}
-            registrations={registrations}
-            t={t}
-          />
+          <TotalsRow eventIds={eventIds} registrations={registrations} t={t} />
         </Table.Header>
 
         <Table.Body>
           {orderedRegistrations.map((registration) => (
-              <Table.Row key={registration.id}>
-                {linkToLive ? (
-                  <Table.Cell>
+            <Table.Row key={registration.id}>
+              {linkToLive ? (
+                <Table.Cell>
+                  <Link
+                    href={route({
+                      pathname:
+                        "/competitions/[competitionId]/live/competitors/[registrationId]",
+                      query: {
+                        registrationId: registration.id.toString(),
+                        competitionId: competitionId,
+                      },
+                    })}
+                  >
+                    <Text fontWeight="medium">{registration.user.name}</Text>
+                  </Link>
+                </Table.Cell>
+              ) : (
+                <Table.Cell>
+                  {registration.user.wca_id ? (
                     <Link
                       href={route({
-                        pathname:
-                          "/competitions/[competitionId]/live/competitors/[registrationId]",
-                        query: {
-                          registrationId: registration.id.toString(),
-                          competitionId: competitionId,
-                        },
+                        pathname: "/persons/[wcaId]",
+                        query: { wcaId: registration.user.wca_id },
                       })}
                     >
                       <Text fontWeight="medium">{registration.user.name}</Text>
                     </Link>
-                  </Table.Cell>
-                ) : (
-                  <Table.Cell>
-                    {registration.user.wca_id ? (
-                      <Link
-                        href={route({
-                          pathname: "/persons/[wcaId]",
-                          query: { wcaId: registration.user.wca_id },
-                        })}
-                      >
-                        <Text fontWeight="medium">
-                          {registration.user.name}
-                        </Text>
-                      </Link>
-                    ) : (
-                      <Text fontWeight="medium">{registration.user.name}</Text>
-                    )}
-                  </Table.Cell>
-                )}
-                <Table.Cell>
-                  <RegionFlag code={registration.user.country_iso2} t={t} />
+                  ) : (
+                    <Text fontWeight="medium">{registration.user.name}</Text>
+                  )}
                 </Table.Cell>
+              )}
+              <Table.Cell>
+                <RegionFlag code={registration.user.country_iso2} t={t} />
+              </Table.Cell>
 
-                {eventIds.map((eventId) => (
-                  <Table.Cell key={eventId} textAlign="center">
-                    {registration.competing.event_ids.includes(eventId) ? (
-                      <LabelledEventIcon eventId={eventId} t={t} />
-                    ) : null}
-                  </Table.Cell>
-                ))}
-                <Table.Cell>
-                  {registration.competing.event_ids.length}
+              {eventIds.map((eventId) => (
+                <Table.Cell key={eventId} textAlign="center">
+                  {registration.competing.event_ids.includes(eventId) ? (
+                    <LabelledEventIcon eventId={eventId} t={t} />
+                  ) : null}
                 </Table.Cell>
-              </Table.Row>
-            ))}
+              ))}
+              <Table.Cell>{registration.competing.event_ids.length}</Table.Cell>
+            </Table.Row>
+          ))}
         </Table.Body>
       </Table.Root>
     </Table.ScrollArea>
