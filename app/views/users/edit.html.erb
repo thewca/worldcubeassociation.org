@@ -67,48 +67,23 @@
         <%= f.input :gender, disabled: !editable_fields.include?(:gender) %>
         <%= f.input :country_iso2, collection: Country.all_sorted_by(I18n.locale, real: true), value_method: lambda { |c| c.iso2 }, label_method: lambda { |c| c.name }, disabled: !editable_fields.include?(:country_iso2) %>
 
-        <% if current_user.can_view_all_users? %>
-          <div class="row" id="wca_id">
-            <div class="col-xs-6">
-              <% if @user.unconfirmed_wca_id.present? %>
-                <div class="form-group wca_id optional user_unconfirmed_wca_id">
-                  <label class="wca_id optional control-label" for="user_unconfirmed_wca_id">
-                    <%= t 'activerecord.attributes.user.unconfirmed_wca_id' %>
-                  </label>
-                  <div class="input-group">
-                    <%= f.input_field :unconfirmed_wca_id, as: :wca_id, disabled: true, class: "form-control" %>
-                    <span class="input-group-addon">
-                      <a href="<%= person_path(@user.unconfirmed_wca_id) %>" id="unconfirmed-wca-id-profile" target="_blank">
-                        <%= t '.profile' %>
-                      </a>
-                    </span>
-                    <div class="input-group-btn">
-                      <%= link_to t('.approve'), confirm_wca_id_path(userId: @user.id, wcaId: @user.unconfirmed_wca_id), method: :post, data: { confirm: t('.approve_confirm', wca_id: @user.unconfirmed_wca_id) }, class: "btn btn-default", id: "approve-wca-id" %>
-                      <%= link_to t('.clear_claim'), clear_claim_wca_id_path(userId: @user.id), method: :post, data: { confirm: t('.clear_claim_confirm', wca_id: @user.unconfirmed_wca_id) }, class: "btn btn-danger", id: "clear-claim-wca-id" %>
-                    </div>
-                  </div>
-                </div>
-              <% end %>
-            </div>
-            <div class="col-xs-6">
-              <% if current_user.can_edit_any_user? && !@user.dummy_account? %>
-                <%= react_component("EditUserWcaId", props: {
-                  userId: @user.id,
-                }) %>
+        <div id="wca_id" class="form-group">
+          <% if current_user.can_edit_any_user? && !@user.dummy_account? %>
+            <%= react_component("EditUserWcaId", props: {
+              userId: @user.id,
+            }) %>
+          <% elsif current_user == @user %>
+            <p>
+              <% if @user.wca_id.blank? %>
+                <%= t '.have_no_wca_id_html', here: link_to(t('common.here'), profile_claim_wca_id_path) %>
               <% else %>
-                <%= f.input :wca_id, as: :wca_id, disabled: true %>
+                <%= t '.have_wca_id_html', link_id: wca_id_link(@user.wca_id) %>
               <% end %>
-            </div>
-          </div>
-        <% else %>
-          <p>
-            <% if @user.wca_id.blank? %>
-              <%= t '.have_no_wca_id_html', here: link_to(t('common.here'), profile_claim_wca_id_path) %>
-            <% else %>
-              <%= t '.have_wca_id_html', link_id: wca_id_link(@user.wca_id) %>
-            <% end %>
-          </p>
-        <% end %>
+            </p>
+          <% else %>
+            <%= f.input :wca_id, as: :wca_id, disabled: true %>
+          <% end %>
+        </div>
 
         <% if @user.staff_or_any_delegate? && (current_user.can_view_all_users? || current_user == @user) %>
           <%= f.input :receive_delegate_reports, disabled: !editable_fields.include?(:receive_delegate_reports) %>

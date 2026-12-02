@@ -667,13 +667,6 @@ RSpec.describe UsersController do
         expect(response.parsed_body["unconfirmed_wca_id"]).to be_nil
       end
 
-      it 'confirms the claimed WCA ID via legacy HTML request and redirects' do
-        post :confirm_wca_id, params: { userId: claiming_user.id, wcaId: person.wca_id }
-
-        expect(response).to redirect_to edit_user_path(claiming_user)
-        expect(claiming_user.reload.wca_id).to eq person.wca_id
-      end
-
       it 'allows confirming a claim for a WCA ID held by a dummy account' do
         dummy_user = create(:dummy_user, wca_id: person.wca_id)
 
@@ -740,13 +733,6 @@ RSpec.describe UsersController do
         expect(claiming_user.unconfirmed_wca_id).to be_nil
         expect(claiming_user.delegate_to_handle_wca_id_claim).to be_nil
         expect(response.parsed_body["unconfirmed_wca_id"]).to be_nil
-      end
-
-      it 'clears the claim via legacy HTML request and redirects' do
-        post :clear_claim_wca_id, params: { userId: claiming_user.id }
-
-        expect(response).to redirect_to edit_user_path(claiming_user)
-        expect(claiming_user.reload.unconfirmed_wca_id).to be_nil
       end
 
       it 'forbids clearing claims on dummy accounts' do

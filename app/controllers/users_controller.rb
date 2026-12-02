@@ -12,20 +12,11 @@ class UsersController < ApplicationController
   before_action -> { check_edit_access }, only: %i[update_user_data]
 
   rescue_from WcaExceptions::ApiException do |e|
-    if html_wca_id_claim_request?
-      redirect_back_or_to(@target_user ? edit_user_path(@target_user) : root_url, flash: { danger: e.to_s })
-    else
-      render status: e.status, json: { error: e.to_s }.reverse_merge(e.error_details.compact)
-    end
+    render status: e.status, json: { error: e.to_s }.reverse_merge(e.error_details.compact)
   end
 
   rescue_from ActiveRecord::RecordInvalid do |e|
-    error_message = e.record.errors.full_messages.to_sentence
-    if html_wca_id_claim_request?
-      redirect_back_or_to(@target_user ? edit_user_path(@target_user) : root_url, flash: { danger: error_message })
-    else
-      render status: :unprocessable_content, json: { error: error_message }
-    end
+    render status: :unprocessable_content, json: { error: e.record.errors.full_messages.to_sentence }
   end
 
   RECENT_AUTHENTICATION_DURATION = 10.minutes.freeze
@@ -149,22 +140,13 @@ class UsersController < ApplicationController
       @target_user.update!(**User::CLEAR_WCA_ID_CLAIM_ATTRIBUTES)
     end
 
-    if html_wca_id_claim_request?
-      redirect_to edit_user_path(@target_user), flash: { success: "Successfully confirmed WCA ID #{@target_person.wca_id}." }
-    else
-      render status: :ok, json: serialize_user_for_edit(@target_user)
-    end
+    render status: :ok, json: serialize_user_for_edit(@target_user)
   end
 
   def clear_claim_wca_id
-    cleared_wca_id = @target_user.unconfirmed_wca_id
     @target_user.update!(**User::CLEAR_WCA_ID_CLAIM_ATTRIBUTES)
 
-    if html_wca_id_claim_request?
-      redirect_to edit_user_path(@target_user), flash: { success: "Successfully cleared claim for WCA ID #{cleared_wca_id}." }
-    else
-      render status: :ok, json: serialize_user_for_edit(@target_user)
-    end
+    render status: :ok, json: serialize_user_for_edit(@target_user)
   end
 
   def assign_wca_id
@@ -183,11 +165,6 @@ class UsersController < ApplicationController
     target_user.as_json(EDIT_USER_SERIALIZE_OPTIONS).merge(
       is_special_account: target_user.special_account?,
     )
-  end
-
-  # TODO: Remove once confirm_wca_id and clear_claim_wca_id HTML links are removed from edit.html.erb.
-  private def html_wca_id_claim_request?
-    action_name.in?(%w[confirm_wca_id clear_claim_wca_id]) && !request.format.json? && !request.content_mime_type&.json?
   end
 
   private def require_can_edit_any_user

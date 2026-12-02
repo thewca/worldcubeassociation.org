@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  List, Header, Segment, Message,
+  Divider, Header, List, Message, Segment,
 } from 'semantic-ui-react';
 import { useQuery } from '@tanstack/react-query';
 import I18n from '../../../lib/i18n';
@@ -10,6 +10,7 @@ import Loading from '../../Requests/Loading';
 import Errored from '../../Requests/Errored';
 
 import WcaIdPersonView from './WcaIdPersonView';
+import UnconfirmedWcaIdView from './UnconfirmedWcaIdView';
 import AssignWcaIdView from './AssignWcaIdView';
 
 export default function EditUserWcaId({ userId }) {
@@ -28,12 +29,32 @@ export default function EditUserWcaId({ userId }) {
 
   const {
     wca_id: wcaId,
+    unconfirmed_wca_id: unconfirmedWcaId,
     is_special_account: isSpecialAccount,
     dummy_account: isDummyAccount,
   } = userDetails;
 
   return (
     <Segment secondary>
+      {unconfirmedWcaId && (
+        <>
+          <Header
+            as="h5"
+            content={I18n.t('activerecord.attributes.user.unconfirmed_wca_id')}
+          />
+          <List verticalAlign="middle" relaxed="very">
+            <UnconfirmedWcaIdView
+              userId={userId}
+              personId={unconfirmedWcaId}
+              hasConfirmedWcaId={Boolean(wcaId)}
+              isSpecialAccount={isSpecialAccount}
+              isDummyAccount={isDummyAccount}
+            />
+          </List>
+          <Divider />
+        </>
+      )}
+
       <Header
         as="h5"
         content={I18n.t('activerecord.attributes.user.wca_id')}
