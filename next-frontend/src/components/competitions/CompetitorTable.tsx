@@ -2,13 +2,12 @@
 
 import { useState } from "react";
 import _ from "lodash";
-import { Box, Button, Icon, Link, Table, Text } from "@chakra-ui/react";
+import { Button, Icon, Link, Table, Text } from "@chakra-ui/react";
 import { LuArrowDown, LuArrowUp } from "react-icons/lu";
 import { LabelledEventIcon } from "@/components/EventIcon";
 import { route } from "nextjs-routes";
-import WcaFlag from "@/components/WcaFlag";
+import { RegionFlag } from "@/components/WcaFlag";
 import { countryName } from "@/components/CountryMap";
-import { Tooltip } from "@/components/ui/tooltip";
 import { components } from "@/types/openapi";
 import { TFunction } from "i18next";
 
@@ -66,26 +65,6 @@ function SortableColumnHeader({
         )}
       </Button>
     </Table.ColumnHeader>
-  );
-}
-
-// The flag stands in for the region name, so it has to carry the name itself:
-//   as a tooltip for sighted users, and as a label for assistive tech.
-function RegionFlag({ code, t }: { code: string; t: TFunction }) {
-  const regionName = countryName(code, t);
-
-  return (
-    <Tooltip content={regionName}>
-      <Box as="span" display="inline-flex">
-        <WcaFlag
-          code={code}
-          size="sm"
-          role="img"
-          aria-hidden={false}
-          aria-label={regionName}
-        />
-      </Box>
-    </Tooltip>
   );
 }
 

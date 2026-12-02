@@ -3,9 +3,12 @@ import OverlappingLocationPins from "@/components/icons/OverlappingLocationPins"
 import countriesFictive from "@/lib/staticData/countries.fictive.json";
 
 import type { ComponentPropsWithoutRef } from "react";
-import { Icon } from "@chakra-ui/react";
+import { Box, Icon } from "@chakra-ui/react";
 import _ from "lodash";
 import ReactCountryFlag from "react-country-flag";
+import { Tooltip } from "@/components/ui/tooltip";
+import { countryName } from "@/components/CountryMap";
+import { TFunction } from "i18next";
 
 type IconProps = ComponentPropsWithoutRef<typeof Icon>;
 
@@ -44,6 +47,32 @@ const WcaFlag = ({ code, size = "md", ...restProps }: WcaFlagProps) => {
         style={{ width: undefined, height: undefined, objectFit: "contain" }}
       />
     </Icon>
+  );
+};
+
+type RegionFlagProps = WcaFlagProps & { code: string; t: TFunction };
+
+export const RegionFlag = ({
+  code,
+  t,
+  size = "sm",
+  ...restProps
+}: RegionFlagProps) => {
+  const regionName = countryName(code, t);
+
+  return (
+    <Tooltip content={regionName}>
+      <Box as="span" display="inline-flex">
+        <WcaFlag
+          {...restProps}
+          code={code}
+          size={size}
+          role="img"
+          aria-hidden={false}
+          aria-label={regionName}
+        />
+      </Box>
+    </Tooltip>
   );
 };
 
