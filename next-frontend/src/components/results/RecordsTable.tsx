@@ -374,7 +374,7 @@ function MixedRecordsTable({ records }: RecordsTableProps) {
           </Table.Row>
         </Table.Header>
         <Table.Body>
-          {single.map((record) => (
+          {single?.map((record) => (
             <MixedRecordsRow key={record.id} record={record} t={t} />
           ))}
           {average?.map((record) => (
