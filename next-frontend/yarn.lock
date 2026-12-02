@@ -3776,6 +3776,18 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@newrelic/native-metrics@npm:^13.1.0":
+  version: 13.1.0
+  resolution: "@newrelic/native-metrics@npm:13.1.0"
+  dependencies:
+    nan: "npm:^2.22.2"
+    node-gyp: "npm:latest"
+    node-gyp-build: "npm:^4.8.1"
+    prebuildify: "npm:^6.0.1"
+  checksum: 10c0/f1688bdabee686ce8dd57bc74d4a28254f8b5e2cae28e06a9d22d1d84ec8c234168ce4a38875d322800ccd32ba6c7baa674bd26416a201c12d7d09fb8c5a59a2
+  languageName: node
+  linkType: hard
+
 "@newrelic/security-agent@npm:^4.0.1":
   version: 4.0.1
   resolution: "@newrelic/security-agent@npm:4.0.1"
@@ -12875,11 +12887,11 @@ __metadata:
   linkType: hard
 
 "nan@npm:^2.22.2":
-  version: 2.22.2
-  resolution: "nan@npm:2.22.2"
+  version: 2.30.0
+  resolution: "nan@npm:2.30.0"
   dependencies:
     node-gyp: "npm:latest"
-  checksum: 10c0/971f963b8120631880fa47a389c71b00cadc1c1b00ef8f147782a3f4387d4fc8195d0695911272d57438c11562fb27b24c4ae5f8c05d5e4eeb4478ba51bb73c5
+  checksum: 10c0/563bf97c84099feeccae9aeaee1f1e14043e0ab0e8525497058495373e9a53abd46b00a6f5d178931911c2739c8ee94604da13d1245ab9e8b689339e61e98c23
   languageName: node
   linkType: hard
 
@@ -12975,6 +12987,7 @@ __metadata:
     "@eslint/eslintrc": "npm:^3"
     "@fullcalendar/format-luxon3": "npm:^7.1.5"
     "@fullcalendar/react": "npm:^7.1.5"
+    "@newrelic/native-metrics": "npm:^13.1.0"
     "@payloadcms/db-mongodb": "npm:3.94.2"
     "@payloadcms/db-sqlite": "npm:3.94.2"
     "@payloadcms/live-preview-react": "npm:3.94.2"

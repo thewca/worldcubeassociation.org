@@ -26,6 +26,7 @@
     "@emotion/react": "^11.14.0",
     "@fullcalendar/format-luxon3": "^7.1.5",
     "@fullcalendar/react": "^7.1.5",
+    "@newrelic/native-metrics": "^13.1.0",
     "@payloadcms/db-mongodb": "3.94.2",
     "@payloadcms/db-sqlite": "3.94.2",
     "@payloadcms/live-preview-react": "3.94.2",
