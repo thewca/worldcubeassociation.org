@@ -3273,8 +3273,6 @@ es-ES:
       edited_deadline_not_in_future: >-
         Solo tienes permitido introducir fechas límite futuras, pero
         %{new_timestamp} no está en el futuro.
-      fto_requires_internal_scoretaking: tiene que establecerse en Integrated 
-        Live Results al tener FTO.
     new:
       create_competition: Crear competición
       note_clone: >-

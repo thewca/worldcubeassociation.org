@@ -3850,6 +3850,7 @@ fr-CA:
         one: '%{count} match · %{wins}V %{losses}D'
         many: '%{count} de matchs · %{wins}V %{losses}D'
         other: '%{count} matchs · %{wins}V %{losses}D'
+      copy_profile_link: Copier le lien vers le profil
   posts:
     confirm_delete_post: >-
       Êtes-vous sûr·e de vouloir supprimer ce post ? Cette action n'est pas
@@ -5107,7 +5108,7 @@ fr-CA:
     search: Rechercher dans le Règlement…
     no_matches: Aucune règle correspondante.
   regulations_history:
-    title: Règlement de la WCA
+    title: Historique du Règlement de la WCA
     maintainers_html: Jusqu'en 2011, le Règlement était maintenu par Ron van 
       Bruchem et le Conseil d'administration de la WCA. Depuis, c'est le <a 
       href="mailto:wrc@worldcubeassociation.org">Comité réglementaire de la 
@@ -5218,3 +5219,11 @@ fr-CA:
         version antérieure.
   privacy:
     title: Déclaration de confidentialité de la WCA
+  translation_disclaimer:
+    title: Avertissement concernant les traductions
+    description_html: Les traductions sont fournies par des <a 
+      href='/translators'>bénévoles issus de la communauté du speedcubing</a>. 
+      Cela signifie que les traductions peuvent parfois être incomplètes. Si 
+      vous souhaitez aider à la traduction dans votre langue, merci de contacter
+      votre <a href='/delegates'>Délégué local</a>.
+    accept: J'ai compris

@@ -2891,8 +2891,6 @@ th:
       edited_deadline_not_in_future: >-
         คุณได้รับอนุญาตให้แก้ไขเวลาเป็นวันที่ในอนาคตได้เท่านั้น แต่
         %{new_timestamp} ไม่ได้เป็นเวลาในอนาคต
-      fto_requires_internal_scoretaking: ต้องตั้งค่าเป็น Integrated Live Results
-        ถ้ามีการแข่งขัน Face Turning Octahedron
     new:
       create_competition: สร้างการแข่งขัน
       note_clone: >-
