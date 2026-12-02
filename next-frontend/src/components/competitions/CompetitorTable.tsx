@@ -205,7 +205,7 @@ export default function CompetitorTable({
                 textAlign="center"
                 _hover={{ bg: "grey.solid", color: "wcawhite.contrast" }}
               >
-                <LabelledEventIcon eventId={eventId} t={t} size="sm" />
+                <LabelledEventIcon eventId={eventId} t={t} boxSize="5" />
               </Table.ColumnHeader>
             ))}
             <SortableColumnHeader
