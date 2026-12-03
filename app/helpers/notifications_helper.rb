@@ -55,7 +55,7 @@ module NotificationsHelper
     unless user.cannot_register_for_competition_reasons.empty?
       notifications << {
         text: "Your profile is incomplete. You will not be able to register for competitions until you complete it!",
-        url: profile_edit_path,
+        url: account_path,
       }
     end
 

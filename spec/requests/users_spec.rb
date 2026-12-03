@@ -29,7 +29,7 @@ RSpec.describe "users" do
     # Using sign_in here instead of the post action, as it does *not* trigger setting the
     # recently_authenticated_at session variable.
     sign_in user
-    get profile_edit_path
+    get account_path
     expect(response).to be_successful
 
     new_password = 'new_password'
@@ -45,7 +45,7 @@ RSpec.describe "users" do
     post user_session_path, params: { 'user[login]' => user.email, 'user[password]' => user.password }
     follow_redirect!
     expect(response).to be_successful
-    get profile_edit_path
+    get account_path
     expect(response).to be_successful
 
     # confirm identity
@@ -61,14 +61,21 @@ RSpec.describe "users" do
 
     # sign out
     delete destroy_user_session_path
-    get profile_edit_path
+    get account_path
     expect(response).to redirect_to new_user_session_path
 
     # sign in with new password
     post user_session_path, params: { 'user[login]' => user.email, 'user[password]' => new_password }
     follow_redirect!
-    get profile_edit_path
+    get account_path
     expect(response).to be_successful
+  end
+
+  describe 'legacy /profile/edit redirects' do
+    it 'redirects /profile/edit to /account' do
+      get '/profile/edit'
+      expect(response).to redirect_to('/account')
+    end
   end
 
   it 'sign in shows conversion message for competitors missing accounts' do
