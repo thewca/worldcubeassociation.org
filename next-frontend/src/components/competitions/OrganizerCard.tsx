@@ -196,7 +196,7 @@ function OrganizersSection({
             <Dialog.Backdrop />
             <Dialog.Positioner>
               <OrganizersModal
-                organizers={organizers}
+                organizers={sortedOrganizers}
                 title={t(
                   `competitions.competition_info.${mode === "organizers" ? "organizer_plural" : "delegate"}.other`,
                 )}
