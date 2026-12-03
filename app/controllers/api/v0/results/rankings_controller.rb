@@ -17,11 +17,13 @@ class Api::V0::Results::RankingsController < Api::V0::Results::ResultsController
     raise WcaExceptions::BadApiParameter.new("Unknown ranking type, must be one of: #{@types.join(', ')}", json_property: :type) if @types.exclude?(params[:type])
 
     record_timestamp = ComputeAuxiliaryData.successful_start_date || Date.current
-    cache_params = ResultsController.compute_cache_key(MODE_RANKINGS_NEXT, **params_for_cache)
+    is_4_pad = ActiveRecord::Type::Boolean.new.cast(params[:is_4_pad])
+    cache_params = ResultsController.compute_cache_key(MODE_RANKINGS_NEXT, **params_for_cache, is_4_pad: ("4-pad" if is_4_pad))
 
     is_average = params[:type] == @types[1]
     value = is_average ? "average" : "best"
-    type_param = params[:type]
+    concise_table_name = "concise_#{params[:type]}_results#{'_4_pad' if is_4_pad}"
+    four_pad_condition = "AND results.is_4_pad" if is_4_pad
 
     is_by_region = params[:show] == "by region"
     splitted_show_param = params[:show]&.split
@@ -39,7 +41,7 @@ class Api::V0::Results::RankingsController < Api::V0::Results::ResultsController
                   competitions.country_id competition_country_id
                 FROM (
                   SELECT MIN(value_and_id) value_and_id
-                  FROM concise_#{type_param}_results results
+                  FROM #{concise_table_name} results
                   #{'JOIN persons ON results.person_id = persons.wca_id and persons.sub_id = 1' if @gender_condition.present?}
                   WHERE 1
                     #{@event_condition}
@@ -66,6 +68,7 @@ class Api::V0::Results::RankingsController < Api::V0::Results::ResultsController
                     FROM results
                     #{'JOIN persons ON results.person_id = persons.wca_id and persons.sub_id = 1' if @gender_condition.present?}
                     WHERE average > 0
+                      #{four_pad_condition}
                       #{@event_condition}
                       #{@region_condition}
                       #{@gender_condition}
@@ -88,6 +91,7 @@ class Api::V0::Results::RankingsController < Api::V0::Results::ResultsController
                     FROM results
                     #{'JOIN persons ON results.person_id = persons.wca_id and persons.sub_id = 1' if @gender_condition.present?}
                     WHERE best > 0
+                      #{four_pad_condition}
                       #{@event_condition}
                       #{@region_condition}
                       #{@gender_condition}
@@ -115,7 +119,7 @@ class Api::V0::Results::RankingsController < Api::V0::Results::ResultsController
                     SELECT
                       results.country_id record_country_id,
                       MIN(#{value}) record_value
-                    FROM concise_#{type_param}_results results
+                    FROM #{concise_table_name} results
                     #{'JOIN persons ON results.person_id = persons.wca_id and persons.sub_id = 1' if @gender_condition.present?}
                     WHERE 1
                       #{@event_condition}
@@ -125,6 +129,7 @@ class Api::V0::Results::RankingsController < Api::V0::Results::ResultsController
                   JOIN results ON results.#{value} = record_value AND results.country_id = record_country_id
                   #{'JOIN persons ON results.person_id = persons.wca_id and persons.sub_id = 1' if @gender_condition.present?}
                   WHERE 1
+                    #{four_pad_condition}
                     #{@event_condition}
                     #{@gender_condition}
                 ) record_results

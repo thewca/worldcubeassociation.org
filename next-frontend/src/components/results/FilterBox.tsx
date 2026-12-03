@@ -7,6 +7,7 @@ import {
   Portal,
   createListCollection,
   SegmentGroup,
+  Switch,
 } from "@chakra-ui/react";
 import { useT } from "@/lib/i18n/useI18n";
 import RegionSelector from "@/components/RegionSelector";
@@ -39,8 +40,11 @@ interface RecordsFilterBoxProps {
 }
 
 interface RankingsFilterBoxProps {
-  filterState: FilterState & { rankingType: string };
-  filterActions: FilterActions & { setType: (type: string) => void };
+  filterState: FilterState & { rankingType: string; is4Pad: boolean };
+  filterActions: FilterActions & {
+    setType: (type: string) => void;
+    setIs4Pad: (is4Pad: boolean) => void;
+  };
 }
 
 interface SegmentedFieldProps {
@@ -226,6 +230,18 @@ export function RankingsFilterBox({
           ]}
           onChange={filterActions.setShow}
         />
+        <Switch.Root
+          checked={filterState.is4Pad}
+          onCheckedChange={(e) => filterActions.setIs4Pad(e.checked)}
+        >
+          <Switch.HiddenInput />
+          <Switch.Control>
+            <Switch.Thumb />
+          </Switch.Control>
+          <Switch.Label>
+            {t("results.selector_elements.four_pad_selector.four_pad_only")}
+          </Switch.Label>
+        </Switch.Root>
       </Stack>
     </FilterBox>
   );

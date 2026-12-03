@@ -20,10 +20,11 @@ class ResultsController < ApplicationController
     years: YEARS_ALL,
     gender: GENDER_ALL,
     show: nil,
-    type: nil
+    type: nil,
+    is_4_pad: nil
   )
     # The specific order of the entries is determined by backwards compatibility with historical code.
-    [mode, event_id, region, years, show, gender, type].compact
+    [mode, event_id, region, years, show, gender, type, is_4_pad].compact
   end
 
   private def params_for_cache
