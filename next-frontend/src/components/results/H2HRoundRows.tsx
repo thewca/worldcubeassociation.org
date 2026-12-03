@@ -243,6 +243,7 @@ function MatchRows({
         </RevealCell>
         <RevealCell
           open={open}
+          textAlign="center"
           color={setHoldsBestSingle ? bestSingle.color : undefined}
         >
           {set.best !== undefined && (
@@ -354,7 +355,11 @@ export function HeadToHeadRoundRows({
           </HStack>
         </Table.Cell>
         <PositionCell result={result} rankingMode={result.ranking_mode} />
-        <Table.Cell color={bestSingle.color} textStyle="bestResult">
+        <Table.Cell
+          textAlign="center"
+          color={bestSingle.color}
+          textStyle="bestResult"
+        >
           <WithRecordTag recordTag={bestSingle.tag}>
             {formatAttemptResult(result.best, eventId)}
           </WithRecordTag>

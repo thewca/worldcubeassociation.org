@@ -155,13 +155,18 @@ export function WithRecordTag({
   );
 }
 
+// Every Solves column holds five attempts, the most any format has, so the times of a
+//   Mean of 3 line up with the first three of an Average of 5 and leave the rest blank.
+export const ATTEMPT_COLUMN_COUNT = 5;
+
 interface AttemptsCellProps {
   attempts: number[];
   bestResultIndex: number;
   worstResultIndex: number;
   eventId: string;
   recordTag?: string | null;
-  attemptCount: number;
+  // Only head-to-head tables need more, when a set holds more than five attempts.
+  attemptCount?: number;
 }
 
 export function AttemptsCells({
@@ -170,18 +175,18 @@ export function AttemptsCells({
   worstResultIndex,
   eventId,
   recordTag,
-  attemptCount,
+  attemptCount = ATTEMPT_COLUMN_COUNT,
 }: AttemptsCellProps) {
   return _.times(attemptCount).map((a) => {
     const attempt = attempts[a];
     const key = `attempt-${attempt}-${a}`;
 
-    if (!attempt) return <Table.Cell key={key} />;
+    if (!attempt) return <Table.Cell key={key} width="20%" />;
 
     return (
       // One Cell per Solve of an Average. The exact same result may occur multiple times
       //   in the same average (think FMC), so we use the iteration index as key.
-      <Table.Cell key={key}>
+      <Table.Cell key={key} textAlign="end" width="20%">
         <WithRecordTag recordTag={bestResultIndex === a ? recordTag : null}>
           {attempts.filter(Boolean).length === 5 &&
           (a === bestResultIndex || a === worstResultIndex)

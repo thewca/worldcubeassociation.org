@@ -180,12 +180,7 @@ function ResultsList({
           </HStack>
           <Accordion.ItemContent>
             <Accordion.ItemBody pt="0">
-              <ByPersonTable
-                results={results}
-                isAdmin={false}
-                t={t}
-                solveTextAlign="center"
-              />
+              <ByPersonTable results={results} isAdmin={false} t={t} />
             </Accordion.ItemBody>
           </Accordion.ItemContent>
         </Accordion.Item>

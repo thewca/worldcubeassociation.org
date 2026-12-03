@@ -4,6 +4,7 @@ import { useT } from "@/lib/i18n/useI18n";
 import { components } from "@/types/openapi";
 import { Table } from "@chakra-ui/react";
 import { RankingsRow } from "@/components/results/RankingsRow";
+import { ATTEMPT_COLUMN_COUNT } from "@/components/results/TableCells";
 
 interface RankingsTableProps {
   rankings: components["schemas"]["ExtendedResult"][];
@@ -33,25 +34,28 @@ export default function RankingsTable({
       <Table.Root size="xs" striped>
         <Table.Header>
           <Table.Row>
-            <Table.ColumnHeader>
+            <Table.ColumnHeader textAlign="center">
               {isByRegion ? t("results.table_elements.region") : "#"}
             </Table.ColumnHeader>
-            <Table.ColumnHeader>
+            <Table.ColumnHeader textAlign="center">
               {t("results.table_elements.name")}
             </Table.ColumnHeader>
-            <Table.ColumnHeader>
+            <Table.ColumnHeader textAlign="center">
               {t("results.table_elements.result")}
             </Table.ColumnHeader>
             {!isByRegion && (
-              <Table.ColumnHeader>
+              <Table.ColumnHeader textAlign="center">
                 {t("results.table_elements.region")}
               </Table.ColumnHeader>
             )}
-            <Table.ColumnHeader>
+            <Table.ColumnHeader textAlign="center">
               {t("results.table_elements.competition")}
             </Table.ColumnHeader>
             {isAverage && (
-              <Table.ColumnHeader colSpan={5}>
+              <Table.ColumnHeader
+                colSpan={ATTEMPT_COLUMN_COUNT}
+                textAlign="center"
+              >
                 {t("results.table_elements.solves")}
               </Table.ColumnHeader>
             )}

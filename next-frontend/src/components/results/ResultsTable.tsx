@@ -5,13 +5,14 @@ import { formatAttemptResult } from "@/lib/wca/wcif/attempts";
 import { route } from "nextjs-routes";
 import NextLink from "next/link";
 import {
+  ATTEMPT_COLUMN_COUNT,
   AttemptsCells,
   PositionCell,
   RoundNameCell,
   personalBestColor,
   WithRecordTag,
 } from "@/components/results/TableCells";
-import { maxAttemptCount, resultAttempts } from "@/lib/wca/results/attempts";
+import { resultAttempts } from "@/lib/wca/results/attempts";
 import {
   ByCompetitionResultsRow,
   ByPersonResultsRow,
@@ -21,7 +22,6 @@ import { TFunction } from "i18next";
 import CountryMap from "@/components/CountryMap";
 import _ from "lodash";
 import roundTypes from "@/lib/wca/data/roundTypes";
-import formats from "@/lib/wca/data/formats";
 import { DateTime } from "luxon";
 import NationalChampionshipIcon from "@/components/icons/NationalChampionshipIcon";
 import { HeadToHeadRoundRows } from "./H2HRoundRows";
@@ -50,12 +50,11 @@ export const LEADING_COLUMN_COUNT = 4;
 export function ResultsTable({
   results,
   eventId,
-  formatId,
   rankingMode,
   t,
   isAdmin = false,
   variant = "round",
-  solveTextAlign = "left",
+  solveTextAlign = "center",
   showLinkedRoundsView = false,
 }: {
   results: (components["schemas"]["V1RoundResult"] &
@@ -71,9 +70,6 @@ export function ResultsTable({
   solveTextAlign?: CssProperties["textAlign"];
   showLinkedRoundsView?: boolean;
 }) {
-  const format = formats.byId[formatId];
-
-  const solveCount = format.expected_solve_count;
   const anyAverages = results.some((r) => r.average !== 0);
 
   const resultsByCompetitor = showLinkedRoundsView
@@ -85,29 +81,36 @@ export function ResultsTable({
       <Table.Root>
         <Table.Header>
           <Table.Row>
-            <Table.ColumnHeader>#</Table.ColumnHeader>
+            <Table.ColumnHeader textAlign="center">#</Table.ColumnHeader>
             {isAdmin && (
-              <Table.ColumnHeader>
+              <Table.ColumnHeader textAlign="center">
                 {/* eslint-disable-line no-restricted-syntax -- Backoffice-only text */}
                 Edit
               </Table.ColumnHeader>
             )}
-            <Table.ColumnHeader {...STICKY_COLUMN}>
+            <Table.ColumnHeader {...STICKY_COLUMN} textAlign="center">
               {t("competitions.live.results.competitor")}
             </Table.ColumnHeader>
-            <Table.ColumnHeader>{t("common.best")}</Table.ColumnHeader>
+            <Table.ColumnHeader textAlign="center">
+              {t("common.best")}
+            </Table.ColumnHeader>
             {anyAverages && (
-              <Table.ColumnHeader>{t("common.average")}</Table.ColumnHeader>
+              <Table.ColumnHeader textAlign="center">
+                {t("common.average")}
+              </Table.ColumnHeader>
             )}
-            <Table.ColumnHeader>
+            <Table.ColumnHeader textAlign="center">
               {t("common.user.representing")}
             </Table.ColumnHeader>
             {showLinkedRoundsView && (
-              <Table.ColumnHeader>
+              <Table.ColumnHeader textAlign="center">
                 {t("competitions.results_table.round")}
               </Table.ColumnHeader>
             )}
-            <Table.ColumnHeader colSpan={solveCount} textAlign={solveTextAlign}>
+            <Table.ColumnHeader
+              colSpan={ATTEMPT_COLUMN_COUNT}
+              textAlign={solveTextAlign}
+            >
               {t("common.solves")}
             </Table.ColumnHeader>
           </Table.Row>
@@ -153,7 +156,10 @@ export function ResultsTable({
                       </Link>
                     </Table.Cell>
                   )}
-                  <Table.Cell fontWeight={showText ? "extrabold" : undefined}>
+                  <Table.Cell
+                    textAlign="center"
+                    fontWeight={showText ? "extrabold" : undefined}
+                  >
                     <WithRecordTag
                       recordTag={competitorResult.regional_single_record}
                     >
@@ -161,7 +167,10 @@ export function ResultsTable({
                     </WithRecordTag>
                   </Table.Cell>
                   {anyAverages && (
-                    <Table.Cell fontWeight={showText ? "extrabold" : undefined}>
+                    <Table.Cell
+                      textAlign="center"
+                      fontWeight={showText ? "extrabold" : undefined}
+                    >
                       <WithRecordTag
                         recordTag={competitorResult.regional_average_record}
                       >
@@ -194,7 +203,6 @@ export function ResultsTable({
                     worstResultIndex={worstResultIndex}
                     eventId={eventId}
                     recordTag={competitorResult.regional_single_record}
-                    attemptCount={solveCount}
                   />
                 </Table.Row>
               );
@@ -210,17 +218,13 @@ export function ByPersonTable({
   results,
   t,
   isAdmin = false,
-  solveTextAlign = "left",
   showNationalityColumn = false,
 }: {
   results: ByPersonResultsRow[];
   t: TFunction;
   isAdmin?: boolean;
-  solveTextAlign?: CssProperties["textAlign"];
   showNationalityColumn?: boolean;
 }) {
-  const attemptCount = maxAttemptCount(results);
-
   const orderedResults = _.sortBy(results, [
     (res) => events.byId[res.event_id].rank,
     (res) => roundTypes.byId[res.round_type_id].rank,
@@ -232,28 +236,32 @@ export function ByPersonTable({
         <Table.Header>
           <Table.Row>
             {isAdmin && (
-              <Table.ColumnHeader>
+              <Table.ColumnHeader textAlign="center">
                 {/* eslint-disable-line no-restricted-syntax -- Backoffice-only text */}
                 Edit
               </Table.ColumnHeader>
             )}
-            <Table.ColumnHeader>
+            <Table.ColumnHeader textAlign="center">
               {t("results.table_elements.event")}
             </Table.ColumnHeader>
-            <Table.ColumnHeader>
+            <Table.ColumnHeader textAlign="center">
               {t("competitions.results_table.round")}
             </Table.ColumnHeader>
-            <Table.ColumnHeader>#</Table.ColumnHeader>
-            <Table.ColumnHeader>{t("common.best")}</Table.ColumnHeader>
-            <Table.ColumnHeader>{t("common.average")}</Table.ColumnHeader>
+            <Table.ColumnHeader textAlign="center">#</Table.ColumnHeader>
+            <Table.ColumnHeader textAlign="center">
+              {t("common.best")}
+            </Table.ColumnHeader>
+            <Table.ColumnHeader textAlign="center">
+              {t("common.average")}
+            </Table.ColumnHeader>
             {showNationalityColumn && (
-              <Table.ColumnHeader>
+              <Table.ColumnHeader textAlign="center">
                 {t("common.user.representing")}
               </Table.ColumnHeader>
             )}
             <Table.ColumnHeader
-              colSpan={attemptCount}
-              textAlign={solveTextAlign}
+              colSpan={ATTEMPT_COLUMN_COUNT}
+              textAlign="center"
             >
               {t("common.solves")}
             </Table.ColumnHeader>
@@ -287,14 +295,14 @@ export function ByPersonTable({
                   result={competitorResult}
                   rankingMode={competitorResult.rankingMode}
                 />
-                <Table.Cell fontWeight="bold">
+                <Table.Cell textAlign="center" fontWeight="bold">
                   <WithRecordTag
                     recordTag={competitorResult.regional_single_record}
                   >
                     {formatAttemptResult(competitorResult.best, eventId)}
                   </WithRecordTag>
                 </Table.Cell>
-                <Table.Cell fontWeight="bold">
+                <Table.Cell textAlign="center" fontWeight="bold">
                   <WithRecordTag
                     recordTag={competitorResult.regional_average_record}
                   >
@@ -315,7 +323,6 @@ export function ByPersonTable({
                   worstResultIndex={worstResultIndex}
                   eventId={eventId}
                   recordTag={competitorResult.regional_single_record}
-                  attemptCount={attemptCount}
                 />
               </Table.Row>
             );
@@ -347,7 +354,11 @@ export function ByCompetitionTable({
   results: ByCompetitionResultsRow[];
   t: TFunction;
 }) {
-  const attemptCount = attemptColumnCount(results);
+  // Five attempt columns like every other table, more only if a head-to-head set needs them.
+  const attemptCount = Math.max(
+    ATTEMPT_COLUMN_COUNT,
+    attemptColumnCount(results),
+  );
 
   const anyAverages = results.some((res) => res.average !== 0);
 
@@ -370,19 +381,35 @@ export function ByCompetitionTable({
       <Table.Root>
         <Table.Header>
           <Table.Row>
-            <Table.ColumnHeader width="1%" whiteSpace="nowrap">
+            <Table.ColumnHeader
+              width="1%"
+              whiteSpace="nowrap"
+              textAlign="center"
+            >
               {t("competitions.results_table.event")}
             </Table.ColumnHeader>
-            <Table.ColumnHeader width="1%" whiteSpace="nowrap">
+            <Table.ColumnHeader
+              width="1%"
+              whiteSpace="nowrap"
+              textAlign="center"
+            >
               {t("persons.show.place")}
             </Table.ColumnHeader>
-            <Table.ColumnHeader width="1%" whiteSpace="nowrap">
+            <Table.ColumnHeader
+              width="1%"
+              whiteSpace="nowrap"
+              textAlign="center"
+            >
               {t("common.single")}
             </Table.ColumnHeader>
-            <Table.ColumnHeader width="1%" whiteSpace="nowrap">
+            <Table.ColumnHeader
+              width="1%"
+              whiteSpace="nowrap"
+              textAlign="center"
+            >
               {t("common.average")}
             </Table.ColumnHeader>
-            <Table.ColumnHeader colSpan={attemptCount} textAlign="start">
+            <Table.ColumnHeader colSpan={attemptCount} textAlign="center">
               {t("common.solves")}
             </Table.ColumnHeader>
           </Table.Row>
@@ -445,6 +472,7 @@ export function ByCompetitionTable({
                         singleTag ? personalBestColor(singleRecord) : undefined
                       }
                       textStyle="bestResult"
+                      textAlign="center"
                     >
                       <WithRecordTag recordTag={singleTag}>
                         {formatAttemptResult(competitorResult.best, eventId)}
@@ -456,6 +484,7 @@ export function ByCompetitionTable({
                           avgTag ? personalBestColor(avgRecord) : undefined
                         }
                         textStyle="bestResult"
+                        textAlign="center"
                       >
                         <WithRecordTag recordTag={avgTag}>
                           {formatAttemptResult(

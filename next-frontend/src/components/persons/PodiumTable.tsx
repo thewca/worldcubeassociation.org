@@ -6,11 +6,12 @@ import { components } from "@/types/openapi";
 import { getT } from "@/lib/i18n/get18n";
 import EventIcon from "@/components/EventIcon";
 import {
+  ATTEMPT_COLUMN_COUNT,
   AttemptsCells,
   personalBestColor,
   WithRecordTag,
 } from "@/components/results/TableCells";
-import { maxAttemptCount, resultAttempts } from "@/lib/wca/results/attempts";
+import { resultAttempts } from "@/lib/wca/results/attempts";
 import { formatAttemptResult } from "@/lib/wca/wcif/attempts";
 
 type Result = components["schemas"]["V1Result"];
@@ -29,7 +30,6 @@ export default async function PodiumTable({
   const resultsByCompetition = Object.values(
     _.groupBy(results, "competition_id"),
   );
-  const attemptCount = maxAttemptCount(results);
 
   return (
     <VStack align="stretch">
@@ -40,13 +40,22 @@ export default async function PodiumTable({
         <Table.Root>
           <Table.Header>
             <Table.Row>
-              <Table.ColumnHeader>
+              <Table.ColumnHeader textAlign="center">
                 {t("competitions.results_table.event")}
               </Table.ColumnHeader>
-              <Table.ColumnHeader>{t("persons.show.place")}</Table.ColumnHeader>
-              <Table.ColumnHeader>{t("common.single")}</Table.ColumnHeader>
-              <Table.ColumnHeader>{t("common.average")}</Table.ColumnHeader>
-              <Table.ColumnHeader colSpan={attemptCount} textAlign="start">
+              <Table.ColumnHeader textAlign="center">
+                {t("persons.show.place")}
+              </Table.ColumnHeader>
+              <Table.ColumnHeader textAlign="center">
+                {t("common.single")}
+              </Table.ColumnHeader>
+              <Table.ColumnHeader textAlign="center">
+                {t("common.average")}
+              </Table.ColumnHeader>
+              <Table.ColumnHeader
+                colSpan={ATTEMPT_COLUMN_COUNT}
+                textAlign="center"
+              >
                 {t("common.solves")}
               </Table.ColumnHeader>
             </Table.Row>
@@ -56,7 +65,6 @@ export default async function PodiumTable({
               <CompetitionPodiumRows
                 key={competitionResults[0].competition_id}
                 results={competitionResults}
-                attemptCount={attemptCount}
               />
             ))}
           </Table.Body>
@@ -66,20 +74,14 @@ export default async function PodiumTable({
   );
 }
 
-function CompetitionPodiumRows({
-  results,
-  attemptCount,
-}: {
-  results: Result[];
-  attemptCount: number;
-}) {
+function CompetitionPodiumRows({ results }: { results: Result[] }) {
   const { competition_id: competitionId, competition_short_name: name } =
     results[0];
 
   return (
     <>
       <Table.Row>
-        <Table.Cell colSpan={LEADING_COLUMN_COUNT + attemptCount}>
+        <Table.Cell colSpan={LEADING_COLUMN_COUNT + ATTEMPT_COLUMN_COUNT}>
           <Link asChild>
             <NextLink
               href={route({
@@ -93,23 +95,13 @@ function CompetitionPodiumRows({
         </Table.Cell>
       </Table.Row>
       {results.map((result) => (
-        <PodiumResultRow
-          key={result.id}
-          result={result}
-          attemptCount={attemptCount}
-        />
+        <PodiumResultRow key={result.id} result={result} />
       ))}
     </>
   );
 }
 
-async function PodiumResultRow({
-  result,
-  attemptCount,
-}: {
-  result: Result;
-  attemptCount: number;
-}) {
+async function PodiumResultRow({ result }: { result: Result }) {
   const { t } = await getT();
   const { definedAttempts, bestResultIndex, worstResultIndex } =
     resultAttempts(result);
@@ -129,6 +121,7 @@ async function PodiumResultRow({
       <Table.Cell
         color={singleRecord ? personalBestColor(singleRecord) : undefined}
         textStyle="bestResult"
+        textAlign="center"
       >
         <WithRecordTag recordTag={singleRecord}>
           {formatAttemptResult(result.best, result.event_id)}
@@ -137,6 +130,7 @@ async function PodiumResultRow({
       <Table.Cell
         color={avgRecord ? personalBestColor(avgRecord) : undefined}
         textStyle="bestResult"
+        textAlign="center"
       >
         <WithRecordTag recordTag={avgRecord}>
           {formatAttemptResult(result.average, result.event_id)}
@@ -148,7 +142,6 @@ async function PodiumResultRow({
         worstResultIndex={worstResultIndex}
         eventId={result.event_id}
         recordTag={singleRecord}
-        attemptCount={attemptCount}
       />
     </Table.Row>
   );
