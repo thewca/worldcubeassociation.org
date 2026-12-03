@@ -14,6 +14,7 @@ import useDebounce from "@/lib/hooks/useDebounce";
 import useAPI from "@/lib/wca/useAPI";
 import { useT } from "@/lib/i18n/useI18n";
 import SearchResultContent from "@/components/search/SearchResultContent";
+import { useCloseMobileNav } from "@/components/MobileNav";
 import {
   searchPageRoute,
   searchResultRoute,
@@ -90,6 +91,7 @@ export default function WcaSearch() {
   const { t } = useT();
   const api = useAPI();
   const router = useRouter();
+  const closeMobileNav = useCloseMobileNav();
 
   const [query, setQuery] = useState("");
   const [highlightedValue, setHighlightedValue] = useState<string | null>(null);
@@ -142,6 +144,11 @@ export default function WcaSearch() {
       !event.nativeEvent.isComposing &&
       query.length > 0
     ) {
+      // The navbar survives client-side navigation, so explicitly close the
+      // mobile drawer and dismiss the keyboard. Otherwise the open menu covers
+      // the new page and it looks like nothing happened.
+      closeMobileNav();
+      event.currentTarget.blur();
       router.push(searchPageRoute(query));
     }
   };
@@ -150,6 +157,14 @@ export default function WcaSearch() {
     const selected = items.find((item) => itemValue(item) === value);
 
     if (!selected) return;
+
+    // The navbar survives client-side navigation, so explicitly close the
+    // mobile drawer and dismiss the keyboard. Otherwise the open menu covers
+    // the new page and it looks like nothing happened.
+    closeMobileNav();
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
 
     // Regulations live in a document that Next.js doesn't route, so they need a
     // full navigation rather than a client-side push.
