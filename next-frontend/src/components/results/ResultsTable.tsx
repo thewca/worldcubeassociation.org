@@ -1,6 +1,6 @@
 import { components } from "@/types/openapi";
 import events from "@/lib/wca/data/events";
-import { CssProperties, HStack, Link, Table } from "@chakra-ui/react";
+import { CssProperties, HStack, Link, Table, Text } from "@chakra-ui/react";
 import { formatAttemptResult } from "@/lib/wca/wcif/attempts";
 import { route } from "nextjs-routes";
 import NextLink from "next/link";
@@ -44,6 +44,8 @@ const STICKY_COLUMN = {
 // column until it covers the screen it was pinned to make room on. The name gets a
 // ceiling and ellipsizes; the full name is one tap away on the person's page.
 const STICKY_NAME_WIDTH = { base: "36", md: "2xs" };
+
+export const LEADING_COLUMN_COUNT = 4;
 
 export function ResultsTable({
   results,
@@ -365,18 +367,21 @@ export function ByCompetitionTable({
 
   return (
     <Table.ScrollArea rounded="wca" width="full">
-      <Table.Root striped>
+      <Table.Root>
         <Table.Header>
           <Table.Row>
-            <Table.ColumnHeader>
-              {t("persons.show.competition")}
+            <Table.ColumnHeader width="1%" whiteSpace="nowrap">
+              {t("competitions.results_table.event")}
             </Table.ColumnHeader>
-            <Table.ColumnHeader>{t("persons.show.round")}</Table.ColumnHeader>
-            <Table.ColumnHeader>{t("persons.show.place")}</Table.ColumnHeader>
-            <Table.ColumnHeader>{t("common.single")}</Table.ColumnHeader>
-            {anyAverages && (
-              <Table.ColumnHeader>{t("common.average")}</Table.ColumnHeader>
-            )}
+            <Table.ColumnHeader width="1%" whiteSpace="nowrap">
+              {t("persons.show.place")}
+            </Table.ColumnHeader>
+            <Table.ColumnHeader width="1%" whiteSpace="nowrap">
+              {t("common.single")}
+            </Table.ColumnHeader>
+            <Table.ColumnHeader width="1%" whiteSpace="nowrap">
+              {t("common.average")}
+            </Table.ColumnHeader>
             <Table.ColumnHeader colSpan={attemptCount} textAlign="start">
               {t("common.solves")}
             </Table.ColumnHeader>
@@ -418,70 +423,96 @@ export function ByCompetitionTable({
               }
 
               return (
-                <Table.Row key={competitorResult.id}>
-                  <Table.Cell>
-                    {index === 0 && (
-                      <HStack gap="1">
-                        {competitorResult.competition_championship_types
-                          .length > 0 && <NationalChampionshipIcon />}
-                        <Link asChild>
-                          <NextLink
-                            href={route({
-                              pathname: "/competitions/[competitionId]",
-                              query: {
-                                competitionId: competitorResult.competition_id,
-                              },
-                            })}
-                          >
-                            {competitorResult.competition_short_name}
-                          </NextLink>
-                        </Link>
-                      </HStack>
-                    )}
-                  </Table.Cell>
-                  <RoundNameCell
-                    roundTypeId={competitorResult.round_type_id}
-                    rankingMode={competitorResult.ranking_mode}
-                    t={t}
-                  />
-                  <PositionCell
-                    result={competitorResult}
-                    rankingMode={competitorResult.ranking_mode}
-                  />
-                  <Table.Cell
-                    color={
-                      singleTag ? personalBestColor(singleRecord) : undefined
-                    }
-                    textStyle="bestResult"
-                  >
-                    <WithRecordTag recordTag={singleTag}>
-                      {formatAttemptResult(competitorResult.best, eventId)}
-                    </WithRecordTag>
-                  </Table.Cell>
-                  {anyAverages && (
+                <>
+                  {index === 0 && (
+                    <CompetitionClickableNameCell
+                      result={competitorResult}
+                      attemptCount={attemptCount}
+                    />
+                  )}
+                  <Table.Row key={competitorResult.id}>
+                    <RoundNameCell
+                      roundTypeId={competitorResult.round_type_id}
+                      rankingMode={competitorResult.ranking_mode}
+                      t={t}
+                    />
+                    <PositionCell
+                      result={competitorResult}
+                      rankingMode={competitorResult.ranking_mode}
+                    />
                     <Table.Cell
-                      color={avgTag ? personalBestColor(avgRecord) : undefined}
+                      color={
+                        singleTag ? personalBestColor(singleRecord) : undefined
+                      }
                       textStyle="bestResult"
                     >
-                      <WithRecordTag recordTag={avgTag}>
-                        {formatAttemptResult(competitorResult.average, eventId)}
+                      <WithRecordTag recordTag={singleTag}>
+                        {formatAttemptResult(competitorResult.best, eventId)}
                       </WithRecordTag>
                     </Table.Cell>
-                  )}
-                  <AttemptsCells
-                    attempts={definedAttempts}
-                    bestResultIndex={bestResultIndex}
-                    worstResultIndex={worstResultIndex}
-                    eventId={eventId}
-                    recordTag={singleTag}
-                    attemptCount={attemptCount}
-                  />
-                </Table.Row>
+                    {anyAverages && (
+                      <Table.Cell
+                        color={
+                          avgTag ? personalBestColor(avgRecord) : undefined
+                        }
+                        textStyle="bestResult"
+                      >
+                        <WithRecordTag recordTag={avgTag}>
+                          {formatAttemptResult(
+                            competitorResult.average,
+                            eventId,
+                          )}
+                        </WithRecordTag>
+                      </Table.Cell>
+                    )}
+                    <AttemptsCells
+                      attempts={definedAttempts}
+                      bestResultIndex={bestResultIndex}
+                      worstResultIndex={worstResultIndex}
+                      eventId={eventId}
+                      attemptCount={attemptCount}
+                    />
+                  </Table.Row>
+                </>
               );
             });
           })}
         </Table.Body>
       </Table.Root>
     </Table.ScrollArea>
+  );
+}
+
+export function CompetitionClickableNameCell({
+  result,
+  attemptCount,
+}: {
+  result: ByCompetitionResultsRow;
+  attemptCount: number;
+}) {
+  return (
+    <Table.Row>
+      <Table.Cell colSpan={LEADING_COLUMN_COUNT + attemptCount}>
+        <HStack gap="2">
+          {result.competition_championship_types.length > 0 && (
+            <NationalChampionshipIcon />
+          )}
+          <Link asChild>
+            <NextLink
+              href={route({
+                pathname: "/competitions/[competitionId]",
+                query: {
+                  competitionId: result.competition_id,
+                },
+              })}
+            >
+              <Text as="span" fontSize="md" fontWeight="bold">
+                {result.competition_short_name}
+              </Text>
+            </NextLink>
+          </Link>
+        </HStack>
+      </Table.Cell>
+    </Table.Row>
   );
 }

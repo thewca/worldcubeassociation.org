@@ -31,6 +31,7 @@ import {
   Outcome,
   analyseMatches,
 } from "@/lib/wca/competitions/h2hMatches";
+import { CompetitionClickableNameCell } from "./ResultsTable";
 
 const OUTCOME_PALETTE = {
   win: "green",
@@ -186,15 +187,14 @@ function OpponentLink({ opponent }: { opponent: AnalysedMatch["opponent"] }) {
 // cell that spans all the sets of the match.
 //   Competition column -> stage, opponent, match score
 //   Round column       -> set number
-//   Place column       -> set score (points won in the set)
 //   Single column      -> person's best solve of the set
+//   Place column       -> set score (points won in the set)
 //   Solves             -> person's time large, the opponent's small, coloured per solve
 function MatchRows({
   match,
   stage,
   eventId,
   attemptCount,
-  anyAverages,
   bestSingle,
   open,
 }: {
@@ -202,7 +202,6 @@ function MatchRows({
   stage: string;
   eventId: string;
   attemptCount: number;
-  anyAverages: boolean;
   bestSingle: BestSingle;
   open: boolean;
 }) {
@@ -242,13 +241,6 @@ function MatchRows({
         <RevealCell open={open} color="fg.muted">
           {t("competitions.h2h.set_number", { number: set.setNumber })}
         </RevealCell>
-        <RevealCell open={open}>
-          <ScoreBadge
-            outcome={set.outcome}
-            own={set.ownPoints}
-            opponent={set.opponentPoints}
-          />
-        </RevealCell>
         <RevealCell
           open={open}
           color={setHoldsBestSingle ? bestSingle.color : undefined}
@@ -261,7 +253,13 @@ function MatchRows({
             </WithRecordTag>
           )}
         </RevealCell>
-        {anyAverages && <RevealCell open={open} />}
+        <RevealCell open={open}>
+          <ScoreBadge
+            outcome={set.outcome}
+            own={set.ownPoints}
+            opponent={set.opponentPoints}
+          />
+        </RevealCell>
         {attemptNumbers.map((attemptNumber) => (
           <SolveCell
             key={attemptNumber}
@@ -316,21 +314,13 @@ export function HeadToHeadRoundRows({
 
   return (
     <>
+      {isFirstOfCompetition && (
+        <CompetitionClickableNameCell
+          result={result}
+          attemptCount={attemptCount}
+        />
+      )}
       <Table.Row>
-        <Table.Cell>
-          {isFirstOfCompetition && (
-            <Link asChild>
-              <NextLink
-                href={route({
-                  pathname: "/competitions/[competitionId]",
-                  query: { competitionId: result.competition_id },
-                })}
-              >
-                {result.competition_short_name}
-              </NextLink>
-            </Link>
-          )}
-        </Table.Cell>
         <Table.Cell>
           <HStack gap="2">
             {matches.length > 0 ? (
@@ -387,7 +377,6 @@ export function HeadToHeadRoundRows({
           stage={stageLabel(match, t)}
           eventId={eventId}
           attemptCount={attemptCount}
-          anyAverages={anyAverages}
           bestSingle={bestSingle}
           open={open}
         />

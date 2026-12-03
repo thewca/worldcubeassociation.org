@@ -15,7 +15,7 @@ import { formatAttemptResult } from "@/lib/wca/wcif/attempts";
 
 type Result = components["schemas"]["V1Result"];
 
-const LEADING_COLUMN_COUNT = 4;
+export const LEADING_COLUMN_COUNT = 4;
 
 export default async function PodiumTable({
   title,
