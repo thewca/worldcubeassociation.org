@@ -57,18 +57,18 @@ resource "aws_security_group" "lb" {
 }
 
 resource "aws_lb" "this" {
-  name               = var.name_prefix
-  internal           = false
-  load_balancer_type = "application"
-  security_groups    = [aws_security_group.lb.id]
-  subnets            = [aws_default_subnet.default_az1.id,"subnet-0349cc3938fa60ef5", aws_default_subnet.default_az3.id, aws_default_subnet.default_az4.id]
-  ip_address_type    = "ipv4"
+  name                       = var.name_prefix
+  internal                   = false
+  load_balancer_type         = "application"
+  security_groups            = [aws_security_group.lb.id]
+  subnets                    = [aws_default_subnet.default_az1.id, "subnet-0349cc3938fa60ef5", aws_default_subnet.default_az3.id, aws_default_subnet.default_az4.id]
+  ip_address_type            = "ipv4"
   enable_deletion_protection = true
 
   access_logs {
-    prefix = "elb-access-logs/log"
+    prefix  = "elb-access-logs/log"
     enabled = true
-    bucket = "wca-on-rails-prod"
+    bucket  = "wca-on-rails-prod"
   }
 
   idle_timeout = 60
@@ -85,7 +85,7 @@ resource "aws_lb_target_group" "rails-production" {
   protocol    = "HTTP"
   vpc_id      = aws_default_vpc.default.id
   target_type = "ip"
-  count = 2
+  count       = 2
 
   deregistration_delay = 10
   health_check {
@@ -100,7 +100,7 @@ resource "aws_lb_target_group" "rails-production" {
   }
   tags = {
     Name = var.name_prefix
-    Env = "production"
+    Env  = "production"
   }
 }
 
@@ -124,7 +124,7 @@ resource "aws_lb_target_group" "nextjs-staging" {
   }
   tags = {
     Name = "${var.name_prefix}-nextjs"
-    Env = "staging"
+    Env  = "staging"
   }
 }
 
@@ -148,7 +148,7 @@ resource "aws_lb_target_group" "nextjs-production" {
   }
   tags = {
     Name = "${var.name_prefix}-nextjs"
-    Env = "production"
+    Env  = "production"
   }
 }
 
@@ -172,7 +172,7 @@ resource "aws_lb_target_group" "auxiliary" {
   }
   tags = {
     Name = var.name_prefix
-    Env = "production"
+    Env  = "production"
   }
 }
 
@@ -196,7 +196,7 @@ resource "aws_lb_target_group" "rails-staging" {
   }
   tags = {
     Name = var.name_prefix
-    Env = "staging"
+    Env  = "staging"
   }
 }
 
@@ -220,7 +220,7 @@ resource "aws_lb_target_group" "anycable-staging" {
   }
   tags = {
     Name = var.name_prefix
-    Env = "staging"
+    Env  = "staging"
   }
 }
 
@@ -244,7 +244,7 @@ resource "aws_lb_target_group" "anycable-production" {
   }
   tags = {
     Name = var.name_prefix
-    Env = "production"
+    Env  = "production"
   }
 }
 
@@ -268,7 +268,7 @@ resource "aws_lb_target_group" "rails-staging-api" {
   }
   tags = {
     Name = var.name_prefix
-    Env = "staging"
+    Env  = "staging"
   }
 }
 
@@ -292,7 +292,7 @@ resource "aws_lb_target_group" "mailcatcher-staging" {
   }
   tags = {
     Name = "${var.name_prefix}-mailcatcher"
-    Env = "staging"
+    Env  = "staging"
   }
 }
 
@@ -316,7 +316,7 @@ resource "aws_lb_target_group" "pma-staging" {
   }
   tags = {
     Name = var.name_prefix
-    Env = "staging"
+    Env  = "staging"
   }
 }
 
@@ -388,14 +388,14 @@ resource "aws_lb_listener_rule" "pma_forward_prod" {
 
   action {
     authenticate_oidc {
-      authorization_endpoint = "https://www.worldcubeassociation.org/oauth/authorize"
-      client_id              = "B9ntPrf7icOTdAXUYAePf1Y_T2AMnhwQJsYdme95FC4"
-      client_secret          = var.pma_auth_secret
-      issuer                 = "https://www.worldcubeassociation.org"
-      token_endpoint         = "https://www.worldcubeassociation.org/oauth/token"
-      user_info_endpoint     = "https://www.worldcubeassociation.org/oauth/userinfo"
-      scope                  = "openid"
-      session_cookie_name    = "AWSELBAuthSessionCookie"
+      authorization_endpoint     = "https://www.worldcubeassociation.org/oauth/authorize"
+      client_id                  = "B9ntPrf7icOTdAXUYAePf1Y_T2AMnhwQJsYdme95FC4"
+      client_secret              = var.pma_auth_secret
+      issuer                     = "https://www.worldcubeassociation.org"
+      token_endpoint             = "https://www.worldcubeassociation.org/oauth/token"
+      user_info_endpoint         = "https://www.worldcubeassociation.org/oauth/userinfo"
+      scope                      = "openid"
+      session_cookie_name        = "AWSELBAuthSessionCookie"
       on_unauthenticated_request = "authenticate"
     }
     type = "authenticate-oidc"
@@ -407,7 +407,7 @@ resource "aws_lb_listener_rule" "pma_forward_prod" {
 
   condition {
     host_header {
-      values = ["www.worldcubeassociation.org","worldcubeassociation.org"]
+      values = ["www.worldcubeassociation.org", "worldcubeassociation.org"]
     }
   }
 
@@ -683,14 +683,14 @@ resource "aws_lb_listener_rule" "pma_forward_staging" {
 
   action {
     authenticate_oidc {
-      authorization_endpoint = "https://staging.worldcubeassociation.org/oauth/authorize"
-      client_id              = "example-application-id"
-      client_secret          = "example-secret"
-      issuer                 = "https://staging.worldcubeassociation.org"
-      token_endpoint         = "https://staging.worldcubeassociation.org/oauth/token"
-      user_info_endpoint     = "https://staging.worldcubeassociation.org/oauth/userinfo"
-      scope                  = "openid"
-      session_cookie_name    = "AWSELBAuthSessionCookieStaging"
+      authorization_endpoint     = "https://staging.worldcubeassociation.org/oauth/authorize"
+      client_id                  = "example-application-id"
+      client_secret              = "example-secret"
+      issuer                     = "https://staging.worldcubeassociation.org"
+      token_endpoint             = "https://staging.worldcubeassociation.org/oauth/token"
+      user_info_endpoint         = "https://staging.worldcubeassociation.org/oauth/userinfo"
+      scope                      = "openid"
+      session_cookie_name        = "AWSELBAuthSessionCookieStaging"
       on_unauthenticated_request = "authenticate"
     }
     type = "authenticate-oidc"
@@ -938,18 +938,18 @@ output "anycable_staging" {
   value = aws_lb_target_group.anycable-staging
 }
 
-output "rails_staging-api"{
+output "rails_staging-api" {
   value = aws_lb_target_group.rails-staging-api
 }
 
-output "pma_production"{
+output "pma_production" {
   value = aws_lb_target_group.auxiliary
 }
 
-output "pma_staging"{
+output "pma_staging" {
   value = aws_lb_target_group.pma-staging
 }
 
-output "mailcatcher"{
+output "mailcatcher" {
   value = aws_lb_target_group.mailcatcher-staging
 }

@@ -14,16 +14,16 @@ resource "aws_ecs_task_definition" "worker" {
   execution_role_arn = aws_iam_role.task_execution_role.arn
   task_role_arn      = aws_iam_role.task_role.arn
 
-  cpu = "512"
+  cpu    = "512"
   memory = "1955"
 
   container_definitions = jsonencode([
 
     {
-      name              = "sqs-worker-staging"
-      image             = "${var.shared.ecr_repository.repository_url}:staging-sqs-worker"
-      cpu    = 512
-      memory = 1955
+      name         = "sqs-worker-staging"
+      image        = "${var.shared.ecr_repository.repository_url}:staging-sqs-worker"
+      cpu          = 512
+      memory       = 1955
       portMappings = []
       logConfiguration = {
         logDriver = "awslogs"
@@ -34,12 +34,12 @@ resource "aws_ecs_task_definition" "worker" {
         }
       }
       environment = local.rails_environment
-      healthCheck       = {
-        command            = ["CMD-SHELL", "pgrep ruby || exit 1"]
-        interval           = 30
-        retries            = 3
-        startPeriod        = 60
-        timeout            = 5
+      healthCheck = {
+        command     = ["CMD-SHELL", "pgrep ruby || exit 1"]
+        interval    = 30
+        retries     = 3
+        startPeriod = 60
+        timeout     = 5
       }
     },
   ])
@@ -54,8 +54,8 @@ data "aws_ecs_task_definition" "worker" {
 }
 
 resource "aws_ecs_service" "worker" {
-  name                               = "${var.name_prefix}-sqs-worker"
-  cluster                            = var.shared.ecs_cluster.id
+  name    = "${var.name_prefix}-sqs-worker"
+  cluster = var.shared.ecs_cluster.id
   # During deployment a new task revision is created with modified
   # container image, so we want use data.aws_ecs_task_definition to
   # always point to the active task definition
