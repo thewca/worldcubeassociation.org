@@ -14,14 +14,14 @@ resource "aws_ecs_task_definition" "auxiliary" {
   execution_role_arn = aws_iam_role.task_execution_role.arn
   task_role_arn      = aws_iam_role.task_role.arn
 
-  cpu = "1536"
+  cpu    = "1536"
   memory = "3910"
 
   container_definitions = jsonencode([
 
     {
-      name              = "sidekiq-staging"
-      image             = "${var.shared.ecr_repository.repository_url}:sidekiq-staging"
+      name   = "sidekiq-staging"
+      image  = "${var.shared.ecr_repository.repository_url}:sidekiq-staging"
       cpu    = 1024
       memory = 3398
       portMappings = [{
@@ -38,17 +38,17 @@ resource "aws_ecs_task_definition" "auxiliary" {
         }
       }
       environment = local.rails_environment
-      healthCheck       = {
-        command            = ["CMD-SHELL", "pgrep ruby || exit 1"]
-        interval           = 30
-        retries            = 3
-        startPeriod        = 60
-        timeout            = 5
+      healthCheck = {
+        command     = ["CMD-SHELL", "pgrep ruby || exit 1"]
+        interval    = 30
+        retries     = 3
+        startPeriod = 60
+        timeout     = 5
       }
     },
     {
-      name              = "pma-staging"
-      image             = "${var.shared.ecr_repository.repository_url}:pma"
+      name   = "pma-staging"
+      image  = "${var.shared.ecr_repository.repository_url}:pma"
       cpu    = 512
       memory = 512
       portMappings = [{
@@ -66,12 +66,12 @@ resource "aws_ecs_task_definition" "auxiliary" {
         }
       }
       environment = local.pma_environment
-      healthCheck       = {
-        command            = ["CMD-SHELL", "curl -f http://localhost/LICENSE || exit 1"]
-        interval           = 30
-        retries            = 3
-        startPeriod        = 60
-        timeout            = 5
+      healthCheck = {
+        command     = ["CMD-SHELL", "curl -f http://localhost/LICENSE || exit 1"]
+        interval    = 30
+        retries     = 3
+        startPeriod = 60
+        timeout     = 5
       }
     }
   ])
@@ -86,8 +86,8 @@ data "aws_ecs_task_definition" "auxiliary" {
 }
 
 resource "aws_ecs_service" "auxiliary" {
-  name                               = "${var.name_prefix}-auxiliary-services"
-  cluster                            = var.shared.ecs_cluster.id
+  name    = "${var.name_prefix}-auxiliary-services"
+  cluster = var.shared.ecs_cluster.id
   # During deployment a new task revision is created with modified
   # container image, so we want use data.aws_ecs_task_definition to
   # always point to the active task definition
@@ -124,8 +124,8 @@ resource "aws_ecs_service" "auxiliary" {
   load_balancer {
     target_group_arn = var.shared.mailcatcher.arn
     # This is mailcatcher running on the sidekiq container
-    container_name   = "sidekiq-staging"
-    container_port   = 1080
+    container_name = "sidekiq-staging"
+    container_port = 1080
   }
 
   network_configuration {

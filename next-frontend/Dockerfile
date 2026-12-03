@@ -20,6 +20,7 @@ RUN apk add g++ make py3-pip
 WORKDIR /app
 
 COPY package.json yarn.lock* .yarnrc.yml ./
+COPY .yarn/patches ./.yarn/patches
 COPY src/theme.ts ./src/theme.ts
 RUN yarn install --immutable
 
@@ -101,6 +102,7 @@ USER nextjs
 EXPOSE 3000
 
 ENV PORT=3000
+ENV KEEP_ALIVE_TIMEOUT=65000
 ENV NEW_RELIC_LOG='stdout'
 
 # server.js is created by next build from the standalone output
