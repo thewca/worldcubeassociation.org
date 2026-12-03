@@ -343,6 +343,15 @@ resource "aws_lb_listener" "https" {
   }
 }
 
+# Client secret of https://www.worldcubeassociation.org/oauth/applications/1069
+data "aws_secretsmanager_secret_version" "pma_auth" {
+  secret_id = "pma-auth-secret"
+}
+
+data "aws_secretsmanager_secret_version" "mailcatcher_oidc" {
+  secret_id = "mailcatcher-auth-secret"
+}
+
 resource "aws_lb_listener" "mailcatcher" {
   load_balancer_arn = aws_lb.this.arn
 
@@ -350,6 +359,21 @@ resource "aws_lb_listener" "mailcatcher" {
   protocol        = "HTTPS"
   ssl_policy      = "ELBSecurityPolicy-TLS13-1-2-2021-06"
   certificate_arn = data.aws_acm_certificate.this.arn
+
+  default_action {
+    authenticate_oidc {
+      authorization_endpoint     = "https://www.worldcubeassociation.org/oauth/authorize"
+      client_id                  = "6HZHrH41whplLhezgdCYSti7ROqhaOcxO1zKlN1NQ6I"
+      client_secret              = data.aws_secretsmanager_secret_version.mailcatcher_oidc.secret_string
+      issuer                     = "https://www.worldcubeassociation.org"
+      token_endpoint             = "https://www.worldcubeassociation.org/oauth/token"
+      user_info_endpoint         = "https://www.worldcubeassociation.org/oauth/userinfo"
+      scope                      = "openid"
+      session_cookie_name        = "AWSELBAuthSessionCookieMailcatcher"
+      on_unauthenticated_request = "authenticate"
+    }
+    type = "authenticate-oidc"
+  }
 
   default_action {
     target_group_arn = aws_lb_target_group.mailcatcher-staging.arn
@@ -390,7 +414,7 @@ resource "aws_lb_listener_rule" "pma_forward_prod" {
     authenticate_oidc {
       authorization_endpoint     = "https://www.worldcubeassociation.org/oauth/authorize"
       client_id                  = "B9ntPrf7icOTdAXUYAePf1Y_T2AMnhwQJsYdme95FC4"
-      client_secret              = var.pma_auth_secret
+      client_secret              = data.aws_secretsmanager_secret_version.pma_auth.secret_string
       issuer                     = "https://www.worldcubeassociation.org"
       token_endpoint             = "https://www.worldcubeassociation.org/oauth/token"
       user_info_endpoint         = "https://www.worldcubeassociation.org/oauth/userinfo"
