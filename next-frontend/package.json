@@ -39,7 +39,7 @@
     "@stripe/stripe-js": "^10.1.0",
     "@tanstack/react-form": "^1.33.5",
     "@tanstack/react-query": "^5.108.4",
-    "@trieb.work/nextjs-turbo-redis-cache": "1.18.2",
+    "@trieb.work/nextjs-turbo-redis-cache": "patch:@trieb.work/nextjs-turbo-redis-cache@npm%3A1.18.2#~/.yarn/patches/@trieb.work-nextjs-turbo-redis-cache-npm-1.18.2-bf855c2080.patch",
     "@wrksz/themes": "^2.1.1",
     "accept-language-parser": "^1.5.0",
     "aws4": "^1.13.2",

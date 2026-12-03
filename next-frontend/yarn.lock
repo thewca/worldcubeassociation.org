@@ -5620,6 +5620,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@trieb.work/nextjs-turbo-redis-cache@patch:@trieb.work/nextjs-turbo-redis-cache@npm%3A1.18.2#~/.yarn/patches/@trieb.work-nextjs-turbo-redis-cache-npm-1.18.2-bf855c2080.patch":
+  version: 1.18.2
+  resolution: "@trieb.work/nextjs-turbo-redis-cache@patch:@trieb.work/nextjs-turbo-redis-cache@npm%3A1.18.2#~/.yarn/patches/@trieb.work-nextjs-turbo-redis-cache-npm-1.18.2-bf855c2080.patch::version=1.18.2&hash=428df3"
+  peerDependencies:
+    next: ">=15.0.3 <17.0.0"
+    redis: 4.7.0
+  checksum: 10c0/e277b9632640cd089c00eb97ce75080ae738dbd375cb9215cfcdb8e06f10b130d31a33958a9bbd381ebde35ff5b669c21f23713c02062f09ff4493865bd5054a
+  languageName: node
+  linkType: hard
+
 "@types/accept-language-parser@npm:^1":
   version: 1.5.8
   resolution: "@types/accept-language-parser@npm:1.5.8"
@@ -12994,7 +13004,7 @@ __metadata:
     "@testing-library/dom": "npm:^10.4.2"
     "@testing-library/jest-dom": "npm:^8.0.0"
     "@testing-library/react": "npm:^16.3.3"
-    "@trieb.work/nextjs-turbo-redis-cache": "npm:1.18.2"
+    "@trieb.work/nextjs-turbo-redis-cache": "patch:@trieb.work/nextjs-turbo-redis-cache@npm%3A1.18.2#~/.yarn/patches/@trieb.work-nextjs-turbo-redis-cache-npm-1.18.2-bf855c2080.patch"
     "@types/accept-language-parser": "npm:^1"
     "@types/aws4": "npm:^1"
     "@types/culori": "npm:^4.0.1"

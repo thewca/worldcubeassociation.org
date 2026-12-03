@@ -20,6 +20,7 @@ RUN apk add g++ make py3-pip
 WORKDIR /app
 
 COPY package.json yarn.lock* .yarnrc.yml ./
+COPY .yarn/patches ./.yarn/patches
 COPY src/theme.ts ./src/theme.ts
 RUN yarn install --immutable
 
