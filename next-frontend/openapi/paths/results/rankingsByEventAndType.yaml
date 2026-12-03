@@ -23,6 +23,11 @@ get:
       name: gender
       schema:
         type: string
+    - in: query
+      name: is_4_pad
+      schema:
+        type: boolean
+      description: Only include results achieved with a 4-pad timer
   operationId: getRankings
   responses:
     "200":

@@ -4089,6 +4089,8 @@ export interface operations {
                 region?: string;
                 show?: string;
                 gender?: string;
+                /** @description Only include results achieved with a 4-pad timer */
+                is_4_pad?: boolean;
             };
             header?: never;
             path: {

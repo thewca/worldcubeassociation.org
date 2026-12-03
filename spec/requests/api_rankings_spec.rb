@@ -32,5 +32,23 @@ RSpec.describe "API Rankings" do
 
       expect(response).to have_http_status(:unprocessable_content)
     end
+
+    context "with is_4_pad", :clean_db_with_truncation do
+      let!(:four_pad_result) { create(:result, event_id: "333", best: 900, average: 1000, is_4_pad: true) }
+
+      before do
+        create(:result, event_id: "333", best: 700, average: 800)
+        AuxiliaryDataComputation.compute_everything
+        Rails.cache.clear
+      end
+
+      ["100 persons", "100 results", "by region"].each do |show|
+        it "only returns 4-pad results when showing #{show}" do
+          get "/api/v0/results/rankings/333/single", params: { show: show, is_4_pad: true }
+
+          expect(response.parsed_body["rankings"].pluck("id").uniq).to eq [four_pad_result.id]
+        end
+      end
+    end
   end
 end
