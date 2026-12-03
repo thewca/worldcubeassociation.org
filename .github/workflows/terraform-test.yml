@@ -21,6 +21,8 @@ jobs:
       - uses: hashicorp/setup-terraform@v3
       - name: Check formatting
         run: terraform fmt -check -recursive -diff ..
+      - name: Stub gitignored lambda bundle
+        run: touch lambda/processing_status.zip
       - name: Init without backend
         run: terraform init -backend=false
       - name: Validate
