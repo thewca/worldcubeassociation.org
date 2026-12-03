@@ -38,7 +38,10 @@ async function Rankings({ searchParams }: RankingsPageProps) {
     show = SHOW_100_PERSONS,
     event_id: eventId = "333",
     type = "single",
+    is_4_pad: is4PadParam,
   } = await searchParams;
+
+  const is4Pad = is4PadParam === "true";
 
   const { data, error, response } = await getRankings({
     gender,
@@ -46,6 +49,7 @@ async function Rankings({ searchParams }: RankingsPageProps) {
     show,
     eventId,
     type,
+    is4Pad,
   });
 
   const { t } = await getT();
@@ -61,6 +65,7 @@ async function Rankings({ searchParams }: RankingsPageProps) {
           event: eventId,
           rankingType: type,
           show,
+          is4Pad,
         }}
         rankings={data.rankings}
         timestamp={data.timestamp}

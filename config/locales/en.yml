@@ -2615,6 +2615,8 @@ en:
         gender_all: "All"
         male: "Male"
         female: "Female"
+      four_pad_selector:
+        four_pad_only: "4-pad timer only"
     table_elements:
       name: "Name"
       result: "Result"
