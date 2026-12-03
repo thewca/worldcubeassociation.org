@@ -18,14 +18,14 @@ variable "ROOT_URL" {
 
 variable "WCA_REGISTRATIONS_URL" {
   description = "The URL of the registrations service"
-  type = string
-  default = "https://registration.worldcubeassociation.org"
+  type        = string
+  default     = "https://registration.worldcubeassociation.org"
 }
 
 variable "WCA_REGISTRATIONS_CDN_URL" {
   description = "The URL of the frontend of the registrations service"
-  type = string
-  default = "https://d1qizdh27al0a7.cloudfront.net"
+  type        = string
+  default     = "https://d1qizdh27al0a7.cloudfront.net"
 }
 
 variable "DISCOURSE_URL" {
@@ -61,98 +61,98 @@ variable "name_prefix" {
 }
 
 variable "region" {
-  type = string
+  type        = string
   description = "The AWS Region"
 }
 
 variable "rails_startup_time" {
-  type = number
+  type        = number
   description = "The Startup time of the Ruby on Rails Application"
 }
 
 variable "rds_iam_identifier" {
-  type = string
+  type        = string
   description = "The identifier of the RDS Instance used for IAM Auth"
-  default = "db-NZVYXOAX7ZKU6653EPB3WBBG5A"
+  default     = "db-NZVYXOAX7ZKU6653EPB3WBBG5A"
 }
 
 variable "rds_dev_dump_identifier" {
-  type = string
+  type        = string
   description = "The identifier of the dev dump"
-  default = "db-4ZUWHEVFALJVU6DUKZE47ZCQBM"
+  default     = "db-4ZUWHEVFALJVU6DUKZE47ZCQBM"
 }
 
 variable "rds_read_replica_identifier" {
-  type = string
+  type        = string
   description = "The identifier of the read replica"
-  default = "db-CQQGFRT25NXTZCSBLVAKJU7LWM"
+  default     = "db-CQQGFRT25NXTZCSBLVAKJU7LWM"
 }
 
 variable "shared" {
   type = object({
-    vpc_id: string,
-    ecr_repository: object({
-      repository_url: string
-      name: string
-      arn: string
+    vpc_id : string,
+    ecr_repository : object({
+      repository_url : string
+      name : string
+      arn : string
     }),
-    next_repository_url: string,
-    ecs_cluster: object({
-      id: string
-      name: string
+    next_repository_url : string,
+    ecs_cluster : object({
+      id : string
+      name : string
     }),
-    t3_capacity_provider: object({
-      name: string
+    t3_capacity_provider : object({
+      name : string
     }),
-    m6i_capacity_provider: object({
-      name: string
+    m6i_capacity_provider : object({
+      name : string
     }),
-    cluster_security: object({
-      id: string
+    cluster_security : object({
+      id : string
     }),
-    lb: object({
-      id: string
-      arn_suffix: string
+    lb : object({
+      id : string
+      arn_suffix : string
     })
-    https_listener: object({
-      arn: string
+    https_listener : object({
+      arn : string
     })
-    anycable_production: object({
-      arn: string
+    anycable_production : object({
+      arn : string
     })
-    nextjs-production: object({
-      arn: string
+    nextjs-production : object({
+      arn : string
     })
-    pma_production: object({
-      arn: string
+    pma_production : object({
+      arn : string
     })
-    api_gateway: object({
-      id: string,
-      root_resource_id: string
+    api_gateway : object({
+      id : string,
+      root_resource_id : string
     })
-    account_id: string
-    redis_subnet_group: object({
-      name: string
+    account_id : string
+    redis_subnet_group : object({
+      name : string
     })
-    valkey_cache_parameter_group: object({
-      name: string
+    valkey_cache_parameter_group : object({
+      name : string
     })
-    valkey_sidekiq_parameter_group: object({
-      name: string
+    valkey_sidekiq_parameter_group : object({
+      name : string
     })
     # These are booth arrays
-    private_subnets: any
-    rails-production: any
+    private_subnets : any
+    rails-production : any
   })
   description = "The shared resources between Environments"
 }
 
 variable "WRC_WEBHOOK_URL" {
   description = "The URL to send delegate report webhook notifications for WRC to"
-  type = string
+  type        = string
 }
 
 variable "anycable_path" {
-  type = string
+  type        = string
   description = "The Path where anycable is mounted"
 }

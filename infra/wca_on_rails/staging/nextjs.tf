@@ -10,23 +10,23 @@ locals {
       value = var.WCA_LIVE_SITE
     },
     {
-      name = "VAULT_ADDR",
+      name  = "VAULT_ADDR",
       value = var.VAULT_ADDR
     },
     {
-      name = "VAULT_APPLICATION"
+      name  = "VAULT_APPLICATION"
       value = "wca-nextjs-staging"
     },
     {
-      name = "AWS_REGION"
+      name  = "AWS_REGION"
       value = var.region
     },
     {
-      name = "MEDIA_BUCKET"
+      name  = "MEDIA_BUCKET"
       value = aws_s3_bucket.next-media.id
     },
     {
-      name = "MEDIA_BUCKET_CDN"
+      name  = "MEDIA_BUCKET_CDN"
       value = "https://assets-nextjs.worldcubeassociation.org"
     },
     {
@@ -34,7 +34,7 @@ locals {
       value = "https://staging.worldcubeassociation.org/"
     },
     {
-      name = "NEW_RELIC_APP_NAME"
+      name  = "NEW_RELIC_APP_NAME"
       value = "next-js-staging"
     },
     {
@@ -58,11 +58,11 @@ locals {
       value = "TTNormsPro"
     },
     {
-      name = "BETTER_AUTH_URL"
+      name  = "BETTER_AUTH_URL"
       value = "https://staging.worldcubeassociation.org"
     },
     {
-      name = "TASK_ROLE",
+      name  = "TASK_ROLE",
       value = aws_iam_role.nextjs_role.name
     },
     {
@@ -103,7 +103,7 @@ data "aws_iam_policy_document" "nextjs_task_policy" {
     ]
 
     resources = [aws_s3_bucket.next-media.arn,
-      "${aws_s3_bucket.next-media.arn}/*",]
+    "${aws_s3_bucket.next-media.arn}/*", ]
   }
 }
 
@@ -122,13 +122,13 @@ resource "aws_ecs_task_definition" "nextjs" {
   execution_role_arn = aws_iam_role.task_execution_role.arn
   task_role_arn      = aws_iam_role.nextjs_role.arn
 
-  cpu = "1024"
+  cpu    = "1024"
   memory = "3910"
 
   container_definitions = jsonencode([
     {
-      name              = "nextjs-staging"
-      image             = "${var.shared.next_repository_url}:nextjs-staging"
+      name   = "nextjs-staging"
+      image  = "${var.shared.next_repository_url}:nextjs-staging"
       cpu    = 1024
       memory = 3910
       portMappings = [
@@ -148,15 +148,15 @@ resource "aws_ecs_task_definition" "nextjs" {
         }
       }
       environment = local.nextjs_environment
-      healthCheck       = {
-        command            = ["CMD-SHELL", "wget --spider -q http://localhost:3000/ || exit 1"]
-        interval           = 30
-        retries            = 3
-        startPeriod        = 5
-        timeout            = 5
+      healthCheck = {
+        command     = ["CMD-SHELL", "wget --spider -q http://localhost:3000/ || exit 1"]
+        interval    = 30
+        retries     = 3
+        startPeriod = 5
+        timeout     = 5
       }
     }
-    ])
+  ])
 
   tags = {
     Name = "${var.name_prefix}-nextjs"
@@ -170,8 +170,8 @@ data "aws_ecs_task_definition" "nextjs" {
 }
 
 resource "aws_ecs_service" "nextjs" {
-  name                               = "${var.name_prefix}-nextjs"
-  cluster                            = var.shared.ecs_cluster.id
+  name    = "${var.name_prefix}-nextjs"
+  cluster = var.shared.ecs_cluster.id
   # During deployment a new task revision is created with modified
   # container image, so we want use data.aws_ecs_task_definition to
   # always point to the active task definition
@@ -206,7 +206,7 @@ resource "aws_ecs_service" "nextjs" {
   }
 
   service_connect_configuration {
-    enabled = true
+    enabled   = true
     namespace = aws_service_discovery_private_dns_namespace.this.name
   }
 
