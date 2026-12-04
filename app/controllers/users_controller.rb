@@ -552,7 +552,7 @@ class UsersController < ApplicationController
     return if recently_authenticated?
 
     flash[:danger] = I18n.t("users.edit.sensitive.identity_error")
-    redirect_to profile_edit_path(section: "2fa-check")
+    redirect_to account_path(section: "2fa-check")
   end
 
   # We need this separate method because you cannot define `before_filter` chains

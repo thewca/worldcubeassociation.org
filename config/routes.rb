@@ -45,7 +45,8 @@ Rails.application.routes.draw do
   resources :users, only: %i[index edit update]
   get 'users/show_for_edit' => 'users#show_for_edit', as: :user_show_for_edit
   get 'users/show_for_merge' => 'users#show_for_merge', as: :user_show_for_merge
-  get 'profile/edit' => 'users#edit'
+  get 'account' => 'users#edit'
+  get 'profile/edit' => redirect('/account')
   post 'profile/enable-2fa' => 'users#enable_2fa'
   post 'profile/disable-2fa' => 'users#disable_2fa'
   post 'profile/generate-2fa-backup' => 'users#regenerate_2fa_backup_codes'
@@ -342,7 +343,7 @@ Rails.application.routes.draw do
 
   patch '/update_locale/:locale' => 'application#update_locale', as: :update_locale
 
-  get '/.well-known/change-password' => redirect('/profile/edit?section=password', status: 302)
+  get '/.well-known/change-password' => redirect('/account?section=password', status: 302)
 
   # WFC section
   scope 'wfc' do

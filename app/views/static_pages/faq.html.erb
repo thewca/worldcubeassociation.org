@@ -2,8 +2,8 @@
 
 <%
 faq_variables = {
-  profile_edit_path: profile_edit_path,
-  preferences_edit_path: profile_edit_path + "?section=preferences",
+  profile_edit_path: account_path,
+  preferences_edit_path: account_path(section: :preferences),
   current_user_status: if current_user
                          t('faq.already_logged_in')
                        else
