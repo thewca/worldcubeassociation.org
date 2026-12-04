@@ -156,16 +156,10 @@ export async function GET(
     competitionInfo?.events.event_ids.map(
       (eventId) => events.byId[eventId]?.name ?? eventId,
     ) ?? [];
-  const venueNames =
-    competitionInfo?.venues
-      .map(({ name }) => name.trim())
-      .filter((name) => name.length > 0) ?? [];
   const venue =
-    venueNames.length === 1
-      ? venueNames[0]
-      : venueNames.length > 1
-        ? competitionInfo?.location.name || "Multiple locations"
-        : (competitionInfo?.location.name ?? "");
+    competitionInfo?.location.name.trim() ||
+    competitionInfo?.venues.find(({ name }) => name.trim().length > 0)?.name ||
+    "";
   const competitorLimit = competitionInfo?.registration_info.competitor_limit;
   const competitorLimitText =
     competitorLimit === undefined
