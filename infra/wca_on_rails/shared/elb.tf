@@ -518,7 +518,7 @@ locals {
     {
       name                 = "icons_and_posts"
       forwards_all_methods = false
-      patterns             = ["^/(icon\\.svg|apple-icon\\.png)$", "^/posts.*$"]
+      patterns             = ["^/(icon\\.svg|apple-icon\\.png|robots\\.txt)$", "^/posts.*$"]
     },
     {
       name                 = "pages"
