@@ -4,10 +4,8 @@ import { connection } from "next/server";
 import ConfirmProvider from "@/providers/ConfirmProvider";
 import { getT } from "@/lib/i18n/get18n";
 import {
-  competitionPreviewImageSize,
   getCompetitionPreviewDescription,
   getCompetitionPreviewImage,
-  isWcaCompetitionImageUrl,
 } from "@/lib/wca/competitions/socialPreview";
 
 type TitleProps = {
@@ -21,29 +19,21 @@ export async function generateMetadata({
   await connection();
 
   const { competitionId } = await params;
-  const { lng } = await getT();
+  const { t, lng } = await getT();
 
   const { data: competitionInfo, error } =
     await getCompetitionInfo(competitionId);
 
   if (error || !competitionInfo) return { title: "Competition Not Found" };
 
-  const description = getCompetitionPreviewDescription(competitionInfo, lng);
+  const description = getCompetitionPreviewDescription(competitionInfo, lng, {
+    multipleLocations: t("competitions.competition_info.multiple_locations", {
+      defaultValue: "Multiple locations",
+    }),
+    noCompetitorLimit: t("competitions.competition_info.no_competitor_limit"),
+    eventName: (eventId) => t(`events.${eventId}`, { defaultValue: eventId }),
+  });
   const informationImage = getCompetitionPreviewImage(competitionInfo);
-  const socialImageUrl = new URL(
-    `/competitions/${encodeURIComponent(competitionId)}/social-image`,
-    process.env.BETTER_AUTH_URL ?? "http://localhost:3000",
-  ).toString();
-  const image =
-    informationImage && !isWcaCompetitionImageUrl(informationImage.url)
-      ? informationImage
-      : {
-          url: socialImageUrl,
-          alt:
-            informationImage?.alt ??
-            `${competitionInfo.name} competition preview`,
-          ...competitionPreviewImageSize,
-        };
 
   return {
     title: competitionInfo.name,
@@ -55,13 +45,13 @@ export async function generateMetadata({
       title: competitionInfo.name,
       description,
       siteName: "World Cube Association",
-      images: [image],
+      ...(informationImage ? { images: [informationImage] } : {}),
     },
     twitter: {
-      card: "summary_large_image",
+      card: informationImage ? "summary_large_image" : "summary",
       title: competitionInfo.name,
       description,
-      images: [image],
+      ...(informationImage ? { images: [informationImage] } : {}),
     },
   };
 }

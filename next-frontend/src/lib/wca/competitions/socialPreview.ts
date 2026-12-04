@@ -4,31 +4,21 @@ import type { components } from "@/types/openapi";
 
 type CompetitionPreviewInfo = Pick<
   components["schemas"]["V1CompetitionInfo"],
-  "name" | "information" | "start_date" | "end_date" | "location"
+  | "name"
+  | "information"
+  | "start_date"
+  | "end_date"
+  | "location"
+  | "venues"
+  | "events"
+  | "registration_info"
 >;
 
-export const competitionPreviewImageSize = {
-  width: 1200,
-  height: 630,
-} as const;
-
-const WCA_COMPETITION_IMAGE_HOSTS = new Set([
-  "worldcubeassociation.org",
-  "www.worldcubeassociation.org",
-  "staging.worldcubeassociation.org",
-]);
-
-export function isWcaCompetitionImageUrl(imageUrl: string) {
-  try {
-    const url = new URL(imageUrl);
-
-    return (
-      url.protocol === "https:" && WCA_COMPETITION_IMAGE_HOSTS.has(url.hostname)
-    );
-  } catch {
-    return false;
-  }
-}
+type CompetitionPreviewLabels = {
+  multipleLocations: string;
+  noCompetitorLimit: string;
+  eventName: (eventId: string) => string;
+};
 
 export function getCompetitionPreviewImage(
   competition: Pick<CompetitionPreviewInfo, "name" | "information">,
@@ -100,11 +90,28 @@ export function getCompetitionPreviewLocation(
 export function getCompetitionPreviewDescription(
   competition: CompetitionPreviewInfo,
   locale: string,
+  labels: CompetitionPreviewLabels,
 ) {
-  return [
-    getCompetitionPreviewDate(competition, locale),
-    getCompetitionPreviewLocation(competition),
-  ]
+  const date = getCompetitionPreviewDate(competition, locale);
+  const city = getCompetitionPreviewLocation(competition);
+  const dateAndCity = [date, city]
     .filter((part) => part.length > 0)
     .join(" · ");
+  const venue =
+    competition.venues.length > 1
+      ? labels.multipleLocations
+      : competition.location.name;
+  const eventNames = competition.events.event_ids.map(labels.eventName);
+  const competitorLimit = competition.registration_info.competitor_limit;
+
+  return [
+    dateAndCity,
+    venue,
+    eventNames.join(", "),
+    competitorLimit === null
+      ? labels.noCompetitorLimit
+      : new Intl.NumberFormat(locale).format(competitorLimit),
+  ]
+    .filter((line) => line.length > 0)
+    .join("\n");
 }

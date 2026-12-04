@@ -40,7 +40,6 @@ declare module "nextjs-routes" {
     | DynamicRoute<"/competitions/[competitionId]/results/by-person", { "competitionId": string }>
     | DynamicRoute<"/competitions/[competitionId]/schedule", { "competitionId": string }>
     | DynamicRoute<"/competitions/[competitionId]/scrambles", { "competitionId": string }>
-    | DynamicRoute<"/competitions/[competitionId]/social-image", { "competitionId": string }>
     | StaticRoute<"/competitions/live">
     | StaticRoute<"/competitions/mine">
     | StaticRoute<"/dashboard">
