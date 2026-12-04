@@ -202,7 +202,7 @@
 </div>
 
 <% if collapse %>
-  <script>
+  <script nonce="<%= content_security_policy_nonce %>">
     $(function () {
       $("#registration_requirements_text").collapse({
         toggle: false
@@ -224,7 +224,7 @@
 <% end %>
 
 <% if competition.user_can_view_results?(current_user) %>
-  <script>
+  <script nonce="<%= content_security_policy_nonce %>">
     $(function () {
       $("#highlights_text").collapse({
         toggle: true

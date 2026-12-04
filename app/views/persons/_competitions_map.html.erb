@@ -1,5 +1,5 @@
 <div id="competitions-map"></div>
-<script>
+<script nonce="<%= content_security_policy_nonce %>">
   $(function() {
     var competitions = <%= competitions_json_for_markers @person.competitions %>
     var map = window.wca.createCompetitionsMapLeaflet('competitions-map');

@@ -33,7 +33,7 @@
 
   <%= link_to t('layouts.navigation.results_database'), '/results/database/', id: 'db-link', class: 'btn btn-primary', target: '_blank' %>
 
-  <script>
+  <script nonce="<%= content_security_policy_nonce %>">
     const databaseDropdown = document.getElementById("dbs");
 
     databaseDropdown.addEventListener("change", function (event) {

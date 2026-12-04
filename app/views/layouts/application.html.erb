@@ -14,14 +14,14 @@
 
   <title><%= full_title(yield(:title)) %></title>
   <%# NOTE: we need to create our global wca object first, because it's used in our non-webpack application.js %>
-  <script>
+  <script nonce="<%= content_security_policy_nonce %>">
     window.wca = {
       currentLocale: '<%= I18n.locale %>',
     };
   </script>
 
   <% if session.delete(:should_reset_jwt) %>
-    <script>
+    <script nonce="<%= content_security_policy_nonce %>">
       localStorage.removeItem("jwt");
     </script>
   <% end %>
@@ -73,10 +73,10 @@
   <%= csp_meta_tag %>
   <%= auto_discovery_link_tag(:rss, rss_url(format: :xml)) %>
   <% if EnvConfig.WCA_LIVE_SITE? %>
-    <script data-ad-client="ca-pub-8682718775826560" async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+    <script nonce="<%= content_security_policy_nonce %>" data-ad-client="ca-pub-8682718775826560" async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
     <!-- New Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-QB1H9R123K"></script>
-    <script>
+    <script nonce="<%= content_security_policy_nonce %>" async src="https://www.googletagmanager.com/gtag/js?id=G-QB1H9R123K"></script>
+    <script nonce="<%= content_security_policy_nonce %>">
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       window.wca.gtag = gtag;

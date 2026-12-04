@@ -63,7 +63,7 @@
   <p><%= t("devise.sessions.new.2fa.disable_section_content") %></p>
   <%= link_to t("devise.sessions.new.2fa.disable"), profile_disable_2fa_path, class: "btn btn-danger", method: :post %>
 
-  <script>
+  <script nonce="<%= content_security_policy_nonce %>">
     function handleServerResponse(response) {
       response_json = response.responseJSON;
       if (response_json.error) {

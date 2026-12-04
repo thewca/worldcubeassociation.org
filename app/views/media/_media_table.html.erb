@@ -1,6 +1,6 @@
 <% show_edit_buttons = defined?(show_edit_buttons) && show_edit_buttons %>
 
-<script>
+<script nonce="<%= content_security_policy_nonce %>">
   function sortBySorter(a, b) {
     return b['sort-by'] - a['sort-by'];
   }

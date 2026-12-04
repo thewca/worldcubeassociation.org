@@ -50,6 +50,44 @@ const withRoutes = nextRoutes({ outDir: "src/types" });
 
 const shouldUseProprietaryFont = process.env.PROPRIETARY_FONT === "TTNormsPro";
 
+const isDevelopment = process.env.NODE_ENV === "development";
+
+// In development the browser talks to Rails and the HMR websocket over plain http on localhost.
+const developmentSources = isDevelopment
+  ? ["http://localhost:*", "ws://localhost:*"]
+  : [];
+
+// Without a nonce, because a nonce makes every page render dynamically and loses the cacheComponents shells.
+//   Next.js inlines its RSC payload as scripts, so script-src has to allow 'unsafe-inline' in return.
+//   React Refresh in development needs 'unsafe-eval'.
+const contentSecurityPolicy = [
+  ["default-src", "'self'", "https:", ...developmentSources],
+  ["base-uri", "'self'"],
+  ["object-src", "'none'"],
+  ["frame-ancestors", "'self'"],
+  [
+    "script-src",
+    "'self'",
+    "'unsafe-inline'",
+    "https:",
+    ...(isDevelopment ? ["'unsafe-eval'"] : []),
+  ],
+  ["style-src", "'self'", "'unsafe-inline'", "https:"],
+  // Organizers embed images from arbitrary hosts in competition markdown.
+  ["img-src", "'self'", "https:", "data:", "blob:", ...developmentSources],
+  ["font-src", "'self'", "https:", "data:"],
+  ["worker-src", "'self'", "blob:"],
+  [
+    "frame-src",
+    "'self'",
+    "https://www.youtube.com",
+    "https://js.stripe.com",
+    "https://hooks.stripe.com",
+  ],
+]
+  .map((directive) => directive.join(" "))
+  .join("; ");
+
 const nextConfig: NextConfig = {
   serverExternalPackages: ["newrelic"],
   webpack: (config, { isServer, webpack }) => {
@@ -111,6 +149,20 @@ const nextConfig: NextConfig = {
     "**": newrelicDeps.map((dep) => `./node_modules/${dep}/**/*`),
   },
   productionBrowserSourceMaps: true,
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          {
+            // TODO: Switch to the enforcing header once production stops reporting violations.
+            key: "Content-Security-Policy-Report-Only",
+            value: contentSecurityPolicy,
+          },
+        ],
+      },
+    ];
+  },
   async redirects() {
     return [
       {

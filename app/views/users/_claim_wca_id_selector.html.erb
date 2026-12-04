@@ -8,7 +8,7 @@
   <%= render "users/select_nearby_delegate" %>
 </div>
 
-<script>
+<script nonce="<%= content_security_policy_nonce %>">
   $(function() {
     var $dobArea = $("div.user_dob_verification");
     var $unconfirmed_wca_id = $("#user_unconfirmed_wca_id");
