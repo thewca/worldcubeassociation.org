@@ -23,6 +23,20 @@ RSpec.describe Live::Records do
     live_result.reload
   end
 
+  def wcif_result(registration, value, ranking)
+    {
+      "personId" => registration.registrant_id,
+      "ranking" => ranking,
+      "attempts" => [{ LiveAttempt.wcif_result_field(Competition::WCIF_STABLE_VERSION) => value }] * 5,
+      "best" => value,
+      "average" => value,
+    }
+  end
+
+  def live_result_of(registration)
+    round.live_results.find_by!(registration: registration)
+  end
+
   it "marks a result that beats the standing national record" do
     live_result = enter_result(registration, 900)
 
@@ -73,6 +87,13 @@ RSpec.describe Live::Records do
       expect(second_round_result.single_record_tag).to eq "NR"
     end
 
+    it "keeps the earlier round's record when it is edited after a later round set a better one" do
+      enter_result(registration, 850)
+      enter_result(other_registration, 800, into_round: second_round)
+
+      expect(enter_result(registration, 840).single_record_tag).to eq "NR"
+    end
+
     it "does not mark a later round result that is worse than an earlier round's live record" do
       enter_result(registration, 850)
 
@@ -107,6 +128,109 @@ RSpec.describe Live::Records do
     enter_result(other_competition_registration, 850, into_round: other_competition_round)
 
     expect(enter_result(registration, 900).single_record_tag).to eq "PR"
+  end
+
+  it "counts equalling the standing record as a record" do
+    expect(enter_result(registration, 1000).single_record_tag).to eq "NR"
+  end
+
+  it "marks every result that ties for the best in the round" do
+    enter_result(registration, 900)
+    enter_result(other_registration, 900)
+
+    expect([live_result_of(registration), live_result_of(other_registration)].map(&:single_record_tag)).to all(eq "NR")
+  end
+
+  it "does not mark DNFs" do
+    live_result = enter_result(registration, SolveTime::DNF_VALUE)
+
+    expect(live_result.live_records).to be_empty
+    expect(live_result.single_record_tag).to be_nil
+  end
+
+  it "computes average records independently of single records" do
+    live_result = enter_result(registration, 1100)
+
+    expect(live_result.single_record_tag).to eq "PR"
+    expect(live_result.average_record_tag).to eq "WR"
+  end
+
+  it "keeps the record tag when the same attempts are submitted again" do
+    enter_result(registration, 900)
+
+    expect(enter_result(registration, 900).single_record_tag).to eq "NR"
+  end
+
+  context "with competitors from different countries in the same round" do
+    let(:canadian_registration) { create(:registration, :accepted, competition: competition, user: create(:user, country_iso2: "CA"), event_ids: %w[333]) }
+
+    it "gives each country its own national record" do
+      enter_result(registration, 900)
+      canadian_result = enter_result(canadian_registration, 950)
+
+      expect(live_result_of(registration).single_record_tag).to eq "NR"
+      expect(canadian_result.single_record_tag).to eq "NR"
+    end
+
+    it "does not give a continental record to a national record that a neighbour beat in the same round" do
+      us_result = enter_result(registration, 750)
+      canadian_result = enter_result(canadian_registration, 700)
+
+      expect(us_result.reload.live_records.where(record_type: "single").pluck(:record_scope)).to contain_exactly("national")
+      expect(canadian_result.live_records.where(record_type: "single").pluck(:record_scope)).to contain_exactly("national", "continental")
+    end
+  end
+
+  it "removes the live records of a round when it is cleared" do
+    live_result = enter_result(registration, 900)
+
+    round.clear_round!(scoretaker)
+
+    expect(live_result.live_records).to be_empty
+  end
+
+  it "removes the live records of a round when it is closed" do
+    enter_result(registration, 900)
+
+    expect { round.close_round!(scoretaker) }.to change(LiveRecord, :count).to(0)
+  end
+
+  context "when results are synced from WCIF" do
+    it "marks the records of the synced results" do
+      round.load_live_results!([wcif_result(registration, 900, 1), wcif_result(other_registration, 950, 2)], scoretaker)
+
+      expect(live_result_of(registration).single_record_tag).to eq "NR"
+      expect(live_result_of(other_registration).single_record_tag).to be_nil
+    end
+
+    it "gives the record to the next best result when the record holder is removed by the sync" do
+      round.load_live_results!([wcif_result(registration, 900, 1), wcif_result(other_registration, 950, 2)], scoretaker)
+      round.load_live_results!([wcif_result(other_registration, 950, 1)], scoretaker)
+
+      expect(live_result_of(other_registration).single_record_tag).to eq "NR"
+      expect(LiveRecord.where(record_type: "single").pluck(:value)).to contain_exactly(950)
+    end
+  end
+
+  context "with an event that has no records yet" do
+    let(:competition) { create(:competition, :registration_open, event_ids: %w[333 444]) }
+    let(:new_event_round) { create(:round, competition: competition, event_id: "444", format_id: "a", number: 1, total_number_of_rounds: 1) }
+    let(:new_event_registration) { create(:registration, :accepted, competition: competition, user: create(:user, country_iso2: "US"), event_ids: %w[444]) }
+    let(:canadian_registration) { create(:registration, :accepted, competition: competition, user: create(:user, country_iso2: "CA"), event_ids: %w[444]) }
+
+    it "marks the best result as a world record" do
+      live_result = enter_result(new_event_registration, 5000, into_round: new_event_round)
+
+      expect(live_result.single_record_tag).to eq "WR"
+      expect(live_result.live_records.where(record_type: "single").pluck(:record_scope)).to contain_exactly("national", "continental", "world")
+    end
+
+    it "marks a worse result from another country only as a national record" do
+      enter_result(new_event_registration, 5000, into_round: new_event_round)
+      canadian_result = enter_result(canadian_registration, 6000, into_round: new_event_round)
+
+      expect(canadian_result.live_records.where(record_type: "single").pluck(:record_scope)).to contain_exactly("national")
+    end
   end
 
   it "removes the live records of a competition when its results are posted" do
