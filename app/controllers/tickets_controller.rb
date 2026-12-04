@@ -14,6 +14,15 @@ class TicketsController < ApplicationController
   before_action -> { check_ticket_errors(TicketLog.action_types[:metadata_action], TicketsEditPerson::ACTION_TYPE[:reject_edit_person_request]) }, only: [:reject_edit_person_request]
   before_action -> { check_ticket_errors(TicketLog.action_types[:metadata_action], TicketsEditPerson::ACTION_TYPE[:sync_edit_person_request]) }, only: [:sync_edit_person_request]
   before_action -> { redirect_to_root_unless_user(:can_admin_results?) }, only: %i[delete_inbox_persons post_results]
+  before_action :check_current_status, only: %i[
+    verify_warnings
+    merge_inbox_results
+    merge_inbox_scrambles
+    verify_newcomers
+    create_wca_ids
+    delete_inbox_persons
+    post_results
+  ]
 
   SORT_WEIGHT_LAMBDAS = {
     createdAt:
@@ -39,6 +48,16 @@ class TicketsController < ApplicationController
     return if metadata_action.nil?
 
     render status: :unauthorized, json: { error: "You are not allowed to perform this metadata action." } unless @acting_stakeholder.metadata_actions_allowed.include?(@metadata_action)
+  end
+
+  private def check_current_status
+    @ticket ||= Ticket.find(params.require(:ticket_id))
+    current_status = params.require(:current_status)
+    return if @ticket.metadata.status == current_status
+
+    render status: :conflict, json: {
+      error: "Ticket status has changed to '#{@ticket.metadata.status}' (expected '#{current_status}'). Please refresh the page.",
+    }
   end
 
   def index

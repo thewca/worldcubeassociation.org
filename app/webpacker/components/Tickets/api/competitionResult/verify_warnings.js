@@ -1,7 +1,7 @@
 import { fetchJsonOrError } from '../../../../lib/requests/fetchWithAuthenticityToken';
 import { actionUrls } from '../../../../lib/requests/routes.js.erb';
 
-export default async function verifyWarnings({ ticketId, actingStakeholderId }) {
+export default async function verifyWarnings({ ticketId, actingStakeholderId, currentStatus }) {
   const { data } = await fetchJsonOrError(
     actionUrls.tickets.verifyWarnings(ticketId),
     {
@@ -11,6 +11,7 @@ export default async function verifyWarnings({ ticketId, actingStakeholderId }) 
       },
       body: JSON.stringify({
         acting_stakeholder_id: actingStakeholderId,
+        current_status: currentStatus,
       }),
     },
   );
