@@ -27,12 +27,18 @@ module Live
       end
     end
 
+    # DNF and DNS are equally worst results (Regulations 9f7 and 9f15), so rankings flatten
+    # every invalid value onto one sort key instead of ordering them by their raw codes.
+    def self.ranking_value_sql(column)
+      "GREATEST(#{column}, #{SolveTime::SKIPPED_VALUE})"
+    end
+
     def self.recompute_global_pos_query(format, linked_round, person_key, table)
       rank_by = format.rank_by_column
       secondary_rank_by = format.secondary_rank_by_column
       round_ids = linked_round.round_ids.join(",")
 
-      secondary_rank_sql = secondary_rank_by ? ", person_best.#{secondary_rank_by} <= 0, person_best.#{secondary_rank_by} ASC" : ""
+      secondary_rank_sql = secondary_rank_by ? ", person_best.#{secondary_rank_by} <= 0, #{ranking_value_sql("person_best.#{secondary_rank_by}")} ASC" : ""
       secondary_rank_inner_sql = secondary_rank_by ? ", t.#{secondary_rank_by} <= 0, t.#{secondary_rank_by} ASC" : ""
 
       # Similar to the query that recomputes local_pos, but
@@ -43,7 +49,7 @@ module Live
         LEFT JOIN
           (SELECT #{person_key},
                   RANK() OVER (ORDER BY person_best.#{rank_by} <= 0,
-                               person_best.#{rank_by} ASC #{secondary_rank_sql}) AS ranking
+                               #{ranking_value_sql("person_best.#{rank_by}")} ASC #{secondary_rank_sql}) AS ranking
            FROM
              (SELECT *
               FROM
