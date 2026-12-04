@@ -6,6 +6,7 @@ import {
   pullTranslations,
   pushSource,
   pushTranslations,
+  setMaxLengthFlags,
 } from "./weblate";
 import { applyLexicalTexts, lexicalUnits } from "./lexical";
 import { resolveLeaf } from "./registry";
@@ -13,6 +14,7 @@ import {
   collectExistingTranslations,
   collectSourceDocs,
   docLabel,
+  maxLengthsFromDocs,
   readDoc,
   unitsFromDocs,
 } from "./documents";
@@ -63,6 +65,12 @@ export interface ApplyResult {
    * shapes agree again.
    */
   unresolved: { document: string; key: string }[];
+  /**
+   * Documents held back because a translation is longer than its field's
+   * `maxLength`, which Payload would reject on write. The fix is to shorten
+   * the translation in Weblate.
+   */
+  rejected: { document: string; errors: string[] }[];
 }
 
 /** One leaf paired with what Weblate has for it; `undefined` means nothing yet. */
@@ -113,9 +121,15 @@ interface DocumentResult {
   written: number;
   pending: ApplyResult["pending"];
   unresolved: ApplyResult["unresolved"];
+  rejected: ApplyResult["rejected"];
 }
 
-const NOTHING: DocumentResult = { written: 0, pending: [], unresolved: [] };
+const NOTHING: DocumentResult = {
+  written: 0,
+  pending: [],
+  unresolved: [],
+  rejected: [],
+};
 
 /**
  * Write Weblate's translations for one document in `locale`.
@@ -165,6 +179,22 @@ async function applyDocument(
     };
   }
 
+  // Payload rejects the whole document if any value exceeds its field's
+  // `maxLength`, so hold it back rather than let the write fail.
+  const tooLong = resolved.flatMap(({ leaf, value }) =>
+    leaf.field.maxLength !== undefined &&
+    typeof value === "string" &&
+    value.length > leaf.field.maxLength
+      ? [`${leaf.baseKey}: ${value.length}/${leaf.field.maxLength} characters`]
+      : [],
+  );
+  if (tooLong.length > 0) {
+    return {
+      ...NOTHING,
+      rejected: [{ document: docLabel(source), errors: tooLong }],
+    };
+  }
+
   // Only read what Payload holds when something is untranslated — that is the
   // one case whose existing value has to be preserved.
   const existing = resolved.some(({ value }) => value === undefined)
@@ -202,7 +232,7 @@ async function applyDocument(
     });
   }
 
-  return { written: filled.written, pending: [], unresolved };
+  return { ...NOTHING, written: filled.written, unresolved };
 }
 
 /** Write Weblate's translations for `locale` into Payload, document by document. */
@@ -229,6 +259,7 @@ async function applyLocale(
     stringsWritten: _.sumBy(documentResults, ({ written }) => written),
     pending: documentResults.flatMap(({ pending }) => pending),
     unresolved: documentResults.flatMap(({ unresolved }) => unresolved),
+    rejected: documentResults.flatMap(({ rejected }) => rejected),
   };
 }
 
@@ -283,6 +314,7 @@ export async function runSync(
   const source = unitsFromDocs(docs);
 
   await pushSource(source);
+  await setMaxLengthFlags(maxLengthsFromDocs(docs));
 
   // Sequential on purpose: one language at a time keeps the write load on
   // Payload and on Weblate to what a single locale produces.
@@ -332,6 +364,13 @@ export function logSyncReport(
     for (const p of r.pending) {
       log(
         `  ${r.locale}: ${p.document} held back, ${p.missing}/${p.total} required strings still untranslated`,
+      );
+    }
+  }
+  for (const r of report.applied) {
+    for (const rejection of r.rejected) {
+      log(
+        `  ${r.locale}: ${rejection.document} held back, translation too long, fix in Weblate: ${rejection.errors.join("; ")}`,
       );
     }
   }

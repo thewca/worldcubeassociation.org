@@ -184,6 +184,19 @@ export function unitsFromDocs(docs: SourceDoc[]): Record<string, Unit> {
   );
 }
 
+/** Unit key -> the field's `maxLength`, for every plain unit that has one. */
+export function maxLengthsFromDocs(docs: SourceDoc[]): Record<string, number> {
+  return Object.fromEntries(
+    docs.flatMap(({ leaves }) =>
+      leaves.flatMap((leaf): [string, number][] =>
+        leaf.field.widget === "plain" && leaf.field.maxLength !== undefined
+          ? [[leaf.baseKey, leaf.field.maxLength]]
+          : [],
+      ),
+    ),
+  );
+}
+
 /** Existing Payload translations for `locale`, keyed like the source units. */
 export async function collectExistingTranslations(
   payload: Payload,
