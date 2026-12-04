@@ -492,4 +492,219 @@ RSpec.describe UsersController do
       expect(result.country_id).to eq "France"
     end
   end
+
+  describe 'POST #assign_wca_id' do
+    let(:delegate) { create(:delegate) }
+    let(:person) { create(:person) }
+    let(:target_user) do
+      create(:user, name: person.name, country_iso2: person.country_iso2,
+                    dob: person.dob, gender: person.gender)
+    end
+
+    it 'forbids regular users' do
+      sign_in create(:user)
+
+      post :assign_wca_id, params: { userId: target_user.id, wcaId: person.wca_id }, as: :json
+
+      expect(response).to have_http_status :forbidden
+      expect(target_user.reload.wca_id).to be_nil
+    end
+
+    context 'when signed in as a delegate' do
+      before { sign_in delegate }
+
+      it 'assigns a matching WCA ID and returns the updated user' do
+        post :assign_wca_id, params: { userId: target_user.id, wcaId: person.wca_id }, as: :json
+
+        expect(response).to have_http_status :ok
+        expect(target_user.reload.wca_id).to eq person.wca_id
+        expect(response.parsed_body["wca_id"]).to eq person.wca_id
+      end
+
+      it 'handles lowercase WCA ID input using the canonical person WCA ID' do
+        post :assign_wca_id, params: { userId: target_user.id, wcaId: person.wca_id.downcase }, as: :json
+
+        expect(response).to have_http_status :ok
+        expect(target_user.reload.wca_id).to eq person.wca_id
+      end
+
+      it 'allows assigning a WCA ID currently held by a dummy account' do
+        dummy_user = create(:dummy_user, wca_id: person.wca_id)
+
+        post :assign_wca_id, params: { userId: target_user.id, wcaId: person.wca_id }, as: :json
+
+        expect(response).to have_http_status :ok
+        expect(target_user.reload.wca_id).to eq person.wca_id
+        expect(User.exists?(dummy_user.id)).to be false
+      end
+
+      it 'returns not_found when the WCA ID does not exist' do
+        post :assign_wca_id, params: { userId: target_user.id, wcaId: "2099ZZZZ99" }, as: :json
+
+        expect(response).to have_http_status :not_found
+        expect(response.parsed_body["error"]).to eq I18n.t("users.errors.wca_id_actions.wca_id_not_found", wca_id: "2099ZZZZ99")
+      end
+
+      it 'fails if the user already has a WCA ID' do
+        user_with_id = create(:user_with_wca_id)
+
+        post :assign_wca_id, params: { userId: user_with_id.id, wcaId: person.wca_id }, as: :json
+
+        expect(response).to have_http_status :unprocessable_content
+        expect(response.parsed_body["error"]).to eq I18n.t("users.errors.wca_id_actions.user_already_has_wca_id", wca_id: user_with_id.wca_id)
+      end
+
+      it 'fails if the WCA ID is already assigned to another non-dummy user' do
+        other_user = create(:user_with_wca_id)
+
+        post :assign_wca_id, params: { userId: target_user.id, wcaId: other_user.wca_id }, as: :json
+
+        expect(response).to have_http_status :unprocessable_content
+        expect(response.parsed_body["error"]).to eq I18n.t("users.errors.wca_id_actions.wca_id_already_assigned", wca_id: other_user.wca_id, user_id: other_user.id)
+      end
+
+      it 'forbids assigning a WCA ID to a special account' do
+        special_user = create(:user, :banned, name: person.name, country_iso2: person.country_iso2,
+                                              dob: person.dob, gender: person.gender)
+
+        post :assign_wca_id, params: { userId: special_user.id, wcaId: person.wca_id }, as: :json
+
+        expect(response).to have_http_status :forbidden
+        expect(special_user.reload.wca_id).to be_nil
+      end
+
+      it 'forbids assigning a WCA ID to a dummy account' do
+        dummy_user = create(:dummy_user)
+
+        post :assign_wca_id, params: { userId: dummy_user.id, wcaId: person.wca_id }, as: :json
+
+        expect(response).to have_http_status :forbidden
+      end
+
+      it 'returns unprocessable_content JSON when user details do not match person' do
+        mismatched_user = create(:user, name: "Different Name")
+
+        post :assign_wca_id, params: { userId: mismatched_user.id, wcaId: person.wca_id }, as: :json
+
+        expect(response).to have_http_status :unprocessable_content
+        expect(response.parsed_body["error"]).to include(I18n.t("users.errors.must_match_person"))
+      end
+    end
+  end
+
+  describe 'POST #confirm_wca_id' do
+    let!(:delegate) { create(:delegate) }
+    let(:person) { create(:person) }
+    let(:claiming_user) do
+      create(:user, unconfirmed_wca_id: person.wca_id, delegate_to_handle_wca_id_claim: delegate, dob_verification: person.dob)
+    end
+
+    it 'forbids regular users' do
+      sign_in create(:user)
+
+      post :confirm_wca_id, params: { userId: claiming_user.id, wcaId: person.wca_id }, as: :json
+
+      expect(response).to have_http_status :forbidden
+      expect(claiming_user.reload.wca_id).to be_nil
+    end
+
+    context 'when signed in as a delegate' do
+      before { sign_in delegate }
+
+      it 'confirms the claimed WCA ID via JSON and returns the updated user' do
+        post :confirm_wca_id, params: { userId: claiming_user.id, wcaId: person.wca_id }, as: :json
+
+        expect(response).to have_http_status :ok
+        claiming_user.reload
+        expect(claiming_user.wca_id).to eq person.wca_id
+        expect(claiming_user.unconfirmed_wca_id).to be_nil
+        expect(claiming_user.delegate_to_handle_wca_id_claim).to be_nil
+        expect(response.parsed_body["wca_id"]).to eq person.wca_id
+      end
+
+      it 'confirms the claimed WCA ID via legacy HTML request and redirects' do
+        post :confirm_wca_id, params: { userId: claiming_user.id, wcaId: person.wca_id }
+
+        expect(response).to redirect_to edit_user_path(claiming_user)
+        expect(claiming_user.reload.wca_id).to eq person.wca_id
+      end
+
+      it 'allows confirming a claim for a WCA ID held by a dummy account' do
+        dummy_user = create(:dummy_user, wca_id: person.wca_id)
+
+        post :confirm_wca_id, params: { userId: claiming_user.id, wcaId: person.wca_id }, as: :json
+
+        expect(response).to have_http_status :ok
+        expect(claiming_user.reload.wca_id).to eq person.wca_id
+        expect(User.exists?(dummy_user.id)).to be false
+      end
+
+      it 'rejects confirming a WCA ID that does not match unconfirmed_wca_id' do
+        other_person = create(:person, name: claiming_user.name, country_id: claiming_user.country.id,
+                                       dob: claiming_user.dob, gender: claiming_user.gender)
+
+        post :confirm_wca_id, params: { userId: claiming_user.id, wcaId: other_person.wca_id }, as: :json
+
+        expect(response).to have_http_status :unprocessable_content
+        expect(response.parsed_body["error"]).to eq I18n.t("users.errors.wca_id_actions.wca_id_not_claimed", wca_id: other_person.wca_id)
+        expect(claiming_user.reload.wca_id).to be_nil
+        expect(claiming_user.unconfirmed_wca_id).to eq person.wca_id
+      end
+
+      it 'forbids confirming a WCA ID on a special account' do
+        special_claiming_user = create(
+          :user,
+          :banned,
+          unconfirmed_wca_id: person.wca_id,
+          delegate_to_handle_wca_id_claim: delegate,
+          dob_verification: person.dob,
+        )
+
+        post :confirm_wca_id, params: { userId: special_claiming_user.id, wcaId: person.wca_id }, as: :json
+
+        expect(response).to have_http_status :forbidden
+        expect(special_claiming_user.reload.wca_id).to be_nil
+      end
+    end
+  end
+
+  describe 'POST #clear_claim_wca_id' do
+    let!(:delegate) { create(:delegate) }
+    let(:person) { create(:person) }
+    let(:claiming_user) do
+      create(:user, unconfirmed_wca_id: person.wca_id, delegate_to_handle_wca_id_claim: delegate, dob_verification: person.dob)
+    end
+
+    it 'redirects regular users with an error flash' do
+      sign_in create(:user)
+
+      post :clear_claim_wca_id, params: { userId: claiming_user.id }
+
+      expect(response).to redirect_to root_url
+      expect(flash[:danger]).to eq I18n.t("users.errors.wca_id_actions.not_permitted")
+      expect(claiming_user.reload.unconfirmed_wca_id).to eq person.wca_id
+    end
+
+    context 'when signed in as a delegate' do
+      before { sign_in delegate }
+
+      it 'clears the claim and redirects to edit user page' do
+        post :clear_claim_wca_id, params: { userId: claiming_user.id }
+
+        expect(response).to redirect_to edit_user_path(claiming_user)
+        claiming_user.reload
+        expect(claiming_user.unconfirmed_wca_id).to be_nil
+        expect(claiming_user.delegate_to_handle_wca_id_claim).to be_nil
+      end
+
+      it 'forbids clearing claims on dummy accounts' do
+        dummy_user = create(:dummy_user)
+
+        post :clear_claim_wca_id, params: { userId: dummy_user.id }
+
+        expect(response).to redirect_to edit_user_path(dummy_user)
+        expect(flash[:danger]).to eq I18n.t("users.errors.wca_id_actions.dummy_account")
+      end
+    end
+  end
 end
