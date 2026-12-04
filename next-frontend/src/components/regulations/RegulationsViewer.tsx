@@ -49,8 +49,6 @@ function extractSearchItems(html: string): SearchItem[] {
   return items;
 }
 
-const URL_TARGET_ATTRIBUTE = "data-url-target";
-
 // Styling for the raw regulations HTML fragment. Chakra's CSS reset strips
 // list/heading defaults, so we restore just enough to keep the document
 // readable while preserving every deep-link anchor in the markup untouched.
@@ -63,7 +61,6 @@ const contentStyles = {
   "& a": { color: "blue.500", textDecoration: "underline" },
   "& li[id]": { my: 2, scrollMarginTop: "6rem" },
   "& h2[id], & h3[id]": { scrollMarginTop: "6rem" },
-  [`& [${URL_TARGET_ATTRIBUTE}]`]: { bg: "yellow.subtle" },
   "& .label": {
     display: "inline-block",
     px: 2,
@@ -77,18 +74,10 @@ const contentStyles = {
   "& .version": { color: "fg.muted", fontSize: "sm", mb: 4 },
 } as const;
 
-function markUrlTarget(el: HTMLElement) {
-  document
-    .querySelector(`[${URL_TARGET_ATTRIBUTE}]`)
-    ?.removeAttribute(URL_TARGET_ATTRIBUTE);
-  el.setAttribute(URL_TARGET_ATTRIBUTE, "");
-}
-
 function scrollToId(id: string) {
   const el = document.getElementById(id);
   if (!el) return;
   window.history.replaceState(null, "", `#${id}`);
-  markUrlTarget(el);
   el.scrollIntoView({ behavior: "smooth" });
 }
 
@@ -98,15 +87,17 @@ export default function RegulationsViewer({
   contentHtml: string;
 }) {
   const [query, setQuery] = useState("");
+  const [urlTargetId, setUrlTargetId] = useState<string>();
   const { isScrolledDown, topSentinelRef } = useIsScrolled();
 
   const items = useMemo(() => extractSearchItems(contentHtml), [contentHtml]);
 
   useEffect(() => {
     const jumpToUrlTarget = () => {
-      const target = document.getElementById(window.location.hash.slice(1));
+      const id = window.location.hash.slice(1);
+      const target = document.getElementById(id);
       if (!target) return;
-      markUrlTarget(target);
+      setUrlTargetId(id);
       target.scrollIntoView();
     };
 
@@ -136,6 +127,7 @@ export default function RegulationsViewer({
       if (document.getElementById(id)) {
         event.preventDefault();
         scrollToId(id);
+        setUrlTargetId(id);
       }
     },
     [],
@@ -182,7 +174,9 @@ export default function RegulationsViewer({
           onInputValueChange={(details) => setQuery(details.inputValue)}
           onValueChange={(details) => {
             const id = details.value[0];
-            if (id) scrollToId(id);
+            if (!id) return;
+            scrollToId(id);
+            setUrlTargetId(id);
           }}
         >
           <Combobox.Control>
@@ -216,7 +210,12 @@ export default function RegulationsViewer({
 
       <Box
         onClick={handleContentClick}
-        css={contentStyles}
+        css={{
+          ...contentStyles,
+          ...(urlTargetId && {
+            [`& [id="${urlTargetId}"]`]: { bg: "yellow.subtle" },
+          }),
+        }}
         // The fragment comes from our own regulations API and is trusted; it
         // must be injected verbatim so every anchor id keeps working.
         dangerouslySetInnerHTML={{ __html: contentHtml }}
