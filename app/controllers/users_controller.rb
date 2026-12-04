@@ -8,10 +8,24 @@ class UsersController < ApplicationController
   before_action :redirect_if_cannot_edit_user, only: %i[edit update avatar_data upload_avatar update_avatar delete_avatar]
   before_action -> { redirect_to_root_unless_user(:can_change_users_avatar?, user_to_edit) }, only: %i[avatar_data upload_avatar update_avatar delete_avatar]
   before_action -> { redirect_to_root_unless_user(:can_admin_results?) }, only: %i[admin_search]
-  before_action -> { redirect_to_root_unless_user(:can_edit_any_user?) }, only: %i[assign_wca_id confirm_wca_id merge show_for_merge clear_claim_wca_id]
-  before_action -> { check_edit_access }, only: %i[show_for_edit update_user_data]
+  before_action -> { redirect_to_root_unless_user(:can_edit_any_user?) }, only: %i[merge show_for_merge]
+  before_action -> { check_edit_access }, only: %i[update_user_data]
+
+  rescue_from WcaExceptions::ApiException do |e|
+    render status: e.status, json: { error: e.to_s }.reverse_merge(e.error_details.compact)
+  end
+
+  rescue_from ActiveRecord::RecordInvalid do |e|
+    render status: :unprocessable_content, json: { error: e.record.errors.full_messages.to_sentence }
+  end
 
   RECENT_AUTHENTICATION_DURATION = 10.minutes.freeze
+  EDIT_USER_SERIALIZE_OPTIONS = {
+    only: User::DEFAULT_SERIALIZE_OPTIONS[:only] | %w[unconfirmed_wca_id dummy_account],
+    private_attributes: %w[dob],
+    methods: [],
+    include: [],
+  }.freeze
 
   def index
     params[:order] = params[:order] == "asc" ? "asc" : "desc"
@@ -57,13 +71,11 @@ class UsersController < ApplicationController
     render status: :unauthorized, json: { error: cannot_edit_reason } if cannot_edit_reason.present?
   end
 
+  before_action :require_can_edit_any_user, only: %i[show_for_edit confirm_wca_id clear_claim_wca_id assign_wca_id unlink_wca_id]
+  before_action :set_target_user_from_id, only: %i[show_for_edit]
+
   def show_for_edit
-    render status: :ok, json: @user.as_json(
-      only: %w[id name gender country_iso2],
-      private_attributes: %w[dob],
-      methods: [],
-      include: [],
-    )
+    render status: :ok, json: serialize_user_for_edit(@target_user)
   end
 
   def update_user_data
@@ -114,58 +126,90 @@ class UsersController < ApplicationController
     render status: :ok, json: { success: true }
   end
 
+  # Guarded by `before_action :require_can_edit_any_user` declared above `show_for_edit`.
+  before_action :set_target_user_from_user_id, only: %i[confirm_wca_id clear_claim_wca_id assign_wca_id unlink_wca_id]
+  before_action :reject_dummy_account, only: %i[confirm_wca_id clear_claim_wca_id assign_wca_id unlink_wca_id]
+  before_action :reject_special_account, only: %i[confirm_wca_id assign_wca_id unlink_wca_id]
+  before_action :set_and_validate_assignable_person, only: %i[confirm_wca_id assign_wca_id]
+  before_action :validate_unconfirmed_wca_id_claim, only: %i[confirm_wca_id]
+  before_action :require_existing_wca_id, only: %i[unlink_wca_id]
+
   def confirm_wca_id
-    user = User.find(params.require(:userId))
-    wca_id = params.require(:wcaId)
-    person = Person.find_by(wca_id: wca_id)
-
-    if person.nil?
-      error = "WCA ID #{wca_id} does not exist."
-      status = :not_found
-    elsif user.wca_id.present?
-      error = "User already has a WCA ID: #{user.wca_id}."
-      status = :bad_request
-    elsif person.user.present?
-      error = "WCA ID #{wca_id} is already assigned to another user."
-      status = :bad_request
+    ActiveRecord::Base.transaction do
+      @target_user.assign_wca_id(@target_person.wca_id)
+      @target_user.update!(**User::CLEAR_WCA_ID_CLAIM_ATTRIBUTES)
     end
 
-    respond_to do |format|
-      if error.present?
-        format.json { render status: status, json: { error: error } }
-        format.html { redirect_to edit_user_path(user), flash: { danger: error } }
-      else
-        ActiveRecord::Base.transaction do
-          user.assign_wca_id(wca_id)
-          user.update!(**User::CLEAR_WCA_ID_CLAIM_ATTRIBUTES)
-        end
-        format.json { render status: :ok, json: { success: true } }
-        format.html { redirect_to edit_user_path(user), flash: { success: "Successfully confirmed WCA ID #{wca_id}." } }
-      end
-    end
+    render status: :ok, json: serialize_user_for_edit(@target_user)
   end
 
   def clear_claim_wca_id
-    user = User.find(params.require(:userId))
-    wca_id = user.unconfirmed_wca_id
+    @target_user.update!(**User::CLEAR_WCA_ID_CLAIM_ATTRIBUTES)
 
-    user.update!(**User::CLEAR_WCA_ID_CLAIM_ATTRIBUTES)
-
-    redirect_to edit_user_path(user), flash: { success: "Successfully cleared claim for WCA ID #{wca_id}." }
+    render status: :ok, json: serialize_user_for_edit(@target_user)
   end
 
   def assign_wca_id
-    user = User.find(params.require(:userId))
+    @target_user.assign_wca_id(@target_person.wca_id)
+
+    render status: :ok, json: serialize_user_for_edit(@target_user)
+  end
+
+  def unlink_wca_id
+    @target_user.update!(wca_id: nil)
+
+    render status: :ok, json: serialize_user_for_edit(@target_user)
+  end
+
+  private def serialize_user_for_edit(target_user)
+    target_user.as_json(EDIT_USER_SERIALIZE_OPTIONS).merge(
+      is_special_account: target_user.special_account?,
+    )
+  end
+
+  private def require_can_edit_any_user
+    return if current_user&.can_edit_any_user?
+
+    raise WcaExceptions::NotPermitted.new(I18n.t("users.errors.wca_id_actions.not_permitted"))
+  end
+
+  private def set_target_user_from_id
+    @target_user = User.find(params.require(:id))
+  end
+
+  private def set_target_user_from_user_id
+    @target_user = User.find(params.require(:userId))
+  end
+
+  private def reject_dummy_account
+    raise WcaExceptions::NotPermitted.new(I18n.t("users.errors.wca_id_actions.dummy_account")) if @target_user.dummy_account?
+  end
+
+  private def reject_special_account
+    raise WcaExceptions::NotPermitted.new(I18n.t("users.errors.wca_id_actions.special_account")) if @target_user.special_account?
+  end
+
+  private def set_and_validate_assignable_person
     wca_id = params.require(:wcaId)
-    person = Person.find_by(wca_id: wca_id)
+    @target_person = Person.current.find_by(wca_id: wca_id)
 
-    return render status: :not_found, json: { error: "WCA ID #{wca_id} does not exist" } if person.nil?
-    return render status: :bad_request, json: { error: "User already has a WCA ID: #{user.wca_id}" } if user.wca_id.present?
-    return render status: :bad_request, json: { error: "WCA ID #{wca_id} is already assigned to user #{person.user.id}" } if person.user.present?
+    raise WcaExceptions::NotFound.new(I18n.t("users.errors.wca_id_actions.wca_id_not_found", wca_id: wca_id)) if @target_person.nil?
+    raise WcaExceptions::BadApiParameter.new(I18n.t("users.errors.wca_id_actions.user_already_has_wca_id", wca_id: @target_user.wca_id)) if @target_user.wca_id.present?
+    return unless @target_person.user.present? && !@target_person.user.dummy_account?
 
-    user.assign_wca_id(wca_id)
+    raise WcaExceptions::BadApiParameter.new(
+      I18n.t("users.errors.wca_id_actions.wca_id_already_assigned", wca_id: @target_person.wca_id, user_id: @target_person.user.id),
+    )
+  end
 
-    render status: :ok, json: { success: true }
+  private def validate_unconfirmed_wca_id_claim
+    return if @target_user.unconfirmed_wca_id == @target_person.wca_id
+
+    raise WcaExceptions::BadApiParameter.new(I18n.t("users.errors.wca_id_actions.wca_id_not_claimed", wca_id: @target_person.wca_id))
+  end
+
+  private def require_existing_wca_id
+    raise WcaExceptions::BadApiParameter.new(I18n.t("users.errors.wca_id_actions.user_has_no_wca_id")) if @target_user.wca_id.blank?
   end
 
   private def user_to_edit
@@ -522,7 +566,6 @@ class UsersController < ApplicationController
 
   private def user_params
     params.expect(user: current_user.editable_fields_of_user(user_to_edit).to_a).tap do |user_params|
-      user_params[:wca_id] = user_params[:wca_id].upcase if user_params.key?(:wca_id)
       if user_params.key?(:delegate_reports_region)
         raw_region = user_params.delete(:delegate_reports_region)
 
