@@ -126,13 +126,17 @@ resource "aws_ecs_task_definition" "nextjs" {
   execution_role_arn = aws_iam_role.task_execution_role.arn
   task_role_arn      = aws_iam_role.nextjs_role.arn
 
-  cpu    = "1024"
   memory = "3910"
+
+  runtime_platform {
+    cpu_architecture        = "ARM64"
+    operating_system_family = "LINUX"
+  }
 
   container_definitions = jsonencode([
     {
       name   = "nextjs-production"
-      image  = "${var.shared.next_repository_url}:nextjs-production"
+      image  = "${var.shared.next_repository_url}:nextjs-production-arm64"
       cpu    = 1024
       memory = 3910
       portMappings = [
@@ -178,7 +182,7 @@ resource "aws_ecs_service" "nextjs" {
   health_check_grace_period_seconds  = 60
 
   capacity_provider_strategy {
-    capacity_provider = var.shared.t3_capacity_provider.name
+    capacity_provider = var.shared.m8g_capacity_provider.name
     weight            = 1
   }
 
@@ -191,7 +195,7 @@ resource "aws_ecs_service" "nextjs" {
 
   ordered_placement_strategy {
     type  = "spread"
-    field = "instanceId"
+    field = "attribute:ecs.availability-zone"
   }
 
   ordered_placement_strategy {

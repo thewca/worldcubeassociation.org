@@ -107,6 +107,9 @@ variable "shared" {
     m6i_capacity_provider : object({
       name : string
     }),
+    m8g_capacity_provider : object({
+      name : string
+    }),
     cluster_security : object({
       id : string
     }),
