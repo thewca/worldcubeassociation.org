@@ -33,7 +33,10 @@ export async function generateMetadata({
     noCompetitorLimit: t("competitions.competition_info.no_competitor_limit"),
     eventName: (eventId) => t(`events.${eventId}`, { defaultValue: eventId }),
   });
-  const informationImage = getCompetitionPreviewImage(competitionInfo);
+  const previewImage = getCompetitionPreviewImage(competitionInfo) ?? {
+    url: "/og-wca-logo.png",
+    alt: "World Cube Association logo",
+  };
 
   return {
     title: competitionInfo.name,
@@ -45,13 +48,13 @@ export async function generateMetadata({
       title: competitionInfo.name,
       description,
       siteName: "World Cube Association",
-      ...(informationImage ? { images: [informationImage] } : {}),
+      images: [previewImage],
     },
     twitter: {
-      card: informationImage ? "summary_large_image" : "summary",
+      card: "summary_large_image",
       title: competitionInfo.name,
       description,
-      ...(informationImage ? { images: [informationImage] } : {}),
+      images: [previewImage],
     },
   };
 }
