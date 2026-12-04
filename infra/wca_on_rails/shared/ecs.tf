@@ -257,7 +257,7 @@ resource "aws_autoscaling_group" "m8g_group" {
   name_prefix               = "${var.name_prefix}-m8g-"
   min_size                  = 2
   max_size                  = 10
-  desired_capacity          = 0
+  desired_capacity          = 2
   vpc_zone_identifier       = [aws_default_subnet.default_az2.id]
   health_check_grace_period = var.rails_startup_time
   health_check_type         = "EC2"
