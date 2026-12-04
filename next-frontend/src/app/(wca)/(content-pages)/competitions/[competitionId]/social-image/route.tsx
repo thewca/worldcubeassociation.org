@@ -7,7 +7,6 @@ import {
   competitionPreviewImageSize,
   getCompetitionPreviewDate,
   getCompetitionPreviewImage,
-  getCompetitionPreviewLocation,
   isWcaCompetitionImageUrl,
 } from "@/lib/wca/competitions/socialPreview";
 
@@ -149,17 +148,23 @@ export async function GET(
   const date = competitionInfo
     ? getCompetitionPreviewDate(competitionInfo, lng)
     : "";
-  const location = competitionInfo
-    ? getCompetitionPreviewLocation(competitionInfo)
-    : "";
   const eventNames =
     competitionInfo?.events.event_ids.map(
       (eventId) => events.byId[eventId]?.name ?? eventId,
     ) ?? [];
-  const venue =
-    competitionInfo?.location.name.trim() ||
-    competitionInfo?.venues.find(({ name }) => name.trim().length > 0)?.name ||
-    "";
+  const locationName = competitionInfo?.location.name.trim() ?? "";
+  const locationAddress = competitionInfo?.location.address?.trim() ?? "";
+  const hasMultipleLocations =
+    (competitionInfo?.venues.length ?? 0) > 1 ||
+    /\bmultiple\b/i.test(locationName) ||
+    /\bmultiple\b/i.test(locationAddress);
+  const fallbackVenue = competitionInfo?.venues.find(
+    ({ name }) => name.trim().length > 0,
+  )?.name;
+  const city = competitionInfo?.location.city.trim() ?? "";
+  const venue = hasMultipleLocations
+    ? locationAddress || locationName || fallbackVenue || ""
+    : locationName || fallbackVenue || "";
   const competitorLimit = competitionInfo?.registration_info.competitor_limit;
   const competitorLimitText =
     competitorLimit === undefined
@@ -175,6 +180,14 @@ export async function GET(
         "Events",
       ),
       value: eventNames.join(", "),
+    },
+    {
+      label: translateOrFallback(
+        t,
+        "competitions.competition_info.city",
+        "City",
+      ),
+      value: city,
     },
     {
       label: translateOrFallback(
@@ -292,28 +305,6 @@ export async function GET(
                 }}
               />
               <span>{date}</span>
-            </div>
-          )}
-          {location && (
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 14,
-                marginTop: date ? 10 : 26,
-                color: "#c3c8dc",
-                fontSize: 22,
-              }}
-            >
-              <div
-                style={{
-                  width: 10,
-                  height: 10,
-                  borderRadius: 5,
-                  backgroundColor: "#ffd313",
-                }}
-              />
-              <span>{location}</span>
             </div>
           )}
           {previewDetails.map(({ label, value }) => (
