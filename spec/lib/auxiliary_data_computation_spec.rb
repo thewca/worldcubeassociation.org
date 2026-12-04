@@ -38,6 +38,16 @@ RSpec.describe "AuxiliaryDataComputation" do
       concise_average_results = ActiveRecord::Base.connection.execute "SELECT event_id, person_id, country_id, reg_year, average FROM concise_average_results"
       expect(concise_average_results).to contain_exactly(["333", person.wca_id, "China", 2016, 800], ["333", person.wca_id, "Chile", 2016, 850])
     end
+
+    it "only includes 4-pad results in the 4-pad tables" do
+      create(:result, event_id: "333", best: 700, average: 800, competition: competition_2016, person: person)
+      create(:result, event_id: "333", best: 750, average: 850, competition: next_competition_2016, person: person, is_4_pad: true)
+      AuxiliaryDataComputation.compute_everything
+      concise_single_results = ActiveRecord::Base.connection.execute "SELECT event_id, person_id, reg_year, best FROM concise_single_results_4_pad"
+      expect(concise_single_results).to contain_exactly(["333", person.wca_id, 2016, 750])
+      concise_average_results = ActiveRecord::Base.connection.execute "SELECT event_id, person_id, reg_year, average FROM concise_average_results_4_pad"
+      expect(concise_average_results).to contain_exactly(["333", person.wca_id, 2016, 850])
+    end
   end
 
   describe ".compute_rank_tables", :clean_db_with_truncation do

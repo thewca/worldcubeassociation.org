@@ -11,12 +11,15 @@ module AuxiliaryDataComputation
   ## Build 'concise results' tables.
   def self.compute_concise_results
     [
-      %w[best concise_single_results],
-      %w[average concise_average_results],
-    ].each do |field, table_name|
+      ["best", "concise_single_results", false],
+      ["average", "concise_average_results", false],
+      ["best", "concise_single_results_4_pad", true],
+      ["average", "concise_average_results_4_pad", true],
+    ].each do |field, table_name, only_4_pad|
       connection = ActiveRecord::Base.connection
       quoted_field = connection.quote_column_name(field)
       quoted_table_name = connection.quote_table_name(table_name)
+      four_pad_condition = "AND rrl.is_4_pad" if only_4_pad
 
       # Cleanup step: If we have merged profiles (for example, because of newcomers who aren't really newcomers)
       #   then there might be orphaned rows in the concise_* tables containing the old pre-merge WCA ID.
@@ -36,8 +39,8 @@ module AuxiliaryDataComputation
         INSERT INTO #{quoted_table_name} (result_id, #{quoted_field}, value_and_id, person_id, event_id, country_id, continent_id, reg_year)
         WITH concise_agg AS (
           SELECT MIN(#{quoted_field} * 1000000000 + result_id) value_and_id
-          FROM #{CheckRegionalRecords::LOOKUP_TABLE_NAME}
-          WHERE #{quoted_field} > 0
+          FROM #{CheckRegionalRecords::LOOKUP_TABLE_NAME} rrl
+          WHERE #{quoted_field} > 0 #{four_pad_condition}
           GROUP BY person_id, country_id, event_id, competition_reg_year
         )
         SELECT
@@ -70,6 +73,7 @@ module AuxiliaryDataComputation
         LEFT JOIN #{CheckRegionalRecords::LOOKUP_TABLE_NAME} rrl
           ON concise_results.result_id = rrl.result_id
             AND rrl.#{quoted_field} > 0
+            #{four_pad_condition}
         WHERE rrl.result_id IS NULL;
       SQL
     end
