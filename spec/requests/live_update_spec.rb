@@ -41,6 +41,11 @@ RSpec.describe "WCA Live API" do
       competition = create(:competition, scoretaking_software: :internal, event_ids: ["333"], delegates: [delegate])
       round = create(:round, competition: competition, event_id: "333")
       registration = create(:registration, :accepted, competition: competition)
+      # Unbeatable standing NRs, so that clearing doesn't also broadcast a removed record tag
+      standing_record_result = create(:result, event_id: "333")
+      %w[single average].each do |record_type|
+        create(:regional_record, result: standing_record_result, record_type: record_type, event_id: "333", country_id: registration.user.country.id)
+      end
       create(:live_result, round: round, registration: registration)
 
       expect do

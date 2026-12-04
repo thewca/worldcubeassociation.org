@@ -5,6 +5,14 @@ require 'rails_helper'
 RSpec.describe Live::DiffHelper do
   let(:competition) { create(:competition, event_ids: ["333"]) }
   let(:registrations) { create_list(:registration, 5, :accepted, competition: competition, event_ids: ["333"]) }
+  let(:standing_record_result) { create(:result, event_id: "333") }
+
+  # Unbeatable standing NRs, so that only PRs are tagged
+  before do
+    %w[single average].product(registrations.map { it.user.country.id }.uniq).each do |record_type, country_id|
+      create(:regional_record, result: standing_record_result, record_type: record_type, event_id: "333", country_id: country_id)
+    end
+  end
 
   context "Round Diff" do
     let(:round) { create(:round, event_id: "333", number: 1, competition: competition) }
