@@ -218,6 +218,7 @@ class Round < ApplicationRecord
 
   def clear_round!(clearing_user)
     LiveAttempt.where(live_result_id: live_result_ids).delete_all
+    LiveRecord.where(live_result_id: live_result_ids).delete_all
     # We have to use update_all here because live_attempts_count is write protected
     live_results.update_all(best: 0, average: 0, live_attempts_count: 0, advancing: false, advancing_questionable: false, single_record_tag: nil, average_record_tag: nil).tap do
       # live_results were changed via raw SQL, refresh the loaded association so lifecycle_state is accurate
@@ -262,6 +263,7 @@ class Round < ApplicationRecord
       recompute_local_pos
       recompute_global_pos
       recompute_advancing unless skip_advancing
+      Live::Records.recompute(self)
     end
 
     # We need to reset because live results are changed directly on SQL level for more optimized queries
