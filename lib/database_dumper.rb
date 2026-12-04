@@ -588,6 +588,23 @@ module DatabaseDumper
         },
       ),
     }.freeze,
+    "regional_records" => {
+      column_sanitizers: actions_to_column_sanitizers(
+        copy: %w[
+          id
+          record_type
+          result_id
+          value
+          event_id
+          country_id
+          continent_id
+          record_timestamp
+          record_scope
+          created_at
+          updated_at
+        ],
+      ),
+    }.freeze,
     "regional_records_lookup" => :skip_all_rows,
     "registration_competition_events" => {
       where_clause: "JOIN registrations ON registrations.id = registration_id #{JOIN_WHERE_VISIBLE_COMP}",
