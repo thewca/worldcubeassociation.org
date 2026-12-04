@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_13_120806) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_130000) do
   create_table "active_storage_attachments", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", precision: nil, null: false
@@ -809,6 +809,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_13_120806) do
     t.index ["live_result_id"], name: "index_live_attempts_on_live_result_id"
   end
 
+  create_table "live_records", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.bigint "live_result_id", null: false
+    t.string "record_type", null: false
+    t.integer "record_scope", null: false
+    t.integer "value", null: false
+    t.string "event_id", null: false
+    t.string "country_id", null: false
+    t.string "continent_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["continent_id"], name: "index_live_records_on_continent_id"
+    t.index ["country_id"], name: "index_live_records_on_country_id"
+    t.index ["event_id", "record_type", "record_scope"], name: "idx_on_event_id_record_type_record_scope_f273422d94"
+    t.index ["event_id"], name: "index_live_records_on_event_id"
+    t.index ["live_result_id"], name: "index_live_records_on_live_result_id"
+  end
+
   create_table "live_result_history_entries", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
     t.string "action_source", null: false
     t.string "action_type"
@@ -1105,6 +1122,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_13_120806) do
     t.string "website", null: false
     t.index ["country"], name: "index_regional_organizations_on_country"
     t.index ["name"], name: "index_regional_organizations_on_name"
+  end
+
+  create_table "regional_records", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.string "record_type", null: false
+    t.bigint "result_id", null: false
+    t.integer "value", null: false
+    t.string "event_id"
+    t.string "country_id"
+    t.string "continent_id"
+    t.date "record_timestamp", null: false
+    t.integer "record_scope", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["continent_id"], name: "index_regional_records_on_continent_id"
+    t.index ["country_id", "record_scope"], name: "index_regional_records_on_country_id_and_record_scope"
+    t.index ["country_id"], name: "index_regional_records_on_country_id"
+    t.index ["event_id", "record_scope"], name: "index_regional_records_on_event_id_and_record_scope"
+    t.index ["event_id", "record_type", "record_scope"], name: "idx_on_event_id_record_type_record_scope_bdec6938e0"
+    t.index ["event_id"], name: "index_regional_records_on_event_id"
+    t.index ["record_scope"], name: "index_regional_records_on_record_scope"
+    t.index ["result_id"], name: "index_regional_records_on_result_id"
   end
 
   create_table "regional_records_lookup", primary_key: "result_id", id: :bigint, default: nil, charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
@@ -1721,6 +1759,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_13_120806) do
   add_foreign_key "h2h_sets", "h2h_matches"
   add_foreign_key "inbox_results", "rounds"
   add_foreign_key "live_attempts", "live_results", on_delete: :cascade
+  add_foreign_key "live_records", "continents"
+  add_foreign_key "live_records", "countries"
+  add_foreign_key "live_records", "events"
+  add_foreign_key "live_records", "live_results", on_delete: :cascade
   add_foreign_key "live_result_history_entries", "live_results", on_delete: :cascade
   add_foreign_key "live_result_history_entries", "users", column: "entered_by_id"
   add_foreign_key "live_results", "rounds", on_delete: :cascade
@@ -1737,6 +1779,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_13_120806) do
   add_foreign_key "potential_duplicate_persons", "duplicate_checker_job_runs"
   add_foreign_key "potential_duplicate_persons", "persons", column: "duplicate_person_id", on_delete: :cascade
   add_foreign_key "potential_duplicate_persons", "users", column: "original_user_id"
+  add_foreign_key "regional_records", "continents"
+  add_foreign_key "regional_records", "countries"
+  add_foreign_key "regional_records", "events"
+  add_foreign_key "regional_records", "results", on_delete: :cascade
   add_foreign_key "regional_records_lookup", "results", on_update: :cascade, on_delete: :cascade
   add_foreign_key "registration_competition_events", "competition_events", on_delete: :cascade
   add_foreign_key "registration_competition_events", "registrations", on_delete: :cascade
