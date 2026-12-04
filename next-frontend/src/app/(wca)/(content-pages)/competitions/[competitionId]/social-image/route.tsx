@@ -2,6 +2,7 @@ import { ImageResponse } from "next/og";
 import { connection } from "next/server";
 import { getT } from "@/lib/i18n/get18n";
 import { getCompetitionInfo } from "@/lib/wca/competitions/getCompetitionInfo";
+import events from "@/lib/wca/data/events";
 import {
   competitionPreviewImageSize,
   getCompetitionPreviewDate,
@@ -13,6 +14,7 @@ import {
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const WCA_STORAGE_REDIRECT_HOST = "s3.us-west-2.amazonaws.com";
 const WCA_STORAGE_BUCKET_PATH = "/www.worldcubeassociation.org/";
+const PREVIEW_DETAIL_FONT_SIZE = 18;
 const SUPPORTED_IMAGE_TYPES = new Set([
   "image/jpeg",
   "image/png",
@@ -26,6 +28,16 @@ const cubeRows = [
 ];
 const associationName = "WORLD CUBE ASSOCIATION";
 const associationDomain = "WORLDCUBEASSOCIATION.ORG";
+
+function translateOrFallback(
+  translate: (key: string) => string,
+  key: string,
+  fallback: string,
+) {
+  const translation = translate(key);
+
+  return translation === key ? fallback : translation;
+}
 
 async function readResponseImage(response: Response) {
   const contentType = response.headers
@@ -125,7 +137,7 @@ export async function GET(
   await connection();
 
   const { competitionId } = await params;
-  const { lng } = await getT();
+  const { t, lng } = await getT();
   const { data: competitionInfo } = await getCompetitionInfo(competitionId);
   const informationImage = competitionInfo
     ? getCompetitionPreviewImage(competitionInfo)
@@ -140,6 +152,53 @@ export async function GET(
   const location = competitionInfo
     ? getCompetitionPreviewLocation(competitionInfo)
     : "";
+  const eventNames =
+    competitionInfo?.events.event_ids.map(
+      (eventId) => events.byId[eventId]?.name ?? eventId,
+    ) ?? [];
+  const venueNames =
+    competitionInfo?.venues
+      .map(({ name }) => name.trim())
+      .filter((name) => name.length > 0) ?? [];
+  const venue =
+    venueNames.length === 1
+      ? venueNames[0]
+      : venueNames.length > 1
+        ? competitionInfo?.location.name || "Multiple locations"
+        : (competitionInfo?.location.name ?? "");
+  const competitorLimit = competitionInfo?.registration_info.competitor_limit;
+  const competitorLimitText =
+    competitorLimit === undefined
+      ? ""
+      : competitorLimit === null
+        ? "No limit"
+        : new Intl.NumberFormat(lng).format(competitorLimit);
+  const previewDetails = [
+    {
+      label: translateOrFallback(
+        t,
+        "competitions.competition_info.events",
+        "Events",
+      ),
+      value: eventNames.join(", "),
+    },
+    {
+      label: translateOrFallback(
+        t,
+        "competitions.competition_info.venue",
+        "Venue",
+      ),
+      value: venue,
+    },
+    {
+      label: translateOrFallback(
+        t,
+        "competitions.competition_info.competitor_limit",
+        "Competitor limit",
+      ),
+      value: competitorLimitText,
+    },
+  ].filter(({ value }) => value.length > 0);
   const titleFontSize = title.length > 48 ? 44 : title.length > 32 ? 50 : 58;
 
   return new ImageResponse(
@@ -263,6 +322,33 @@ export async function GET(
               <span>{location}</span>
             </div>
           )}
+          {previewDetails.map(({ label, value }) => (
+            <div
+              key={label}
+              style={{
+                display: "flex",
+                gap: 8,
+                marginTop: 10,
+                color: "#c3c8dc",
+                fontSize: PREVIEW_DETAIL_FONT_SIZE,
+                lineHeight: 1.25,
+              }}
+            >
+              <span style={{ color: "#d4d8e9", fontWeight: 700 }}>
+                {label}:
+              </span>
+              <span
+                style={{
+                  flex: 1,
+                  minWidth: 0,
+                  maxHeight: 54,
+                  overflow: "hidden",
+                }}
+              >
+                {value}
+              </span>
+            </div>
+          ))}
         </div>
 
         <div
