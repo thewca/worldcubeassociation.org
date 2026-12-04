@@ -470,6 +470,7 @@ RSpec.describe Api::V0::ApiController, :clean_db_with_truncation do
     it 'returns information about latest public export' do
       export_timestamp = DateTime.current.utc
       DumpPublicResultsDatabase.cronjob_statistics.update!(successful_run_start: export_timestamp)
+      request.host = "rails.local"
 
       get :export_public
       expect(response).to have_http_status :ok
@@ -477,9 +478,9 @@ RSpec.describe Api::V0::ApiController, :clean_db_with_truncation do
       expect(json).to eq(
         'export_date' => export_timestamp.iso8601,
         'export_version' => 'v2.0.2',
-        'sql_url' => "#{root_url}export/results/v2/sql",
+        'sql_url' => "#{EnvConfig.ROOT_URL}/export/results/v2/sql",
         'sql_filesize_bytes' => 123_456,
-        'tsv_url' => "#{root_url}export/results/v2/tsv",
+        'tsv_url' => "#{EnvConfig.ROOT_URL}/export/results/v2/tsv",
         'tsv_filesize_bytes' => 123_456,
         'developer_url' => "#{ENV.fetch('DUMP_HOST', nil)}/developer/wca-developer-database-dump.zip",
         'readme' => "",
