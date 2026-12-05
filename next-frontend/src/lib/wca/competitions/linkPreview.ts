@@ -67,10 +67,9 @@ export function getCompetitionPreviewLocation(
     competition.location.city === "Multiple cities"
       ? multipleCitiesLabel
       : competition.location.city;
-  const locationParts = [
-    city,
-    competition.location.country_iso2,
-  ].filter((part) => part.length > 0);
+  const locationParts = [city, competition.location.country_iso2].filter(
+    (part) => part.length > 0,
+  );
 
   return locationParts.join(", ");
 }
