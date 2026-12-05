@@ -35,7 +35,7 @@ export async function generateMetadata({
   });
   const previewImage = getCompetitionPreviewImage(competitionInfo) ?? {
     url: wcaSocialImage.src,
-    alt: "World Cube Association logo",
+    alt: t("logo.title", { defaultValue: "WCA Logo" }),
   };
 
   return {

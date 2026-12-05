@@ -35,9 +35,10 @@ export function getCompetitionPreviewImage(
 
     return {
       url: imageUrl.toString(),
-      alt: markdownImage.alt.trim() || `${competition.name} competition image`,
+      alt: markdownImage.alt.trim() || competition.name,
     };
   } catch {
+    // Treat malformed URLs as a missing competition image so metadata uses the WCA logo.
     return null;
   }
 }
@@ -64,9 +65,14 @@ export function getCompetitionPreviewDate(
 
 export function getCompetitionPreviewLocation(
   competition: CompetitionPreviewInfo,
+  multipleCitiesLabel = "Multiple cities",
 ) {
+  const city =
+    competition.location.city === "Multiple cities"
+      ? multipleCitiesLabel
+      : competition.location.city;
   const locationParts = [
-    competition.location.city,
+    city,
     competition.location.country_iso2,
   ].filter((part) => part.length > 0);
 
@@ -79,7 +85,10 @@ export function getCompetitionPreviewDescription(
   labels: CompetitionPreviewLabels,
 ) {
   const date = getCompetitionPreviewDate(competition, locale);
-  const city = getCompetitionPreviewLocation(competition);
+  const city = getCompetitionPreviewLocation(
+    competition,
+    labels.multipleLocations,
+  );
   const dateAndCity = [date, city]
     .filter((part) => part.length > 0)
     .join(" · ");
