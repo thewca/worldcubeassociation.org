@@ -97,8 +97,10 @@ export function getCompetitionPreviewDescription(
   const dateAndCity = [date, city]
     .filter((part) => part.length > 0)
     .join(" · ");
-  const venue =
-    competition.venues.length > 1
+  const isMultipleCities = competition.location.city === "Multiple cities";
+  const venue = isMultipleCities
+    ? ""
+    : competition.venues.length > 1
       ? labels.multipleLocations
       : competition.location.name;
   const eventNames = competition.events.event_ids.map(labels.eventName);
