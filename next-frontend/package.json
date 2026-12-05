@@ -73,7 +73,9 @@
     "redis": "4.7.0",
     "remark-breaks": "^4.0.0",
     "remark-gfm": "^4.0.1",
-    "temporal-polyfill": "^1.0.8"
+    "remark-parse": "^11.0.0",
+    "temporal-polyfill": "^1.0.8",
+    "unified": "^11.0.0"
   },
   "dependenciesMeta": {
     "@datadog/pprof": {
