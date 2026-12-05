@@ -14,6 +14,7 @@ required:
   - end_date
   - scoretaking_software
   - number_of_bookmarks
+  - competitors_with_results_count
   - competition_series_ids
   - championship_types
   - tabs
@@ -70,6 +71,10 @@ properties:
   number_of_bookmarks:
     type: integer
     example: 123
+  competitors_with_results_count:
+    type: [integer, "null"]
+    description: Number of distinct people with results. Null until results are posted.
+    example: 112
   competition_series_ids:
     type: array
     description: >-

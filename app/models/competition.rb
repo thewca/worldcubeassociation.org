@@ -526,6 +526,12 @@ class Competition < ApplicationRecord
     registrations.waitlisted.count
   end
 
+  def competitors_with_results_count
+    return nil unless results_posted?
+
+    competitors.size
+  end
+
   def auto_accept_threshold_reached?
     return false if auto_accept_disable_threshold.blank?
 
@@ -2350,6 +2356,7 @@ class Competition < ApplicationRecord
       "end_date" => end_date,
       "scoretaking_software" => scoretaking_software,
       "number_of_bookmarks" => number_of_bookmarks,
+      "competitors_with_results_count" => competitors_with_results_count,
       "competition_series_ids" => part_of_competition_series? ? series_competitions.visible.ids : [],
       "championship_types" => championships.map(&:championship_type),
       "tabs" => tabs.as_json(only: %w[id name]),

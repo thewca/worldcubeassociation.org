@@ -1155,6 +1155,25 @@ RSpec.describe Competition do
     end
   end
 
+  describe "#competitors_with_results_count" do
+    it "is nil while results are not posted" do
+      competition = create(:competition)
+      round = create(:round, competition: competition, event_id: "333oh")
+      create(:result, competition: competition, round: round)
+
+      expect(competition.competitors_with_results_count).to be_nil
+    end
+
+    it "counts people with results, not registrations, once results are posted" do
+      competition = create(:competition, :results_posted)
+      round = create(:round, competition: competition, event_id: "333oh")
+      create_list(:result, 2, competition: competition, round: round)
+      create(:registration, :accepted, competition: competition)
+
+      expect(competition.competitors_with_results_count).to eq 2
+    end
+  end
+
   describe "#contains" do
     let!(:delegate) { create(:delegate, name: 'Pedro') }
     let!(:search_comp) { create(:competition, name: "Awesome Comp 2016", city_name: "Piracicaba, São Paulo", country_id: "Brazil", delegates: [delegate]) }
