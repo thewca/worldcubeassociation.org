@@ -7,7 +7,7 @@ import { getT } from "@/lib/i18n/get18n";
 import {
   getCompetitionPreviewDescription,
   getCompetitionPreviewImage,
-} from "@/lib/wca/competitions/socialPreview";
+} from "@/lib/wca/competitions/linkPreview";
 
 type TitleProps = {
   params: Promise<{ competitionId: string }>;
