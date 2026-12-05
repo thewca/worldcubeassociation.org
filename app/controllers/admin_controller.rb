@@ -194,6 +194,8 @@ class AdminController < ApplicationController
 
   def do_override_regional_records
     ActiveRecord::Base.transaction do
+      updated_result_ids = []
+
       params[:regional_record_overrides].each do |id_and_type, marker|
         next if %i[competition_id event_id].include? id_and_type.to_sym
 
@@ -203,7 +205,10 @@ class AdminController < ApplicationController
         record_marker = :"regional_#{result_type}_record"
 
         Result.where(id: result_id).update_all(record_marker => marker)
+        updated_result_ids << result_id
       end
+
+      CheckRegionalRecords.sync_regional_records(updated_result_ids.uniq)
     end
 
     competition_id = params.dig(:regional_record_overrides, :competition_id)
