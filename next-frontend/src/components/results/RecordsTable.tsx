@@ -11,6 +11,7 @@ import {
   SeparateRecordsRow,
   SlimRecordsRow,
 } from "@/components/results/RecordsRow";
+import { ATTEMPT_COLUMN_COUNT } from "@/components/results/TableCells";
 import { useT } from "@/lib/i18n/useI18n";
 import events, { EventId, WCA_EVENT_IDS } from "@/lib/wca/data/events";
 import EventIcon from "@/components/EventIcon";
@@ -116,28 +117,31 @@ function MixedHistoryTable({ records }: MixedHistoryTableProps) {
         <Table.Root size="xs" striped>
           <Table.Header>
             <Table.Row>
-              <Table.ColumnHeader>
+              <Table.ColumnHeader textAlign="center">
                 {t("results.table_elements.date_circa")}
               </Table.ColumnHeader>
-              <Table.ColumnHeader>
+              <Table.ColumnHeader textAlign="center">
                 {t("results.table_elements.event")}
               </Table.ColumnHeader>
-              <Table.ColumnHeader>
+              <Table.ColumnHeader textAlign="center">
                 {t("results.table_elements.name")}
               </Table.ColumnHeader>
-              <Table.ColumnHeader>
+              <Table.ColumnHeader textAlign="center">
                 {t("results.selector_elements.type_selector.single")}
               </Table.ColumnHeader>
-              <Table.ColumnHeader>
+              <Table.ColumnHeader textAlign="center">
                 {t("results.selector_elements.type_selector.average")}
               </Table.ColumnHeader>
-              <Table.ColumnHeader>
+              <Table.ColumnHeader textAlign="center">
                 {t("results.table_elements.region")}
               </Table.ColumnHeader>
-              <Table.ColumnHeader>
+              <Table.ColumnHeader textAlign="center">
                 {t("results.table_elements.competition")}
               </Table.ColumnHeader>
-              <Table.ColumnHeader colSpan={5}>
+              <Table.ColumnHeader
+                colSpan={ATTEMPT_COLUMN_COUNT}
+                textAlign="center"
+              >
                 {t("results.table_elements.solves")}
               </Table.ColumnHeader>
             </Table.Row>
@@ -185,25 +189,28 @@ function HistoryTable({ records }: HistoryTableProps) {
               <Table.Root size="xs" striped>
                 <Table.Header>
                   <Table.Row>
-                    <Table.ColumnHeader>
+                    <Table.ColumnHeader textAlign="center">
                       {t("results.table_elements.date_circa")}
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader>
+                    <Table.ColumnHeader textAlign="center">
                       {t("results.table_elements.name")}
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader>
+                    <Table.ColumnHeader textAlign="center">
                       {t("results.selector_elements.type_selector.single")}
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader>
+                    <Table.ColumnHeader textAlign="center">
                       {t("results.selector_elements.type_selector.average")}
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader>
+                    <Table.ColumnHeader textAlign="center">
                       {t("results.table_elements.region")}
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader>
+                    <Table.ColumnHeader textAlign="center">
                       {t("results.table_elements.competition")}
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader colSpan={5}>
+                    <Table.ColumnHeader
+                      colSpan={ATTEMPT_COLUMN_COUNT}
+                      textAlign="center"
+                    >
                       {t("results.table_elements.solves")}
                     </Table.ColumnHeader>
                   </Table.Row>
@@ -233,18 +240,25 @@ function SlimRecordsTable({ records }: SlimRecordsTableProps) {
       <Table.Root size="xs" striped>
         <Table.Header>
           <Table.Row>
-            <Table.ColumnHeader>
+            <Table.ColumnHeader textAlign="center">
               {t("results.table_elements.name")}
             </Table.ColumnHeader>
-            <Table.ColumnHeader>{t("common.single")}</Table.ColumnHeader>
-            <Table.ColumnHeader>
+            <Table.ColumnHeader textAlign="center">
+              {t("common.single")}
+            </Table.ColumnHeader>
+            <Table.ColumnHeader textAlign="center">
               {t("results.table_elements.event")}
             </Table.ColumnHeader>
-            <Table.ColumnHeader>
+            <Table.ColumnHeader textAlign="center">
               {t("results.table_elements.name")}
             </Table.ColumnHeader>
-            <Table.ColumnHeader>{t("common.average")}</Table.ColumnHeader>
-            <Table.ColumnHeader colSpan={5}>
+            <Table.ColumnHeader textAlign="center">
+              {t("common.average")}
+            </Table.ColumnHeader>
+            <Table.ColumnHeader
+              colSpan={ATTEMPT_COLUMN_COUNT}
+              textAlign="center"
+            >
               {t("results.table_elements.solves")}
             </Table.ColumnHeader>
           </Table.Row>
@@ -291,23 +305,26 @@ function SeparateRecordsTable({ recordsByType }: SeparateRecordsTableProps) {
             <Table.Root size="xs" striped>
               <Table.Header>
                 <Table.Row>
-                  <Table.ColumnHeader>
+                  <Table.ColumnHeader textAlign="center">
                     {t("results.table_elements.event")}
                   </Table.ColumnHeader>
-                  <Table.ColumnHeader>
+                  <Table.ColumnHeader textAlign="center">
                     {t("results.table_elements.result")}
                   </Table.ColumnHeader>
-                  <Table.ColumnHeader>
+                  <Table.ColumnHeader textAlign="center">
                     {t("results.table_elements.name")}
                   </Table.ColumnHeader>
-                  <Table.ColumnHeader>
+                  <Table.ColumnHeader textAlign="center">
                     {t("results.table_elements.region")}
                   </Table.ColumnHeader>
-                  <Table.ColumnHeader>
+                  <Table.ColumnHeader textAlign="center">
                     {t("results.table_elements.competition")}
                   </Table.ColumnHeader>
                   {type === "average" && (
-                    <Table.ColumnHeader colSpan={5}>
+                    <Table.ColumnHeader
+                      colSpan={ATTEMPT_COLUMN_COUNT}
+                      textAlign="center"
+                    >
                       {t("results.table_elements.solves")}
                     </Table.ColumnHeader>
                   )}
@@ -349,26 +366,29 @@ function MixedRecordsTable({ records }: RecordsTableProps) {
           <Table.Column w="24" />
           <Table.Column w="32" />
           <Table.Column w="64" />
-          <Table.Column span={5} />
+          <Table.Column span={ATTEMPT_COLUMN_COUNT} />
         </Table.ColumnGroup>
         <Table.Header>
           <Table.Row>
-            <Table.ColumnHeader>
+            <Table.ColumnHeader textAlign="center">
               {t("results.selector_elements.type_selector.type")}
             </Table.ColumnHeader>
-            <Table.ColumnHeader>
+            <Table.ColumnHeader textAlign="center">
               {t("results.table_elements.name")}
             </Table.ColumnHeader>
-            <Table.ColumnHeader>
+            <Table.ColumnHeader textAlign="center">
               {t("results.table_elements.result")}
             </Table.ColumnHeader>
-            <Table.ColumnHeader>
+            <Table.ColumnHeader textAlign="center">
               {t("results.table_elements.region")}
             </Table.ColumnHeader>
-            <Table.ColumnHeader>
+            <Table.ColumnHeader textAlign="center">
               {t("results.table_elements.competition")}
             </Table.ColumnHeader>
-            <Table.ColumnHeader colSpan={5}>
+            <Table.ColumnHeader
+              colSpan={ATTEMPT_COLUMN_COUNT}
+              textAlign="center"
+            >
               {t("results.table_elements.solves")}
             </Table.ColumnHeader>
           </Table.Row>
