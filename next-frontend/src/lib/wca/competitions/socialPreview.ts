@@ -35,11 +35,7 @@ export function getCompetitionPreviewImage(
       process.env.BETTER_AUTH_URL ?? "http://localhost:3000",
     );
 
-    if (
-      (imageUrl.protocol !== "https:" && imageUrl.protocol !== "http:") ||
-      imageUrl.username ||
-      imageUrl.password
-    ) {
+    if (imageUrl.protocol !== "https:" && imageUrl.protocol !== "http:") {
       return null;
     }
 
