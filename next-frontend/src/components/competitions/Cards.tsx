@@ -363,7 +363,7 @@ export async function EventCard({
   );
 }
 
-export async function InfoCard({
+export function InfoCard({
   competitionInfo,
   bookmark,
   t,
@@ -374,8 +374,6 @@ export async function InfoCard({
   t: TFunction;
   lng: string;
 }) {
-  await connection();
-
   return (
     <Card.Root>
       <Card.Body>

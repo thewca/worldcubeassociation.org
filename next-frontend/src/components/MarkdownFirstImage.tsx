@@ -1,6 +1,6 @@
 import { ComponentPropsWithoutRef } from "react";
 import { Image, Card } from "@chakra-ui/react";
-import { extractLinkFromMarkdown } from "@/lib/markdown/extractLinkFromMarkdown";
+import { extractFirstImageFromMarkdown } from "@/lib/markdown/extractFirstImageFromMarkdown";
 
 type CardRootProps = ComponentPropsWithoutRef<typeof Card.Root>;
 
@@ -14,7 +14,7 @@ export const MarkdownFirstImage = ({
   alt = "Image",
   ...cardRootProps
 }: MarkdownFirstImageProps) => {
-  const image = extractLinkFromMarkdown(content);
+  const image = extractFirstImageFromMarkdown(content);
 
   if (!image) return null;
 

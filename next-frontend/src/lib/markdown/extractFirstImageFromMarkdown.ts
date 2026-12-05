@@ -1,10 +1,10 @@
-import type { Image, Parent, Root } from "mdast";
+import type { Image, Parent } from "mdast";
 import remarkParse from "remark-parse";
 import { unified } from "unified";
 
 const markdownProcessor = unified().use(remarkParse);
 
-const findFirstMarkdownImage = (parent: Parent): Image | null => {
+const findFirstMarkdownImage = (parent: Parent): Image | undefined => {
   for (const child of parent.children) {
     if (child.type === "image") return child;
 
@@ -14,14 +14,14 @@ const findFirstMarkdownImage = (parent: Parent): Image | null => {
     }
   }
 
-  return null;
+  return undefined;
 };
 
-export function extractLinkFromMarkdown(markdown: string | null) {
-  if (!markdown) return null;
+export function extractFirstImageFromMarkdown(markdown: string | null) {
+  if (!markdown) return undefined;
 
-  const tree = markdownProcessor.parse(markdown) as Root;
+  const tree = markdownProcessor.parse(markdown);
   const image = findFirstMarkdownImage(tree);
 
-  return image ? { url: image.url, alt: image.alt ?? "" } : null;
+  return image ? { url: image.url, alt: image.alt ?? "" } : undefined;
 }

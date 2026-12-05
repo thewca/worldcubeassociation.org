@@ -1,6 +1,6 @@
 import { DateTime } from "luxon";
 import { formatDateRange } from "@/lib/dates/format";
-import { extractLinkFromMarkdown } from "@/lib/markdown/extractLinkFromMarkdown";
+import { extractFirstImageFromMarkdown } from "@/lib/markdown/extractFirstImageFromMarkdown";
 import type { components } from "@/types/openapi";
 
 type CompetitionPreviewInfo = Pick<
@@ -22,25 +22,20 @@ type CompetitionPreviewLabels = {
 export function getCompetitionPreviewImage(
   competition: Pick<CompetitionPreviewInfo, "name" | "information">,
 ) {
-  const markdownImage = extractLinkFromMarkdown(competition.information);
+  const markdownImage = extractFirstImageFromMarkdown(competition.information);
   const markdownUrl = markdownImage?.url.trim();
 
-  if (!markdownImage || !markdownUrl) return null;
+  if (!markdownImage || !markdownUrl) return undefined;
 
-  try {
-    const imageUrl = new URL(
-      markdownUrl,
-      process.env.BETTER_AUTH_URL ?? "http://localhost:3000",
-    );
+  const baseUrl = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
+  if (!URL.canParse(markdownUrl, baseUrl)) return undefined;
 
-    return {
-      url: imageUrl.toString(),
-      alt: markdownImage.alt.trim() || competition.name,
-    };
-  } catch {
-    // Treat malformed URLs as a missing competition image so metadata uses the WCA logo.
-    return null;
-  }
+  const imageUrl = new URL(markdownUrl, baseUrl);
+
+  return {
+    url: imageUrl.toString(),
+    alt: markdownImage.alt.trim() || competition.name,
+  };
 }
 
 export function getCompetitionPreviewDate(
@@ -65,8 +60,9 @@ export function getCompetitionPreviewDate(
 
 export function getCompetitionPreviewLocation(
   competition: CompetitionPreviewInfo,
-  multipleCitiesLabel = "Multiple cities",
+  multipleCitiesLabel: string,
 ) {
+  // WCA stores "Multiple cities" in location.city when a competition spans locations.
   const city =
     competition.location.city === "Multiple cities"
       ? multipleCitiesLabel
@@ -85,13 +81,14 @@ export function getCompetitionPreviewDescription(
   labels: CompetitionPreviewLabels,
 ) {
   const date = getCompetitionPreviewDate(competition, locale);
-  const city = getCompetitionPreviewLocation(
+  const location = getCompetitionPreviewLocation(
     competition,
     labels.multipleLocations,
   );
-  const dateAndCity = [date, city]
+  const dateAndLocation = [date, location]
     .filter((part) => part.length > 0)
     .join(" · ");
+  // Multi-city competitions have no single venue to show.
   const isMultipleCities = competition.location.city === "Multiple cities";
   const venue = isMultipleCities
     ? ""
@@ -100,7 +97,7 @@ export function getCompetitionPreviewDescription(
       : competition.location.name;
   const eventNames = competition.events.event_ids.map(labels.eventName);
 
-  return [dateAndCity, venue, eventNames.join(", ")]
+  return [dateAndLocation, venue, eventNames.join(", ")]
     .filter((line) => line.length > 0)
     .join("\n");
 }

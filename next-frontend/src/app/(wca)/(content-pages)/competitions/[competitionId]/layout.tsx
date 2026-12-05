@@ -16,7 +16,7 @@ type TitleProps = {
 export async function generateMetadata({
   params,
 }: TitleProps): Promise<Metadata> {
-  // Luxon reads the current time while formatting competition dates.
+  // Locale selection reads request cookies and headers, so generate metadata at request time.
   await connection();
 
   const { competitionId } = await params;
