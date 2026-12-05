@@ -35,10 +35,6 @@ export function getCompetitionPreviewImage(
       process.env.BETTER_AUTH_URL ?? "http://localhost:3000",
     );
 
-    if (imageUrl.protocol !== "https:" && imageUrl.protocol !== "http:") {
-      return null;
-    }
-
     return {
       url: imageUrl.toString(),
       alt: markdownImage.alt.trim() || `${competition.name} competition image`,
