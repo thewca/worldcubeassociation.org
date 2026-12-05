@@ -31,7 +31,6 @@ export async function generateMetadata({
     multipleLocations: t("competitions.competition_info.multiple_locations", {
       defaultValue: "Multiple locations",
     }),
-    noCompetitorLimit: t("competitions.competition_info.no_competitor_limit"),
     eventName: (eventId) => t(`events.${eventId}`, { defaultValue: eventId }),
   });
   const previewImage = getCompetitionPreviewImage(competitionInfo) ?? {

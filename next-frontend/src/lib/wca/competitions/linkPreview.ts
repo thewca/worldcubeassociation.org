@@ -12,12 +12,10 @@ type CompetitionPreviewInfo = Pick<
   | "location"
   | "venues"
   | "events"
-  | "registration_info"
 >;
 
 type CompetitionPreviewLabels = {
   multipleLocations: string;
-  noCompetitorLimit: string;
   eventName: (eventId: string) => string;
 };
 
@@ -92,16 +90,8 @@ export function getCompetitionPreviewDescription(
       ? labels.multipleLocations
       : competition.location.name;
   const eventNames = competition.events.event_ids.map(labels.eventName);
-  const competitorLimit = competition.registration_info.competitor_limit;
 
-  return [
-    dateAndCity,
-    venue,
-    eventNames.join(", "),
-    competitorLimit === null
-      ? labels.noCompetitorLimit
-      : new Intl.NumberFormat(locale).format(competitorLimit),
-  ]
+  return [dateAndCity, venue, eventNames.join(", ")]
     .filter((line) => line.length > 0)
     .join("\n");
 }
