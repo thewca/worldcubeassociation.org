@@ -41,7 +41,10 @@ function getTransitiveDeps(
   }
 }
 
-const newrelicDeps = getTransitiveDeps("newrelic");
+const newrelicDeps = [
+  ...getTransitiveDeps("newrelic"),
+  ...getTransitiveDeps("@newrelic/native-metrics"),
+];
 
 const withRoutes = nextRoutes({ outDir: "src/types" });
 

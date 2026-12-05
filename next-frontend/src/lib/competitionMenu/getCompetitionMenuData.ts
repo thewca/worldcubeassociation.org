@@ -1,4 +1,5 @@
 import { components } from "@/types/openapi";
+import { connection } from "next/server";
 import { getCompetitionInfo } from "../wca/competitions/getCompetitionInfo";
 import {
   afterCompetitionTabs,
@@ -10,14 +11,15 @@ import { hasPassed, hasPassedEndOfDay } from "../wca/dates";
 const LIVE_RESULT_BETA = !!process.env.LIVE_RESULT_BETA;
 
 export function competitionStatus(
-  competitionInfo: components["schemas"]["CompetitionInfo"],
+  competitionInfo: components["schemas"]["V1CompetitionInfo"],
 ) {
   const hasEnded =
     hasPassedEndOfDay(competitionInfo.end_date) && !LIVE_RESULT_BETA;
 
   const isOngoing = !hasEnded && hasPassed(competitionInfo.start_date);
 
-  const isAwaitingResults = hasEnded && !competitionInfo.results_posted_at;
+  const isAwaitingResults =
+    hasEnded && competitionInfo.status !== "results_posted";
 
   return { hasEnded, isOngoing, isAwaitingResults };
 }
@@ -33,6 +35,7 @@ export const getCompetitionMenuData = async (competitionId: string) => {
     return { ok: false as const, response };
   }
 
+  await connection();
   const status = competitionStatus(competitionInfo);
   const { hasEnded, isOngoing, isAwaitingResults } = status;
 

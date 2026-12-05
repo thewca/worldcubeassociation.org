@@ -4,6 +4,10 @@ module MarkdownHelper
   class WcaMarkdownRenderer < Redcarpet::Render::HTML
     include ApplicationHelper
 
+    # Matches against the rendered `href`, so the `&` between query parameters arrives escaped as `&amp;`.
+    #   Video IDs are restricted to YouTube's own alphabet so nothing can break out of the iframe's `src`.
+    YOUTUBE_WATCH_URL = %r{\Ahttps?://(?:[\w-]+\.)*youtube\.com/watch\?(?:[^#]*&(?:amp;)?)?v=([\w-]+)}
+
     def table(header, body)
       t = "<table class='table'>\n"
       t += "<thead>#{header}</thead>\n" if header
@@ -37,9 +41,9 @@ module MarkdownHelper
 
       # Support embed YouTube videos
       # Note: the URL in parentheses is turned into an <a></a> tag by the `autolink` extension.
-      full_document.gsub!(/youtube\(.*?href="([^)]*)".*?\)/) do
-        embed_url = ::Regexp.last_match(1).gsub("watch?v=", "embed/")
-        "<iframe width='640' height='390' frameborder='0' src='#{embed_url}'></iframe>"
+      full_document.gsub!(/youtube\(.*?href="([^)]*)".*?\)/) do |macro|
+        video_id = ::Regexp.last_match(1)[YOUTUBE_WATCH_URL, 1]
+        video_id ? "<iframe width='640' height='390' frameborder='0' src='https://www.youtube.com/embed/#{video_id}'></iframe>" : macro
       end
 
       full_document

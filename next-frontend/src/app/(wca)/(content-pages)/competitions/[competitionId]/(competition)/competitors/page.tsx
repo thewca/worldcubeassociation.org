@@ -6,6 +6,7 @@ import { getT } from "@/lib/i18n/get18n";
 import getPermissions from "@/lib/wca/permissions.server";
 import { Button, Link } from "@chakra-ui/react";
 import { Suspense } from "react";
+import { connection } from "next/server";
 
 export default async function Competitors({
   params,
@@ -25,6 +26,7 @@ export default async function Competitors({
     return <OpenapiError response={response} t={t} />;
   }
 
+  await connection();
   const isLive =
     hasPassed(competitionInfo.start_date) &&
     !hasPassedEndOfDay(competitionInfo.end_date);
@@ -32,7 +34,7 @@ export default async function Competitors({
   return (
     <TabCompetitors
       id={competitionId}
-      eventIds={competitionInfo.event_ids}
+      eventIds={competitionInfo.events.event_ids}
       isLive={isLive}
       addOnTheSpotSlot={
         isLive && (
@@ -56,10 +58,12 @@ async function AddOnTheSpotButton({
 
   if (!permissions?.canAdministerCompetition(competitionId)) return null;
 
+  const { t } = await getT();
+
   return (
     <Button asChild alignSelf="flex-end" mb={2}>
       <Link href={`/competitions/${competitionId}/registrations/add`}>
-        Add on the spot registration
+        {t("registrations.add.add_on_the_spot")}
       </Link>
     </Button>
   );

@@ -7,7 +7,6 @@ import {
   Stack,
 } from "@chakra-ui/react";
 import Link from "next/link";
-import { io } from "next/cache";
 import IconDisplay from "@/components/IconDisplay";
 import type { IconName } from "@/components/icons/iconMap";
 import type { Footer, SocialLink } from "@/types/payload";
@@ -22,7 +21,9 @@ function FooterLink({ item }: { item: FooterNavItem | FooterSocialItem }) {
   if (item.blockType === "FooterLinkItem") {
     return (
       <ChakraLink asChild textStyle="headerLink">
-        <Link href={item.targetLink}>{item.displayText}</Link>
+        <Link href={item.targetLink} prefetch={false}>
+          {item.displayText}
+        </Link>
       </ChakraLink>
     );
   }
@@ -48,11 +49,6 @@ function FooterLink({ item }: { item: FooterNavItem | FooterSocialItem }) {
 }
 
 export default async function Footer() {
-  // `io()` marks the boundary the build-time prerender stops at, so the Payload reads below
-  // never run while building, where MongoDB is unreachable. It has to stay out here rather
-  // than inside `getCachedGlobal`: within a `"use cache"` scope `io()` resolves immediately.
-  await io();
-
   const { lng } = await getT();
 
   const [footer, socialLinksGlobal] = await Promise.all([

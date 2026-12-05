@@ -1,5 +1,5 @@
 resource "aws_cloudwatch_log_group" "nextjs" {
-  name = "${var.name_prefix}-next"
+  name              = "${var.name_prefix}-next"
   retention_in_days = 30
 }
 
@@ -12,23 +12,23 @@ locals {
       value = var.WCA_LIVE_SITE
     },
     {
-      name = "VAULT_ADDR",
+      name  = "VAULT_ADDR",
       value = var.VAULT_ADDR
     },
     {
-      name = "VAULT_APPLICATION"
+      name  = "VAULT_APPLICATION"
       value = "wca-nextjs-production"
     },
     {
-      name = "AWS_REGION"
+      name  = "AWS_REGION"
       value = var.region
     },
     {
-      name = "MEDIA_BUCKET"
+      name  = "MEDIA_BUCKET"
       value = aws_s3_bucket.next-media.id
     },
     {
-      name = "MEDIA_BUCKET_CDN"
+      name  = "MEDIA_BUCKET_CDN"
       value = "https://assets-nextjs.worldcubeassociation.org"
     },
     {
@@ -36,7 +36,7 @@ locals {
       value = "https://www.worldcubeassociation.org/"
     },
     {
-      name = "NEW_RELIC_APP_NAME"
+      name  = "NEW_RELIC_APP_NAME"
       value = "next-js-production"
     },
     {
@@ -60,11 +60,11 @@ locals {
       value = "TTNormsPro"
     },
     {
-      name = "BETTER_AUTH_URL"
-      value = "https://${var.shared.next_url}"
+      name  = "BETTER_AUTH_URL"
+      value = var.ROOT_URL
     },
     {
-      name = "TASK_ROLE",
+      name  = "TASK_ROLE",
       value = aws_iam_role.nextjs_role.name
     },
     {
@@ -78,22 +78,6 @@ locals {
       value = "true"
     }
   ]
-
-  nextjs_live_results_beta_environment = [
-    {
-      name  = "LIVE_RESULT_BETA"
-      value = "1"
-    },
-    {
-      name = "BETTER_AUTH_URL"
-      value = "https://www.worldcubeassociation.org"
-    },
-  ]
-
-  nextjs_merged_environment = values(merge(
-    { for item in local.nextjs_environment : item.name => item },
-    { for item in local.nextjs_live_results_beta_environment : item.name => item }
-  ))
 }
 
 resource "aws_iam_role" "nextjs_role" {
@@ -123,7 +107,7 @@ data "aws_iam_policy_document" "nextjs_task_policy" {
     resources = [aws_s3_bucket.next-media.arn,
       "${aws_s3_bucket.next-media.arn}/*",
       aws_s3_bucket.assets.arn,
-      "${aws_s3_bucket.assets.arn}/*",]
+    "${aws_s3_bucket.assets.arn}/*", ]
   }
 }
 
@@ -142,13 +126,13 @@ resource "aws_ecs_task_definition" "nextjs" {
   execution_role_arn = aws_iam_role.task_execution_role.arn
   task_role_arn      = aws_iam_role.nextjs_role.arn
 
-  cpu = "1024"
+  cpu    = "1024"
   memory = "3910"
 
   container_definitions = jsonencode([
     {
-      name              = "nextjs-production"
-      image             = "${var.shared.next_repository_url}:nextjs-production"
+      name   = "nextjs-production"
+      image  = "${var.shared.next_repository_url}:nextjs-production"
       cpu    = 1024
       memory = 3910
       portMappings = [
@@ -168,93 +152,30 @@ resource "aws_ecs_task_definition" "nextjs" {
         }
       }
       environment = local.nextjs_environment
-      healthCheck       = {
-        command            = ["CMD-SHELL", "wget --spider -q http://localhost:3000/api/health || exit 1"]
-        interval           = 30
-        retries            = 3
-        startPeriod        = 5
-        timeout            = 10
-      }
     }
-    ])
+  ])
 
   tags = {
     Name = "${var.name_prefix}-nextjs"
   }
 }
 
-resource "aws_ecs_task_definition" "nextjs_live_results" {
-  family = "nextjs-production-live-results"
-
-  network_mode             = "awsvpc"
-  requires_compatibilities = ["EC2"]
-
-  # We configure the roles to allow `aws ecs execute-command` into a task
-  execution_role_arn = aws_iam_role.task_execution_role.arn
-  task_role_arn      = aws_iam_role.nextjs_role.arn
-
-  cpu = "1024"
-  memory = "3910"
-
-  container_definitions = jsonencode([
-    {
-      name              = "nextjs-production"
-      image             = "${var.shared.next_repository_url}:nextjs-production"
-      cpu    = 1024
-      memory = 3910
-      portMappings = [
-        {
-          # The hostPort is automatically set for awsvpc network mode,
-          # see https://docs.aws.amazon.com/AmazonECS/latest/APIReference/API_PortMapping.html#ECS-Type-PortMapping-hostPort
-          containerPort = 3000
-          protocol      = "tcp"
-        },
-      ]
-      logConfiguration = {
-        logDriver = "awslogs"
-        options = {
-          awslogs-group         = aws_cloudwatch_log_group.nextjs.name
-          awslogs-region        = var.region
-          awslogs-stream-prefix = var.name_prefix
-        }
-      }
-      environment = local.nextjs_merged_environment
-      healthCheck       = {
-        command            = ["CMD-SHELL", "wget --spider -q http://localhost:3000/api/health || exit 1"]
-        interval           = 30
-        retries            = 3
-        startPeriod        = 5
-        timeout            = 10
-      }
-    }
-  ])
-
-  tags = {
-    Name = "${var.name_prefix}-nextjs-results"
-  }
-}
-
-
 data "aws_ecs_task_definition" "nextjs" {
   task_definition = aws_ecs_task_definition.nextjs.family
 }
 
-data "aws_ecs_task_definition" "nextjs-results" {
-  task_definition = aws_ecs_task_definition.nextjs_live_results.family
-}
-
-resource "aws_ecs_service" "nextjs-results" {
-  name                               = "${var.name_prefix}-nextjs-production-results"
-  cluster                            = var.shared.ecs_cluster.id
+resource "aws_ecs_service" "nextjs" {
+  name    = "${var.name_prefix}-nextjs-production"
+  cluster = var.shared.ecs_cluster.id
   # During deployment a new task revision is created with modified
   # container image, so we want use data.aws_ecs_task_definition to
   # always point to the active task definition
-  task_definition                    = data.aws_ecs_task_definition.nextjs-results.arn
-  desired_count                      = 1
+  task_definition                    = data.aws_ecs_task_definition.nextjs.arn
+  desired_count                      = 3
   scheduling_strategy                = "REPLICA"
   deployment_maximum_percent         = 200
-  deployment_minimum_healthy_percent = 50
-  health_check_grace_period_seconds  = 30
+  deployment_minimum_healthy_percent = 100
+  health_check_grace_period_seconds  = 60
 
   capacity_provider_strategy {
     capacity_provider = var.shared.t3_capacity_provider.name
@@ -269,54 +190,9 @@ resource "aws_ecs_service" "nextjs-results" {
   enable_execute_command = true
 
   ordered_placement_strategy {
-    type  = "binpack"
-    field = "memory"
+    type  = "spread"
+    field = "instanceId"
   }
-
-  load_balancer {
-    target_group_arn = var.shared.nextjs-production-results.arn
-    container_name   = "nextjs-production"
-    container_port   = 3000
-  }
-
-  service_connect_configuration {
-    enabled = true
-    namespace = aws_service_discovery_private_dns_namespace.this.name
-  }
-
-  network_configuration {
-    security_groups = [var.shared.cluster_security.id]
-    subnets         = var.shared.private_subnets[*].id
-  }
-  tags = {
-    Name = var.name_prefix
-  }
-}
-
-resource "aws_ecs_service" "nextjs" {
-  name                               = "${var.name_prefix}-nextjs-production"
-  cluster                            = var.shared.ecs_cluster.id
-  # During deployment a new task revision is created with modified
-  # container image, so we want use data.aws_ecs_task_definition to
-  # always point to the active task definition
-  task_definition                    = data.aws_ecs_task_definition.nextjs.arn
-  desired_count                      = 3
-  scheduling_strategy                = "REPLICA"
-  deployment_maximum_percent         = 200
-  deployment_minimum_healthy_percent = 50
-  health_check_grace_period_seconds  = 30
-
-  capacity_provider_strategy {
-    capacity_provider = var.shared.t3_capacity_provider.name
-    weight            = 1
-  }
-
-  deployment_circuit_breaker {
-    enable   = true
-    rollback = true
-  }
-
-  enable_execute_command = true
 
   ordered_placement_strategy {
     type  = "binpack"
@@ -330,7 +206,7 @@ resource "aws_ecs_service" "nextjs" {
   }
 
   service_connect_configuration {
-    enabled = true
+    enabled   = true
     namespace = aws_service_discovery_private_dns_namespace.this.name
   }
 
@@ -340,5 +216,35 @@ resource "aws_ecs_service" "nextjs" {
   }
   tags = {
     Name = var.name_prefix
+  }
+
+  lifecycle {
+    # The desired count is modified by Application Auto Scaling
+    ignore_changes = [desired_count]
+  }
+}
+
+resource "aws_appautoscaling_target" "nextjs" {
+  service_namespace  = "ecs"
+  resource_id        = "service/${var.shared.ecs_cluster.name}/${aws_ecs_service.nextjs.name}"
+  scalable_dimension = "ecs:service:DesiredCount"
+  min_capacity       = 3
+  max_capacity       = 20
+}
+
+resource "aws_appautoscaling_policy" "nextjs_cpu" {
+  name               = "${var.name_prefix}-nextjs-cpu"
+  policy_type        = "TargetTrackingScaling"
+  service_namespace  = aws_appautoscaling_target.nextjs.service_namespace
+  resource_id        = aws_appautoscaling_target.nextjs.resource_id
+  scalable_dimension = aws_appautoscaling_target.nextjs.scalable_dimension
+
+  target_tracking_scaling_policy_configuration {
+    predefined_metric_specification {
+      predefined_metric_type = "ECSServiceAverageCPUUtilization"
+    }
+    target_value       = 50
+    scale_out_cooldown = 180
+    scale_in_cooldown  = 300
   }
 }
