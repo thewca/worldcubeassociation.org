@@ -160,6 +160,19 @@ export default function RegulationsViewer({
 
   const hasQuery = query.trim().length >= MIN_QUERY_LENGTH;
 
+  const handleSearchSelect = (id?: string) => {
+    if (!id) return;
+    scrollToId(id);
+    setUrlTargetId(id);
+  };
+
+  const contentCss = {
+    ...contentStyles,
+    ...(urlTargetId && {
+      [`& [id="${urlTargetId}"]`]: { bg: "yellow.subtle" },
+    }),
+  };
+
   return (
     <VStack align="stretch" gap={4}>
       {/* Absolutely positioned so this marker adds neither height nor a gap. */}
@@ -172,12 +185,7 @@ export default function RegulationsViewer({
           selectionBehavior="clear"
           placeholder="Search the regulations…"
           onInputValueChange={(details) => setQuery(details.inputValue)}
-          onValueChange={(details) => {
-            const id = details.value[0];
-            if (!id) return;
-            scrollToId(id);
-            setUrlTargetId(id);
-          }}
+          onValueChange={(details) => handleSearchSelect(details.value[0])}
         >
           <Combobox.Control>
             <Combobox.Input />
@@ -210,12 +218,7 @@ export default function RegulationsViewer({
 
       <Box
         onClick={handleContentClick}
-        css={{
-          ...contentStyles,
-          ...(urlTargetId && {
-            [`& [id="${urlTargetId}"]`]: { bg: "yellow.subtle" },
-          }),
-        }}
+        css={contentCss}
         // The fragment comes from our own regulations API and is trusted; it
         // must be injected verbatim so every anchor id keeps working.
         dangerouslySetInnerHTML={{ __html: contentHtml }}
