@@ -1,12 +1,6 @@
 import { DateTime } from "luxon";
 import { formatDateRange } from "@/lib/dates/format";
-import type {
-  Image as MarkdownImage,
-  Parent as MarkdownParent,
-  Root,
-} from "mdast";
-import remarkParse from "remark-parse";
-import { unified } from "unified";
+import { extractLinkFromMarkdown } from "@/lib/markdown/extractLinkFromMarkdown";
 import type { components } from "@/types/openapi";
 
 type CompetitionPreviewInfo = Pick<
@@ -26,32 +20,6 @@ type CompetitionPreviewLabels = {
   noCompetitorLimit: string;
   eventName: (eventId: string) => string;
 };
-
-const markdownProcessor = unified().use(remarkParse);
-
-const findFirstMarkdownImage = (
-  parent: MarkdownParent,
-): MarkdownImage | null => {
-  for (const child of parent.children) {
-    if (child.type === "image") return child;
-
-    if ("children" in child) {
-      const image = findFirstMarkdownImage(child);
-      if (image) return image;
-    }
-  }
-
-  return null;
-};
-
-export function extractLinkFromMarkdown(markdown: string | null) {
-  if (!markdown) return null;
-
-  const tree = markdownProcessor.parse(markdown) as Root;
-  const image = findFirstMarkdownImage(tree);
-
-  return image ? { url: image.url, alt: image.alt ?? "" } : null;
-}
 
 export function getCompetitionPreviewImage(
   competition: Pick<CompetitionPreviewInfo, "name" | "information">,
