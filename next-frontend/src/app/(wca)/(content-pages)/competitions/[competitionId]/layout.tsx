@@ -1,3 +1,4 @@
+import wcaSocialImage from "../../../../../../../app/assets/images/og-wca_logo.png";
 import { getCompetitionInfo } from "@/lib/wca/competitions/getCompetitionInfo";
 import type { Metadata } from "next";
 import { connection } from "next/server";
@@ -34,7 +35,7 @@ export async function generateMetadata({
     eventName: (eventId) => t(`events.${eventId}`, { defaultValue: eventId }),
   });
   const previewImage = getCompetitionPreviewImage(competitionInfo) ?? {
-    url: "/og-wca-logo.png",
+    url: wcaSocialImage.src,
     alt: "World Cube Association logo",
   };
 
