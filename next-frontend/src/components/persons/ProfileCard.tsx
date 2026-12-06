@@ -138,14 +138,12 @@ const ProfileCard: React.FC<ProfileData> = async ({
         <SimpleGrid columns={2} columnGap={2}>
           <DataList.Root variant="bold" gap={{ base: 2, lg: 4 }}>
             <DataList.Item>
-              <DataList.ItemLabel fontSize="sm">
-                {t("common.user.wca_id")}
-              </DataList.ItemLabel>
+              <DataList.ItemLabel>{t("common.user.wca_id")}</DataList.ItemLabel>
               <DataList.ItemValue>{wcaId}</DataList.ItemValue>
             </DataList.Item>
             {gender !== "o" && (
               <DataList.Item>
-                <DataList.ItemLabel fontSize="sm">
+                <DataList.ItemLabel>
                   {t("activerecord.attributes.user.gender")}
                 </DataList.ItemLabel>
                 <DataList.ItemValue>
@@ -154,7 +152,7 @@ const ProfileCard: React.FC<ProfileData> = async ({
               </DataList.Item>
             )}
             <DataList.Item>
-              <DataList.ItemLabel fontSize="sm">
+              <DataList.ItemLabel>
                 {t("persons.show.completed_solves")}
               </DataList.ItemLabel>
               <DataList.ItemValue>{completedSolves}</DataList.ItemValue>
@@ -162,15 +160,13 @@ const ProfileCard: React.FC<ProfileData> = async ({
           </DataList.Root>
           <DataList.Root variant="bold" gap={{ base: 2, lg: 4 }}>
             <DataList.Item>
-              <DataList.ItemLabel fontSize="sm">
-                {t("common.country")}
-              </DataList.ItemLabel>
+              <DataList.ItemLabel>{t("common.country")}</DataList.ItemLabel>
               <DataList.ItemValue>
                 <CountryMap code={regionIso2} t={t} />
               </DataList.ItemValue>
             </DataList.Item>
             <DataList.Item>
-              <DataList.ItemLabel fontSize="sm">
+              <DataList.ItemLabel>
                 {t("layouts.navigation.competitions")}
               </DataList.ItemLabel>
               <DataList.ItemValue>{competitions}</DataList.ItemValue>

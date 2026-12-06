@@ -900,7 +900,6 @@ const customConfig = defineConfig({
                 justifyContent: "flex-end",
               },
               label: {
-                fontSize: "sm",
                 overflowWrap: "anywhere",
               },
               valueText: {
