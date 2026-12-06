@@ -363,7 +363,7 @@ export async function EventCard({
   );
 }
 
-export function InfoCard({
+export async function InfoCard({
   competitionInfo,
   bookmark,
   t,
@@ -374,6 +374,9 @@ export function InfoCard({
   t: TFunction;
   lng: string;
 }) {
+  // Luxon's date formatting can read the clock during prerender; render this card per request.
+  await connection();
+
   return (
     <Card.Root>
       <Card.Body>
