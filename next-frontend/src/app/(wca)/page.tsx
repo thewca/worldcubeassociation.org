@@ -170,6 +170,7 @@ const BannerImageWithGradient = ({
         media={mainImage as Media}
         sizes="100vw"
         width="full"
+        height="full"
         maxHeight="sm"
         bg={targetColor}
       />
