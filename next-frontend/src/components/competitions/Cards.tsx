@@ -33,39 +33,7 @@ import BookmarkButton from "@/components/competitions/BookmarkButton";
 import { hasNotPassed, hasPassed } from "@/lib/wca/dates";
 import { connection } from "next/server";
 import { googleMapsPlaceUrl } from "@/lib/wca/maps";
-
-function formatDateRange(start: Date, end: Date): string {
-  const sameDay = start.toDateString() === end.toDateString();
-
-  // Formatters
-  const dayFormatter = new Intl.DateTimeFormat("en-US", { day: "numeric" });
-  const monthDayFormatter = new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-  });
-  const fullFormatter = new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-
-  if (sameDay) {
-    return fullFormatter.format(start);
-  }
-
-  const sameMonth = start.getMonth() === end.getMonth();
-  const sameYear = start.getFullYear() === end.getFullYear();
-
-  if (sameMonth && sameYear) {
-    return `${monthDayFormatter.format(start)} - ${dayFormatter.format(end)}, ${start.getFullYear()}`;
-  }
-
-  if (sameYear) {
-    return `${monthDayFormatter.format(start)} - ${monthDayFormatter.format(end)}, ${start.getFullYear()}`;
-  }
-
-  return `${fullFormatter.format(start)} - ${fullFormatter.format(end)}`;
-}
+import { formatDateRange } from "@/lib/dates/format";
 
 export async function VenueDetailsCard({
   competitionInfo,
@@ -395,15 +363,20 @@ export async function EventCard({
   );
 }
 
-export function InfoCard({
+export async function InfoCard({
   competitionInfo,
   bookmark,
   t,
+  lng,
 }: {
   competitionInfo: components["schemas"]["V1CompetitionInfo"];
   bookmark?: components["schemas"]["CompetitionBookmark"];
   t: TFunction;
+  lng: string;
 }) {
+  // Luxon's date formatting can read the clock during prerender; render this card per request.
+  await connection();
+
   return (
     <Card.Root>
       <Card.Body>
@@ -429,8 +402,9 @@ export function InfoCard({
               {competitionInfo.start_date &&
                 competitionInfo.end_date &&
                 formatDateRange(
-                  new Date(competitionInfo.start_date),
-                  new Date(competitionInfo.end_date),
+                  competitionInfo.start_date,
+                  competitionInfo.end_date,
+                  lng,
                 )}
             </Stat.ValueText>
           </Stat.Root>

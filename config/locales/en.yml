@@ -1671,6 +1671,7 @@ en:
       location: "Location"
       city: "City"
       venue: "Venue"
+      multiple_locations: "Multiple locations"
       location_and_venue: "Location and venue"
       address: "Address"
       details: "Details"

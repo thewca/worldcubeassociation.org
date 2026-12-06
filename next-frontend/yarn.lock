@@ -13071,8 +13071,10 @@ __metadata:
     redis: "npm:4.7.0"
     remark-breaks: "npm:^4.0.0"
     remark-gfm: "npm:^4.0.1"
+    remark-parse: "npm:^11.0.0"
     temporal-polyfill: "npm:^1.0.8"
     typescript: "npm:^6"
+    unified: "npm:^11.0.0"
     vite: "npm:^8"
     vitest: "npm:^5.1.2"
   dependenciesMeta:
