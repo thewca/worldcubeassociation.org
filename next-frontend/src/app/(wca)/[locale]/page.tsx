@@ -17,6 +17,7 @@ import {
   LinkBox,
   LinkOverlay,
   Center,
+  Container,
   HStack,
   Float,
   Carousel,
@@ -570,7 +571,7 @@ const PayloadContents = async () => {
 
   if (homepageEntries.length === 0) {
     return (
-      <Center p={HOMEPAGE_SPACING} asChild>
+      <Center py={HOMEPAGE_SPACING} asChild>
         <Text>
           {/* eslint-disable-line no-restricted-syntax -- Backoffice-only text */}
           No homepage content yet, go ahead and{" "}
@@ -588,7 +589,7 @@ const PayloadContents = async () => {
   }
 
   return (
-    <Center p={HOMEPAGE_SPACING} asChild>
+    <Center py={HOMEPAGE_SPACING} asChild>
       {renderVerticalLayout(homepageEntries)}
     </Center>
   );
@@ -607,7 +608,7 @@ async function SignedOutAlert({
 
   return (
     signedOut === "true" && (
-      <Box px={HOMEPAGE_SPACING} pt={HOMEPAGE_SPACING}>
+      <Box pt={HOMEPAGE_SPACING}>
         <Alert.Root status="success">
           <Alert.Indicator />
           <Alert.Title>{t("devise.sessions.destroy.success")}</Alert.Title>
@@ -628,11 +629,11 @@ export default function Homepage({
   searchParams: Promise<{ signed_out?: string }>;
 }) {
   return (
-    <>
+    <Container>
       <Suspense>
         <SignedOutAlert searchParams={searchParams} />
       </Suspense>
       <PayloadContents />
-    </>
+    </Container>
   );
 }
