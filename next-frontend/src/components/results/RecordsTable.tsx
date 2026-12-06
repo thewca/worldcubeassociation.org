@@ -12,7 +12,7 @@ import {
   SeparateRecordsRow,
 } from "@/components/results/RecordsRow";
 import { useT } from "@/lib/i18n/useI18n";
-import events, { WCA_EVENT_IDS } from "@/lib/wca/data/events";
+import { WCA_EVENT_IDS } from "@/lib/wca/data/events";
 import EventIcon from "@/components/EventIcon";
 import type { RecordsFilters } from "@/lib/wca/results/types";
 
@@ -57,8 +57,14 @@ export default function RecordsTable({
           return (
             recordsByEvent && (
               <VStack key={eventId} align="stretch">
-                <Heading size="2xl">
-                  <EventIcon eventId={eventId} t={t} /> {events.byId[eventId].name}
+                <Heading
+                  size={{ base: "xl", md: "2xl" }}
+                  display="flex"
+                  alignItems="center"
+                  gap={2}
+                >
+                  <EventIcon eventId={eventId} t={t} flexShrink={0} />
+                  {t(`events.${eventId}`)}
                 </Heading>
                 <MixedRecordsTable records={recordsByEvent} />
               </VStack>
@@ -144,7 +150,7 @@ function SeparateRecordsTable({ recordsByType }: SeparateRecordsTableProps) {
     <VStack align="stretch" gap={6}>
       {["single", "average"].map((type) => (
         <VStack align="stretch" key={type}>
-          <Heading size="2xl">
+          <Heading size={{ base: "xl", md: "2xl" }}>
             {t(`results.selector_elements.type_selector.${type}`)}
           </Heading>
           <Table.ScrollArea rounded="md">
