@@ -12,7 +12,7 @@ import {
   SeparateRecordsRow,
 } from "@/components/results/RecordsRow";
 import { useT } from "@/lib/i18n/useI18n";
-import events, { WCA_EVENT_IDS } from "@/lib/wca/data/events";
+import { WCA_EVENT_IDS } from "@/lib/wca/data/events";
 import EventIcon from "@/components/EventIcon";
 import type { RecordsFilters } from "@/lib/wca/results/types";
 
@@ -64,7 +64,7 @@ export default function RecordsTable({
                   gap={2}
                 >
                   <EventIcon eventId={eventId} t={t} flexShrink={0} />
-                  {events.byId[eventId].name}
+                  {t(`events.${eventId}`)}
                 </Heading>
                 <MixedRecordsTable records={recordsByEvent} />
               </VStack>
