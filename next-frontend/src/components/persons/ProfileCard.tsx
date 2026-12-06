@@ -69,8 +69,14 @@ const ProfileCard: React.FC<ProfileData> = async ({
     userId !== null && Boolean(permissions?.canEditUser(userId.toString()));
 
   return (
-    <Card.Root size="sm" position={{ base: "static", lg: "sticky" }} top={4}>
-      <Card.Header>
+    <Card.Root
+      size="sm"
+      display={{ base: "flex", mdOnly: "grid" }}
+      gridTemplateColumns="auto minmax(0, 1fr)"
+      position={{ base: "static", lg: "sticky" }}
+      top={4}
+    >
+      <Card.Header maxW={{ base: "none", mdOnly: "xs" }}>
         <Center>
           <Image
             src={profilePicture}
@@ -83,11 +89,17 @@ const ProfileCard: React.FC<ProfileData> = async ({
         </Center>
       </Card.Header>
 
-      <Card.Body>
+      <Card.Body gridColumn="2">
         <Card.Title>
           <HStack>
             <WcaFlag code={regionIso2} size="2xl" />
-            <Text textStyle="h2">{name}</Text>
+            <Text
+              textStyle="h2"
+              textBoxTrim={{ base: "none", mdOnly: "trim-both" }}
+              textBoxEdge="cap alphabetic"
+            >
+              {name}
+            </Text>
             {canEditUser && (
               <IconButton
                 asChild
