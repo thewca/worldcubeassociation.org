@@ -13,9 +13,8 @@ import {
   DataList,
   SimpleGrid,
   HStack,
+  VStack,
   Stat,
-  Badge,
-  StatGroup,
 } from "@chakra-ui/react";
 import { Image } from "@chakra-ui/react";
 import RoleBadge, { StaffColor } from "@/components/RoleBadge";
@@ -113,15 +112,17 @@ const ProfileCard: React.FC<ProfileData> = async ({
             ))}
           </Flex>
         </Card.Title>
-        <SimpleGrid columns={2}>
-          <DataList.Root variant="bold">
+        <SimpleGrid columns={2} columnGap={2}>
+          <DataList.Root variant="bold" gap={{ base: 2, lg: 4 }}>
             <DataList.Item>
-              <DataList.ItemLabel>{t("common.user.wca_id")}</DataList.ItemLabel>
+              <DataList.ItemLabel fontSize="sm">
+                {t("common.user.wca_id")}
+              </DataList.ItemLabel>
               <DataList.ItemValue>{wcaId}</DataList.ItemValue>
             </DataList.Item>
             {gender !== "o" && (
               <DataList.Item>
-                <DataList.ItemLabel>
+                <DataList.ItemLabel fontSize="sm">
                   {t("activerecord.attributes.user.gender")}
                 </DataList.ItemLabel>
                 <DataList.ItemValue>
@@ -130,31 +131,31 @@ const ProfileCard: React.FC<ProfileData> = async ({
               </DataList.Item>
             )}
             <DataList.Item>
-              <DataList.ItemLabel>
+              <DataList.ItemLabel fontSize="sm">
                 {t("persons.show.completed_solves")}
               </DataList.ItemLabel>
               <DataList.ItemValue>{completedSolves}</DataList.ItemValue>
             </DataList.Item>
           </DataList.Root>
-          <DataList.Root variant="bold">
+          <DataList.Root variant="bold" gap={{ base: 2, lg: 4 }}>
             <DataList.Item>
-              <DataList.ItemLabel>{t("common.country")}</DataList.ItemLabel>
+              <DataList.ItemLabel fontSize="sm">
+                {t("common.country")}
+              </DataList.ItemLabel>
               <DataList.ItemValue>
                 <CountryMap code={regionIso2} t={t} />
               </DataList.ItemValue>
             </DataList.Item>
             <DataList.Item>
-              <DataList.ItemLabel>
+              <DataList.ItemLabel fontSize="sm">
                 {t("layouts.navigation.competitions")}
               </DataList.ItemLabel>
               <DataList.ItemValue>{competitions}</DataList.ItemValue>
             </DataList.Item>
           </DataList.Root>
         </SimpleGrid>
-      </Card.Body>
-      <Card.Body>
-        <Card.Title>
-          <HStack justify="space-between">
+        <VStack align="start">
+          <HStack gap={1}>
             <Text textStyle="s4">{t("persons.show.achievements.title")}</Text>
             <Dialog.Root placement="center" motionPreset="slide-in-bottom">
               <Dialog.Trigger asChild>
@@ -195,36 +196,39 @@ const ProfileCard: React.FC<ProfileData> = async ({
               </Portal>
             </Dialog.Root>
           </HStack>
-        </Card.Title>
-        <StatGroup gapY={2}>
-          {championshipPodiumCount > 0 && (
-            <Badge variant="achievement">
-              <NationalChampionshipIcon />
-              <Stat.Root>
+          <SimpleGrid
+            columns={2}
+            columnGap={2}
+            rowGap={{ base: 1, lg: 2 }}
+            width="full"
+          >
+            {championshipPodiumCount > 0 && (
+              <Stat.Root variant="achievement">
                 <Stat.Label>
                   {t("persons.show.championship_podiums")}
                 </Stat.Label>
-                <Stat.ValueText>{championshipPodiumCount}</Stat.ValueText>
+                <Stat.ValueText>
+                  <NationalChampionshipIcon />
+                  {championshipPodiumCount}
+                </Stat.ValueText>
               </Stat.Root>
-            </Badge>
-          )}
-          {recordCount > 0 && (
-            <Badge variant="achievement">
-              <Icon asChild>
-                <LuStar />
-              </Icon>
-              <Stat.Root>
+            )}
+            {recordCount > 0 && (
+              <Stat.Root variant="achievement">
                 <Stat.Label>{t("persons.show.records")}</Stat.Label>
-                <Stat.ValueText>{recordCount}</Stat.ValueText>
+                <Stat.ValueText>
+                  <Icon asChild>
+                    <LuStar />
+                  </Icon>
+                  {recordCount}
+                </Stat.ValueText>
               </Stat.Root>
-            </Badge>
-          )}
-          {startYear !== currentYear && (
-            <Badge variant="achievement">
-              <RegulationsHistoryIcon />
-              <Stat.Root>
+            )}
+            {startYear !== currentYear && (
+              <Stat.Root variant="achievement">
                 <Stat.Label>{t("persons.show.achievements.career")}</Stat.Label>
                 <Stat.ValueText>
+                  <RegulationsHistoryIcon />
                   {careerYears}
                   <Stat.ValueUnit>
                     {t("persons.show.achievements.years", {
@@ -233,18 +237,18 @@ const ProfileCard: React.FC<ProfileData> = async ({
                   </Stat.ValueUnit>
                 </Stat.ValueText>
               </Stat.Root>
-            </Badge>
-          )}
-          {medalCount > 0 && (
-            <Badge variant="achievement">
-              <MyResultsIcon />
-              <Stat.Root>
+            )}
+            {medalCount > 0 && (
+              <Stat.Root variant="achievement">
                 <Stat.Label>{t("persons.show.achievements.medals")}</Stat.Label>
-                <Stat.ValueText>{medalCount}</Stat.ValueText>
+                <Stat.ValueText>
+                  <MyResultsIcon />
+                  {medalCount}
+                </Stat.ValueText>
               </Stat.Root>
-            </Badge>
-          )}
-        </StatGroup>
+            )}
+          </SimpleGrid>
+        </VStack>
       </Card.Body>
     </Card.Root>
   );
