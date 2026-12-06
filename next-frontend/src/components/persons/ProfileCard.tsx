@@ -27,10 +27,11 @@ import CountryMap from "@/components/CountryMap";
 import { getT } from "@/lib/i18n/get18n";
 import RailsLink from "@/components/RailsLink";
 import getPermissions from "@/lib/wca/permissions.server";
+import type { components } from "@/types/openapi";
 
 interface ProfileData {
   name: string;
-  profilePicture: string;
+  profilePicture: components["schemas"]["UserAvatar"];
   roles: { teamRole: string; teamText: string; staffColor: StaffColor }[];
   wcaId: string;
   userId: number | null;
@@ -68,6 +69,13 @@ const ProfileCard: React.FC<ProfileData> = async ({
   const canEditUser =
     userId !== null && Boolean(permissions?.canEditUser(userId.toString()));
 
+  // Rails also serves the placeholder when an uploaded avatar has no attachment.
+  const usesDefaultAvatar =
+    profilePicture.is_default ||
+    /\/missing_avatar_thumb(?:-[a-f0-9]+)?\.png$/.test(
+      new URL(profilePicture.url).pathname,
+    );
+
   return (
     <Card.Root
       size="sm"
@@ -76,10 +84,13 @@ const ProfileCard: React.FC<ProfileData> = async ({
       position={{ base: "static", lg: "sticky" }}
       top={4}
     >
-      <Card.Header maxW={{ base: "none", mdOnly: "xs" }}>
+      <Card.Header
+        maxW={{ base: "none", mdOnly: "xs" }}
+        hideBelow={usesDefaultAvatar ? "lg" : undefined}
+      >
         <Center>
           <Image
-            src={profilePicture}
+            src={profilePicture.url}
             rounded="md"
             alt={t("common.user.profile_picture")}
             minW={0}
