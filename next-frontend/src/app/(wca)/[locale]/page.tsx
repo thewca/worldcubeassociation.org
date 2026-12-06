@@ -18,7 +18,6 @@ import {
   LinkOverlay,
   Center,
   HStack,
-  AbsoluteCenter,
   Float,
   Carousel,
   Alert,
@@ -157,29 +156,22 @@ const AnnouncementsSection = ({
 
 const BannerImageWithGradient = ({
   mainImage,
-  targetColor,
   gradientDirection,
   boxWidth = "50%",
 }: {
   mainImage: Media;
-  targetColor: ComponentProps<typeof Box>["bg"];
   gradientDirection: "left" | "right";
   boxWidth?: ComponentProps<typeof Box>["width"];
 }) => {
   return (
-    <Box position="relative" width={boxWidth} hideBelow="md">
+    <Box width={boxWidth} hideBelow="md">
       <MediaImage
         media={mainImage as Media}
         sizes="100vw"
         width="full"
         height="full"
         maxHeight="sm"
-        bg={targetColor}
-      />
-      <AbsoluteCenter
-        width="101%" // weirdly enough, 100% (or "full") creates a tiny gap even though it shouldn't. Shout if you know how to fix this!
-        height="full"
-        bg={`linear-gradient(to ${gradientDirection}, transparent, transparent, {colors.${targetColor}})`}
+        maskImage={`linear-gradient(to ${gradientDirection}, black, black, transparent)`}
       />
     </Box>
   );
@@ -200,7 +192,6 @@ const ImageBanner = ({ block }: { block: ImageBannerBlock }) => {
       {block.imagePosition === "left" && (
         <BannerImageWithGradient
           mainImage={block.mainImage as Media}
-          targetColor="colorPalette.solid"
           gradientDirection="right"
           boxWidth={block.heading ? "50%" : "100%"}
         />
@@ -240,7 +231,6 @@ const ImageBanner = ({ block }: { block: ImageBannerBlock }) => {
       {block.imagePosition === "right" && (
         <BannerImageWithGradient
           mainImage={block.mainImage as Media}
-          targetColor="colorPalette.solid"
           gradientDirection="left"
           boxWidth={block.heading ? "50%" : "100%"}
         />
