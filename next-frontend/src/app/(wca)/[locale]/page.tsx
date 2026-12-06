@@ -171,6 +171,7 @@ const BannerImageWithGradient = ({
         width="full"
         height="full"
         maxHeight="sm"
+        align="left top"
         maskImage={`linear-gradient(to ${gradientDirection}, black, black, transparent)`}
       />
     </Box>
