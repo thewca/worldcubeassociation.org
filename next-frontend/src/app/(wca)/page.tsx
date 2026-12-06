@@ -173,6 +173,11 @@ const BannerImageWithGradient = ({
         sizes="100vw"
         width="full"
         height={{ base: "auto", md: "full" }}
+        aspectRatio={
+          mainImage.width && mainImage.height
+            ? `${mainImage.width} / ${mainImage.height}`
+            : undefined
+        }
         maxHeight="sm"
         align="left top"
         maskImage={{
