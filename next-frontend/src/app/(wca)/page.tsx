@@ -156,22 +156,29 @@ const AnnouncementsSection = ({
 const BannerImageWithGradient = ({
   mainImage,
   gradientDirection,
-  boxWidth = "50%",
+  boxWidth,
 }: {
   mainImage: Media;
   gradientDirection: "left" | "right";
-  boxWidth?: ComponentProps<typeof Box>["width"];
+  boxWidth: ComponentProps<typeof Box>["width"];
 }) => {
   return (
-    <Box width={boxWidth} hideBelow="md">
+    <Box
+      width={boxWidth}
+      // A right-side image follows the text in the markup, so move it above on small screens.
+      order={{ base: -1, md: 0 }}
+    >
       <MediaImage
         media={mainImage as Media}
         sizes="100vw"
         width="full"
-        height="full"
+        height={{ base: "auto", md: "full" }}
         maxHeight="sm"
         align="left top"
-        maskImage={`linear-gradient(to ${gradientDirection}, black, black, transparent)`}
+        maskImage={{
+          base: "none",
+          md: `linear-gradient(to ${gradientDirection}, black, black, transparent)`,
+        }}
       />
     </Box>
   );
@@ -180,20 +187,20 @@ const BannerImageWithGradient = ({
 const ImageBanner = ({ block }: { block: ImageBannerBlock }) => {
   return (
     <Card.Root
-      flexDirection="row"
+      flexDirection={{ base: "column", md: "row" }}
       // Always keep main image and its gradient on the left side
-      _rtl={{ flexDirection: "row-reverse" }}
+      _rtl={{ flexDirection: { base: "column", md: "row-reverse" } }}
       colorPalette={block.colorPalette}
       colorVariant="solid"
       width="full"
-      maxHeight="xs" // somewhat arbitrary, if you have a better idea please shout
+      maxHeight={{ base: "none", md: "xs" }}
       overflow="hidden"
     >
       {block.imagePosition === "left" && (
         <BannerImageWithGradient
           mainImage={block.mainImage as Media}
           gradientDirection="right"
-          boxWidth={block.heading ? "50%" : "100%"}
+          boxWidth={{ base: "full", md: block.heading ? "50%" : "full" }}
         />
       )}
       {block.heading && (
@@ -232,7 +239,7 @@ const ImageBanner = ({ block }: { block: ImageBannerBlock }) => {
         <BannerImageWithGradient
           mainImage={block.mainImage as Media}
           gradientDirection="left"
-          boxWidth={block.heading ? "50%" : "100%"}
+          boxWidth={{ base: "full", md: block.heading ? "50%" : "full" }}
         />
       )}
     </Card.Root>
