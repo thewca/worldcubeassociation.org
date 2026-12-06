@@ -3,7 +3,14 @@ on:
   workflow_dispatch:
 jobs:
   build:
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            tag: nextjs-production
+          - runner: ubuntu-24.04-arm
+            tag: nextjs-production-arm64
+    runs-on: ${{ matrix.runner }}
     environment: production
     permissions:
       id-token: write
@@ -28,9 +35,22 @@ jobs:
         uses: ./.github/actions/build-js-image
         with:
           registry: ${{ steps.login-ecr.outputs.registry }}/wca-nextjs
-          tag: nextjs-production
+          tag: ${{ matrix.tag }}
           asset_bucket: assets.worldcubeassociation.org
           base_url: www.worldcubeassociation.org
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::285938427530:role/wca-on-rails-github-deploy-production
+          aws-region: ${{ secrets.AWS_DEFAULT_REGION }}
       - name: Deploy new nextjs Image
         run: |
           aws ecs update-service --cluster wca-on-rails --service wca-on-rails-prod-nextjs-production --force-new-deployment

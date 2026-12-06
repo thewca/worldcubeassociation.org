@@ -725,20 +725,6 @@ const customConfig = defineConfig({
           textStyle: "body",
         },
       },
-      badge: {
-        variants: {
-          variant: {
-            achievement: {
-              fontWeight: "inherit",
-              paddingX: 2.5,
-              gap: 3,
-              "& svg": {
-                fontSize: "4xl",
-              },
-            },
-          },
-        },
-      },
       button: {
         variants: {
           variant: {
@@ -909,6 +895,19 @@ const customConfig = defineConfig({
         slots: [],
         variants: {
           variant: {
+            achievement: {
+              root: {
+                justifyContent: "flex-end",
+              },
+              label: {
+                overflowWrap: "anywhere",
+              },
+              valueText: {
+                alignItems: "center",
+                gap: "2",
+                textStyle: "xl",
+              },
+            },
             competition: {
               label: {
                 alignItems: "center",
