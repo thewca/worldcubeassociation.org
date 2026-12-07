@@ -3327,10 +3327,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@stripe/stripe-js@npm:^10.4.0":
-  version: 10.4.0
-  resolution: "@stripe/stripe-js@npm:10.4.0"
-  checksum: 10c0/ef078a0811952e5d089862c85f76ebe6d8922cf49dda48a457a97ff1020e6f03fa03b3ab22962adddc09444c946aca346f4e8080f121c010d88d737a0c957a7f
+"@stripe/stripe-js@npm:^10.5.0":
+  version: 10.5.0
+  resolution: "@stripe/stripe-js@npm:10.5.0"
+  checksum: 10c0/7d4a9a88272d894a41f03ce2bafdd12fd94bffe104292548327f2398dabdc4c6f88642273cd369f9bbb43057b854ed59be2cf8be4e660f4a94d5003de0290a90
   languageName: node
   linkType: hard
 
@@ -10264,7 +10264,7 @@ __metadata:
     "@pmmmwh/react-refresh-webpack-plugin": "npm:^0.6.3"
     "@rails/ujs": "npm:^7.1.600"
     "@stripe/react-stripe-js": "npm:^7.1.0"
-    "@stripe/stripe-js": "npm:^10.4.0"
+    "@stripe/stripe-js": "npm:^10.5.0"
     "@tanstack/react-query": "npm:^5.108.4"
     "@tanstack/react-table": "npm:^8.21.3"
     autonumeric: "npm:^4.10.10"
