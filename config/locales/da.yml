@@ -75,17 +75,17 @@ da:
     "555": "5x5x5 Terning"
     "666": "6x6x6 Terning"
     "777": "7x7x7 Terning"
-    333bf: "3x3x3 Med Bind For Øjnene"
-    333fm: "3x3x3 I Færrest Træk"
-    333oh: "3x3x3 Med Én Hånd"
-    333ft: "3x3x3 Med Fødderne"
+    333bf: "3x3x3 med Bind for Øjnene"
+    333fm: "3x3x3 i Færrest Træk"
+    333oh: "3x3x3 med Én Hånd"
+    333ft: "3x3x3 med Fødderne"
     clock: "Clock"
     minx: "Megaminx"
     pyram: "Pyraminx"
     skewb: "Skewb"
     sq1: "Square-1"
-    444bf: "4x4x4 Med Bind For Øjnene"
-    555bf: "5x5x5 Med Bind For Øjnene"
+    444bf: "4x4x4 med Bind for Øjnene"
+    555bf: "5x5x5 med Bind for Øjnene"
     333mbf: "3x3x3 Multi-Blind"
     fto: "Face Turning Octahedron"
     magic: "Magic"
@@ -101,12 +101,12 @@ da:
     "m": "Middelværdi af 3"
     #context: short name alternative
     short:
-      "1": "Bo1"
-      "2": "Bo2"
-      "3": "Bo3"
-      "5": "Bo5"
-      "a": "Ao5"
-      "m": "Mo3"
+      "1": "Ba1"
+      "2": "Ba2"
+      "3": "Ba3"
+      "5": "Ba5"
+      "a": "Ga5"
+      "m": "Ma3"
       "h": "H2H"
   #context: Round name
   rounds:
@@ -177,14 +177,14 @@ da:
   #context: Words used to describe cutoff round cutoffs
   cutoff:
     time:
-      one: "%{count} forsøg på at opnå < %{time}"
-      other: "%{count} forsøg på at opnå < %{time}"
+      one: "%{count} til at få under %{time}"
+      other: "%{count} til at få under %{time}"
     moves:
-      one: "%{count} forsøg på at opnå < %{moves} træk"
-      other: "%{count} forsøg på at opnå < %{moves} træk"
+      one: "%{count} til at få under %{moves} træk"
+      other: "%{count} til at få under %{moves} træk"
     points:
-      one: "%{count} forsøg på at opnå > %{points} point"
-      other: "%{count} forsøg på at opnå > %{points} point"
+      one: "%{count} til at få over %{points} point"
+      other: "%{count} til at få over %{points} point"
   #context: Words used to describe time limits
   time_limit:
     cumulative:
@@ -204,15 +204,15 @@ da:
       ranking: "Top N"
       any_result: "Et hvilket som helst resultat"
     single:
-      time: "Enkeltløsning under %{time}"
-      moves: "Enkeltløsning på under %{moves} træk"
-      points: "Enkeltløsning på over %{points} point"
-      ranking: "Top %{ranking} efter enkeltløsning"
-      any_result: "En hvilken som helst enkeltløsning"
+      time: "Single under %{time}"
+      moves: "Single under %{moves} træk"
+      points: "Single over %{points} point"
+      ranking: "Top %{ranking} efter single"
+      any_result: "En hvilken som helst single"
     average:
       time: "Gennemsnit under %{time}"
-      moves: "Gennemsnit på under %{moves} træk"
-      points: "Gennemsnit på over %{points} point"
+      moves: "Gennemsnit under %{moves} træk"
+      points: "Gennemsnit over %{points} point"
       ranking: "Top %{ranking} efter gennemsnit"
       any_result: "Et hvilket som helst gennemsnit"
     deadline:
@@ -228,7 +228,7 @@ da:
         '3': "Startdatoen skal ligge mindst %{days} dage før kvalifikationsperiodens slutdato."
   #context: other activities which occur in the schedule
   activity:
-    registration: "Tilmelding på stedet"
+    registration: "Tilmelding i lokalet"
     checkin: "Indtjekning"
     tutorial: "Introduktion for nye deltagere"
     multi: "Aflevering af terninger til 3x3x3 Multi-Blind"
@@ -237,7 +237,7 @@ da:
     dinner: "Aftensmad"
     awards: "Præmieoverrækkelse"
     setup: "Opstilling"
-    teardown: "Nedtagning"
+    teardown: "Oprydning"
     misc: "Andet"
   #context: Common word used in multiple places on the website
   common:
@@ -247,7 +247,7 @@ da:
     #context: "here" is used in html links such as "You can create an account here".
     here: "her"
     best: "Bedste"
-    single: "Enkeltløsning"
+    single: "Single"
     average: "Gennemsnit"
     solves: "Løsninger"
     #context: Used as an introduction in emails
@@ -287,7 +287,7 @@ da:
     back_to_top: "Til toppen"
     #context: Label of a button on the sign in and sign up pages that returns to the page the user came from.
     back: "Tilbage"
-    filter: "Filter"
+    filter: "Filtrér"
     delete: "Slet"
     date_placeholder: "ÅÅÅÅ-MM-DD"
     datetime_placeholder: "ÅÅÅÅ-MM-DD TT:MM"
@@ -342,7 +342,7 @@ da:
         results_notifications_enabled: "Send mig en e-mail, når mine resultater offentliggøres."
         registration_notifications_enabled: "Send mig en e-mail om nye tilmeldinger til konkurrencer, som jeg arrangerer eller er delegeret for."
         delegate_status: "Delegeretstatus"
-        location: "Sted"
+        location: "Område"
         region: "Region"
         subRegion: "Underregion"
         receive_developer_mails: "Jeg vil gerne modtage beskeder om ændringer i WCA's softwareressourcer"
@@ -454,10 +454,10 @@ da:
     user_roles:
       status:
         delegate_regions:
-          trainee_delegate: "Delegeretaspirant"
+          trainee_delegate: "Lærlingdelegeret"
           junior_delegate: "Juniordelegeret"
           delegate: "Delegeret"
-          regional_delegate: "Regional delegeret"
+          regional_delegate: "Regionaldelegeret"
           senior_delegate: "Seniordelegeret"
         teams_committees:
           member: "Medlem"
@@ -470,7 +470,7 @@ da:
         officers:
           chair: "WCA-formand"
           executive_director: "WCA's administrerende direktør"
-          chief_operating_officer: "WCA's driftsdirektør"
+          chief_operating_officer: "WCA's vicedirektør"
           secretary: "WCA-sekretær"
           vice_chair: "WCA-næstformand"
           treasurer: "WCA-kasserer"
@@ -797,7 +797,7 @@ da:
       manage_app: "Administrer dine applikationer"
       manage_auth_app: "Administrer autoriserede applikationer"
       media_submission: "Indsend medier"
-      privacy: "Privatliv"
+      privacy: "Privatlivspolitik"
       disclaimer: "Ansvarsfraskrivelse"
       find_us: "Find os"
       switch_to_dark_mode: "Skift til mørk tilstand"
@@ -839,7 +839,7 @@ da:
         wmt: "WCA's markedsføringshold"
         wmct: "WCA's hold for store mesterskaber"
         wqac: "WCA's kvalitetssikringskomité"
-        wrc: "WCA's regelkomité"
+        wrc: "WCA's regelsætskomité"
         wrt: "WCA's resultathold"
         wst: "WCA's softwarehold"
         wsot: "WCA's sportsorganisationshold"
@@ -854,7 +854,7 @@ da:
         wmt: "WCA's markedsføringshold (WMT) forvalter WCA's brand, søger sponsorater og markedsfører WCA-merchandise."
         wmct: "WCA's hold for store mesterskaber (WMCT) koordinerer og videreudvikler WCA's kontinentale mesterskaber og verdensmesterskaber ved at udarbejde retningslinjer og strategiske planer, styre udvælgelsen af værtsbyer, støtte arrangørholdene og sikre ensartede mesterskabsoplevelser."
         wqac: "WCA's kvalitetssikringskomité (WQAC) fremmer løbende kvalitetsforbedringer i WCA og anvendelsen af kvalitetsstandarder verden over for at sikre en ensartet høj kvalitet i processer og blandt WCA-frivillige, regionale organisationer, konkurrencearrangører og frivillige ved konkurrencer."
-        wrc: "WCA's regelkomité (WRC) behandler alle spørgsmål om anvendelse, forbedring og udvikling af WCA's regelsæt. Komitéen hjælper WCA-delegerede med proceduremæssige spørgsmål under konkurrencer og træffer afgørelser om uafklarede hændelser og hændelser, der ikke er dækket af reglerne."
+        wrc: "WCA's regelsætskomité (WRC) behandler alle spørgsmål om anvendelse, forbedring og udvikling af WCA's regelsæt. Komitéen hjælper WCA-delegerede med proceduremæssige spørgsmål under konkurrencer og træffer afgørelser om uafklarede hændelser og hændelser, der ikke er dækket af reglerne."
         wrt: "WCA's resultathold (WRT) administrerer alle data i WCA's databaser, herunder konkurrenceresultater og personoplysninger."
         wst: "WCA's softwarehold (WST) vedligeholder WCA's software (hjemmeside, blandingsgeneratorer, regneark og administrationsværktøjer)."
         wsot: "WCA's sportsorganisationshold (WSOT) fører tilsyn med og støtter arbejdet for at få WCA anerkendt som international sportsorganisation."
@@ -1598,7 +1598,7 @@ da:
           omitted: "Du har udeladt forsøg %{attempt_number}. Kontrollér, at det er tilsigtet."
           DNS: "Der er mindst én DNS efterfulgt af et gyldigt resultat. Kontrollér, at det faktisk er en DNS og ikke en DNF."
           impossible: "Det resultat, du forsøger at indsende, virker umuligt: Forsøg %{attempt_number} er gennemført på under 30 sekunder pr. forsøgt terning. Hvis du vil indtaste minutter, skal du huske at tilføje to nuller for hundrededele til sidst i resultatet"
-          inconsistent: "Det resultat, du forsøger at indsende, virker inkonsekvent. Der er stor forskel på den bedste enkeltløsning (%{best_single}) og den dårligste (%{worst_single}). Kontrollér, at resultaterne er korrekte."
+          inconsistent: "Det resultat, du forsøger at indsende, virker inkonsekvent. Der er stor forskel på den bedste single (%{best_single}) og den dårligste (%{worst_single}). Kontrollér, at resultaterne er korrekte."
           round_locked: "Næste runde er allerede åbnet, så ændringer påvirker den ikke!"
           9m_violated: "Den foregående runde har ikke nok indtastede resultater til at opfylde regel 9m3. Hvis den foregående runde ikke har mindst %{competitor_count_needed} indtastede resultater, når resultaterne indsendes, kan denne rundes resultater ikke godkendes."
         quit:
@@ -1752,7 +1752,7 @@ da:
       click_to_display_highlights_html: "Klik %{link_here} for at vise højdepunkterne for konkurrencen."
       hide_highlights: "Skjul højdepunkter."
       result: "et resultat"
-      single: "en enkeltløsning"
+      single: "en single"
       average: "et gennemsnit"
       mean: "en middelværdi"
       result_sentence: "med %{a_win_by_word} på %{result}"
@@ -1772,7 +1772,7 @@ da:
         er: "Europæiske rekorder"
         nar: "Nordamerikanske rekorder"
         sar: "Sydamerikanske rekorder"
-      regional_single_record: "%{event_name} %{result} (enkeltløsning)"
+      regional_single_record: "%{event_name} %{result} (single)"
       regional_average_record: "%{event_name} %{result} (gennemsnit)"
       bookmark: "Gem denne konkurrence"
       is_bookmarked: "Du har gemt denne konkurrence"
@@ -2598,7 +2598,7 @@ da:
         event: "Disciplin"
       type_selector:
         type: "Type"
-        single: "Enkeltløsning"
+        single: "Single"
         average: "Gennemsnit"
       show_selector:
         show: "Vis"
