@@ -5450,12 +5450,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tanstack/devtools-event-client@npm:^0.4.1":
-  version: 0.4.3
-  resolution: "@tanstack/devtools-event-client@npm:0.4.3"
-  bin:
-    intent: bin/intent.js
-  checksum: 10c0/e49eb4b884e20de655a7cf463898bf6eba7e7470ed65b32f4079c886d700500078a9d6deac47dbf799f83500c7e14ae140e304eb840fe11ae7f255932c4f600b
+"@tanstack/devtools-event-client@npm:^0.5.1":
+  version: 0.5.1
+  resolution: "@tanstack/devtools-event-client@npm:0.5.1"
+  checksum: 10c0/994036fdaf3b09ed8bfeb6fe20a0321356b62179722620e0df06f1b33562b96984eb42a36b591746769f3c6e9ca0726e8719b91bce2a41431c00528fabb4c188
   languageName: node
   linkType: hard
 
@@ -5474,14 +5472,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tanstack/form-core@npm:1.33.5":
-  version: 1.33.5
-  resolution: "@tanstack/form-core@npm:1.33.5"
+"@tanstack/form-core@npm:1.33.6":
+  version: 1.33.6
+  resolution: "@tanstack/form-core@npm:1.33.6"
   dependencies:
-    "@tanstack/devtools-event-client": "npm:^0.4.1"
+    "@tanstack/devtools-event-client": "npm:^0.5.1"
     "@tanstack/pacer-lite": "npm:^0.1.1"
     "@tanstack/store": "npm:^0.11.0"
-  checksum: 10c0/626bb5555e1c654bba8eb3ea38a415de52ebdfcd2e8189f2e7c91cb4d8355d81194276bece3067ca0709acfb2d02bdca4393550d84ecfde11378ad57f2b60f5f
+  checksum: 10c0/dabc0a7635e794939c7dfc3ae7410e821e58ab959a7af7b25f6d8ece3ac75a89168694438ae64139293ade93d5781d0c2a5026df2fb78c6e5cbfcfd69f684ad8
   languageName: node
   linkType: hard
 
@@ -5499,18 +5497,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tanstack/react-form@npm:^1.33.5":
-  version: 1.33.5
-  resolution: "@tanstack/react-form@npm:1.33.5"
+"@tanstack/react-form@npm:^1.33.6":
+  version: 1.33.6
+  resolution: "@tanstack/react-form@npm:1.33.6"
   dependencies:
-    "@tanstack/form-core": "npm:1.33.5"
+    "@tanstack/form-core": "npm:1.33.6"
     "@tanstack/react-store": "npm:^0.11.0"
   peerDependencies:
     react: ^17.0.0 || ^18.0.0 || ^19.0.0
   peerDependenciesMeta:
     "@tanstack/react-start":
       optional: true
-  checksum: 10c0/035991b6589000f763dedcdf99a216d7eef2d58e7c98d9f6106738b14fe13e0141c4f515809f171107c80c432ba68d16ec72e9ebc8ad31dba8150db9fdc22a95
+  checksum: 10c0/4c315a81439141f5301c814a65e90b816e70de4ff6a6dd6d1bff542b7e21ed79e3be3e8c17ecd9851986187e1f95c42d4799c68f43dd93efe3878e058c63e7fd
   languageName: node
   linkType: hard
 
@@ -13012,7 +13010,7 @@ __metadata:
     "@stripe/stripe-js": "npm:^10.1.0"
     "@stylistic/eslint-plugin": "npm:^6.0.0"
     "@tanstack/eslint-plugin-query": "npm:^5.108.4"
-    "@tanstack/react-form": "npm:^1.33.5"
+    "@tanstack/react-form": "npm:^1.33.6"
     "@tanstack/react-query": "npm:^5.108.4"
     "@testing-library/dom": "npm:^10.4.2"
     "@testing-library/jest-dom": "npm:^8.0.0"
