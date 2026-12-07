@@ -1,22 +1,26 @@
 import { DateTime } from "luxon";
 import { cacheLife } from "next/cache";
 import { serverClient } from "@/lib/wca/wcaAPI";
+import { getCubingChinaLiveCompetitions } from "./cubingChinaCompetitions";
 import { fetchWcaLiveCompetitions } from "./wcaLiveCompetitions";
 import { mergeLiveCompetitions } from "./mergeLiveCompetitions";
 
 export async function getLiveCompetitions() {
   "use cache: remote";
-  cacheLife("minutes");
 
   const now = DateTime.utc();
-  const [integrated, legacy] = await Promise.allSettled([
+  const start = now.minus({ months: 1 }).toISODate();
+  const [integrated, legacy, cubingChina] = await Promise.allSettled([
     serverClient.GET("/v1/competitions/live"),
-    fetchWcaLiveCompetitions({ from: now.minus({ months: 1 }).toISODate() }),
+    fetchWcaLiveCompetitions({ from: start }),
+    getCubingChinaLiveCompetitions(start),
   ]);
 
   const integratedCompetitions =
     integrated.status === "fulfilled" ? integrated.value.data : undefined;
   const legacyCompetitions = legacy.status === "fulfilled" ? legacy.value : [];
+  const cubingChinaCompetitions =
+    cubingChina.status === "fulfilled" ? cubingChina.value : [];
 
   if (!integratedCompetitions) {
     console.error(
@@ -29,6 +33,12 @@ export async function getLiveCompetitions() {
   if (legacy.status === "rejected") {
     console.error("Could not load WCA Live competitions", legacy.reason);
   }
+  if (cubingChina.status === "rejected") {
+    console.error(
+      "Could not load Cubing China competitions",
+      cubingChina.reason,
+    );
+  }
 
   const groups = integratedCompetitions ?? {
     upcoming: [],
@@ -36,8 +46,26 @@ export async function getLiveCompetitions() {
     past: [],
   };
 
+  const hasLoadingError =
+    !integratedCompetitions ||
+    legacy.status === "rejected" ||
+    cubingChina.status === "rejected";
+
+  // Retry partial loads sooner so a transient upstream failure does not keep showing the warning.
+  if (hasLoadingError) {
+    cacheLife("seconds");
+  } else {
+    cacheLife("minutes");
+  }
+
   return {
-    ...mergeLiveCompetitions(groups, legacyCompetitions, now),
-    hasLoadingError: !integratedCompetitions || legacy.status === "rejected",
+    ...mergeLiveCompetitions(
+      groups,
+      legacyCompetitions,
+      cubingChinaCompetitions,
+      now,
+    ),
+    cubingChinaCompetitions,
+    hasLoadingError,
   };
 }

@@ -11,7 +11,7 @@ export type LiveCompetition = Pick<
   "id" | "name" | "start_date" | "end_date"
 > &
   Partial<Pick<CompetitionIndex, "country_iso2" | "city">> & {
-    wcaLiveHref?: `https://${string}`;
+    externalHref?: string;
   };
 
 export function toLiveCompetition(
@@ -27,6 +27,6 @@ export function toLiveCompetition(
     start_date: competition.startDate,
     end_date: competition.endDate,
     country_iso2: countries.size === 1 ? [...countries][0] : undefined,
-    wcaLiveHref: `${WCA_LIVE_ORIGIN}/competitions/${encodeURIComponent(competition.id)}`,
+    externalHref: `${WCA_LIVE_ORIGIN}/competitions/${encodeURIComponent(competition.id)}`,
   };
 }

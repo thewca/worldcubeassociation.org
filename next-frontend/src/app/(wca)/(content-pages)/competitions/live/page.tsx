@@ -20,8 +20,13 @@ async function LiveCompetitionsDirectory() {
   await connection();
   const { t, lng } = await getT();
 
-  const { upcoming, in_progress, past, hasLoadingError } =
-    await getLiveCompetitions();
+  const {
+    upcoming,
+    in_progress,
+    past,
+    cubingChinaCompetitions,
+    hasLoadingError,
+  } = await getLiveCompetitions();
 
   const hasUpcoming = upcoming.length > 0;
   const hasInProgress = in_progress.length > 0;
@@ -32,7 +37,9 @@ async function LiveCompetitionsDirectory() {
     <VStack align="stretch" gap="4" width="full">
       <HStack justifyContent="space-between" wrap="wrap" gap="4">
         <Heading textStyle="h1">{t("competitions.live.title")}</Heading>
-        <LiveCompetitionSearch />
+        <LiveCompetitionSearch
+          cubingChinaCompetitions={cubingChinaCompetitions}
+        />
       </HStack>
       {hasLoadingError && (
         <Alert.Root status="warning">

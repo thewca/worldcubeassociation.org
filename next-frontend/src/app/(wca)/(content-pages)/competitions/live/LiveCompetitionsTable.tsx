@@ -43,9 +43,9 @@ export default function LiveCompetitionsTable({
                       <LuGlobe />
                     </Icon>
                   )}
-                  {competition.wcaLiveHref ? (
+                  {competition.externalHref ? (
                     <LinkOverlay
-                      href={competition.wcaLiveHref}
+                      href={competition.externalHref}
                       target="_blank"
                       rel="noopener noreferrer"
                       textStyle="hyperlink"

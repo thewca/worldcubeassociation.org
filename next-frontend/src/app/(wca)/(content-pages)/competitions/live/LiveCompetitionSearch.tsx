@@ -27,7 +27,11 @@ import { fetchWcaLiveCompetitions } from "@/lib/wca/live/wcaLiveCompetitions";
 const DEBOUNCE_MS = 300;
 const MAX_RESULTS = 10;
 
-export default function LiveCompetitionSearch() {
+export default function LiveCompetitionSearch({
+  cubingChinaCompetitions,
+}: {
+  cubingChinaCompetitions: LiveCompetition[];
+}) {
   const { t } = useT();
   const api = useAPI();
 
@@ -60,10 +64,15 @@ export default function LiveCompetitionSearch() {
   });
   const isFetching = integrated.isFetching || legacyWcaLive.isFetching;
 
+  const normalizedQuery = debouncedQuery.toLowerCase();
+  const matchingCubingChinaCompetitions = cubingChinaCompetitions.filter(
+    ({ name }) => name.toLowerCase().includes(normalizedQuery),
+  );
   const competitions: LiveCompetition[] = hasQuery
     ? uniqBy(
         [
           ...(integrated.data ?? []),
+          ...matchingCubingChinaCompetitions,
           ...(legacyWcaLive.data ?? []).map(toLiveCompetition),
         ],
         "id",
@@ -109,16 +118,16 @@ export default function LiveCompetitionSearch() {
               <Combobox.Item item={competition} key={competition.id} asChild>
                 <Link
                   href={
-                    competition.wcaLiveHref
-                      ? competition.wcaLiveHref
+                    competition.externalHref
+                      ? competition.externalHref
                       : route({
                           pathname: "/competitions/[competitionId]/live",
                           query: { competitionId: competition.id },
                         })
                   }
-                  target={competition.wcaLiveHref ? "_blank" : undefined}
+                  target={competition.externalHref ? "_blank" : undefined}
                   rel={
-                    competition.wcaLiveHref ? "noopener noreferrer" : undefined
+                    competition.externalHref ? "noopener noreferrer" : undefined
                   }
                   unstyled
                 >
@@ -129,7 +138,7 @@ export default function LiveCompetitionSearch() {
                       aria-hidden
                     />
                     {competition.name}
-                    {competition.wcaLiveHref && (
+                    {competition.externalHref && (
                       <Icon size="xs" flexShrink="0" aria-hidden asChild>
                         <LuExternalLink />
                       </Icon>
