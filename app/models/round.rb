@@ -7,6 +7,8 @@ class Round < ApplicationRecord
   # see https://www.worldcubeassociation.org/regulations/#9v2
   #   Checked on the round rather than on its LinkedRound, because a link is saved together with its first round,
   #   before the final round has joined it.
+  #   `linked_round?` in the `if:` only saves a DB query for rounds outside a Dual Round
+  #   (`final_round_of_championship?` looks up the championships). The validation means the same without it.
   validates :linked_round, absence: { message: "cannot include the final round of any championship" }, if: %i[linked_round? final_round_of_championship?]
 
   has_one :competition, through: :competition_event
