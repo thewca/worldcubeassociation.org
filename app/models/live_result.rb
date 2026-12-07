@@ -155,6 +155,7 @@ class LiveResult < ApplicationRecord
       round_type_id: self.round_type_id,
       best: self.best,
       average: self.average,
+      is_4_pad: self.is_4_pad,
       value1: attempt_values[0],
       value2: attempt_values[1] || 0,
       value3: attempt_values[2] || 0,
@@ -302,8 +303,8 @@ class LiveResult < ApplicationRecord
     raw_average > 60_000 ? raw_average.round(-2) : raw_average.round
   end
 
-  def self.empty_result_attributes(registration_id, round_id)
-    { registration_id: registration_id, round_id: round_id, average: 0, best: 0, last_attempt_entered_at: current_time_from_proper_timezone }
+  def self.empty_result_attributes(registration_id, round)
+    { registration_id: registration_id, round_id: round.id, average: 0, best: 0, is_4_pad: round.four_pad?, last_attempt_entered_at: current_time_from_proper_timezone }
   end
 
   private

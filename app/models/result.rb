@@ -17,6 +17,8 @@ class Result < ApplicationRecord
   has_many :result_attempts, inverse_of: :result, dependent: :destroy, autosave: true, index_errors: true
   validates_associated :result_attempts
 
+  FOUR_PAD_INTRODUCTION_DATE = Date.new(2027, 1, 1)
+
   MARKERS = [nil, "NR", "ER", "WR", "AfR", "AsR", "NAR", "OcR", "SAR"].freeze
 
   validates :regional_single_record, inclusion: { in: MARKERS }

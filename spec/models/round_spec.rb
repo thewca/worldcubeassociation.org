@@ -165,6 +165,18 @@ RSpec.describe Round do
     end
   end
 
+  describe "#four_pad?" do
+    it "is false for competitions starting before the 4-pad introduction date" do
+      competition = create(:competition, event_ids: %w[333], starts: Result::FOUR_PAD_INTRODUCTION_DATE - 1.day)
+      expect(create(:round, competition: competition, event_id: "333").four_pad?).to be false
+    end
+
+    it "is true for competitions starting on the 4-pad introduction date" do
+      competition = create(:competition, event_ids: %w[333], starts: Result::FOUR_PAD_INTRODUCTION_DATE)
+      expect(create(:round, competition: competition, event_id: "333").four_pad?).to be true
+    end
+  end
+
   context "participation_source with previous rounds linked" do
     let(:competition) { create(:competition, event_ids: %w[333]) }
     let!(:linked) { create(:linked_round) }
