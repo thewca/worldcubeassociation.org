@@ -181,7 +181,7 @@ const BannerImageWithGradient = ({
         maxHeight="sm"
         align="left top"
         maskImage={{
-          base: "none",
+          base: "linear-gradient(to bottom, black 75%, transparent)",
           md: `linear-gradient(to ${gradientDirection}, black, black, transparent)`,
         }}
       />
