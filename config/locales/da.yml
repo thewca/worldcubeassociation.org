@@ -177,14 +177,14 @@ da:
   #context: Words used to describe cutoff round cutoffs
   cutoff:
     time:
-      one: "%{count} til at få under %{time}"
-      other: "%{count} til at få under %{time}"
+      one: "%{count} forsøg til at få under %{time}"
+      other: "%{count} forsøg til at få under %{time}"
     moves:
-      one: "%{count} til at få under %{moves} træk"
-      other: "%{count} til at få under %{moves} træk"
+      one: "%{count} forsøg til at få under %{moves} træk"
+      other: "%{count} forsøg til at få under %{moves} træk"
     points:
-      one: "%{count} til at få over %{points} point"
-      other: "%{count} til at få over %{points} point"
+      one: "%{count} forsøg til at få over %{points} point"
+      other: "%{count} forsøg til at få over %{points} point"
   #context: Words used to describe time limits
   time_limit:
     cumulative:
@@ -325,7 +325,7 @@ da:
     attributes:
       #context: a user
       user:
-        name: "Fulde navn"
+        name: "Fuldt navn"
         wca_id: "WCA ID"
         unconfirmed_wca_id: "Ubekræftet WCA ID"
         login: "E-mail eller WCA ID"
@@ -375,7 +375,7 @@ da:
         schedule_url: "URL til tidsplanen"
         summary: "Resumé"
         equipment: "Udstyr"
-        venue: "Sted"
+        venue: "Konkurrencested"
         organization: "Organisation"
         incidents: "Hændelser"
         setup_images: "Billeder af konkurrenceopstillingen"
@@ -995,8 +995,8 @@ da:
       text: "World Cube Association er en skattefritaget organisation efter den amerikanske bestemmelse 501(c)(3). Som en almennyttig organisation, der udelukkende drives af frivillige, modtager vi gerne donationer, der hjælper os med at styrke det globale speedcubing-fællesskab og sikre et sjovt og fair konkurrencemiljø for alle."
       button: "Læs mere om, hvordan du kan støtte WCA"
   trainee_delegate_application:
-    title: "Ansøgning om at blive delegeretaspirant"
-    introduction: "Denne formular er til registrerede speedcubere, der søger om at blive delegeretaspirant. Din ansøgning sendes til de delegerede, der er ansvarlige for den valgte region."
+    title: "Ansøgning om at blive lærlingdelegeret"
+    introduction: "Denne formular er til registrerede speedcubere, der søger om at blive lærlingdelegeret. Din ansøgning sendes til de delegerede, der er ansvarlige for den valgte region."
     success_title: "Ansøgningen er indsendt"
     success: "Din ansøgning er sendt. En kopi er sendt til e-mailadressen på din WCA-konto."
     eligibility:
@@ -1008,7 +1008,7 @@ da:
       edit_profile: "Anmod om en opdatering af din profil."
     errors:
       invalid_region: "Vælg en gyldig, aktiv delegeretregion."
-      missing_reviewer: "Den valgte region har i øjeblikket ingen regional delegeret eller seniordelegeret, som kan modtage ansøgningen."
+      missing_reviewer: "Den valgte region har i øjeblikket ingen regionaldelegeret eller seniordelegeret, som kan modtage ansøgningen."
       recommender_required: "Vælg mindst én delegeret, der anbefaler dig."
       invalid_recommender: "En eller flere af de valgte delegerede, der anbefaler dig, opfylder ikke længere kravene i den valgte region."
       spoken_delegate_required: "Vælg mindst én juniordelegeret eller fuldgyldig delegeret, som du har talt med."
@@ -1029,8 +1029,8 @@ da:
       subregion: "Hvilken delegeretunderregion bor du i?"
       subregion_placeholder: "Vælg din underregion"
       reviewing_delegate: "Delegeret, der behandler ansøgningen"
-      spoken_delegates: "Hvilke juniordelegerede eller fuldgyldige delegerede har du talt med om at blive delegeretaspirant?"
-      recommenders: "Hvilke juniordelegerede eller fuldgyldige delegerede i din region har sagt ja til at anbefale dig som kandidat til rollen som delegeretaspirant?"
+      spoken_delegates: "Hvilke juniordelegerede eller fuldgyldige delegerede har du talt med om at blive lærlingdelegeret?"
+      recommenders: "Hvilke juniordelegerede eller fuldgyldige delegerede i din region har sagt ja til at anbefale dig som kandidat til rollen som lærlingdelegeret?"
       delegates_placeholder: "Vælg mindst én delegeret"
       experience_and_motivation: "Erfaring og motivation"
       introduction: "Præsenter kort dig selv med to til fire sætninger."
@@ -1039,9 +1039,9 @@ da:
       role_history_warning: "Denne historik over dine roller på hjemmesiden medtages automatisk i din ansøgning. Ældre roller er ikke blevet efterregistreret fuldt ud, så tilføj manglende poster eller rettelser nedenfor."
       present: "nu"
       board_member: "Bestyrelsesmedlem"
-      motivation: "Beskriv kort din motivation for at søge om at blive delegeretaspirant med to til fire sætninger."
-      relevant_skills: "Angiv dine vigtigste kompetencer og erfaringer, som vil hjælpe dig med at lykkes som delegeretaspirant."
-      declaration_understands_application: "Jeg forstår, at denne formular er til registrerede speedcubere, der søger om at blive delegeretaspirant."
+      motivation: "Beskriv kort din motivation for at søge om at blive lærlingdelegeret med to til fire sætninger."
+      relevant_skills: "Angiv dine vigtigste kompetencer og erfaringer, som vil hjælpe dig med at lykkes som lærlingdelegeret."
+      declaration_understands_application: "Jeg forstår, at denne formular er til registrerede speedcubere, der søger om at blive lærlingdelegeret."
       declaration_has_delegate_support: "Jeg bekræfter, at jeg har talt med en kvalificeret delegeret i min region, som støtter mit kandidatur."
       declaration_proficient_in_english: "Jeg bekræfter, at jeg kan læse og skrive engelsk på et godt niveau."
       declaration_read_regulations_html: "Jeg bekræfter, at jeg har læst <a href=\"%{regulations_url}\" target=\"_blank\" rel=\"noreferrer\">WCA's regelsæt</a>."
@@ -1191,7 +1191,7 @@ da:
         '6': "Profilbilledet skal vende korrekt, når det indsendes."
         '7': "Profilbilledet må ikke indeholde stødende indhold (f.eks. stødende håndbevægelser)."
       staff_avatar_guidelines:
-        title: "Yderligere retningslinjer for frivillige og delegeretaspiranter:"
+        title: "Yderligere retningslinjer for frivillige og lærlingdelegerede:"
         paragraphs:
           '1': "Profilbilledet skal vise dit nuværende udseende, sådan som du vil se ud ved en konkurrence."
           '2': "Profilbilledets udsnit, beskæring, vinkel og belysning skal gøre det muligt for enhver deltager eller tilskuer entydigt at genkende dig på konkurrencestedet."
@@ -1242,7 +1242,7 @@ da:
         group_name: "Holdets/komitéens navn"
         delegated_competitions_count: "Antal konkurrencer som delegeret"
         wca_id: "WCA ID"
-        location: "Sted"
+        location: "Område"
         email: "E-mail"
   user_groups:
     group_types:
@@ -1268,7 +1268,7 @@ da:
       series_more_than_one_accepted: "Du kan kun være godkendt til én konkurrence i en konkurrenceserie ad gangen."
       can_only_register_for_qualified_events: "Du kan ikke tilmelde dig discipliner, du ikke er kvalificeret til."
       cannot_change_events_when_cancelling: "Du kan ikke ændre dine discipliner, samtidig med at du annullerer din tilmelding."
-      cannot_register_without_comment: "Du skal skrive en kommentar. Læs tilmeldingskravene ovenfor for at se, hvad den skal indeholde (f.eks. hvilket sted du vil deltage fra ved en samtidig FMC-konkurrence)."
+      cannot_register_without_comment: "Du skal skrive en kommentar. Læs tilmeldingskravene ovenfor for at se, hvad den skal indeholde (f.eks. hvilket konkurrencested du vil deltage på ved en samtidig FMC-konkurrence)."
     registration_info_people:
       #context: pluralization of "x first-timer(s)"
       newcomer:
@@ -1445,7 +1445,7 @@ da:
       registrations_file_label: "Tilmeldingsfil"
       registrations_file_hint: "CSV-fil med kolonnerne Status, Name, Region, WCA ID, Birth Date, Gender, Email og én kolonne for hver disciplin, eller en JSON-fil med WCIF-data."
       preview: "Forhåndsvis tilmeldingsdata"
-      import: "Importer"
+      import: "Importér"
       cancel: "Annuller"
       errors:
         error: "Der skete en fejl under importeringen af %{registration}: %{error}."
@@ -1463,13 +1463,13 @@ da:
         empty_file: "Filen er tom."
         unsupported_file_format: "Filformatet understøttes ikke. Upload en JSON- eller CSV-fil."
     add:
-      add_on_the_spot: "Tilføj tilmelding på stedet"
+      add_on_the_spot: "Tilføj tilmelding i lokalet"
       title: "Tilføj tilmelding til %{comp}"
-      info: "Dette opretter en godkendt tilmelding. Brug formularen til at tilføje deltagere, der tilmelder sig på stedet under konkurrencen."
+      info: "Dette opretter en godkendt tilmelding. Brug formularen til at tilføje deltagere, der tilmelder sig i lokalet under konkurrencen."
       add: "Tilføj tilmelding"
-      ots_not_enabled: "Tilmeldingen er lukket, og tilmelding på stedet er ikke aktiveret. Du skal først redigere konkurrencen for at aktivere det"
-      ots_before_registration_open: "Tilmelding på stedet kan først bruges, når tilmeldingen er åbnet."
-      competition_over: "Du kan ikke tilføje tilmeldinger på stedet, efter at konkurrencen er afsluttet."
+      ots_not_enabled: "Tilmeldingen er lukket, og tilmelding i lokalet er ikke aktiveret. Du skal først redigere konkurrencen for at aktivere det"
+      ots_before_registration_open: "Tilmelding i lokalet kan først bruges, når tilmeldingen er åbnet."
+      competition_over: "Du kan ikke tilføje tilmeldinger i lokalet, efter at konkurrencen er afsluttet."
       errors:
         already_registered: "Denne person er allerede tilmeldt."
   #context: Key used when managing competitions
@@ -1668,14 +1668,14 @@ da:
       add_to_calendar: "Tilføj til kalender"
       #context: This is shown as a header above the column that shows competition names
       name: "Navn"
-      location: "Sted"
+      location: "Område"
       city: "By"
       venue: "Konkurrencested"
-      location_and_venue: "Sted og konkurrencelokaler"
+      location_and_venue: "Område og konkurrencested"
       address: "Adresse"
       details: "Detaljer"
       website: "Hjemmeside"
-      name_and_location: "Navn og sted"
+      name_and_location: "Navn og område"
       delegates: "Delegeret/delegerede"
       announced: "Annonceret"
       report_posted: "Rapport offentliggjort"
@@ -1727,7 +1727,7 @@ da:
       event_change_deadline_default_html: "Vi opfordrer alle til at tilmelde sig de discipliner, de vil deltage i, via deres onlinetilmelding. Du kan dog tilføje discipliner til din tilmelding, indtil disciplinen er startet."
       on_the_spot_registration_fee_html: "Tilmelding i lokalet accepteres, hvis der er ledige pladser, med et grundgebyr på %{on_the_spot_base_entry_fee}."
       on_the_spot_registration_free: "Tilmelding i lokalet accepteres gratis, hvis der er ledige pladser."
-      no_on_the_spot_registration: "Tilmelding på stedet accepteres ikke."
+      no_on_the_spot_registration: "Tilmelding i lokalet accepteres ikke."
       guests_pay: "Det koster %{guests_base_fee} for tilskuere."
       guests_free:
         free: "Alle tilskuere har gratis adgang."
@@ -1793,7 +1793,7 @@ da:
       #context: filters competitions by their name
       name: "Navn"
       #context: label of the field holding the place that competitions are searched around
-      location: "Sted"
+      location: "Område"
       #context: placeholder of the location field, where a competitor types a street address, city or postcode
       location_placeholder: "Indtast en adresse"
       #context: button that fills the location field in with the device's own position
@@ -1818,7 +1818,7 @@ da:
       past: "Tidligere"
       custom: "Brugerdefineret"
       by_announcement: "Efter annonceringsdato"
-      sort_by_announcement: "Sorter efter annonceringsdato"
+      sort_by_announcement: "Sortér efter annonceringsdato"
       admin_status: "Administrationsstatus"
       status_flags:
         all: "Alle"
@@ -1963,7 +1963,7 @@ da:
           country_id: "Region"
           city_name: "Bynavn"
           name: "Konkurrencested"
-          details: "Oplysninger om lokalet"
+          details: "Oplysninger om konkurrencestedet"
           address: "Konkurrencestedets adresse"
           coordinates: "Koordinater"
         start_date: "Startdato"
@@ -1984,7 +1984,7 @@ da:
           auto_accept_disable_threshold: "Grænse for automatisk godkendelse af tilmeldinger"
         staff:
           staff_delegate_ids: "WCA-delegeret/delegerede"
-          trainee_delegate_ids: "WCA-delegeretaspirant(er)"
+          trainee_delegate_ids: "WCA-lærlingdelegeret/lærlingdelegerede"
           organizer_ids: "Arrangør(er)"
           contact: "Kontakt"
           lead_delegate_id: "Hovedansvarlig delegeret"
@@ -1998,7 +1998,7 @@ da:
         entry_fees:
           currency_code: "Valutakode"
           base_entry_fee: "Grundgebyr for tilmelding"
-          on_the_spot_entry_fee: "Grundgebyr for tilmelding på stedet"
+          on_the_spot_entry_fee: "Grundgebyr for tilmelding i lokalet"
           guest_entry_fee: "Indgangsgebyr for tilskuere"
           donations_enabled: "Jeg vil tillade donationer ud over indsamling af deltagergebyrer"
           refund_policy_percent: "Procentdel, der tilbagebetales"
@@ -2008,7 +2008,7 @@ da:
           closing_date_time: "Tilmeldingen lukker"
           waiting_list_deadline_date: "Frist for godkendelse af deltagere fra ventelisten"
           event_change_deadline_date: "Frist for deltagernes ændringer af tilmeldte discipliner"
-          allow_on_the_spot: "Tilmelding på stedet"
+          allow_on_the_spot: "Tilmelding i lokalet"
           competitor_can_cancel: "Hvornår kan deltagere annullere deres tilmelding?"
           allow_self_edits: "Redigering af tilmeldinger"
           guests_enabled: "Gæster"
@@ -2044,8 +2044,8 @@ da:
         name_reason_html: "En kort forklaring på konkurrencens navn. Navnet skal overholde <a href='https://documents.worldcubeassociation.org/documents/policies/external/Competition%20Requirements.pdf'>WCA's politik om konkurrencekrav</a>."
         venue:
           city_name: "Navnet på byen og eventuelt delstaten, hvor konkurrencen afholdes. Angiv ikke landet (f.eks. Paris eller San Francisco, California)."
-          name_html: "Stedet, hvor konkurrencen afholdes. %{md}. For eksempel: [Cité des Sciences et de l'Industrie](http://www.cite-sciences.fr)"
-          details_html: "Oplysninger om lokalet (f.eks. på første sal helt bagerst, følg skiltene). %{md}"
+          name_html: "Konkurrencestedet. %{md}. For eksempel: [Cité des Sciences et de l'Industrie](http://www.cite-sciences.fr)"
+          details_html: "Oplysninger om konkurrencestedet (f.eks. på første sal helt bagerst, følg skiltene). %{md}"
         #context: when part of a Competition Series
         series:
           name: "Konkurrenceseriens fulde navn med årstallet til sidst (f.eks. Southern Australia 2022). Brug store begyndelsesbogstaver. De samme regler som for navnet på den enkelte konkurrence gælder."
@@ -2053,7 +2053,7 @@ da:
           competition_ids: "<b>Dette felt kan ikke redigeres!</b><br/>For at tilføje konkurrencer til serien skal du gå til siden 'Rediger' for hver af de konkurrencer, du vil tilføje."
         information: "Vigtige oplysninger, som deltagerne skal kende. De vises på konkurrencens forside. <br/>Udfyld dette <b>på engelsk</b> og på de øvrige sprog, som dine deltagere taler."
         competitor_limit:
-          enabled: "En deltagergrænse er påkrævet. Kun samtidige FMC-konkurrencer på flere steder kan afholdes uden deltagergrænse."
+          enabled: "En deltagergrænse er påkrævet. Kun samtidige FMC-konkurrencer på flere konkurrencesteder kan afholdes uden deltagergrænse."
           count: "Det tilladte antal deltagere i konkurrencen. Denne grænse håndhæves af det indbyggede tilmeldingssystem."
           reason: "Hvad er grunden til deltagergrænsen? Udfyld det her på engelsk!"
           auto_close_threshold: "Tilmeldingen lukker automatisk, når dette antal betalte tilmeldinger er modtaget. Lad feltet stå tomt for at deaktivere funktionen. Se bort fra feltet, hvis du ikke bruger integrerede betalinger."
@@ -2062,7 +2062,7 @@ da:
           auto_accept_disable_threshold: "Når dette antal godkendte tilmeldinger er nået, deaktiveres automatisk godkendelse, så arrangørerne kan godkende de sidste tilmeldinger manuelt. Antallet skal være lavere end deltagergrænsen. Lad feltet stå tomt, hvis funktionen ikke ønskes."
         staff:
           staff_delegate_ids: "WCA-delegerede for konkurrencen."
-          trainee_delegate_ids: "WCA-delegeretaspiranter for konkurrencen."
+          trainee_delegate_ids: "WCA-lærlingdelegerede for konkurrencen."
           organizer_ids: "Konkurrencens arrangører (de skal have en konto for at kunne stå på listen her)."
           contact_html: "Valgfrie kontaktoplysninger. Hvis feltet ikke udfyldes, sendes henvendelser via en formular, uden at arrangørernes e-mailadresser vises. %{md}. Eksempel: [Tekst, der skal vises](mailto:some@email.com)"
           lead_delegate_id: "Den hovedansvarlige delegerede har ansvaret for konkurrencens administrative opgaver (resultater, rapport og WCA-afgiftsfaktura)"
@@ -2073,14 +2073,14 @@ da:
         entry_fees:
           currency_code: "Valutakoden for deltagergebyret."
           base_entry_fee: "Grundgebyret for tilmelding til konkurrencen. Det vises på konkurrencens informationsside og på tilmeldingssiden, hvis den bruges. Hvis beløbet er 0, vises en tekst om, at tilmelding er gratis. <br><br><b>FORBEHOLD: Det følgende skøn over WCA-afgiften er kun vejledende og bygger på aktuelle valutakurser. Det er på ingen måde juridisk bindende for betalingen af afgiften.</b>"
-          on_the_spot_entry_fee: "Hvis beløbet er 0, vises en tekst om, at tilmelding på stedet er gratis."
+          on_the_spot_entry_fee: "Hvis beløbet er 0, vises en tekst om, at tilmelding i lokalet er gratis."
           guest_entry_fee: "Dette beløb er indtil videre kun til information. Gæstegebyrer kan ikke administreres via denne hjemmeside. Hvis beløbet er 0, vises en tekst efter dit valg om reglerne for tilskuere."
           refund_policy_percent: "Denne procentsats er indtil videre kun til information. Tilbagebetalinger skal foretages manuelt. Hvis værdien er 0, vises en tekst om, at deltagergebyrer under ingen omstændigheder tilbagebetales."
           refund_policy_limit_date: "Datoen, hvorefter der ikke længere foretages tilbagebetalinger."
         registration:
           opening_date_time: "Bemærk: Tilmeldingens åbnings- og lukketidspunkter er angivet i UTC"
           waiting_list_deadline_date: "Datoen, hvorefter deltagere på ventelisten ikke længere kan godkendes. Hvis du har en frist for tilbagebetaling, bør fristen for godkendelse ikke ligge før denne."
-          event_change_deadline_date: "Tilmeldte deltagere har ret til at ændre deres tilmeldte discipliner indtil dette tidspunkt ved at kontakte arrangørholdet. Fristen må ikke ligge før tilmeldingens lukketidspunkt. Hvis feltet er tomt, kan deltagere tilføje en disciplin, indtil den afholdes. Hvis du tillader tilmelding på stedet, skal fristen ligge på samme dag som konkurrencen."
+          event_change_deadline_date: "Tilmeldte deltagere har ret til at ændre deres tilmeldte discipliner indtil dette tidspunkt ved at kontakte arrangørholdet. Fristen må ikke ligge før tilmeldingens lukketidspunkt. Hvis feltet er tomt, kan deltagere tilføje en disciplin, indtil den afholdes. Hvis du tillader tilmelding i lokalet, skal fristen ligge på samme dag som konkurrencen."
           guests_per_registration: "Det tilladte antal gæster pr. tilmelding ved denne konkurrence. Tilmeldinger med for mange gæster blokeres. Lad feltet stå tomt, hvis der ikke er nogen grænse."
           extra_requirements: "Angiv eventuelle yderligere tilmeldingskrav, der ikke er dækket ovenfor, f.eks. betalingsanvisninger. <br/>Udfyld dette <b>på engelsk</b> og på de øvrige sprog, som dine deltagere taler. Oplysningerne vises på konkurrencens informationsside og også på tilmeldingssiden, hvis du bruger WCA's tilmeldingssystem."
         event_restrictions:
@@ -2115,8 +2115,8 @@ da:
             internal: "Integrerede liveresultater"
         registration:
           allow_on_the_spot:
-            "true": "Tilmelding på stedet accepteres"
-            "false": "Tilmelding på stedet accepteres IKKE"
+            "true": "Tilmelding i lokalet accepteres"
+            "false": "Tilmelding i lokalet accepteres IKKE"
           allow_self_edits:
             "true": "Deltagere kan ændre deres tilmelding indtil fristen for ændring af discipliner"
             "false": "Deltagere kan IKKE ændre deres tilmelding, når den er godkendt"
@@ -2348,8 +2348,8 @@ da:
       waiting_list_deadline_after_end: "Fristen for ventelisten skal ligge før konkurrencens afslutning."
       event_change_deadline_before_registration_close: "Fristen for at ændre discipliner må ikke ligge før tilmeldingens lukkedato."
       event_change_deadline_after_end_date: "Fristen for at ændre discipliner må ikke ligge efter konkurrencen."
-      event_change_deadline_with_ots: "Fristen for at ændre discipliner skal ligge under konkurrencen, hvis tilmelding på stedet accepteres."
-      on_the_spot_with_past_event_change_deadline: "Tilmelding på stedet kan ikke aktiveres, hvis fristen for at ændre discipliner er overskredet."
+      event_change_deadline_with_ots: "Fristen for at ændre discipliner skal ligge under konkurrencen, hvis tilmelding i lokalet accepteres."
+      on_the_spot_with_past_event_change_deadline: "Tilmelding i lokalet kan ikke aktiveres, hvis fristen for at ændre discipliner er overskredet."
       series_distance_km: "Konkurrencen ligger for langt fra %{competition}."
       series_distance_days: "Der er for mange dage mellem denne konkurrence og %{competition}."
       must_ask_about_guests_if_specifying_limit: "Der skal spørges om gæster, hvis der er angivet en gæstegrænse."
@@ -2359,7 +2359,7 @@ da:
       edited_deadline_not_in_future: "Du må kun indføre frister i fremtiden, men %{new_timestamp} ligger ikke i fremtiden."
     new:
       create_competition: "Opret konkurrence"
-      note_clone: "For at kopiere en eksisterende konkurrence skal du besøge dens informationsside og klikke på \"Kopier\" i menuen."
+      note_clone: "For at kopiere en eksisterende konkurrence skal du besøge dens informationsside og klikke på \"Kopiér\" i menuen."
     update:
       save_success: "Konkurrencen er gemt."
       confirm_success: "Konkurrencen er bekræftet. Tjek din e-mail, og vent på, at WCAT annoncerer den!"
@@ -2372,13 +2372,13 @@ da:
       label: "Konkurrencer i nærheden (inden for %{days} dage og %{kms} km)"
       no_comp_nearby: "Ingen konkurrencer i nærheden!"
       no_date_yet: "Du har endnu ikke angivet en dato for denne konkurrence."
-      no_location_yet: "Du har endnu ikke angivet et sted for denne konkurrence."
+      no_location_yet: "Du har endnu ikke angivet denne konkurrences geografiske placering."
       save_first: "Gem konkurrencen, før du tilføjer den til en serie."
       name: "Navn"
       delegates: "Delegeret/delegerede"
       date: "Dato"
       time: "Tid"
-      location: "Sted"
+      location: "Område"
       distance: "Afstand"
       before: "før"
       after: "efter"
@@ -2470,8 +2470,8 @@ da:
       #context: when displaying the room on the general schedule, we may also display the venue if there are multiple venues
       room_in_venue: "%{room} i %{venue}"
       venue_selection_html:
-        one: "Du ser tidsplanen for %{venue_name}, som er det eneste sted, hvor denne konkurrence afholdes."
-        other: "Du ser tidsplanen for %{venue_name}, som er ét af %{count} steder, hvor denne konkurrence afholdes."
+        one: "Du ser tidsplanen for %{venue_name}, som er denne konkurrences eneste konkurrencested."
+        other: "Du ser tidsplanen for %{venue_name}, som er ét af %{count} konkurrencesteder ved denne konkurrence."
       venue_selection_all: "Du ser tidsplanen for alle %{venueCount} konkurrencesteder på én gang."
       timezone_message: "Tidszonen for dette konkurrencested er %{timezone}."
       timezone_setting: "Du ser denne tidsplan i følgende tidszone:"
@@ -2488,7 +2488,7 @@ da:
     #context: results-relative tabs
     results:
       query_search: "Søg efter navn eller WCA ID"
-      country_search: "Filtrer efter land"
+      country_search: "Filtrér efter land"
       no_results: "Ingen resultater fundet"
       all_countries: "Alle lande"
     #context: entry of the left navigation menu
@@ -2500,7 +2500,7 @@ da:
         by_person: "Efter person"
         info: "Info"
         edit: "Rediger"
-        clone: "Kopier"
+        clone: "Kopiér"
         orga_view: "Arrangørvisning"
         event_view: "Administrer discipliner"
         schedule_view: "Administrer tidsplan"
@@ -2538,7 +2538,7 @@ da:
       final_stage: "Finale"
       third_place: "Tredjeplads"
     results_table:
-      h2h_results_disclaimer_html: "Resultaterne er afgjort i en finale med direkte dueller. Her vises kun placeringerne og den bedste løsning. Hele turneringstræet for de direkte dueller findes på den <a href=\"%{results_url}\">nye resultatside</a>."
+      h2h_results_disclaimer_html: "Resultaterne er afgjort i en finale med direkte dueller. Her vises kun placeringerne og den bedste single. Hele turneringstræet for de direkte dueller findes på den <a href=\"%{results_url}\">nye resultatside</a>."
       show_all_linked_results: "Vis resultater fra begge runder"
       linked_results_disclaimer_html: "Denne runde er en del af en dobbeltrunde. Resultaterne nedenfor vises for hver runde for sig. De kombinerede resultater for begge runder findes på den <a href=\"%{results_url}\">nye resultatside</a>."
       wca_profile: "WCA-profil"
@@ -2901,7 +2901,7 @@ da:
         profile: "Profil for %{user_name}"
       operations_html: "Den daglige drift varetages af WCA's %{committees_and_teams}."
       teams_committees: "Hold og komitéer"
-      delegates_html: "<p><strong>WCA-delegeret</strong> er en rolle, der er defineret i WCA's beslutninger og beskrevet i WCA's regelsæt. Den delegeredes vigtigste opgave er at føre tilsyn med konkurrencer på vegne af WCA. En WCA-delegeret har ansvaret for at sikre, at alle WCA-konkurrencer afholdes i overensstemmelse med WCA's formål, værdier og regelsæt. WCA skelner mellem <strong>seniordelegerede</strong>, <strong>regionale delegerede</strong>, <strong>fuldgyldige delegerede</strong>, <strong>juniordelegerede</strong> og <strong>delegeretaspiranter</strong>%{see_link}.</p> <p>Ud over opgaverne som WCA-delegeret har en seniordelegeret eller regional delegeret ansvaret for at lede de WCA-delegerede i sit område og kan også kontaktes af fællesskabet om regionale spørgsmål.</p> <p>Nye delegerede begynder som juniordelegerede. De skal derefter vise, at de kan lede WCA-konkurrencer, før de forfremmes til WCA-delegerede.</p> <p>Delegeretaspiranter oplæres til rollen som WCA-delegeret og kan kun føre tilsyn med konkurrencer, hvor en WCA-delegeret er til stede.</p> <p>Hvis du er interesseret i at blive delegeretaspirant, kan du kontakte din regionale delegerede for at høre, om du opfylder kravene.</p>"
+      delegates_html: "<p><strong>WCA-delegeret</strong> er en rolle, der er defineret i WCA's beslutninger og beskrevet i WCA's regelsæt. Den delegeredes vigtigste opgave er at føre tilsyn med konkurrencer på vegne af WCA. En WCA-delegeret har ansvaret for at sikre, at alle WCA-konkurrencer afholdes i overensstemmelse med WCA's formål, værdier og regelsæt. WCA skelner mellem <strong>seniordelegerede</strong>, <strong>regionaldelegerede</strong>, <strong>fuldgyldige delegerede</strong>, <strong>juniordelegerede</strong> og <strong>lærlingdelegerede</strong>%{see_link}.</p> <p>Ud over opgaverne som WCA-delegeret har en seniordelegeret eller regionaldelegeret ansvaret for at lede de WCA-delegerede i sit område og kan også kontaktes af fællesskabet om regionale spørgsmål.</p> <p>Nye delegerede begynder som juniordelegerede. De skal derefter vise, at de kan lede WCA-konkurrencer, før de forfremmes til WCA-delegerede.</p> <p>Lærlingdelegerede oplæres til rollen som WCA-delegeret og kan kun føre tilsyn med konkurrencer, hvor en WCA-delegeret er til stede.</p> <p>Hvis du er interesseret i at blive lærlingdelegeret, kan du kontakte din regionaldelegerede for at høre, om du opfylder kravene.</p>"
 
 
 
@@ -3112,7 +3112,7 @@ da:
       regulation: "Regel"
       guideline: "Retningslinje"
       search_with_tag: "Søg efter hændelser med dette tag"
-      filter_by_tag: "Filtrer efter dette tag"
+      filter_by_tag: "Filtrér efter dette tag"
       competition_page: "Konkurrenceside"
       delegate_report: "Delegeretrapport"
     #context: actions only available to people who can manage incidents
@@ -3137,7 +3137,7 @@ da:
     panel1:
       title: "Regelsæt"
       content1_html: "Alle konkurrencer skal følge <a href=\"/regulations/\">WCA's regelsæt</a>. Det er vigtigt, at deltagere læser reglerne før deres første konkurrence."
-      content2_html: "Vigtige afgørelser fra WCA's regelkomité om hændelser ved konkurrencer findes i <a href=\"/incidents\">hændelseslogbogen</a>."
+      content2_html: "Vigtige afgørelser fra WCA's regelsætskomité om hændelser ved konkurrencer findes i <a href=\"/incidents\">hændelseslogbogen</a>."
     panel2:
       title: "Oversættelser"
       content1_html: "WCA's regelsæt findes ikke kun på engelsk. Medlemmer af WCA har oversat det til flere sprog: <a href=\"/regulations/translations/\">Oversættelser</a>."
@@ -3169,7 +3169,7 @@ da:
   #context: Older versions of the regulations
   regulations_history:
     title: "WCA-regelsættets historik"
-    maintainers_html: "Indtil 2011 blev regelsættet vedligeholdt af Ron van Bruchem og WCA's bestyrelse. Siden da har <a href=\"mailto:wrc@worldcubeassociation.org\">WCA's regelkomité</a> haft ansvaret."
+    maintainers_html: "Indtil 2011 blev regelsættet vedligeholdt af Ron van Bruchem og WCA's bestyrelse. Siden da har <a href=\"mailto:wrc@worldcubeassociation.org\">WCA's regelsætskomité</a> haft ansvaret."
     guidelines_merge: "Fra udgaven af 1. januar 2013 til og med udgaven af 1. januar 2025 var WCA's regelsæt opdelt i WCA's regelsæt og WCA's retningslinjer. Indholdet af begge dokumenter blev samlet i WCA's regelsæt i udgaven af 17. juli 2025."
     #context: shown after the version, links to the list of changes of that version
     changes_html: "(<a href=\"%{changes_url}\">Ændringer</a>)"
@@ -3268,7 +3268,7 @@ da:
       paragraph2: "Vores mål er at vise en personlig side af hver cuber og hver konkurrence. Det skal ikke være en stor byrde i løbet af weekenden. Vi vil selvfølgelig have, at du først og fremmest nyder konkurrencen og derefter deler oplevelsen."
       paragraph3: "Værtsrollen kan kort beskrives sådan:"
       short_intro: "Lav en kort introduktion, hvor du fortæller om dig selv og konkurrencen"
-      venue_feel: "Optag nogle klip, der giver et indtryk af stedet og menneskene, f.eks. fra deltagerområdet og løsningsområdet"
+      venue_feel: "Optag nogle klip, der giver et indtryk af konkurrencestedet og menneskene, f.eks. fra deltagerområdet og løsningsområdet"
       people_solving: "Prøv at filme folk, der løser (helst hurtige deltagere i deres hoveddiscipliner)"
       mini_interviews: "Du kan lave korte interviews med f.eks. arrangører og delegerede om deres oplevelse af konkurrencen"
       pictures_too: "Du må også sende billeder. Det behøver ikke kun at være videoer"
@@ -3278,7 +3278,7 @@ da:
       title: "Andre forslag?"
       body_html: "Har du andre forslag til indhold på Instagram eller andre sociale medier? <a href=\"https://www.worldcubeassociation.org/contact/website\">Fortæl os om dem</a>!"
   footer:
-    privacy: "Privatliv"
+    privacy: "Privatlivspolitik"
     disclaimer: "Ansvarsfraskrivelse"
   #context: Key used when describing the API
   api:
