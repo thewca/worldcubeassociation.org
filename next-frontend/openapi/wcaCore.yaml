@@ -83,6 +83,8 @@ paths:
   /v1/geocoding/search:
     $ref: 'paths/geocoding/geocodingSearch.yaml'
 
+  /v0/competitions:
+    $ref: 'paths/competitions/competitions.yaml'
   /v0/competitions/{competitionId}/:
     $ref: 'paths/competitions/competitionById.yaml'
   /v0/competitions/{competitionId}/events:
