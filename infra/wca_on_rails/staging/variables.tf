@@ -84,6 +84,9 @@ variable "shared" {
     t3_capacity_provider : object({
       name : string
     }),
+    m8g_capacity_provider : object({
+      name : string
+    }),
     cluster_security : object({
       id : string
     }),

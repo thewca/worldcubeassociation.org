@@ -16,6 +16,8 @@ jobs:
     if: >-
       github.event.issue.pull_request &&
       contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)
+    outputs:
+      triggered: ${{ steps.trigger-deployment.outputs.triggered }}
 
     steps:
       - name: Trigger deployment on comment
@@ -62,14 +64,6 @@ jobs:
           environment: staging
           build_tag: ${{ env.SHORT_SHA }}
           registry: ${{ steps.login-ecr.outputs.registry }}/wca-on-rails
-      - name: Build and push nextjs Image
-        if: steps.trigger-deployment.outputs.triggered == 'true'
-        uses: ./.github/actions/build-js-image
-        with:
-          registry: ${{ steps.login-ecr.outputs.registry }}/wca-nextjs
-          tag: nextjs-staging
-          base_url: staging.worldcubeassociation.org
-          asset_bucket: assets-staging.worldcubeassociation.org
       - name: Deploy staging if triggered
         if: steps.trigger-deployment.outputs.triggered == 'true'
         run: |
@@ -77,4 +71,42 @@ jobs:
           aws ecs update-service --cluster wca-on-rails --service wca-on-rails-staging-sqs-worker --force-new-deployment
           aws ecs update-service --cluster wca-on-rails --service wca-on-rails-staging-API --force-new-deployment
           aws ecs update-service --cluster wca-on-rails --service wca-on-rails-staging-auxiliary-services --force-new-deployment
-          aws ecs update-service --cluster wca-on-rails --service wca-on-rails-staging-nextjs --force-new-deployment
+  deploy-nextjs:
+    needs: deploy
+    if: needs.deploy.outputs.triggered == 'true'
+    runs-on: ubuntu-24.04-arm
+    environment: staging
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - name: Checkout primary branch
+        uses: actions/checkout@v7
+      - name: Switch to PR branch
+        run: gh pr checkout $PR_NUMBER
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.issue.number }}
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+        with:
+          # The image build prerenders against a MongoDB on the runner, see build-js-image
+          driver-opts: network=host
+          buildkitd-flags: --allow-insecure-entitlement network.host
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::285938427530:role/wca-on-rails-github-deploy-staging
+          aws-region: ${{ secrets.AWS_DEFAULT_REGION }}
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - name: Build and push nextjs Image
+        uses: ./.github/actions/build-js-image
+        with:
+          registry: ${{ steps.login-ecr.outputs.registry }}/wca-nextjs
+          tag: nextjs-staging-arm64
+          base_url: staging.worldcubeassociation.org
+          asset_bucket: assets-staging.worldcubeassociation.org
+      - name: Deploy nextjs
+        run: aws ecs update-service --cluster wca-on-rails --service wca-on-rails-staging-nextjs --force-new-deployment
