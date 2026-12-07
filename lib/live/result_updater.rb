@@ -37,12 +37,21 @@ module Live
         best: best,
         average: average,
         last_attempt_entered_at: Time.now.utc,
-        single_record_tag: compute_pr(live_result, best, person, :single, previous_round_ids),
-        average_record_tag: compute_pr(live_result, average, person, :average, previous_round_ids),
+        single_record_tag: kept_record_marker(live_result.single_record_tag) || compute_pr(live_result, best, person, :single, previous_round_ids),
+        average_record_tag: kept_record_marker(live_result.average_record_tag) || compute_pr(live_result, average, person, :average, previous_round_ids),
       )
 
       history_ordered_results = new_attempts.order(:attempt_number).pluck(:value)
       live_result.live_result_history_entries.create!(entered_by_id: entered_by_id, action_type: :scoretaking, attempt_details: history_ordered_results)
+    end
+
+    # Live::Records owns record markers: it replaces this one if the new value no longer makes it a record
+    def kept_record_marker(tag)
+      tag if record_marker?(tag)
+    end
+
+    def record_marker?(tag)
+      Result::MARKERS.compact.include?(tag)
     end
 
     def compute_pr(live_result, value, person, type, previous_round_ids)
@@ -62,7 +71,7 @@ module Live
       return false if previous_ids.empty?
 
       best_previous_pr = LiveResult.where(registration_id: live_result.registration_id, round_id: previous_ids)
-                                   .where(tag_column => "PR")
+                                   .where.not(tag_column => nil)
                                    .minimum(value_column)
 
       best_previous_pr.present? && best_previous_pr < current_value

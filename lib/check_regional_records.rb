@@ -132,6 +132,45 @@ module CheckRegionalRecords
 
   SOLUTION_TYPES = [[:best, 'single'], [:average, 'average']].freeze
 
+  # A WR is also a CR and an NR, and a CR is also an NR, so each marker gets a row for every scope up to its own
+  def self.sync_regional_records(result_ids = nil)
+    return if result_ids == []
+
+    (result_ids.nil? ? RegionalRecord : RegionalRecord.where(result_id: result_ids)).delete_all
+
+    connection = ActiveRecord::Base.connection
+
+    SOLUTION_TYPES.each do |value_column, value_name|
+      value_column_name = connection.quote_column_name(value_column)
+      marker_column_name = connection.quote_column_name("regional_#{value_name}_record")
+
+      connection.execute ActiveRecord::Base.sanitize_sql_array([<<~SQL.squish, { value_name: value_name, result_ids: result_ids, **RegionalRecord.record_scopes.symbolize_keys }])
+        INSERT INTO regional_records
+        (record_type, result_id, value, event_id, country_id, continent_id, record_timestamp, record_scope, created_at, updated_at)
+        SELECT :value_name, results.id, results.#{value_column_name}, results.event_id, results.country_id, countries.continent_id,
+          COALESCE(
+            (SELECT MAX(DATE(CONVERT_TZ(schedule_activities.end_time, 'UTC', competition_venues.timezone_id)))
+             FROM schedule_activities
+             INNER JOIN venue_rooms ON venue_rooms.id = schedule_activities.venue_room_id
+             INNER JOIN competition_venues ON competition_venues.id = venue_rooms.competition_venue_id
+             WHERE schedule_activities.round_id = results.round_id),
+            competitions.end_date
+          ),
+          scopes.record_scope, NOW(), NOW()
+        FROM results
+        INNER JOIN competitions ON competitions.id = results.competition_id
+        INNER JOIN countries ON countries.id = results.country_id
+        INNER JOIN (SELECT :national AS record_scope UNION ALL SELECT :continental UNION ALL SELECT :world) AS scopes
+          ON scopes.record_scope <= CASE results.#{marker_column_name}
+            WHEN 'WR' THEN :world
+            WHEN 'NR' THEN :national
+            ELSE :continental
+          END
+        WHERE results.#{marker_column_name} <> '' #{'AND results.id IN (:result_ids)' unless result_ids.nil?}
+      SQL
+    end
+  end
+
   def self.check_records(event_id = nil, competition_id = nil)
     SOLUTION_TYPES.to_h do |value_column, value_name|
       # some helper symbols for further down
