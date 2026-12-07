@@ -126,7 +126,7 @@ resource "aws_ecs_task_definition" "nextjs" {
   execution_role_arn = aws_iam_role.task_execution_role.arn
   task_role_arn      = aws_iam_role.nextjs_role.arn
 
-  memory = "3910"
+  memory = "3850"
 
   runtime_platform {
     cpu_architecture        = "ARM64"
@@ -138,7 +138,7 @@ resource "aws_ecs_task_definition" "nextjs" {
       name   = "nextjs-production"
       image  = "${var.shared.next_repository_url}:nextjs-production-arm64"
       cpu    = 1024
-      memory = 3910
+      memory = 3850
       portMappings = [
         {
           # The hostPort is automatically set for awsvpc network mode,

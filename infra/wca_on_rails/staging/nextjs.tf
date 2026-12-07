@@ -191,6 +191,7 @@ resource "aws_ecs_service" "nextjs" {
     weight            = 1
   }
 
+
   deployment_circuit_breaker {
     enable   = true
     rollback = true

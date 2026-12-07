@@ -209,7 +209,7 @@ resource "aws_autoscaling_group" "t3_group" {
 resource "aws_autoscaling_group" "m6i_group" {
   name_prefix               = "${var.name_prefix}-m6i-"
   min_size                  = 2
-  max_size                  = 10
+  max_size                  = 20
   desired_capacity          = 0
   vpc_zone_identifier       = [aws_default_subnet.default_az2.id]
   health_check_grace_period = var.rails_startup_time
@@ -256,7 +256,7 @@ resource "aws_autoscaling_group" "m6i_group" {
 resource "aws_autoscaling_group" "m8g_group" {
   name_prefix               = "${var.name_prefix}-m8g-"
   min_size                  = 2
-  max_size                  = 10
+  max_size                  = 20
   desired_capacity          = 2
   vpc_zone_identifier       = [aws_default_subnet.default_az2.id]
   health_check_grace_period = var.rails_startup_time
