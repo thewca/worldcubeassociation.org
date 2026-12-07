@@ -1725,8 +1725,8 @@ da:
       event_change_deadline_html: "Hvis du er tilmeldt, kan du ændre dine tilmeldte discipliner indtil %{event_change_deadline} ved at kontakte arrangørholdet."
       event_change_deadline_edits_allowed_html: "Hvis du er tilmeldt, kan du ændre dine tilmeldte discipliner under fanen %{register} indtil %{event_change_deadline}."
       event_change_deadline_default_html: "Vi opfordrer alle til at tilmelde sig de discipliner, de vil deltage i, via deres onlinetilmelding. Du kan dog tilføje discipliner til din tilmelding, indtil disciplinen er startet."
-      on_the_spot_registration_fee_html: "Tilmelding på stedet accepteres, hvis der er ledige pladser, med et grundgebyr på %{on_the_spot_base_entry_fee}."
-      on_the_spot_registration_free: "Tilmelding på stedet accepteres gratis, hvis der er ledige pladser."
+      on_the_spot_registration_fee_html: "Tilmelding i lokalet accepteres, hvis der er ledige pladser, med et grundgebyr på %{on_the_spot_base_entry_fee}."
+      on_the_spot_registration_free: "Tilmelding i lokalet accepteres gratis, hvis der er ledige pladser."
       no_on_the_spot_registration: "Tilmelding på stedet accepteres ikke."
       guests_pay: "Det koster %{guests_base_fee} for tilskuere."
       guests_free:
