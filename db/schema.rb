@@ -1120,11 +1120,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_120000) do
     t.datetime "updated_at", null: false
     t.index ["continent_id"], name: "index_regional_records_on_continent_id"
     t.index ["country_id", "record_scope"], name: "index_regional_records_on_country_id_and_record_scope"
-    t.index ["country_id"], name: "index_regional_records_on_country_id"
     t.index ["event_id", "record_scope"], name: "index_regional_records_on_event_id_and_record_scope"
     t.index ["event_id", "record_type", "record_scope"], name: "idx_on_event_id_record_type_record_scope_bdec6938e0"
-    t.index ["event_id"], name: "index_regional_records_on_event_id"
-    t.index ["record_scope"], name: "index_regional_records_on_record_scope"
     t.index ["result_id"], name: "index_regional_records_on_result_id"
   end
 
