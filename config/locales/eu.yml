@@ -3335,9 +3335,18 @@ eu:
         continent: Mailaketa kontinentala
         world: Mailaketa mundiala
       show_all_linked_results: Bi txandetako emaitzak erakutsi
+      h2h_results_disclaimer_html: Emaitzak buruz buruko final baten bidez 
+        erabaki dira. Hemen, sailkapeneko ordena eta ebazpen hoberena erakusten 
+        dira bakarrik; buruz buruko kako guztiak ikusi nahi badituzu <a 
+        href="%{results_url}">emaitzen orri berrian</a> dituzu ikusgai.
+      linked_results_disclaimer_html: Txanda hau txanda bikoitz bateko zati bat 
+        da. Azpiko emaitzak txandako erakusten dira; bi txanden artean 
+        konbinatutako emaitzak <a href="%{results_url}">emaitzen orri 
+        berrian</a> daude ikusgai.
     scrambles_table:
       group: Taldea
       scramble: Nahasketa
+      extra: Extra %{number}
     competition_series_fields:
       add_series: Serie batera gehitu
       remove_series: Serie batetik atera
@@ -3573,6 +3582,9 @@ eu:
         world: Mundialak
         continental: Kontinentalak
         national: Nazionalak
+      achievements:
+        title: Lorpenak
+        explanation_title: Perfileko lorpenak azaldurik
   posts:
     confirm_delete_post: Post hau ezabatu nahi duzula ziur zaude? Ekintza hau 
       ezin da desegin.
