@@ -64,7 +64,7 @@
 <% end %>
 
 
-<script nonce="<%= content_security_policy_nonce %>">
+<%= javascript_tag do %>
   document.addEventListener("DOMContentLoaded", function () {
     const checkbox = document.getElementById("wic_feedback_checkbox");
 
@@ -80,4 +80,4 @@
       });
     }
   });
-</script>
+<% end %>

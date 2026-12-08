@@ -33,7 +33,7 @@
 
   <%= link_to t('layouts.navigation.results_database'), '/results/database/', id: 'db-link', class: 'btn btn-primary', target: '_blank' %>
 
-  <script nonce="<%= content_security_policy_nonce %>">
+  <%= javascript_tag do %>
     const databaseDropdown = document.getElementById("dbs");
 
     databaseDropdown.addEventListener("change", function (event) {
@@ -67,5 +67,5 @@
       // trigger refresh with default data upon page load
       updateDbTokenAndLink(databaseDropdown);
     });
-  </script>
+  <% end %>
 </div>

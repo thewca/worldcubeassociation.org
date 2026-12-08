@@ -15,7 +15,7 @@
         This poll is open to <%= link_to "voting", polls_vote_path(@poll) %>. Editing question or options is not allowed.
       <% end %>
     <% end %>
-    <script nonce="<%= content_security_policy_nonce %>">
+    <%= javascript_tag do %>
     $(document).ready(function() {
       $("#poll_question").prop("disabled", true);
       //$("#poll_multiple").prop("readonly", true);
@@ -25,7 +25,7 @@
       $(".nested-fields").find('a').hide();
       $("#confirm").hide();
     });
-    </script>
+    <% end %>
   <% else %>
     <%= alert :info do %>
       This poll is not open to voting. You can see a preview <%= link_to 'here', polls_vote_path, target: '_blank' %>.

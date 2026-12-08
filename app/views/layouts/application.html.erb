@@ -14,16 +14,16 @@
 
   <title><%= full_title(yield(:title)) %></title>
   <%# NOTE: we need to create our global wca object first, because it's used in our non-webpack application.js %>
-  <script nonce="<%= content_security_policy_nonce %>">
+  <%= javascript_tag do %>
     window.wca = {
       currentLocale: '<%= I18n.locale %>',
     };
-  </script>
+  <% end %>
 
   <% if session.delete(:should_reset_jwt) %>
-    <script nonce="<%= content_security_policy_nonce %>">
+    <%= javascript_tag do %>
       localStorage.removeItem("jwt");
-    </script>
+    <% end %>
   <% end %>
 
   <%#
@@ -73,10 +73,10 @@
   <%= csp_meta_tag %>
   <%= auto_discovery_link_tag(:rss, rss_url(format: :xml)) %>
   <% if EnvConfig.WCA_LIVE_SITE? %>
-    <script nonce="<%= content_security_policy_nonce %>" data-ad-client="ca-pub-8682718775826560" async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+    <%= javascript_include_tag "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js", async: true, data: { ad_client: "ca-pub-8682718775826560" } %>
     <!-- New Google tag (gtag.js) -->
-    <script nonce="<%= content_security_policy_nonce %>" async src="https://www.googletagmanager.com/gtag/js?id=G-QB1H9R123K"></script>
-    <script nonce="<%= content_security_policy_nonce %>">
+    <%= javascript_include_tag "https://www.googletagmanager.com/gtag/js?id=G-QB1H9R123K", async: true %>
+    <%= javascript_tag do %>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       window.wca.gtag = gtag;
@@ -91,7 +91,7 @@
         'ad_personalization': consentValue,
         'analytics_storage': consentValue,
       });
-    </script>
+    <% end %>
   <% end %>
 </head>
 <body data-rails-controller-name="<%= controller_name %>" data-rails-controller-action-name="<%= action_name %>" class="<%= "watermark" if Rails.env.production? && !EnvConfig.WCA_LIVE_SITE? %>">

@@ -32,9 +32,9 @@
   <% merchant_id = @competition.payment_account_for(:paypal).paypal_merchant_id %>
   <% currency_iso = @registration.outstanding_entry_fees.currency.iso_code %>
 
-  <script nonce="<%= content_security_policy_nonce %>" src="https://www.paypal.com/sdk/js?client-id=<%= AppSecrets.PAYPAL_CLIENT_ID%>&merchant-id=<%= merchant_id %>&currency=<%= currency_iso %>"></script>
+  <%= javascript_include_tag "https://www.paypal.com/sdk/js?client-id=#{AppSecrets.PAYPAL_CLIENT_ID}&merchant-id=#{merchant_id}&currency=#{currency_iso}" %>
 
-  <script nonce="<%= content_security_policy_nonce %>">
+  <%= javascript_tag do %>
     // ----------
     // I18N and currency code data
     // ----------
@@ -216,6 +216,6 @@
     $donationAmountField.on('change', function() {
       updateSubtotal();
     });
-  </script>
+  <% end %>
 <% end %>
 

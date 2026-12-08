@@ -8,7 +8,7 @@
 <h3><%= t("devise.sessions.new.2fa.email_auth") %></h3>
 <p><%= t("devise.sessions.new.2fa.get_by_email_desc") %></p>
 <%= link_to(t("devise.sessions.new.2fa.get_by_email"), "#", class: "btn btn-primary", id: "request_2fa_email") %>
-<script nonce="<%= content_security_policy_nonce %>">
+<%= javascript_tag do %>
   function restoreButton() {
     $("#request_2fa_email").toggleClass("disabled", false);
   }
@@ -39,4 +39,4 @@
       complete: handleServerResponse,
     });
   });
-</script>
+<% end %>

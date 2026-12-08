@@ -12,7 +12,7 @@
   <%= image_tag "WCA Logo.svg", class: "auth-page-logo" %>
 <% end %>
 
-<script nonce="<%= content_security_policy_nonce %>">
+<%= javascript_tag do %>
   // Without earlier history in this tab there is nothing to go back to, so the
   // link keeps its fallback to the homepage.
   document.getElementById('auth-page-back').addEventListener('click', function (event) {
@@ -21,4 +21,4 @@
       window.history.back();
     }
   });
-</script>
+<% end %>

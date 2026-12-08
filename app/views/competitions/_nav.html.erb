@@ -299,7 +299,7 @@
   </div>
 </div>
 
-<script nonce="<%= content_security_policy_nonce %>">
+<%= javascript_tag do %>
   (function() {
     var $nav = $('#competition-nav > .list-group');
     $nav.affix({
@@ -342,4 +342,4 @@
       });
     });
   })();
-</script>
+<% end %>

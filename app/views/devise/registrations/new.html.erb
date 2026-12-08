@@ -70,7 +70,7 @@
   </div>
 </div>
 
-<script nonce="<%= content_security_policy_nonce %>">
+<%= javascript_tag do %>
   $(function() {
     var $claiming_wca_id = $('#user_claiming_wca_id');
     var $haveCompetedPanel = $('#have-competed');
@@ -125,4 +125,4 @@
       $neverCompetedPanel.collapse('show');
     }
   });
-</script>
+<% end %>

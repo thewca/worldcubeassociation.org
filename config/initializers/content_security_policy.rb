@@ -9,7 +9,7 @@ Rails.application.configure do
   config.content_security_policy do |policy|
     policy.default_src :self, :https
     policy.base_uri    :self
-     policy.connect_src :self, :https, "http://localhost:3035", "ws://localhost:3035" if Rails.env.development?
+    policy.connect_src :self, :https, "http://localhost:3035", "ws://localhost:3035" if Rails.env.development?
     policy.object_src  :none
     # Organizers embed images from arbitrary hosts in competition markdown.
     policy.img_src     :self, :https, :data, :blob
