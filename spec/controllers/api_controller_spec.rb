@@ -46,6 +46,25 @@ RSpec.describe Api::V0::ApiController, :clean_db_with_truncation do
     end
   end
 
+  describe 'GET #incidents_search' do
+    let!(:resolved_incident) { create(:incident, :resolved) }
+    let!(:pending_incident) { create(:incident) }
+
+    before { Rails.cache.delete_matched 'search/Incident*' }
+
+    it "finds only resolved incidents" do
+      get :incidents_search, params: { q: "Incident" }
+      expect(response.parsed_body["result"].pluck("id")).to contain_exactly(resolved_incident.id)
+    end
+
+    it "finds pending incidents for incident managers" do
+      sign_in create(:user, :wrc_member)
+
+      get :incidents_search, params: { q: "Incident" }
+      expect(response.parsed_body["result"].pluck("id")).to contain_exactly(resolved_incident.id, pending_incident.id)
+    end
+  end
+
   describe 'GET #users_search' do
     before :each do
       # We cache search results, which is a very good thing in production because we have an Omnisearch bar.
@@ -451,6 +470,7 @@ RSpec.describe Api::V0::ApiController, :clean_db_with_truncation do
     it 'returns information about latest public export' do
       export_timestamp = DateTime.current.utc
       DumpPublicResultsDatabase.cronjob_statistics.update!(successful_run_start: export_timestamp)
+      request.host = "rails.local:3000"
 
       get :export_public
       expect(response).to have_http_status :ok
@@ -458,9 +478,9 @@ RSpec.describe Api::V0::ApiController, :clean_db_with_truncation do
       expect(json).to eq(
         'export_date' => export_timestamp.iso8601,
         'export_version' => 'v2.0.2',
-        'sql_url' => "#{root_url}export/results/v2/sql",
+        'sql_url' => "#{EnvConfig.ROOT_URL}/export/results/v2/sql",
         'sql_filesize_bytes' => 123_456,
-        'tsv_url' => "#{root_url}export/results/v2/tsv",
+        'tsv_url' => "#{EnvConfig.ROOT_URL}/export/results/v2/tsv",
         'tsv_filesize_bytes' => 123_456,
         'developer_url' => "#{ENV.fetch('DUMP_HOST', nil)}/developer/wca-developer-database-dump.zip",
         'readme' => "",

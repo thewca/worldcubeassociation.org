@@ -1,5 +1,6 @@
 import { DateTime } from "luxon";
 import { useSyncExternalStore } from "react";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 
 const neverChanges = () => () => {};
 
@@ -9,14 +10,17 @@ const neverChanges = () => () => {};
  * when it hydrates.
  */
 export default function useLocalDateTime(
-  isoDateTime: string,
+  isoDateTime: string | null,
   format: Intl.DateTimeFormatOptions = DateTime.DATETIME_FULL,
 ) {
+  const locale = useLocale();
   const zone = useSyncExternalStore(
     neverChanges,
     () => DateTime.local().zoneName,
     () => "utc",
   );
 
-  return DateTime.fromISO(isoDateTime, { zone }).toLocaleString(format);
+  if (isoDateTime === null) return null;
+
+  return DateTime.fromISO(isoDateTime, { zone, locale }).toLocaleString(format);
 }

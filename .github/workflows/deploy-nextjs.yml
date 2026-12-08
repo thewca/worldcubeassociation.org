@@ -3,16 +3,23 @@ on:
   workflow_dispatch:
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
+    environment: production
+    permissions:
+      id-token: write
+      contents: read
     steps:
       - uses: actions/checkout@v7
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
+        with:
+          # The image build prerenders against a MongoDB on the runner, see build-js-image
+          driver-opts: network=host
+          buildkitd-flags: --allow-insecure-entitlement network.host
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6
         with:
-          aws-access-key-id: ${{ secrets.CI_CD_AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.CI_CD_AWS_SECRET_ACCESS_KEY }}
+          role-to-assume: arn:aws:iam::285938427530:role/wca-on-rails-github-deploy-production
           aws-region: ${{ secrets.AWS_DEFAULT_REGION }}
       - name: Login to Amazon ECR
         id: login-ecr
@@ -21,10 +28,9 @@ jobs:
         uses: ./.github/actions/build-js-image
         with:
           registry: ${{ steps.login-ecr.outputs.registry }}/wca-nextjs
-          tag: nextjs-production
+          tag: nextjs-production-arm64
           asset_bucket: assets.worldcubeassociation.org
           base_url: www.worldcubeassociation.org
       - name: Deploy new nextjs Image
         run: |
           aws ecs update-service --cluster wca-on-rails --service wca-on-rails-prod-nextjs-production --force-new-deployment
-          aws ecs update-service --cluster wca-on-rails --service wca-on-rails-prod-nextjs-production-results --force-new-deployment

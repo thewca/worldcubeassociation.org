@@ -1,4 +1,5 @@
 import createClient from "openapi-fetch";
+import createQueryApi from "openapi-react-query";
 import type {
   ClientPathsWithMethod,
   FetchResponse,
@@ -14,6 +15,7 @@ const baseServerClient = createClient<paths>({
   baseUrl: process.env.WCA_BACKEND_API_URL,
   headers: { "Content-Type": "application/json" },
 });
+export const serverQueryApi = createQueryApi(baseServerClient);
 export const serverClientWithToken = (token: string) =>
   createClient<paths>({
     baseUrl: process.env.WCA_BACKEND_API_URL,
@@ -47,15 +49,15 @@ type Serializable<T> = T extends { response: Response }
  * boundary. This swaps it for the plain `ResponseMetadata` that `OpenapiError`
  * renders, so no individual fetcher has to remember to.
  */
-export const serverClient = {
+const serializableClient = (client: typeof baseServerClient) => ({
   GET: async <
     Path extends ClientPathsWithMethod<typeof baseServerClient, "get">,
     Init extends MaybeOptionalInit<paths[Path], "get">,
   >(
     url: Path,
-    ...init: [Init] | []
+    ...init: [Init & { headers?: never }] | []
   ) => {
-    const { response, ...result } = await baseServerClient.GET(
+    const { response, ...result } = await client.GET(
       url,
       ...(init as [Init & { [key: string]: unknown }]),
     );
@@ -67,4 +69,9 @@ export const serverClient = {
       FetchResponse<paths[Path]["get"], Init, `application/json`>
     >;
   },
-};
+});
+
+export const serverClient = serializableClient(baseServerClient);
+
+export const serializableServerClientWithToken = (token: string) =>
+  serializableClient(serverClientWithToken(token));

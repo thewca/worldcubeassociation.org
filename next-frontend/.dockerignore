@@ -2,5 +2,6 @@
 node_modules
 .next
 .yarn
+!.yarn/patches
 .env
 *.db

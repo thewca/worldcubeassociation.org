@@ -45,7 +45,6 @@ export default async function PodiumsPage({
 
   return (
     <>
-      <Heading textStyle="h1">{t("competitions.live.podiums.title")}</Heading>
       {noPodiums ? (
         <Text>{t("competitions.live.podiums.none")}</Text>
       ) : (
@@ -61,6 +60,7 @@ export default async function PodiumsPage({
                       <LabelledEventIcon
                         key={finalRound.id}
                         eventId={eventId}
+                        t={t}
                       />
                     );
                   })}
@@ -90,7 +90,7 @@ export default async function PodiumsPage({
           <Fragment key={finalRound.id}>
             <Heading textStyle="h3" p="2" asChild>
               <HStack gap="2">
-                <EventIcon eventId={eventId} />
+                <EventIcon eventId={eventId} t={t} />
                 {events.byId[eventId].name}
               </HStack>
             </Heading>

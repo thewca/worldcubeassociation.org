@@ -54,12 +54,12 @@ fr:
     333oh: 3x3x3 à une main
     333ft: 3x3x3 avec les pieds
     clock: Clock
-    minx: Megaminx
+    minx: Mégaminx
     pyram: Pyraminx
     skewb: Skewb
     sq1: Square-1
-    444bf: Cube 4x4x4 à l'aveugle
-    555bf: Cube 5x5x5 à l'aveugle
+    444bf: 4x4x4 à l'aveugle
+    555bf: 5x5x5 à l'aveugle
     333mbf: 3x3x3 résolutions multiples à l'aveugle
     fto: Octaminx (FTO)
     magic: Magic
@@ -115,13 +115,13 @@ fr:
       name: Tour de qualification
       cell_name: Tour de qualification
   attempts:
-    attempt_name: 'Essai %{number}'
+    attempt_name: 'Tentative %{number}'
   round:
     title: Tour
     name: '%{event_name} %{round_name}'
     round_number: 'Tour %{round_number}'
   scramble_set:
-    name: 'Ensemble de mélanges %{letter_code}'
+    name: 'Série de mélanges %{letter_code}'
     group: 'Groupe %{number}'
     attempt: 'Tentative %{number}'
   advancement_condition:
@@ -134,8 +134,8 @@ fr:
         moves: '%{round_format} < %{moves}'
         points: '%{round_format} > %{points}'
     all_advance: Tout le monde se qualifie
-    ranking: 'Les %{ranking} premiers avancent au tour suivant'
-    percent: 'Le top %{percent}% avance au tour suivant'
+    ranking: 'Les %{ranking} premiers se qualifie au tour suivant'
+    percent: 'Le top %{percent}% se qualifie au tour suivant'
     attempt_result:
       time: '%{round_format} < %{time} avance au tour suivant'
       moves: '%{round_format} < %{moves} mouvements avance au tour suivant'
@@ -181,8 +181,23 @@ fr:
       ranking: 'Top %{ranking} classé par moyenne'
       any_result: N'importe quelle moyenne
     deadline:
-      description: Date limite de qualification
+      description: Date limite de la période de qualification
       by_date: 'jusqu''au %{date}'
+    preview: Aperçu de la qualification
+    earliest_date:
+      description: Date de début de la période de qualification
+      from_date: le %{date} ou après
+      window_too_short: La date de début de la période doit être au moins 
+        %{days} jours avant la date limite de la période.
+      explanation:
+        '1': La date de début de la période de qualification est facultative. Si
+          elle est laissée vide, tout résultat obtenu avant la date limite est 
+          pris en compte.
+        '2': Si une date de début de la période est saisie, seuls les résultats 
+          obtenus à cette date ou après sont pris en compte pour la 
+          qualification.
+        '3': La date de début de la période doit être au moins %{days} jours 
+          avant la date limite de la période.
   activity:
     registration: Inscription sur place
     checkin: Enregistrement
@@ -210,6 +225,7 @@ fr:
     user:
       wca_id: ID WCA
       representing: Représentant
+      profile_picture: Photo de profil
     all_regions: Toutes les régions
     errors:
       invalid: invalide
@@ -228,6 +244,17 @@ fr:
       unit_moves: mouvements
     back_to_top: Retour en haut de la page
     back: Retour
+    ranking_abbreviations:
+      position: Pos
+      world: WR
+      continental: CR
+      national: NR
+    more_information: Plus d'informations
+    confirm_dialog:
+      title: Confirmer l'action
+      message: Êtes-vous sûr·e ? Cette action est irréversible.
+      type_to_confirm_html: Saisissez <code>%{input}</code> pour confirmer
+      input_mismatch: La saisie ne correspond pas. Veuillez réessayer.
   oauth:
     applications:
       your_apps: Vos applications OAuth
@@ -240,6 +267,10 @@ fr:
       secret: Secret
       scopes: Portées
       callback_urls: URL des callbacks
+      confidential: Confidentielle ?
+      confidentiality:
+        'yes': Oui
+        'no': Non
   helpers:
     submit:
       competition_medium:
@@ -260,7 +291,7 @@ fr:
         password: Mot de passe
         password_confirmation: Ressaisissez le mot de passe
         remember_me: Se souvenir de moi
-        pending_avatar: Charger une nouvelle photo de profil
+        pending_avatar: Mettre en ligne une nouvelle photo de profil
         remove_avatar: Supprimer la photo de profil
         results_notifications_enabled: M'envoyer un e-mail quand mes résultats 
           sont postés.
@@ -268,7 +299,7 @@ fr:
           Quand je délègue ou organise une compétition, m'envoyer un e-mail
           lorsque de nouvelles inscriptions sont enregistrées.
         delegate_status: Statut de Délégué
-        location: Emplacement
+        location: Lieu
         region: Région
         subRegion: Sous-région
         receive_developer_mails: >-
@@ -280,7 +311,7 @@ fr:
           Je souhaite uniquement recevoir les rapports des délégués pour la
           région suivante
         user_preferred_events: Épreuves favorites
-        otp_attempt: 'Entrez votre code d''authentification à deux facteurs :'
+        otp_attempt: 'Saisissez votre code d''authentification à deux facteurs :'
       registration:
         guests: Accompagnateurs
         comments: Commentaires
@@ -329,7 +360,7 @@ fr:
         body: Texte
         sticky: Post-it
         unstick_at: Enlever le Post-it à
-        tags: Mots clés
+        tags: Mots-clés
         show_on_homepage: Afficher sur la page d'accueil
       team:
         name: Nom
@@ -390,11 +421,11 @@ fr:
         teams_committees:
           member: Membre
           senior_member: Membre expérimenté
-          leader: Leader
+          leader: Responsable
         councils:
           member: Membre
           senior_member: Membre expérimenté
-          leader: Leader
+          leader: Responsable
         officers:
           chair: Président·e de la WCA
           executive_director: Directeur·rice Exécutif·ve de la WCA
@@ -439,12 +470,12 @@ fr:
           affichée publiquement. Merci de la renseigner en Anglais.
       user:
         dob: >-
-          Entrez la date de naissance du compétiteur/de la compétitrice au
-          format AAAA-MM-JJ.
+          Saisissez la date de naissance du compétiteur/de la compétitrice au format
+          AAAA-MM-JJ.
         name: >-
-          Entrez le prénom et le nom complet du compétiteur/de la compétitrice,
-          par exemple <strong>Maxime Dupont</strong>. Pas négligemment comme
-          <strong>m dupont</strong>.
+          Saisissez le prénom et le nom complet du compétiteur/de la compétitrice,
+          par exemple <strong>Maxime Dupont</strong>. Pas négligemment comme <strong>m
+          dupont</strong>.
         pending_avatar: >-
           Après avoir téléchargé une nouvelle photo de profil, vous devrez
           attendre que l'équipe des résultats (WCA Results Team) l'approuve.
@@ -470,25 +501,24 @@ fr:
       dob_contact:
         dob: Votre date de naissance au format AAAA-MM-JJ
         document: >-
-          Pour nous prouver votre identité et votre date de naissance, vous
-          devez joindre une photo d'un document légal (carte d'identité, permis
-          de conduire, carte étudiant, passeport, certificat de naissance, ...)
-          où vos noms et votre date de naissance sont visibles et
-          compréhensibles pour un anglophone, ou bien contactez votre Délégué·e
-          WCA local·e si vous n'avez pas un tel document. Nous avons besoin de
-          voir au moins votre nom et votre date de naissance sur votre document
-          d'identité ; vous pouvez cacher toute autre information personnelle si
-          vous le souhaitez.
+          Pour nous prouver votre identité et votre date de naissance, vous devez
+          joindre une photo d'un document juridique (carte d'identité, permis de conduire,
+          carte étudiant, passeport, certificat de naissance, ...) où vos noms et
+          votre date de naissance sont visibles et compréhensibles pour un anglophone,
+          ou bien contactez votre Délégué·e WCA local·e si vous n'avez pas un tel
+          document. Nous avons besoin de voir au moins votre nom et votre date de
+          naissance sur votre document d'identité ; vous pouvez cacher toute autre
+          information personnelle si vous le souhaitez.
       post:
         body: >-
-          Utilisez la balise &lt;!-- break --&gt; pour afficher un extrait sur
-          la page d'accueil. Un post sur la page d'accueil affichera tout le
-          texte jusqu'à cette balise. Le post complet affichera tout le texte.
+          Utilisez la balise &lt;!-- break --&gt; pour afficher un aperçu sur la page
+          d'accueil. Un post sur la page d'accueil affichera tout le texte jusqu'à
+          cette balise. Le post complet affichera tout le texte.
         show_on_homepage: >-
-          Attention ! Cela ne permet pas de rendre ce post privé mais uniquement
-          à éviter de surcharger la page d'accueil. Les posts qui ne sont pas
-          affichés sur la page d'accueil sont toujours accessibles par le public
-          via les permaliens ou les mots-clés.
+          Attention ! Cela ne permet pas de rendre ce post privé mais uniquement à
+          éviter de surcharger la page d'accueil. Les articles qui ne sont pas affichés
+          sur la page d'accueil sont toujours accessibles par le public via les permaliens
+          ou les mots-clés.
       delegate_report:
         schedule_url: >-
           Lien complet vers le planning public (ex :
@@ -515,33 +545,30 @@ fr:
           semblent courants, listez au moins les incidents principaux. Merci de
           cocher les cases ci-dessous si vous avez besoin d'un avis.
         setup_images: >-
-          Vous DEVEZ choisir au moins %{image_count} d'images qui illustrent la
-          zone de mélange et de résolution de cette de compétition, de
-          préférence durant l'évènement (d'autres images sont les bienvenues).
-          Vous pouvez sélectionner plusieurs fichiers à la fois. Vous ne pouvez
-          supprimer des images que lorsque suffisamment d'autres images ont été
-          téléchargées (si vous souhaitez remplacer une image, vous devez
-          d'abord télécharger la nouvelle image, puis supprimer l'ancienne). Si
-          vous ne disposez pas de photos récentes de la zone de compétition
-          et/ou de la zone de mélange pendant leur utilisation, veuillez
-          expliquer pourquoi.
+          Vous DEVEZ choisir au moins %{image_count} d'images qui illustrent la zone
+          de mélange et de résolution de cette de compétition, de préférence durant
+          l'évènement (d'autres images sont les bienvenues). Vous pouvez sélectionner
+          plusieurs fichiers à la fois. Vous ne pouvez supprimer des images que lorsque
+          suffisamment d'autres images ont été mises en ligne (si vous souhaitez remplacer
+          une image, vous devez d'abord mettre en ligne la nouvelle image, puis supprimer
+          l'ancienne). Si vous ne disposez pas de photos récentes de la zone de compétition
+          et/ou de la zone de mélange pendant leur utilisation, veuillez expliquer
+          pourquoi.
         wrc_incidents: >-
           Listes numérotée des incidents pour lesquels vous souhaitez l'avis du
           WRC.
         wic_incidents_html: >-
-          Liste des numéros faisant référence à tout incident pour lequel vous
-          souhaiteriez obtenir un retour de la part du WIC. <br>
-          <strong>%{wic_incident_alert}</strong>
+          Liste des numéros faisant référence à tout incident pour lequel vous souhaiteriez
+          obtenir un avis de la part du WIC. <br> <strong>%{wic_incident_alert}</strong>
         wic_incident_alert: >-
-          Si l'incident WIC est délicat (y compris, mais sans s'y limiter, les
-          crimes, le harcèlement, les agressions, etc.), veuillez l'exclure de
-          votre rapport et envoyer un email séparé au WIC. Pour les autres
-          incidents WIC, choisissez par défaut une version brève et anonyme de
-          l'incident et contactez le WIC en privé pour obtenir plus de détails.
-          Le WIC continuera à fournir un retour sur les versions anonymes à des
-          fins de sensibilisation générale. Pour tous les incidents WIC
-          impliquant un membre de la WCA, veuillez exclure tous les détails du
-          rapport et contacter le WIC en privé.
+          Si l'incident WIC est délicat (y compris, mais sans s'y limiter, les crimes,
+          le harcèlement, les agressions, etc.), veuillez l'exclure de votre rapport
+          et envoyer un e-mail séparé au WIC. Pour les autres incidents WIC, choisissez
+          par défaut une version brève et anonyme de l'incident et contactez le WIC
+          en privé pour obtenir plus de détails. Le WIC continuera à fournir un avis
+          sur les versions anonymes à des fins de sensibilisation générale. Pour tous
+          les incidents WIC impliquant un bénévole de la WCA, veuillez exclure tous
+          les détails du rapport et contacter le WIC en privé.
         remarks: >-
           Parlez de tous les autres détails que vous souhaiteriez partager (ex :
           amélioration ou régression de la communauté, projets futurs dans la
@@ -569,8 +596,7 @@ fr:
   mail_form:
     attributes:
       contact_form:
-        inquiry: Laquelle des catégories suivantes décrit le mieux votre demande
-          ?
+        inquiry: Lequel des éléments suivants décrit le mieux votre demande ?
         competition_id: Compétition
         name: Nom
         your_email: Votre adresse e-mail
@@ -594,6 +620,15 @@ fr:
         Si cette erreur persiste, signalez-la à WST en fournissant les informations
         détaillées ci-dessous
       details: Détails de l'erreur
+      session_outdated: Votre session n'est plus à jour. Veuillez vous 
+        déconnecter puis vous reconnecter.
+      load_error:
+        podiums: Erreur lors du chargement des podiums
+        results: Erreur lors du chargement des résultats
+        schedule: Erreur lors du chargement du planning de la compétition
+        person: Erreur lors du chargement de la personne
+        competitions: Une erreur s'est produite lors du chargement de vos 
+          compétitions
     messages:
       wrong_size: 'n''est pas de la bonne taille (il devrait faire %{file_size})'
       size_too_small: 'est trop petit (il devrait faire au moins %{file_size})'
@@ -665,12 +700,11 @@ fr:
           disabled: désactivée
           enable: Activer 2FA
           disable: Désactiver 2FA
-          reset: Régénérer le secret 2FA
+          reset: Réinitialiser le secret 2FA
           reset_if_needed: >-
-            Si l'un de vos appareils a été compromis, ou si vous souhaitez
-            révoquer l'accès depuis vos appareils, vous pouvez régénérer
-            ci-dessous le secret utilisé pour l'authentification à deux facteurs
-            :
+            Si l'un de vos appareils a été compromis, ou si vous souhaitez révoquer
+            l'accès depuis vos appareils, vous pouvez réinitialiser ci-dessous le
+            secret utilisé pour l'authentification à deux facteurs :
           reset_warning: Vous devrez reconfigurer tous les appareils utilisés 
             pour le 2FA.
           methods: Méthodes d'authentification
@@ -694,7 +728,7 @@ fr:
             Les codes de secours peuvent être utilisés en lieu et place d'un code
             à usage unique si vous n'avez pas accès à votre appareil équipé de l'application
             de double authentification. Chaque code ne peut être utilisé qu'une fois.
-            Faites attention à les stocker dans un endroit sûr!
+            Faites attention à les stocker dans un endroit sûr !
           no_backup_codes: >-
             Vous n'avez pas encore généré de code de secours. Cliquez sur le
             bouton ci-dessous pour les générer.
@@ -727,6 +761,8 @@ fr:
         use_classic: Passer à l'ancienne page de connexion
       destroy_other:
         success: Vos autres appareils ont été déconnectés avec succès.
+      destroy:
+        success: Vous avez été déconnecté.
     shared:
       links:
         sign_in: Connexion
@@ -764,12 +800,12 @@ fr:
           Nous n'avons pas trouvé de compétition avec l'identifiant « %{comp_id}
           ». Veuillez effectuer une recherche à l'aide de la barre de recherche.
         comp_not_found_action_2: >-
-          Si vous avez suivi un lien depuis un autre site web pour arriver ici,
-          veuillez signaler à ce site web que son lien est incorrect.
+          Si vous avez suivi un lien depuis un autre site internet pour arriver ici,
+          veuillez signaler à ce site internet que son lien est incorrect.
         session_expired: Session expirée
         session_expired_action: >-
-          Votre session a expiré. Veuillez actualiser la page, réessayer
-          l'action ou vous reconnecter pour continuer.
+          Votre session a expiré. Veuillez rafraîchir la page, réessayer l'action
+          ou vous reconnecter pour continuer.
     doorkeeper:
       applications:
         help:
@@ -779,6 +815,10 @@ fr:
             scope(s) par défaut. Voir <a
             href="https://github.com/thewca/worldcubeassociation.org/blob/main/config/initializers/doorkeeper.rb#L4-L10"
             target="_blank">ici</a> pour une liste des scopes supportés.
+          confidential: L'application sera utilisée dans un contexte où le 
+            secret client peut rester confidentiel. Les applications mobiles 
+            natives et les applications monopages (Single Page Apps) sont 
+            considérées comme non confidentielles.
       scopes:
         public: >-
           Accéder à vos données publiques (nom, ID WCA, genre, nationalité et
@@ -814,11 +854,11 @@ fr:
       information: Informations
       about: À propos de la WCA
       documents: Documents de la WCA
-      officers_and_board: Responsables et Bureau de la WCA
+      officers_and_board: Responsables et Conseil d'administration de la WCA
       delegates: Délégués WCA
       organizations: Organisations Régionales
       translators: Traducteur·rice·s
-      faq: Questions Fréquentes
+      faq: Foire Aux Questions
       forum: Forum
       teams: Équipes et Comités
       education: Ressources Éducatives
@@ -834,7 +874,7 @@ fr:
       results: Résultats
       rankings: Classements
       records: Records
-      persons: Compétiteurs
+      persons: Personnes
       my_results: Mes résultats
       statistics: Statistiques
       multimedia: Multimedia
@@ -847,11 +887,11 @@ fr:
       history: Historique
       translations: Traductions
       disciplinary: Log Disciplinaire
-      incidents: Log d'Incidents
+      incidents: Registre des incidents
       administration: Administration
       manage_users: Gérer les utilisateurs
       delegate: Délégué·e
-      panel: Tableau de bord
+      panel: Panneau
       polls: Sondages
       results_team: Équipe de résultats
       results_database: Base de donnée
@@ -862,26 +902,43 @@ fr:
       new_regional_organization: Nouvelle Organisation Régionale
       sign_out: Déconnexion
       notifications: Notifications
-      edit_profile: Éditer le profil
+      edit_profile: Modifier le profil
       api: API
       manage_app: Gérer vos applications
       manage_auth_app: Gérer vos applications authentifiées
       media_submission: Partager des photos et vidéos
-      privacy: Données personnelles
+      privacy: Confidentialité
       disclaimer: Mentions légales
       find_us: Nous trouver
+      panels:
+        admin: Panneau d'administration
+        volunteer: Panneau bénévole
+        delegate: Panneau Délégué
+        wapc: Panneau WAC
+        wfc: Panneau WFC
+        wrt: Panneau WRT
+        wst: Panneau WST
+        board: Panneau du Conseil d'administration
+        leader: Panneau responsable
+        senior_delegate: Panneau Délégué Senior
+        wic: Panneau WIC
+        weat: Panneau WEAT
+        wqac: Panneau WQAC
+      switch_to_dark_mode: Passer en mode sombre
+      switch_to_light_mode: Passer en mode clair
+      toggle_navigation: Afficher/masquer la navigation
   page:
     translators:
       title: Traducteur·rice·s
     officers_and_board:
-      title: Responsables et Bureau de la WCA
+      title: Responsables et Conseil d'administration de la WCA
       officers_description: >-
-        Les dirigeants de la WCA gèrent les tâches liés au statut d'association
-        à but non lucratif de la WCA. Ces dirigeants sont élus par le Conseil
-        d'administration de la WCA. Le Directeur exécutif est le Directeur
-        général de la WCA, le Président préside toutes les réunions du Bureau,
-        le Secrétaire assure le maintien des documents de l'association et le
-        Trésorier gère les affaires financières de la WCA.
+        Les dirigeants de la WCA gèrent les tâches liés au statut d'organisation à
+        but non lucratif de la WCA. Ces dirigeants sont élus par le Conseil d'administration
+        de la WCA. Le Directeur exécutif est le Directeur général de la WCA, le Président
+        préside toutes les réunions du Bureau, le Secrétaire assure le maintien des
+        documents de l'organisation et le Trésorier gère les affaires financières
+        de la WCA.
       board_description: >-
         Le Conseil d'administration de la WCA est chargé de diriger l'organisation
         dans son ensemble et de remplir toutes les fonctions qui ne sont pas remplies
@@ -912,7 +969,7 @@ fr:
         wmt: Équipe marketing de la WCA (WMT)
         wmct: Équipe des championnats majeurs de la WCA
         wqac: Comité d'assurance qualité de la WCA (WQAC)
-        wrc: Comité réglementaire de la WCA (WRC)
+        wrc: Comité des règlements de la WCA (WRC)
         wrt: Équipe des résultats de la WCA (WRT)
         wst: Équipe logicielle de la WCA (WST)
         wsot: Équipe de reconnaissance en tant que Sport de la WCA (WSOT)
@@ -963,12 +1020,11 @@ fr:
           L'équipe marketing de la WCA (WMT) gère la marque WCA, la recherche de
           sponsors et la commercialisation des marchandises de la WCA.
         wmct: >-
-          L'équipe des grands championnats de la WCA (WMCT) supervise la
-          coordination et la promotion des championnats continentaux et mondiaux
-          de la WCA en développant des lignes directrices et des plans
-          stratégiques, en gérant la sélection des villes hôtes, en soutenant
-          les équipes organisatrices et en garantissant des expériences de
-          championnat cohérentes.
+          L'équipe des grands championnats de la WCA (WMCT) supervise la coordination
+          et la promotion des championnats continentaux et mondiaux de la WCA en développant
+          des directives et des plans stratégiques, en gérant la sélection des villes
+          hôtes, en soutenant les équipes organisatrices et en garantissant des expériences
+          de championnat cohérentes.
         wqac: >-
           Le comité d'assurance qualité de la WCA (WQAC) promeut l'amélioration
           continue de la qualité au sein de la WCA, ainsi que l'application
@@ -988,12 +1044,11 @@ fr:
           bases de données de la WCA, y compris les résultats des compétitions
           et les données relatives aux personnes.
         wst: >-
-          L'équipe logicielle de la WCA (WST) gère les logiciels de la WCA (site
-          web, générateur de mélanges, outils de travail, outils
-          d'administration).
+          L'équipe logicielle de la WCA (WST) gère les logiciels de la WCA (site internet,
+          générateur de mélanges, outils de travail, outils d'administration).
         wsot: >-
-          L'équipe de l'organisation sportive de la WCA (WSOT) supervise et
-          soutient la reconnaissance de la WCA en tant qu'organisation sportive
+          L'équipe de reconnaissance en tant que Sport de la WCA (WSOT) supervise
+          et soutient la reconnaissance de la WCA en tant qu'organisation sportive
           internationale.
         wapc: >-
           Le Comité d'appel de la WCA (WAC) examine et résout les appels
@@ -1001,6 +1056,7 @@ fr:
           WAC fournit un processus de révision indépendant et impartial pour
           s'assurer que les décisions sont justes, raisonnables et conformes aux
           politiques et règlements de la WCA.
+      empty: Aucune équipe ni aucun comité trouvé. Veuillez revenir plus tard.
     contacts:
       title: Formulaire de contact WCA
       faq_note_html: >-
@@ -1025,10 +1081,10 @@ fr:
           label: Qui souhaitez-vous contacter ?
           competition:
             label: >-
-              Contacter les organisateur·rice·s/Délégué·e·s d’une compétition
-              (pour poser une question concernant cette compétition en
-              particulier, y compris sur les résultats qui n'ont pas encore été
-              publiés sur le site web de la WCA)
+              Contacter les organisateur·rice·s/Délégué·e·s d’une compétition (pour
+              poser une question concernant cette compétition en particulier, y compris
+              sur les résultats qui n'ont pas encore été publiés sur le site internet
+              de la WCA)
           wct:
             label: >-
               Contacter la WCA pour des questions générales (cela peut impliquer
@@ -1036,14 +1092,13 @@ fr:
               compétitions, les règles de la compétition, les médias, etc.)
           wrt:
             label: >-
-              Contacter l'équipe de résultats de la WCA (pour tout ce qui
-              concerne les résultats ou les données de profil sur le site web de
-              la WCA)
+              Contacter l'équipe de résultats de la WCA (pour tout ce qui concerne
+              les résultats ou les données de profil sur le site internet de la WCA)
           wst:
             label: >-
-              Contacter l'équipe logicielle de la WCA (pour signaler des
-              problèmes avec le site web de la WCA ou pour des questions
-              relatives aux logiciels)
+              Contacter l'équipe logicielle de la WCA (pour signaler des problèmes
+              avec le site internet de la WCA ou pour des questions relatives aux
+              logiciels)
         competition:
           competition:
             label: Compétition
@@ -1090,9 +1145,9 @@ fr:
           message:
             label: Message
         captcha:
-          validation_error: Merci de vérifier que vous n'êtes pas un robot.
+          validation_error: Veuillez vérifier que vous n'êtes pas un robot.
         next_button: Suivant
-        submit_button: Envoyer
+        submit_button: Soumettre
     contact_edit_profile:
       title: Formulaire de modification du profil
       not_logged_in_error: >-
@@ -1120,7 +1175,7 @@ fr:
         edit_reason_for:
           label: 'Motif de la modification de %{attribute}'
         proof_attach:
-          label: Joindre une preuve
+          label: Joindre un justificatif
         submit_edit_request_button:
           label: Soumettre une demande de modification
         captcha:
@@ -1134,6 +1189,14 @@ fr:
         Original : Demande envoyée - nous vous répondrons prochainement. Pour
         consulter le statut de cette demande, veuillez vous rendre sur <a
         href="%{link}">ce lien</a>.
+    executives:
+      title: Dirigeants
+      joined_wca: A rejoint la WCA
+      joined_executives: A rejoint l'équipe de direction
+      more_information: Plus d'informations
+      close: Fermer
+      person_not_found: Aucune personne trouvée avec l'ID WCA %{wca_id}
+      board: Conseil d'administration
   homepage:
     learn_more: En savoir plus
     title: Bienvenue à la World Cube Association
@@ -1242,18 +1305,17 @@ fr:
         header: Merci d'associer votre ID WCA avec votre compte
         intro: Cher cubeur·se
         information_html: >-
-          Vous vous êtes inscrit·e pour %{competition_link}. Nous venons tout
-          juste de publier les résultats pour cette compétition, et nous avons
-          créé les ID WCA pour tous les nouveaux·lles participant·e·s. Si vous
-          avez participé à cette compétition et que c'était votre première
-          compétition, vous pouvez associer votre ID WCA à votre compte. Vous
-          pouvez le faire %{claim_link}.
+          Vous vous êtes inscrit·e pour %{competition_link}. Nous venons tout juste
+          de mettre en ligne les résultats pour cette compétition, et nous avons créé
+          les ID WCA pour tous les nouveaux venus. Si vous avez participé à cette
+          compétition et que c'était votre première compétition, vous pouvez associer
+          votre ID WCA à votre compte. Vous pouvez le faire %{claim_link}.
       organizer_addition_email:
         header: 'Vous avez été ajouté·e à %{competition} en tant qu''organisateur·rice'
         intro: 'Bonjour %{name},'
         information: >-
-          %{confirmer} vous a ajouté en tant qu'organisateur·rice de
-          %{competition}. Vous pouvez éditer cette compétition ici :
+          %{confirmer} vous a ajouté en tant qu'organisateur·rice de %{competition}.
+          Vous pouvez modifier cette compétition ici :
       organizer_removal_email:
         header: 'Vous avez été retiré·e des organisateurs de %{competition}'
         information: '%{remover} vous a retiré·e des organisateur·rice·s de %{competition}.'
@@ -1297,8 +1359,8 @@ fr:
           Si vous n'avez pas effectué cette demande de réinitialisation, vous
           pouvez ignorer cet e-mail.
         instruction4: >-
-          Vous avez d’autres questions ? Nous serions heureux d’y répondre !
-          N’hésitez pas à nous envoyer un e-mail à %{contact_link}.
+          Avez-vous d'autres questions ? Nous serions ravis d'y répondre ! N'hésitez
+          pas à nous contacter via l'adresse %{contact_link}.
     claim_wca_id:
       title: Réclamer un ID WCA
       competition: compétition
@@ -1341,10 +1403,10 @@ fr:
       approve: Approuver
       approve_confirm: 'Êtes-vous sûr de vouloir approuver l''identifiant WCA %{wca_id}
         ?'
-      clear_claim: Retirer la revendication
+      clear_claim: Effacer la réclamation
       clear_claim_confirm: >-
-        Êtes-vous sûr de vouloir supprimer la demande relative à l'identifiant
-        WCA %{wca_id} ?
+        Êtes-vous sûr de vouloir effacer la réclamation relative à l'identifiant WCA
+        %{wca_id} ?
       unconfirmed_email: 'L''adresse e-mail (%{email}) de ce compte n''est pas confirmée.'
       confirm_new_email: >-
         Si vous changez votre adresse e-mail, vous devrez la confirmer avant
@@ -1354,8 +1416,8 @@ fr:
         %{email}.
       pending_avatar_confirmation: Ce compte est en attente de confirmation 
         d'une nouvelle photo de profil.
-      pending_avatar_edit_action: 'Cliquez ici si vous souhaitez l''éditer à la place
-        :'
+      pending_avatar_edit_action: 'Cliquez ici si vous souhaitez la modifier à la
+        place :'
       pending_avatar_edit_warning: Modification de la photo de profil en attente
         !
       pending_claim_confirmation_html: >-
@@ -1366,7 +1428,7 @@ fr:
         sera informé de cette requête dès que l'adresse e-mail de ce compte aura
         été confirmée.
       your_thumbnail: 'Miniature de votre profil :'
-      edit_thumbnail: Cliquer pour éditer la miniature
+      edit_thumbnail: Cliquer pour modifier la miniature
       manage_pending: Gérer les photos de profil en attente
       have_no_wca_id_html: >-
         Vous n'avez pas encore d'ID WCA associé à votre compte. Si vous avez
@@ -1381,18 +1443,18 @@ fr:
       cannot_edit:
         msg: "Vous ne pouvez pas changer votre nom, votre date de naissance, votre
           sexe ou votre région. Raison : %{reason}. Contactez l'<a href='%{wrt_contact_path}'
-          target='_blank'>équipe de résultats de la WCA (WRT)</a> ou votre <a href='%{delegate_url}'>Délégué·e</a>
+          target='_blank'>équipe des résultats de la WCA (WRT)</a> ou votre <a href='%{delegate_url}'>Délégué·e</a>
           si vous devez modifier l’un de ces éléments."
         reason:
           no_access: vous n'avez pas accès pour modifier l'utilisateur
           assigned: vous avez déjà un ID WCA qui vous est assigné
           registered: vous vous êtes inscrit à une compétition
       guidelines_confirmation: >-
-        Je confirme que ma photo de profil est conforme à toutes les
-        recommandations pour les photos de profil.
+        Je confirme que ma photo de profil est conforme à toutes les directives pour
+        les photos de profil.
       confirm_guidelines: >-
-        Veillez à lire les directives relatives aux avatars et à soumettre une
-        image valide.
+        Veillez à lire les directives relatives aux photos de profil et à soumettre
+        une image valide.
       save: Sauvegarder
       actions: Actions
       sign_out_of_devices: Déconnecter les autres appareils
@@ -1402,7 +1464,7 @@ fr:
       remove_avatar_confirm_button: Confirmer la suppression de la photo de 
         profil
       remove_avatar_reason: Merci d'indiquer la raison de la suppression
-      guidelines: Recommendations
+      guidelines: Directives
       avatar_guidelines:
         '1': >-
           Toutes les photos de profil doivent être des photos de personnes
@@ -1423,7 +1485,7 @@ fr:
           gestes offensants).
       staff_avatar_guidelines:
         title: >-
-          Lignes directrices supplémentaires pour les bénévoles et les apprentis délégués :
+          Directives supplémentaires pour les bénévoles et les apprentis délégués :
         paragraphs:
           '1': >-
             La photo de profil doit vous représenter, de la même manière dont
@@ -1450,16 +1512,16 @@ fr:
           ci-dessous avant de réessayer.
     errors:
       not_found: introuvable
-      already_assigned: déjà associé à un autre compte
+      already_assigned: déjà associé à un autre utilisateur
       dob_incorrect_html: >-
         ne correspond pas à celle dans notre base de données. Si vous êtes sûr
         d'avoir rentré la date au bon format (AAAA-MM-JJ) merci de contacter
         l'équipe des résultats de la WCA (WRT) en utilisant <a
         href="%{dob_form_path}">ce formulaire dédié</a>.
       unique_html: >-
-        est déjà utilisé par %{used_name} avec %{used_email}. Pour libérer cet
-        ID WCA, vous pouvez <a href="%{used_edit_path}" target="_blank">éditer
-        ce compte</a> et dissocier l'ID WCA.
+        est déjà utilisé par %{used_name} avec %{used_email}. Pour libérer cet ID
+        WCA, vous pouvez <a href="%{used_edit_path}" target="_blank">modifier ce compte</a>
+        et dissocier l'ID WCA.
       dob_past: doit être dans le passé
       dob_recent: doit avoir au moins 2 ans
       already_represented_country: >-
@@ -1474,17 +1536,17 @@ fr:
         de contacter l'équipe des résultats de la WCA (WRT) via <a
         href="%{dob_form_path}">ce formulaire dédié</a>.
       wca_id_no_gender_html: >-
-        Nous n'avons pas de genre enregistré pour cet ID WCA. Merci de contacter
-        <a href='%{wrt_contact_path}' target='_blank'>l'équipe de résultats de
-        la WCA (WRT)</a> (en Anglais) pour résoudre ce problème.
+        Nous n'avons pas de genre enregistré pour cet ID WCA. Merci de contacter <a
+        href='%{wrt_contact_path}' target='_blank'>l'équipe des résultats de la WCA
+        (WRT)</a> (en Anglais) pour résoudre ce problème.
       wca_id_no_citizenship_html: >-
-        Nous n'avons pas de nationalité enregistrée pour cet ID WCA. Merci de
-        contacter <a href=='%{wrt_contact_path}' target='_blank'>l'équipe de
-        résultats de la WCA (WRT)</a> (en Anglais) pour résoudre ce problème.
+        Nous n'avons pas de nationalité enregistrée pour cet ID WCA. Merci de contacter
+        <a href='%{wrt_contact_path}' target='_blank'>l'équipe des résultats de la
+        WCA (WRT)</a> (en Anglais) pour résoudre ce problème.
       wca_id_no_name_html: >-
-        Nous n'avons pas de nom enregistré pour cet ID WCA. Merci de contacter
-        <a href='%{wrt_contact_path}' target='_blank'>l'équipe de résultats de
-        la WCA (WRT)</a> (en Anglais) pour résoudre ce problème.
+        Nous n'avons pas de nom enregistré pour cet ID WCA. Merci de contacter <a
+        href='%{wrt_contact_path}' target='_blank'>l'équipe des résultats de la WCA
+        (WRT)</a> (en Anglais) pour résoudre ce problème.
       email_used_by_locked_account_html: >-
         est déjà utilisé par un autre compte. Il a été créé automatiquement à la
         suite de votre inscription à une compétition par l'intermédiaire d'un
@@ -1504,10 +1566,9 @@ fr:
           votre nouvelle adresse e-mail.
     select_nearby_delegate:
       select_delegate_html: >-
-        Afin d'associer votre ID WCA à votre compte, nous avons besoin qu'un <a
-        href='%{link_delegate}' target='_blank'>Délégué WCA</a> confirme votre
-        identité. Merci de sélectionner le Délégué le plus adapté selon vous et
-        entrez votre date de naissance.
+        Afin d'associer votre ID WCA à votre compte, nous avons besoin qu'un <a href='%{link_delegate}'
+        target='_blank'>Délégué WCA</a> confirme votre identité. Merci de sélectionner
+        le Délégué le plus adapté selon vous et saisissez votre date de naissance.
       already_assigned_html: >-
         L'ID WCA %{link_id} est déjà associé à un compte différent. Si vous
         pensez que c'est une erreur, merci de contacter votre <a
@@ -1526,6 +1587,9 @@ fr:
         locale: Langue
         group_name: Nom du comité ou de l'équipe
         delegated_competitions_count: Nombre de compétition déléguées
+        wca_id: ID WCA
+        location: Lieu
+        email: Adresse e-mail
   user_groups:
     group_types:
       board: Conseil d'administration de la WCA
@@ -1595,22 +1659,22 @@ fr:
     mailer:
       regards_html: 'Cordialement, %{people}.'
       new:
-        mail_subject: 'Inscription en Attente : %{comp_name}'
+        mail_subject: 'Inscription en suspens : %{comp_name}'
         registered_html: >-
-          Votre inscription à la compétition %{comp_name} est maintenant en
-          attente de la validation par l'équipe organisatrice.
+          Votre inscription à la compétition %{comp_name} est maintenant en suspens,
+          en attente de l'approbation de l'équipe organisatrice.
         awaits_approval: >-
           Veuillez vous assurer que vous avez respecté les conditions
           d’inscription à la compétition. Par exemple, des frais d’inscription
           peuvent devoir être payés avant que l’inscription soit complète.
         approval_info_html: >-
-          Un e-mail vous sera envoyé lorsque votre inscription sera acceptée.
-          Les inscriptions sont approuvées manuellement, merci d'être patient·e
-          si vous n'êtes pas accepté·e immédiatement. Il pourrait y avoir
-          d'autres étapes à suivre pour que votre inscription soit acceptée.
-          Pour voir les conditions d'acceptation des inscriptions, visitez la
-          page de la compétition ou contactez l'équipe organisatrice. Vous
-          pouvez vérifier l'état de votre inscription %{here}.
+          Un e-mail vous sera envoyé lorsque votre inscription sera approuvée. Les
+          inscriptions sont approuvées manuellement, merci d'être patient·e si vous
+          n'êtes pas accepté·e immédiatement. Il pourrait y avoir d'autres étapes
+          à suivre pour que votre inscription soit approuvée. Pour voir les conditions
+          d'acceptation des inscriptions, visitez la page de la compétition ou contactez
+          l'équipe organisatrice. Vous pouvez vérifier l'état de votre inscription
+          %{here}.
       accepted:
         mail_subject: 'Inscription Acceptée : %{comp_name}'
         message_html: >-
@@ -1656,13 +1720,13 @@ fr:
           du compétiteur, veuillez contacter le WIC en répondant à ce courriel.
     list:
       title: 'Inscriptions pour %{comp}'
-      edit: Éditer
+      edit: Modifier
       country_plural:
         one: 1 région
         many: '%{count} régions'
         other: '%{count} régions'
       email: Adresse e-mail
-      non_competing: Inscriptions de non compétiteurs
+      non_competing: Inscriptions hors compétition
       not_paid: Non payée
       registered:
         without_stripe: Inscrit·e le
@@ -1677,7 +1741,7 @@ fr:
       export_all_to_csv: Exporter toutes les inscriptions au format CSV
     new_registration:
       title: 'S''inscrire pour %{comp}'
-    sign_in: Connectez-vous
+    sign_in: Connexion
     profile: profil
     register: Je m'inscris !
     refund: Rembourser le paiement
@@ -1742,9 +1806,9 @@ fr:
       hints:
         donation: Don facultatif à destination de l'équipe organisatrice
         payment_button: >-
-          Vos informations de paiement ne parviennent jamais au site web de la
-          WCA. Elles sont envoyées en toute sécurité à Stripe, qui s'occupe du
-          processus de paiement et nous retourne le résultat.
+          Vos informations de paiement ne parviennent jamais au site internet de la
+          WCA. Elles sont envoyées en toute sécurité à Stripe, qui s'occupe du processus
+          de paiement et nous retourne le résultat.
       labels:
         fees_paid: Payé
         fees_remaining: Restant
@@ -1799,19 +1863,19 @@ fr:
       Pour accélérer vos prochaines inscriptions, vous pouvez définir vos
       épreuves favorites %{link}.
     preferred_events_populated_html: >-
-      Nous avons pré-rempli ce champ avec vos épreuves favorites, que vous
-      pouvez éditer %{link}.
+      Nous avons pré-rempli ce champ avec vos épreuves favorites, que vous pouvez
+      modifier %{link}.
     registration_requirements: 'Conditions d''inscription pour la compétition :'
     registration_history:
-      acting_user: Action faite par
+      acting_user: utilisateur
       action: Action
-      changes: Changements
+      changes: Modifications
       title: Historique de l'inscription
     import:
       title: 'Importer les inscriptions pour %{comp}'
       info: >-
-        Vous pouvez importer des inscriptions plusieurs fois. Les changements
-        seront détectés et la base de données sera mise à jour en conséquence.
+        Vous pouvez importer des inscriptions plusieurs fois. Les modifications seront
+        détectés et la base de données sera mise à jour en conséquence.
       registrations_file_label: Fichier des inscriptions
       registrations_file_hint: >-
         Fichier CSV avec les colonnes suivantes : Status, Name, Region, WCA ID,
@@ -1846,11 +1910,11 @@ fr:
         wrong_dob_format: "La date de naissance doit suivre le format AAAA-mm-jj (année-mois-jour,
           par exemple 1944-07-13). Les dates suivantes qui ne peuvent pas être analysées :
           %{raw_dobs}."
-        invalid_country: 'Pays non valide : %{country}.'
+        invalid_country: 'Pays invalide : %{country}.'
         invalid_wcif: Le fichier JSON ne contient pas de données WCIF valides.
         empty_file: Le fichier est vide.
         unsupported_file_format: >-
-          Format de fichier non pris en charge. Veuillez télécharger un fichier
+          Format de fichier non pris en charge. Veuillez mettre en ligne un fichier
           JSON ou CSV.
     add:
       title: 'Ajouter une inscription à %{comp}'
@@ -1869,12 +1933,13 @@ fr:
         de la compétition.
       errors:
         already_registered: Cette personne a déjà une inscription.
+      add_on_the_spot: Ajouter une inscription sur place
   competitions:
     messages:
       not_visible: Cette compétition n'est pas visible pour le public.
       name_too_long: >-
-        Le nom de la compétition est plus long que 32 caractères. Merci de
-        modifier l'ID de la compétition et son alias en conséquence.
+        Le nom de la compétition est plus long que 32 caractères. Merci de modifier
+        l'ID de la compétition et son nom abrégé en conséquence.
       id_starts_with_lowercase: >-
         L'ID de la compétition commence par une lettre minuscule. Nous préférons
         qu'il commence par une majuscule.
@@ -1906,11 +1971,10 @@ fr:
         correct.
       create_success: Nouvelle compétition créée avec succès !
       registration_payment_info: >-
-        Cette compétition comporte des frais d'inscription mais aucun compte
-        Stripe n'est lié. Si vous utilisez Stripe via le site web de la WCA,
-        n'oubliez pas de lier votre compte Stripe. Si vous utilisez un système
-        de paiement externe, n'oubliez pas d'ajouter tous les détails pertinents
-        aux conditions d'inscription.
+        Cette compétition comporte des frais d'inscription mais aucun compte Stripe
+        n'est lié. Si vous utilisez Stripe via le site internet de la WCA, n'oubliez
+        pas de lier votre compte Stripe. Si vous utilisez un système de paiement externe,
+        n'oubliez pas d'ajouter tous les détails pertinents aux conditions d'inscription.
       not_announced: >-
         Cette compétition est visible publiquement mais n'a pas encore été
         annoncée.
@@ -1926,8 +1990,8 @@ fr:
         Les résultats de cette compétition sont visibles mais n'ont pas encore
         été postés.
       results_still_processing: >-
-        Nous sommes occupés à traiter les résultats de cette compétition; ils
-        devraient être disponibles sous peu.
+        Nous sommes occupés à traiter les résultats de cette compétition ; ils devraient
+        être disponibles sous peu.
       results_already_posted: Les résultats ont déjà été postés.
       results_preview_alert: Vous visualisez des résultats qui n'ont pas encore 
         été postés.
@@ -1984,6 +2048,8 @@ fr:
       no_spots_left: Compétition pleine
       provisional_live_results: 'En attendant, vous pouvez consulter les résultats
         provisoires ici :'
+      administering: Vous administrez cette compétition
+      back_to_public_page: Retourner à la page publique
     live:
       title: Résultats en direct
       manage_rounds: Gérer les tours
@@ -2024,11 +2090,11 @@ fr:
         admin_view: Vue administrateur
         results_view: Voir les résultats
         double_check: Double vérification
-        submit_results: Envoyer les résultats
+        submit_results: Soumettre les résultats
         add_to_batch: Ajouter au lot
         remove_from_batch: Retirer du lot
         batch_mode: Mode par lots
-        submit_batch: 'Envoyer le lot (%{count})'
+        submit_batch: 'Soumettre le lot (%{count})'
         warnings:
           omitted: >-
             Vous avez omis la tentative %{attempt_number}. Vérifiez que c'est
@@ -2066,19 +2132,20 @@ fr:
             many: Retrait de compétiteurs du tour
             other: Retrait de compétiteurs du tour
           bulk:
-            success: '%{count} compétiteurs ont été supprimés avec succès'
-            failure: Échec de la suppression groupée des compétiteurs
-            menu: Suppression groupée
+            success: '%{count} compétiteurs ont été retirés avec succès'
+            failure: Échec du retrait groupé des compétiteurs
+            menu: Retrait groupé
             id: ID
             name: Nom
-          quit_menu: Supprimer
+            select_all: Tout sélectionner
+          quit_menu: Retirer
           no_next: Aucun autre compétiteur ne se qualifie.
           cancel: Annuler
           failed_to_fetch: Impossible de récupérer le compétiteur qualifié 
             suivant
           still_processing: >-
-            Il est impossible d'exécuter les actions « Supprimer le compétiteur
-            » tant que certains résultats sont encore en cours de traitement
+            Il est impossible d'exécuter les actions « Retirer le compétiteur » tant
+            que certains résultats sont encore en cours de traitement
           in_batch: >-
             Impossible de retirer un compétiteur dont les résultats font partie
             d'un lot non soumis
@@ -2103,11 +2170,45 @@ fr:
             ce que vous souhaitez faire.
           round_closed: Vous ne pouvez pas ajouter un compétiteur à un tour déjà
             terminé
+          title: Ajouter un compétiteur
+          all_added: Tous les compétiteurs font déjà partie du tour
+        double_check_description: Ici, vous pouvez parcourir les résultats par 
+          ordre de saisie (les plus récents en premier). Lors de la double 
+          vérification, vous pouvez placer une feuille de score à côté du 
+          formulaire pour comparer rapidement les résultats des essais. Pour une
+          utilisation optimale, veillez à toujours placer la feuille de score 
+          saisie ou mise à jour en haut de la pile.
+        type_to_search: Tapez pour rechercher
+        no_cutoff: Aucun
+        exit_batch_mode_confirm: Êtes-vous sûr·e de vouloir quitter le mode par 
+          lots ? Tous les résultats non soumis seront perdus.
+        scoretakers:
+          title: Saisisseurs de résultats
+          manage: Gérer les saisisseurs de résultats
+          add: Ajouter en tant que saisisseur de résultats
+          remove: Retirer
+          no_registrations: Aucune inscription trouvée.
       results:
         competitor: Compétiteur
         mean: Moyenne
+        attempts: Essais
+        all_results: Tous les résultats
+        show_combined: Afficher les résultats combinés
+        forecast_view: Vue prévisionnelle
+        processing: En cours de traitement
       errors:
         round_closed: Le tour n'est pas encore ouvert
+      combined_title: Doubles confrontations combinées
+      overview:
+        upcoming: À venir
+        in_progress: En ce moment
+        past_month: Dernier mois
+        no_upcoming: Il n'y a aucune compétition à venir avec des résultats en 
+          direct.
+        search: Rechercher des compétitions
+      projector:
+        play: Lecture
+        pause: Pause
     my_competitions:
       title: Mes Compétitions
       disclaimer: >-
@@ -2127,6 +2228,8 @@ fr:
         abbr_description: '%{short_name} : %{long_name}'
         cutoff: 'Cutoff : %{short_cutoff}'
         download_html: 'Télécharger les détails de la compétition au format PDF %{here}.'
+        download_pdf: Télécharger le PDF du planning ici
+        download: Télécharger
       date: Date
       add_to_calendar: Ajouter au planning
       name: Nom
@@ -2140,7 +2243,7 @@ fr:
       name_and_location: Nom et lieu
       delegates: Délégués
       announced: Annoncée
-      report_posted: Rapport envoyé
+      report_posted: Rapport posté
       results_submitted: Résultats postés
       relative_days:
         before: '%{amount_of_days} avant'
@@ -2244,7 +2347,7 @@ fr:
       click_to_display_requirements_html: >-
         Cette compétition est terminée, cliquez %{link_here} pour afficher les
         conditions d'inscription qui ont été utilisées.
-      hide_requirements: Cacher les conditions d'inscriptions.
+      hide_requirements: Masquer les conditions d'inscription.
       registration_period:
         label: Ouverture des inscriptions
         range_future_html: >-
@@ -2260,7 +2363,7 @@ fr:
       click_to_display_highlights_html: >-
         Cliquez %{link_here} pour afficher les faits marquants de la
         compétition.
-      hide_highlights: Cacher les faits marquants.
+      hide_highlights: Masquer les faits marquants.
       result: un résultat
       single: un single
       average: une moyenne
@@ -2288,25 +2391,28 @@ fr:
         nar: Records d'Amérique du Nord
         sar: Records d'Amérique du Sud
       regional_single_record: '%{event_name} %{result} (single)'
-      regional_average_record: '%{event_name} %{result} (average)'
+      regional_average_record: '%{event_name} %{result} (moyenne)'
       bookmark: Ajouter cette compétition aux favoris
       is_bookmarked: Vous avez ajouté cette compétition aux favoris
       number_of_bookmarks: Nombre de personne ayant cette compétition en favoris
       waiting_list_size: Nombre de personnes sur la liste d'attente
+      view_more_members: Voir %{count} membres de l'équipe supplémentaires
+      see_more: + %{count} de plus
+      refund_policy: Politique de remboursement
     index:
       title: Compétitions
       all_competitions: Toutes les compétitions
       all_events: Toutes
       all_years: Toutes les années
       clear: Effacer
-      select_hint: Merci de choisir des épreuves
+      select_hint: Merci de sélectionner des épreuves
       list: Liste
       map: Carte
       event: Épreuve
       region: Région
       search: Rechercher
       name: Nom
-      location: Localisation
+      location: Lieu
       location_placeholder: Saisissez une adresse
       use_my_location: Utiliser ma localisation
       distance: Distance
@@ -2330,15 +2436,15 @@ fr:
       to_date: Au
       show_filters: Afficher les filtres
       hide_filters: Masquer les filtres
-      reset_filters: Effacer les filtres
+      reset_filters: Réinitialiser les filtres
       past_from: 'Terminées en %{year}'
       past_all: Terminées (toutes)
       no_delegates: Aucune
       delegates_loading: En attente du chargement de tous les Délégués...
       no_delegates_found: Aucun Délégué trouvé.
-      show_cancelled: Montrer les compétitions annulées
-      show_registration_status: Montrer l'icône de statut des inscriptions
-      use_admin_view: Utiliser la vue admin
+      show_cancelled: Afficher les compétitions annulées
+      show_registration_status: Afficher l'icône de statut des inscriptions
+      use_admin_view: Utiliser la vue administrateur
       titles:
         in_progress: Compétitions en cours
         past: 'Compétitions terminées en %{year}'
@@ -2350,6 +2456,10 @@ fr:
         by_announcement: >-
           Compétitions triées par date d'annonce, en commençant par la plus
           récente
+        in_progress_count: Compétitions en cours (%{count})
+        past_count: Compétitions passées de %{year} (%{count})
+        past_all_count: Compétitions passées de toutes les années (%{count})
+        upcoming_count: Compétitions à venir (%{count})
       tooltips:
         hourglass:
           ended: 'Terminée il y a %{days}'
@@ -2373,10 +2483,7 @@ fr:
         open: Ouvert
         not_open: Non ouvert
         closed: Fermé
-      currently_displaying:
-        one: 'Affichage actuel : %{count} compétition'
-        many: 'Affichage actuel : %{count} compétitions'
-        other: 'Affichage actuel : %{count} compétitions'
+        all: Toutes
       register_now: Inscrivez-vous dès maintenant
       view_competition: Voir la compétition
       no_more_comps: Plus aucune compétition.
@@ -2388,13 +2495,28 @@ fr:
       location_not_found: Aucun lieu n'a été trouvé pour cette adresse
       location_search_failed: La recherche d'adresse a échoué, veuillez 
         réessayer dans une minute
+      championship_only: Afficher uniquement les championnats
+      sort:
+        order: Ordre de tri
+        start_date_asc: 'Date de début : croissante'
+        start_date_desc: 'Date de début : décroissante'
+        end_date_asc: 'Date de fin : croissante'
+        end_date_desc: 'Date de fin : décroissante'
+        announced_at_asc: "Date d'annonce : croissante"
+        announced_at_desc: "Date d'annonce : décroissante"
+        name_asc: 'Nom : A-Z'
+        name_desc: 'Nom : Z-A'
+      date_and_city: '%{date} – %{city}'
+      why_compete_title: Pourquoi participer à une compétition ?
+      why_compete_image_alt: Un compétiteur résolvant un casse-tête lors d'une 
+        compétition WCA
     my_competitions_table:
       edit: Éditer
       registrations: Inscriptions
       results_up: Les résultats sont en ligne !
       report: Voir le rapport des Délégués
       edit_report: Modifier le rapport
-      missing_report: Votre rapport n'a pas encore été envoyé !
+      missing_report: Votre rapport n'a pas encore été posté !
       no_upcoming_competitions_html: 'Vous n''avez pas de compétitions à venir ! Allez
         voir la %{link}.'
       competitions_list: liste des compétitions
@@ -2475,7 +2597,7 @@ fr:
           name: Salle
           details: Détails de la salle
           address: Adresse de la salle
-          coordinates: Coordonnées
+          coordinates: Coordonnées GPS
         start_date: Date de début
         end_date: Date de fin
         series:
@@ -2584,9 +2706,9 @@ fr:
           que des tirets (-), esperluettes (&), points (.), deux-points (:),
           apostrophes ('), et espaces ( ).
         short_name: >-
-          Un nom court pour l’affichage. Si le nom de la compétition est que
-          plus court que %{short_name_limit} caractères, il ne doit pas être
-          modifié et doit être identique au nom normal.
+          Un nom abrégé pour l’affichage. Si le nom de la compétition est que plus
+          court que %{short_name_limit} caractères, il ne doit pas être modifié et
+          doit être identique au nom normal.
         name_reason_html: >-
           Une brève explication du nom de la compétition. Le nom doit être en
           accord avec la <a
@@ -2609,12 +2731,12 @@ fr:
             majuscules. Les mêmes règles que pour le nom de compétitions
             individuelles s'appliquent.
           short_name: >-
-            Un nom court pour affichage. Les mêmes règles que pour le nom des
-            compétitions individuelles s'appliquent.
+            Un nom abrégé pour affichage. Les mêmes règles que pour le nom des compétitions
+            individuelles s'appliquent.
           competition_ids: >-
-            <b>Ce champ ne peut pas être modifié !</b><br/>Pour ajouter une
-            compétition à cette série, vous devez vous rendre sur la page
-            "Éditer" des compétitions que vous souhaitez ajouter.
+            <b>Ce champ ne peut pas être modifié !</b><br/>Pour ajouter une compétition
+            à cette série, vous devez vous rendre sur la page "Modifier" des compétitions
+            que vous souhaitez ajouter.
         information: >-
           Informations importantes que les compétiteurs devraient avoir. Elles
           seront affichées sur la page principale de la compétition. <br/>Merci
@@ -2658,10 +2780,9 @@ fr:
             Organisateurs de la compétition (ils doivent avoir un compte pour
             être listés ici).
           contact_html: >-
-            Information de contact (optionnel). Si vous ne remplissez pas ce
-            champ, les demandes de contact seront envoyées à travers un
-            formulaire ne révélant pas les adresses e-mail des organisateurs.
-            %{md}. Exemple : [Texte à afficher](mailto:un@email.com)
+            Information de contact (facultatif). Si vous ne remplissez pas ce champ,
+            les demandes de contact seront envoyées à travers un formulaire ne révélant
+            pas les adresses e-mail des organisateurs. %{md}. Exemple : [Texte à afficher](mailto:un@email.com)
           lead_delegate_id: >-
             Le délégué principal est chargé des aspects administratifs d'une
             compétition (résultats, rapport, facturation des redevances WCA)
@@ -2853,6 +2974,11 @@ fr:
           compétition est complète, mais vous avez été mis sur une liste
           d’attente et vous recevrez un e-mail si suffisamment de places sont
           disponibles pour que vous puissiez y assister.
+        additional: Veuillez vous assurer que vous avez suivi toutes les 
+          instructions supplémentaires ci-dessus concernant le paiement ou les 
+          autres conditions d'inscription.
+        email: Vous recevrez un e-mail lorsque l'état de votre inscription sera 
+          mis à jour.
       list:
         empty: Aucun
         spots_remaining_plural:
@@ -2878,15 +3004,14 @@ fr:
         waitlist:
           title: Inscriptions sur liste d'attente
           information: >-
-            Les compétiteurs sont ajoutés à la fin de la liste d'attente. Si
-            vous en ajoutez plusieurs en même temps, les compétiteurs ayant payé
-            seront ajoutés à la fin dans l'ordre où ils ont payé, suivis par les
-            autres dans l'ordre où ils se sont inscrits. Vous pouvez ajuster
-            manuellement l'ordre en mode édition si nécessaire.
+            Les compétiteurs sont ajoutés à la fin de la liste d'attente. Si vous
+            en ajoutez plusieurs en même temps, les compétiteurs ayant payé seront
+            ajoutés à la fin dans l'ordre où ils ont payé, suivis par les autres dans
+            l'ordre où ils se sont inscrits. Vous pouvez ajuster manuellement l'ordre
+            si nécessaire.
           skipped_warning: >-
-            Vous avez ignoré %{count} inscription(s) sur la liste d'attente.
-            Êtes-vous sûr de vouloir approuver la ou les inscriptions
-            sélectionnées?
+            Vous avez ignoré %{count} inscription(s) sur la liste d'attente. Êtes-vous
+            sûr de vouloir approuver la ou les inscriptions sélectionnées ?
         approved:
           title: Inscriptions approuvées
           pending_waitlist_combined_skipped_warning: >-
@@ -2914,7 +3039,7 @@ fr:
             terminé.
           refunded: 'Paiement remboursé le %{date}.'
         psychsheets:
-          show_me: Montrer
+          show_me: Afficher
           rank: 'Rang : %{userPosition}'
         timestamp: Horodatage
         comment_and_note: Commentaire et note
@@ -2932,7 +3057,7 @@ fr:
         being_updated: L'inscription est en cours de mise à jour...
         being_deleted: L'inscription est en cours de suppression...
         update_confirm: Êtes-vous sûr·e de vouloir mettre à jour votre 
-          inscription?
+          inscription ?
         organizer_update_confirm: >-
           Êtes-vous sûr de vouloir mettre à jour l'inscription de l'utilisateur
           ?
@@ -2989,13 +3114,14 @@ fr:
             title: Approbation
             description: Par l'équipe organisatrice
           payment:
-            title: Information sur le paiement
+            title: Informations sur le paiement
             description: Saisissez les informations de facturation
           competing:
             title: S'inscrire
             description: Sélectionnez vos épreuves
+            summary_title: Inscription
           requirements:
-            title: Pré-requis
+            title: Conditions
             description: Accepter les conditions d'inscription
         success: 'Vous êtes inscrit·e au %{comp_name}'
         error: 'Échec de l’inscription avec erreur %{error}'
@@ -3015,13 +3141,13 @@ fr:
             Votre inscription est en attente d’approbation par l'équipe
             organisatrice.
           cancelled: Votre inscription a été supprimée.
-          rejected: Votre inscription a été refusée.
+          rejected: Votre inscription a été rejetée.
           waiting_list: >-
             Vous êtes sur la liste d’attente à la position
             %{waiting_list_position}.
         disclaimer: >-
-          La soumission d’une demande d'inscription ne signifie pas
-          l’approbation à concourir
+          La soumission d’une demande d'inscription ne signifie pas l’approbation
+          à participer
         processing: Votre inscription est en cours de traitement...
         processing_longer: >-
           Votre inscription a été reçue et sera bientôt traitée - cela peut
@@ -3039,8 +3165,8 @@ fr:
       errors:
         events: 'Le chargement de épreuve a échoué, veuillez réessayer'
         '-1': >-
-          Vous avez envoyé un jeton non valide, veuillez rafraîchir la page. Si
-          ce problème persiste contactez le WST
+          Vous avez envoyé un jeton invalide, veuillez rafraîchir la page. Si ce problème
+          persiste contactez le WST
         '-2': 'Authentification expirée, veuillez rafraîchir la page'
         '-3': 'Authentification manquante, veuillez vous connecter'
         '-4': >-
@@ -3048,9 +3174,9 @@ fr:
           problème persiste, contactez le WST
         '-1000': La compétition n'existe pas
         '-1001': >-
-          Erreur de récupération des détails de la compétition, veuillez
-          réessayer plus tard
-        '-2001': Vous êtes interdit de participer aux compétitions WCA
+          Erreur de chargement des détails de la compétition, veuillez réessayer plus
+          tard
+        '-2001': Vous êtes banni de participer aux compétitions WCA
         '-2002': Votre profil est incomplet
         '-2003': >-
           Vous n’avez pas les autorisations nécessaires pour effectuer cette
@@ -3061,7 +3187,7 @@ fr:
           pensez qu’il y a eu une erreur.
         '-3000': Inscription non existante
         '-3001': Vous êtes déjà inscrit à une autre compétition de la série
-        '-4000': La demande contient des données non valides
+        '-4000': La demande contient des données invalides
         '-4001': La date limite de modification de l’épreuve est passée
         '-4002': Le nombre d’accompagnateurs est supérieur à la limite autorisée
         '-4003': Le commentaire fourni est trop long
@@ -3084,9 +3210,8 @@ fr:
           aux nouveaux venus
         '-4014': Vous êtes déjà inscrit à cette compétition.
         '-4015': >-
-          Veuillez indiquer un nombre raisonnable d'invités, ou contactez les
-          organisateurs si vous avez besoin d'un nombre extraordinaire
-          d'invités.
+          Saisissez un nombre raisonnable d'accompagnateurs, ou contactez les organisateurs
+          si vous avez besoin d'un nombre extraordinaire d'accompagnateurs.
         '-6001': Le paiement WCA n’est pas activé pour cette compétition
         '-6002': Vous devez terminer votre inscription avant de pouvoir payer
         '-6003': >-
@@ -3102,10 +3227,14 @@ fr:
         '-7005': >-
           Impossible de procéder à une acceptation automatique lorsque les
           inscriptions ne sont pas ouvertes
+      preview:
+        notice: Ceci est un aperçu. Nous vous recommandons de vous inscrire via 
+          le panneau habituel.
+        link: Aller à la page d'inscription actuelle
     errors:
       must_use_wca_registration: >-
         L'acceptation automatique ne peut être utilisée que si vous utilisez le site
-        web de la WCA pour les inscriptions
+        internet de la WCA pour les inscriptions
       must_use_payment_integration: >-
         Vous devez activer une intégration de paiement (par exemple, Stripe) afin
         d'utiliser l'acceptation automatique
@@ -3116,15 +3245,14 @@ fr:
         La limite d'inscriptions acceptées automatiquement ne peut être
         inférieure à 0.
       auto_accept_accept_paid_pending: >-
-        Impossible d'activer l'acceptation automatique s'il y a des inscriptions
-        payées en suspens - il faut soit les accepter, soit les placer sur la
-        liste d'attente.
+        Impossible d'activer l'acceptation automatique s'il y a des inscriptions payées
+        en suspens - il faut soit les accepter, soit les placer sur la liste d'attente
       auto_accept_accept_waitlisted: >-
         Impossible d'activer l'acceptation automatique - veuillez accepter
         autant d'utilisateurs de la liste d'attente que possible.
       auto_close_exceed_paid: >-
-        Le seuil de fermeture automatique doit être supérieur au nombre
-        d'inscriptions actuellement payées.
+        Le seuil de fermeture automatique doit être supérieur au nombre d'inscriptions
+        actuellement payées
       auto_close_positive_nonzero: Le seuil de fermeture automatique doit être 
         supérieur à 0
       must_exceed_competitor_limit: >-
@@ -3135,12 +3263,12 @@ fr:
       newcomer_month_reservations_percentage: ne pas réserver plus de 50 % des 
         places aux nouveaux venus
       newcomer_month_reservations_available: >-
-        Le nombre de places réservées pour le mois des nouveaux venus souhaité
-        dépasse le nombre de places réservables.
+        Le nombre de places réservées pour le mois des nouveaux venus souhaité dépasse
+        le nombre de places réservables
       invalid_name_message: >-
-        doit se terminer par une année et doit contenir uniquement des
-        caractères alphanumériques, ainsi que des tirets(-), esperluettes(&),
-        points(.), deux-points(:), apostrophes(') et espaces( ).
+        doit se terminer par une année et doit contenir uniquement des caractères
+        alphanumériques, ainsi que des tirets(-), esperluettes(&), points(.), deux-points(:),
+        apostrophes(') et espaces( )
       cannot_manage: Ne peut pas gérer la compétition.
       cannot_delete_public: Impossible de supprimer une compétition visible 
         publiquement.
@@ -3234,9 +3362,9 @@ fr:
         %{kms} km)
       no_comp_nearby: Pas de compétition à proximité !
       no_date_yet: Vous n'avez pas encore choisi de date pour cette compétition.
-      no_location_yet: Vous n'avez pas encore choisi de coordonnées pour cette 
+      no_location_yet: Vous n'avez pas encore choisi de lieu pour cette 
         compétition.
-      save_first: Veuillez enregistrer cette compétition avant de l’ajouter à 
+      save_first: Veuillez sauvegarder cette compétition avant de l’ajouter à 
         une Série.
       name: Nom
       delegates: Délégué·s
@@ -3251,8 +3379,8 @@ fr:
       limit: Limite
       competitors: Compétiteurs
       events: Épreuves
-      show_events: Montrer les épreuves
-      hide_events: Cacher les épreuves
+      show_events: Afficher les épreuves
+      hide_events: Masquer les épreuves
     colliding_registration_start_competitions:
       label: 'Périodes d''inscriptions commençant dans une fenêtre de %{hours} heures'
       no_comp_colliding: Pas de période d'inscription parallèle !
@@ -3312,8 +3440,8 @@ fr:
           dans la %{link_to_9b}. La description de chaque format est disponible
           dans la %{link_to_9f}.
         qualification_html: >-
-          Des temps qualificatifs doivent être établis dans d'autres
-          compétitions WCA pour pouvoir concourir.
+          Des temps de qualification doivent être établis dans d'autres compétitions
+          WCA pour pouvoir participer.
         qualification_all_events_html: >-
           Les temps de qualification doivent être fixés au plus tard le
           <b>%{date}</b>.
@@ -3384,6 +3512,8 @@ fr:
         Les plannings sont sujets à des ajustements, surtout une fois que le
         nombre d'inscriptions est connu. Les compétiteurs inscrits seront avisés
         par e-mail de tout changement majeur.
+      no_schedule: Cette compétition n'a pas de planning.
+      no_timezone_selected: Aucune sélection
     nav:
       menu:
         results: Résultats
@@ -3391,16 +3521,16 @@ fr:
         all: Tous
         by_person: Par personne
         info: Info
-        edit: Éditer
+        edit: Modifier
         clone: Cloner
         orga_view: Page organisateur
         event_view: Gérer les épreuves
         schedule_view: Gérer le planning
         payment_view: Compte des paiements
-        admin_view: Page administrateur
+        admin_view: Vue administrateur
         tabs: Gérer les onglets
         newcomer_checks: Vérifications des nouveaux compétiteurs
-        submit_results: Envoyer les résultats
+        submit_results: Soumettre les résultats
         upload_scrambles: Mettre en ligne les mélanges
         delegate_report: Rapport des Délégués
         registration: Inscriptions
@@ -3408,11 +3538,15 @@ fr:
         register: S'inscrire
         competitors: Compétiteurs
         scrambles: Mélanges
+        upload_and_check_results: Mettre en ligne et vérifier les résultats
+        check_existing_results: Vérifier les résultats existants
+        competitor_results: Résultats des compétiteurs
+      general: Général
+      more: Plus
+      admin: Admin
+      results: Résultats
+      events: Épreuves
     results_table:
-      h2h_results_disclaimer: >-
-        Résultats déterminés par une finale en face à face. Seuls le classement
-        et la meilleure résolution sont affichés, car l'affichage complet des
-        résultats en face à face est encore en cours de développement.
       wca_profile: Profil WCA
       event: Épreuve
       round: Tour
@@ -3421,12 +3555,39 @@ fr:
         national: Rang national
         continent: Rang continental
         world: Rang mondial
+      show_all_linked_results: Afficher les résultats des deux tours
+      linked_results_disclaimer_html: Ce tour fait partie d'une double 
+        confrontation. Les résultats ci-dessous sont affichés par tour ; les 
+        résultats combinés des deux tours sont disponibles sur la <a 
+        href="%{results_url}">nouvelle page des résultats</a>.
+      h2h_results_disclaimer_html: Résultats déterminés par une finale en 
+        face-à-face. Seuls l'ordre de classement et la meilleure résolution sont
+        affichés ici ; le tableau complet du face-à-face est disponible sur la 
+        <a href="%{results_url}">nouvelle page des résultats</a>.
     scrambles_table:
       group: Groupe
       scramble: Mélange
+      extra: Extra %{number}
     competition_series_fields:
       add_series: Ajouter à une Série
       remove_series: Retirer de la Série
+    h2h:
+      set_number: Série %{number}
+      stage_of: '%{number} ème de finale'
+      quarterfinal_stage: Quart de finale
+      semifinal_stage: Demi-finale
+      final_stage: Finale
+      third_place: Troisième place
+      match_number: Match %{number}
+      score:
+        win: V %{own}–%{opponent}
+        loss: D %{own}–%{opponent}
+        tie: = %{own}–%{opponent}
+    results:
+      query_search: Rechercher par nom ou ID WCA
+      country_search: Filtrer par pays
+      no_results: Aucun résultat trouvé
+      all_countries: Tous les pays
   competition_tabs:
     headers:
       tabs: Onglets
@@ -3435,7 +3596,7 @@ fr:
       create_button: Créer l'onglet
       goto_button: 'Aller à l''onglet %{tab_name}'
       new_tab: Nouvel onglet
-      edit: Éditer
+      edit: Modifier
       update: Mettre à jour
       delete: Supprimer
       confirm_delete: 'Êtes-vous sûr·e de vouloir supprimer l''onglet %{tab_name}
@@ -3446,10 +3607,11 @@ fr:
     index:
       tabs_list_title: Gérer les onglets
       tabs_introduction_text: >-
-        Ici, vous pouvez ajouter et éditer les onglets qui sont affichés sur la
+        Ici, vous pouvez ajouter et modifier les onglets qui sont affichés sur la
         page de la compétition.
     edit:
-      edit_tab_title: 'Éditer l''onglet %{tab_name}'
+      edit_tab_title: 'Modifier l''onglet %{tab_name}'
+    not_found: Cet onglet n'existe pas
   results:
     rankings:
       title: Classements
@@ -3459,6 +3621,7 @@ fr:
         results" ou "by region"
     records:
       title: Records
+      load_error: Erreur lors du chargement des records
     last_updated_html: 'Dernière modification : %{timestamp}'
     filters_fixes_underway: >-
       Veuillez noter que certains filtres (comme les années précédentes) sont
@@ -3490,13 +3653,14 @@ fr:
       name: Nom
       result: Résultat
       competition: Compétition
-      solves: Résultats
+      solves: Essais
       region: Région
       world: Monde
       event: Épreuve
       date_circa: Date circa
   notifications:
     connect_wca_id: Associez votre ID WCA à votre compte !
+    copied_to_clipboard: Copié dans le presse-papiers
   payments:
     header: Historique des paiements
     messages:
@@ -3579,13 +3743,13 @@ fr:
         doivent communiquer avec le WCAT pour apporter des modifications aux
         comptes connectés.
       before_disconnect_warning: >-
-        La déconnexion sur cette page fera oublier à notre site web la connexion
-        à votre compte %{provider}. Mais votre tableau de bord %{provider} (voir
-        le lien ci-dessous) peut toujours afficher le site web du WCA en
-        fonction de l’autorisation que vous avez accordée précédemment. Veuillez
-        noter que la révocation de l’autorisation dans le tableau de bord
-        %{provider} aura également une incidence sur toute autre compétition
-        liée à l’acceptation des paiements par l’intermédiaire de ce compte !
+        La déconnexion sur cette page fera oublier à notre site internet la connexion
+        à votre compte %{provider}. Mais votre tableau de bord %{provider} (voir le
+        lien ci-dessous) peut toujours afficher le site internet du WCA en fonction
+        de l’autorisation que vous avez accordée précédemment. Veuillez noter que
+        la révocation de l’autorisation dans le tableau de bord %{provider} aura également
+        une incidence sur toute autre compétition liée à l’acceptation des paiements
+        par l’intermédiaire de ce compte !
       before_disconnect_info: >-
         Gardez à l’esprit que la déconnexion d’un compte ne devrait être
         effectuée que dans des situations exceptionnelles, comme lorsque le
@@ -3643,6 +3807,33 @@ fr:
       world_records: Historique des Records du Monde
       continental_records: Historique des Records Continentaux
       national_records: Historique des Records Nationaux
+      not_found: Cette personne n'existe pas
+      record_levels:
+        world: Mondial
+        continental: Continental
+        national: National
+      achievements:
+        title: Accomplissements
+        explanation_title: Explication des accomplissements du profil
+        explanation: Les compétiteurs peuvent débloquer des « Accomplissements »
+          qui sont affichés sur leur profil. Ceux-ci concernent principalement 
+          des accomplissements basés sur les résultats, mais pas exclusivement.
+        badges_intro: 'Les badges qui peuvent être obtenus ou affichés (actuellement)
+          sont :'
+        career: Carrière
+        career_length: Durée de carrière
+        years:
+          one: Année
+          many: Années
+          other: Années
+        medals: Médailles
+        medals_won: Médailles remportées
+      round: Tour
+      h2h_summary:
+        one: '%{count} match · %{wins}V %{losses}D'
+        many: '%{count} de matchs · %{wins}V %{losses}D'
+        other: '%{count} matchs · %{wins}V %{losses}D'
+      copy_profile_link: Copier le lien vers le profil
   posts:
     confirm_delete_post: >-
       Êtes-vous sûr·e de vouloir supprimer ce post ? Cette action n'est pas
@@ -3650,6 +3841,13 @@ fr:
     announcement_info_html: 'Annoncé par %{author_name} le %{date_time}'
     errors:
       unstick_at_future: doit être dans le futur
+    search: Rechercher des annonces
+    no_announcements: Il n'y a pas encore d'annonces.
+    no_search_results: Aucune annonce ne correspond à votre recherche.
+    read_more: Lire la suite
+    share: Partager
+    previous_page: Page précédente
+    next_page: Page suivante
   contacts:
     dob:
       title: Formulaire pour demander une correction de date de naissance
@@ -3657,10 +3855,10 @@ fr:
         Utilisez ce formulaire si votre date de naissance enregistrée dans notre
         base de données est différente de la vraie.
       important_message_html: >-
-        <span class="text-danger">IMPORTANT</span> : joignez une image d'un
-        <u>document officiel</u> (carte d'identité, permis de conduire,
-        passeport...) montrant votre nom ET votre date de naissance ; si vous le
-        souhaitez vous pouvez cacher toute autre information personnelle.
+        <span class="text-danger">IMPORTANT</span> : joignez une image d'un <u>document
+        juridique</u> (carte d'identité, permis de conduire, passeport...) montrant
+        votre nom ET votre date de naissance ; si vous le souhaitez vous pouvez cacher
+        toute autre information personnelle.
       submit: Demander le changement
     messages:
       success: Merci pour votre message. Nous vous contacterons bientôt !
@@ -3671,7 +3869,7 @@ fr:
     forum_enter_dob: >-
       Une date de naissance est requise pour accéder au forum. Veuillez saisir
       votre date de naissance, puis essayez à nouveau d'accéder au forum.
-    refresh: Actualiser
+    refresh: Rafraîchir
   faq:
     title: Foire Aux Questions
     contact_html: 'Si aucune de ces réponses ne vous a aidé, %{contact_us} !'
@@ -3695,7 +3893,7 @@ fr:
       '2':
         title: Comment puis-je trouver une compétition WCA ?
         content:
-          '1': Allez voir la liste des <a href='/competitions'>compétitions</a>.
+          '1': Allez voir la liste des <a href='/competitions'>compétitions</a>
       '3':
         title: >-
           Comment puis-je m'inscrire à une compétition ? À qui puis-je
@@ -3770,9 +3968,8 @@ fr:
             href='#how-do-i-connect-my-wca-account-with-my-wca-id'>créer un
             compte WCA et de le lier à votre ID WCA</a>.
           '2': >-
-            Une fois votre compte WCA et votre ID WCA liés, allez sur la <a
-            href='%{profile_edit_path}'>page d'édition de profil</a> pour
-            changer votre photo de profil.
+            Une fois votre compte WCA et votre ID WCA liés, allez sur la <a href='%{profile_edit_path}'>page
+            de modification de profil</a> pour changer votre photo de profil.
       '8':
         title: Comment puis-je lier mon compte WCA à mon ID WCA ?
         content:
@@ -3794,13 +3991,13 @@ fr:
           sur le site de la WCA ?
         content:
           '1': >-
-            Après qu'une compétition soit terminée, le Délégué WCA doit vérifier
-            la saisie de toutes les feuilles de score ainsi que les informations
-            des participants, afin d'éliminer d'éventuelles erreurs. Une fois
-            cela fait, les résultats sont envoyés à l'équipe de résultats de la
-            WCA (WRT), qui est en charge de mettre en ligne les résultats et de
-            maintenir la base de données de la WCA. Enfin la WRT rentre les
-            résultats dans la base de données de la WCA dès que possible.
+            Après qu'une compétition soit terminée, le Délégué WCA doit vérifier la
+            saisie de toutes les feuilles de score ainsi que les informations des
+            participants, afin d'éliminer d'éventuelles erreurs. Une fois cela fait,
+            les résultats sont envoyés à l'équipe de résultats de la WCA (WRT), qui
+            est en charge de mettre en ligne les résultats et de maintenir la base
+            de données de la WCA. Enfin le WRT rentre les résultats dans la base de
+            données de la WCA dès que possible.
           '2': >-
             En fonction de la taille de la compétition et de la disponibilité du
             Délégué, tout cela peut prendre entre un jour et une semaine. Merci
@@ -3881,16 +4078,14 @@ fr:
     spirit_footer: Valeurs de la WCA
     our_goals_title: Nos objectifs
     our_goals_content_html: >-
-      <p>La World Cube Association souhaite offrir des opportunités pour les
-      membres de la communauté et un accompagnement pour les jeunes gens du
-      monde entier en augmentant l'accessibilité de nos compétitions de
-      "casse-têtes rotatifs". Nous pensons que les expériences vécues en
-      compétition et au sein de notre communauté créent des opportunités de
-      progression pour les jeunes gens impliqués et que présenter les
-      casse-têtes à de nouveaux groupes de personnes permet à notre communauté
-      de se renforcer. Un document contenant le plan stratégique du Bureau des
-      Directeurs pour la WCA est disponible <a
-      href="https://documents.worldcubeassociation.org/documents/WCA_Strategic_Plan.pdf">ici</a>.</p>
+      <p>La World Cube Association souhaite offrir des opportunités pour les membres
+      de la communauté et un accompagnement pour les jeunes gens du monde entier en
+      augmentant l'accessibilité de nos compétitions de "casse-têtes rotatifs". Nous
+      pensons que les expériences vécues en compétition et au sein de notre communauté
+      créent des opportunités de progression pour les jeunes gens impliqués et que
+      présenter les casse-têtes à de nouveaux groupes de personnes permet à notre
+      communauté de se renforcer. Un document contenant le plan stratégique du Conseil
+      d'administration de la WCA est disponible <a href="https://documents.worldcubeassociation.org/documents/WCA_Strategic_Plan.pdf">ici</a>.</p>
     whats_next_title: Le futur pour la WCA ?
     whats_next_content_html: >-
       <p>La WCA a eu plus de 245 000 compétiteurs uniques dans 158 régions différentes
@@ -3925,16 +4120,16 @@ fr:
         501(c)(3). En tant qu’organisme à but non lucratif géré de façon 100%
         bénévole, nous accueillons vos dons pour nous aider à poursuivre notre
         vision d’avoir des compétitions plus agréables partout dans le monde.
-      donate_credit: Donner par carte de crédit
+      donate_credit: Faire un don par carte de crédit
       donate_paypal: Faire un don par Paypal
-      donate_other: Autres moyens de donner
+      donate_other: Autres moyens de faire un don
     structure:
       title: Structure
       board:
         description: >-
-          Le Conseil d'administration de la WCA est chargé de diriger
-          l'organisation dans son ensemble et de remplir toutes les fonctions
-          qui ne sont pas remplies par d'autres équipes et comités.
+          Le Conseil d'administration de la WCA est chargé de diriger l'organisation
+          dans son ensemble et de remplir toutes les fonctions qui ne sont pas remplies
+          par d'autres équipes et comités
       users:
         profile: 'Profil de %{user_name}'
       operations_html: >-
@@ -3942,21 +4137,23 @@ fr:
         %{committees_and_teams} de la WCA.
       teams_committees: Équipes et Comités
       delegates_html: >-
-        <p><strong>Délégués WCA</strong> est un rôle défini dans les statuts de la
+        <p><strong>Délégué WCA</strong> est un rôle défini dans les Motions de la
         WCA et décrit dans le Règlement WCA. Le devoir principal d'un Délégué est
-        de superviser les compétitions au nom de la WCA. Le Délégué WCA est responsable
-        de s'assurer que les compétitions WCA se déroulent selon l'objectif, le règlement,
-        et les valeurs de la WCA. La WCA distingue les statuts suivants : <strong>Délégués
-        Senior</strong>, <strong>Délégués Régionaux</strong>, <strong>Délégués</strong>,
-        <strong>Délégués Junior</strong>, et <strong>Apprenti Délégué</strong> %{see_link}.</p><p>En
-        plus des devoirs d'un Délégué WCA, un Délégué Senior ou un Délégué régional
-        est responsable de la gestion des Délégués dans sa zone, et peut également
-        être contacté par la communauté pour des affaires régionales.</p><p>Les nouveaux
-        Délégués sont d'abord listés en tant que Délégués Junior, et doivent montrer
-        qu'ils sont capables de gérer des compétitions avec succès avant d'être listés
-        comme Délégués WCA.</p> <p>Les Apprentis Délégués sont en formation pour devenir
-        Délégué WCA and ne peuvent superviser que des compétitions où au moins une
-        personne avec le statut de Délégué WCA est présente.</p>
+        de superviser les compétitions au nom de la WCA. Un Délégué WCA est responsable
+        de s'assurer que toutes les compétitions WCA se déroulent conformément à l'objectif,
+        aux valeurs et au Règlement de la WCA. La WCA distingue les <strong>Délégués
+        Senior</strong>, les <strong>Délégués Régionaux</strong>, les <strong>Délégués
+        Titulaires</strong>, les <strong>Délégués Junior</strong> et les <strong>Apprentis
+        Délégués</strong>%{see_link}.</p> <p>En plus des devoirs d'un Délégué WCA,
+        un Délégué Senior ou un Délégué Régional est responsable de la gestion des
+        Délégués WCA dans sa zone et peut également être contacté par la communauté
+        pour des affaires régionales.</p> <p>Les nouveaux Délégués sont d'abord listés
+        en tant que Délégués Junior ; ils doivent ensuite démontrer leur capacité
+        à gérer des compétitions WCA avant d'être promus Délégués WCA.</p> <p>Les
+        Apprentis Délégués sont en formation pour devenir Délégué WCA et ne peuvent
+        superviser que des compétitions où un Délégué WCA est présent.</p> <p>Si vous
+        souhaitez devenir Apprenti Délégué, contactez votre Délégué Régional afin
+        de déterminer votre éligibilité.</p>
       see_link_html: ' (voir %{link})'
       members_html: >-
         Tous les compétiteurs deviennent automatiquement des
@@ -3986,7 +4183,7 @@ fr:
       télécharger ci-dessous.
     competitor_tutorial: Tutoriel pour les compétitrices et compétiteurs
     judge_tutorial: Tutoriels à destination des futurs juges
-    competition_templates: Patrons pour matériel de compétition
+    competition_templates: Modèles pour matériel de compétition
     certificates: Modèles de diplômes de l'équipe communication de la WCA (WCT)
     orga_handbook: Guide de l'organisateur
   delegates_page:
@@ -4003,6 +4200,7 @@ fr:
       total_delegated: Compétitions déléguées
       lead_delegated: Compétitions en tant que délégué principal
       history: Historique
+    copy_email: Copier l'e-mail
   regional_organizations:
     title: Organisations Régionales
     content: 'La WCA reconnait les organisations régionales suivantes :'
@@ -4011,13 +4209,13 @@ fr:
     how_to:
       title: Comment devenir une organisation régionale reconnue par la WCA
       description: >-
-        La WCA reconnaît diverses organisations régionales dans le monde entier.
-        Le but d’une organisation régionale de la WCA est d’organiser des
-        compétitions de la WCA et de soutenir les activités de la WCA dans la
-        région. Les régions qui souhaitent créer une organisation régionale sont
-        encouragées à contribuer à la WCA dans leur région avant de soumettre
-        leur demande. Pour obtenir de l’aide pour organiser un compétition WCA
-        dans votre région, veuillez contacter votre Délégué WCA le plus proche.
+        La WCA reconnaît diverses organisations régionales dans le monde entier. Le
+        but d’une organisation régionale de la WCA est d’organiser des compétitions
+        de la WCA et de soutenir les activités de la WCA dans la région. Les régions
+        qui souhaitent créer une organisation régionale sont encouragées à contribuer
+        à la WCA dans leur région avant de soumettre leur candidature. Pour obtenir
+        de l’aide pour organiser un compétition WCA dans votre région, veuillez contacter
+        votre Délégué WCA le plus proche.
     requirements:
       title: Pré-requis pour les organisations régionales de la WCA
       list:
@@ -4034,8 +4232,8 @@ fr:
         '4': Respecter l'ensemble des règles WCA applicables
         '5': Accepter et respecter les décisions des bénévoles de la WCA
         '6': >-
-          Garder et fournir à la WCA une copie électronique de ses statuts et,
-          si applicable, règlements.
+          Garder et fournir à la WCA une copie électronique de ses statuts et, si
+          applicable, règlements
     application_instructions:
       title: Instructions pour la candidature
       description_html: >-
@@ -4053,7 +4251,7 @@ fr:
       end_date_after_start_date: ne peut pas être après "Reconnue jusqu'à"
     create:
       create_success: >-
-        Demande soumise avec succès ! Merci de vérifier vos e-mails et d'attendre
+        Candidature soumise avec succès ! Merci de vérifier vos e-mails et d'attendre
         que le Conseil d'administration de la WCA l'évalue
     delete:
       confirm_delete: >-
@@ -4061,15 +4259,15 @@ fr:
         d'organisation régionale ?
   score_tools:
     title: Outils logiciels pour les compétitions WCA
-    wca_icon_text: Développés et maintenus par la WST
+    wca_icon_text: Développés et maintenus par le WST
     intro:
       desc: >-
         Cette page est une liste non exhaustive des outils connus et utilisés
         lors de l'organisation de compétitions WCA.
       disclaimer: >-
-        Tous les outils sur cette page ne sont pas maintenus par la WST : c'est
-        tout à fait normal ! Nous n'avons pas les moyens humains de gérer et
-        maintenir tous les logiciels existants liés à la WCA :)
+        Tous les outils sur cette page ne sont pas maintenus par le WST : c'est tout
+        à fait normal ! Nous n'avons pas les moyens humains de gérer et maintenir
+        tous les logiciels existants liés à la WCA :)
       used: >-
         Tous les logiciels sur cette liste ont été utilisés lors de compétitions
         WCA et s'intègre avec le site internet de la WCA : ils peuvent vous
@@ -4122,11 +4320,10 @@ fr:
       tnoodle:
         title: TNoodle (Mélanges)
         description: >-
-          TNoodle est le programme officiel pour générer les mélanges utilisés
-          pendant les compétitions WCA. Il est principalement utilisé par les
-          Délégués WCA avant les compétitions, mais son interface utilisateur
-          permet à n'importe qui de générer des mélanges pour toutes les
-          épreuves WCA.
+          TNoodle est le générateur officiel des mélanges utilisés pendant les compétitions
+          WCA. Il est principalement utilisé par les Délégués WCA avant les compétitions,
+          mais son interface utilisateur permet à n'importe qui de générer des mélanges
+          pour toutes les épreuves WCA.
       live:
         title: WCA Live
         description: >-
@@ -4151,6 +4348,8 @@ fr:
         title: Competition groups
         description: Visualiser les groupes de compétition de toute compétition 
           en cours
+    guide: Guide
+    sources: Sources
   logo:
     title: Logo de la WCA
     intro: "Le logo de la WCA a été conçu par Justin Eastman, dans un concours de
@@ -4189,8 +4388,8 @@ fr:
         logo_only:
           title: Logo seulement
           paragraph: >-
-            Le logo WCA peut être utilisé sans le texte, en suivant les mêmes
-            lignes directrices de couleur ci-dessus.
+            Le logo WCA peut être utilisé sans le texte, en suivant les mêmes directives
+            de couleur ci-dessus.
       download_logo_assets:
         title: Télécharger les éléments du logo
         paragraph: >-
@@ -4204,7 +4403,7 @@ fr:
   search_results:
     index:
       competitions: Compétitions
-      people: Compétiteurs
+      people: Personnes
       advanced_search: Recherche avancée
       incidents: Incidents
       posts: Articles
@@ -4338,7 +4537,7 @@ fr:
       review_warning_html: >-
         Tous les media seront vérifiés avant d'être listés sur la <a
         href="/media">page dédiée</a>.
-      guidelines: Recommandations
+      guidelines: Directives
       media_guidelines:
         '1': >-
           Tous les contenus media doivent être en rapport avec la compétition
@@ -4353,7 +4552,7 @@ fr:
           Tous les contenus media doivent avoir des titres appropriés et
           suffisamment descriptifs.
     edit:
-      title: Éditer le media
+      title: Modifier le media
       validate_media_page: Voir tous les media en attente
     index:
       title: Media
@@ -4367,7 +4566,7 @@ fr:
       location: 'Pays, Ville'
       accept: Accepter
       confirm_accept: Êtes-vous sûr·e de vouloir accepter ce media ?
-      edit: Éditer
+      edit: Modifier
   media_and_instagram:
     page_title: Soumission de media et de contenu Instagram
     general_media_submission:
@@ -4489,10 +4688,9 @@ fr:
     results_export:
       heading: Export de résultats WCA
       deprecation_warning: >-
-        AVIS DE DÉPRÉCIATION : La version %{old_version} de l'exportation des
-        résultats est désormais obsolète et ne sera plus prise en charge à
-        compter du %{deprecation_date}. Veuillez passer à la version
-        %{new_version} avant cette date.
+        AVIS DE DÉPRÉCIATION : La version %{old_version} de l'export des résultats
+        est désormais obsolète et ne sera plus prise en charge à compter du %{deprecation_date}.
+        Veuillez passer à la version %{new_version} avant cette date.
       description: >-
         Sur cette page, nous proposons les résultats WCA à télécharger dans
         plusieurs formats afin que vous puissiez les utiliser/analyser dans leur
@@ -4502,10 +4700,9 @@ fr:
         version la plus récente.
       permalink: permalien
       permalink_note: >-
-        Remarque : les permaliens fournissent les derniers résultats exportés
-        dans une version donnée. Par exemple, le permalien v2 renverra la
-        dernière exportation v2, mais restera sur la v2 même lorsque la v3 sera
-        disponible.
+        Remarque : les permaliens fournissent les derniers résultats exportés dans
+        une version donnée. Par exemple, le permalien v2 renverra le dernier export
+        v2, mais restera sur la v2 même lorsque la v3 sera disponible.
       file_formats:
         sql: 'Requête SQL, pour l’importation dans les bases de données SQL.'
         tsv: >-
@@ -4582,10 +4779,10 @@ fr:
         irrégulier, veuillez le remplacer par une parenthèse régulière '(' ou
         ')' et avec un espacement approprié.
       special_characters_in_name_warning: >-
-        Le nom « %{name} » contient des caractères spéciaux non valides (tels
-        que des chiffres, des guillemets ou d'autres symboles). Les noms ne
-        doivent contenir que des lettres, des espaces, des tirets, des
-        apostrophes, des points et des parenthèses normales.
+        Le nom « %{name} » contient des caractères spéciaux invalides (tels que des
+        chiffres, des guillemets ou d'autres symboles). Les noms ne doivent contenir
+        que des lettres, des espaces, des tirets, des apostrophes, des points et des
+        parenthèses normales.
       suspicious_last_name_warning: >-
         « %{name} » a pour nom de famille « %{suffix} », qui n'est peut-être pas
         un véritable nom de famille (par exemple, un suffixe générationnel écrit
@@ -4685,7 +4882,7 @@ fr:
       automatically_global_position_fixed_info: '[%{round_id}] Le classement général
         de %{person_name} a été automatiquement corrigé, passant de %{pos} à %{expected_pos}.'
       wrong_global_position_in_results_error: "[%{round_id}] %{person_name} n'occupe
-        pas la bonne place au classement général : on s'attendait à %{expected_pos},
+        pas la bonne position au classement général : on s'attendait à %{expected_pos},
         mais il se trouve en %{pos}."
     rounds:
       too_many_qualified_warning: >-
@@ -4725,9 +4922,8 @@ fr:
         assurer que la condition d'avancement correspond à ce qui a été utilisé
         pendant la compétition, et supprimez les résultats si nécessaire.
       round_not_found_error: >-
-        Le tour %{round_id} n'a pas été trouvé. Veuillez vous assurer que le
-        panneau d'édition des événements du site web de la WCA et WCA Live sont
-        synchronisés.
+        Le tour %{round_id} n'a pas été trouvé. Veuillez vous assurer que le panneau
+        de modification des épreuves du site internet de la WCA et WCA Live sont synchronisés.
       missing_round_results_error: >-
         Il n'y a pas de résultats pour le tour %{round_id} mais il est listé
         dans l'onglet événements. Si ce tour n'a pas eu lieu, veuillez le
@@ -4776,10 +4972,10 @@ fr:
         décocher les mélanges inutilisés. Sinon, veuillez inclure un commentaire
         au WRT expliquant pourquoi plusieurs groupes de FMC ont été utilisés.
       wrong_number_of_scramble_sets_error: >-
-        [%{round_id}] Ce tour a un nombre d'ensembles de mélanges différent
-        (%{actual}) de celui indiqué dans l'onglet Gérer les événements
-        (%{expected}). Veuillez ajuster le nombre d'ensembles de mélanges dans
-        l'onglet Gérer les événements en fonction du nombre ayant étés utilisés.
+        [%{round_id}] Ce tour a un nombre de série de mélanges différent (%{actual})
+        de celui indiqué dans l'onglet Gérer les événements (%{expected}). Veuillez
+        ajuster le nombre de série de mélanges dans l'onglet Gérer les événements
+        en fonction du nombre ayant étés utilisés.
     schedule:
       activity_outside_competition_dates_warning: >-
         L'activité « %{activity_name} » (code : %{activity_code}) est programmée
@@ -4803,7 +4999,7 @@ fr:
     success: Votre candidature a bien été envoyée. Une copie vous a été envoyée 
       par e-mail à l'adresse associée à votre compte WCA.
     eligibility:
-      title: Vous ne pouvez pas encore envoyer cette candidature
+      title: Vous ne pouvez pas encore soumettre cette candidature
       missing_wca_id: Votre compte WCA doit être associé à un ID WCA.
       missing_date_of_birth: Votre compte WCA doit comporter une date de 
         naissance vérifiée.
@@ -4813,7 +5009,7 @@ fr:
     errors:
       invalid_region: Sélectionnez une région de délégué valide et active.
       missing_reviewer: La région sélectionnée ne dispose actuellement d'aucun 
-        délégué régional ou senior habilité à recevoir la demande.
+        délégué régional ou senior habilité à recevoir la candidature.
       recommender_required: Sélectionnez au moins un délégué qui vous 
         recommande.
       invalid_recommender: Un ou plusieurs délégués sélectionnés ne sont plus 
@@ -4844,9 +5040,9 @@ fr:
         tous les compétiteurs.
       volunteer_history: Si vous avez occupé des postes de bénévole au sein de 
         la WCA, veuillez indiquer ici les dates correspondantes (facultatif).
-      role_history_warning: L'historique de vos postes figurera automatiquement 
-        dans votre candidature. Les postes antérieurs n'ont pas été entièrement 
-        renseignés ; veuillez donc ajouter ci-dessous les postes manquants ou 
+      role_history_warning: L'historique de vos rôles figurera automatiquement 
+        dans votre candidature. Les rôles anciens n'ont pas été entièrement 
+        renseignés ; veuillez donc ajouter ci-dessous les rôles manquants ou 
         apporter les corrections nécessaires.
       present: actuel
       board_member: Membre du conseil d'administration
@@ -4874,13 +5070,136 @@ fr:
         consiste votre implication dans l'entreprise liée au monde du cube.
       "yes": Oui
       "no": Non
-      submit: Envoyer la candidature
+      submit: Soumettre la candidature
       declaration_and_basic_information: Déclaration et informations générales
       name: Nom
       wca_id: ID WCA
-      email: E-mail
+      email: Adresse e-mail
       age: Âge
       competition_count: Nombre de compétitions
       region_and_references: Région et références
       region: Dans quelle région de délégué vivez-vous actuellement ?
       region_placeholder: Sélectionnez votre région
+  regulations_viewer:
+    search: Rechercher dans le Règlement…
+    no_matches: Aucune règle correspondante.
+  regulations_history:
+    title: Historique du Règlement de la WCA
+    maintainers_html: Jusqu'en 2011, le Règlement était maintenu par Ron van 
+      Bruchem et le Conseil d'administration de la WCA. Depuis, c'est le <a 
+      href="mailto:wrc@worldcubeassociation.org">Comité des règlements de la 
+      WCA</a> qui en est responsable.
+    guidelines_merge: "Auparavant, de la version du 1er janvier 2013 jusqu'à celle
+      du 1er janvier 2025, le Règlement de la WCA était divisé en deux documents :
+      le Règlement de la WCA et les Directives de la WCA. Le contenu de ces deux documents
+      a été regroupé dans le Règlement de la WCA pour la version du 17 juillet 2025."
+    changes_html: (<a href="%{changes_url}">Modifications</a>)
+    changes_with_summary_html: (<a href="%{changes_url}">Modifications</a>, <a 
+      href="%{summary_url}">Résumé des modifications</a>)
+    current_updates_html: Les mises à jour actuelles du Règlement sont 
+      disponibles <a href="https://github.com/thewca/wca-regulations/">sur 
+      GitHub</a>
+  regulations_scrambles:
+    title: Mélanges WCA
+    current_program_html: Le générateur de mélanges officiel actuel est 
+      <i>%{version}</i>. Il génère des séquences de mélange de haute qualité 
+      pour toutes les épreuves d'une compétition en une seule fois.
+    download: 'Télécharger le générateur de mélanges officiel :'
+    last_change: 'Dernière modification officielle : 1er janvier 2026'
+    delegates:
+      title: Remarques importantes pour les Délégués
+      current_version_html: Les compétitions officielles doivent toujours 
+        utiliser une version à jour du générateur officiel de mélange (voir la 
+        <a href="/regulations#4b">Règle 4b</a>).
+      no_public_server: Les Délégués doivent télécharger TNoodle pour l'exécuter
+        sur un ordinateur. Ils ne doivent pas utiliser TNoodle exécuté sur un 
+        serveur public (pour des raisons de sécurité).
+      save_scrambles_html: Les Délégués doivent sauvegarder toutes les séquences
+        de mélange générées pour une compétition officielle et les envoyer avec 
+        les résultats (voir la <a 
+        href="https://documents.worldcubeassociation.org/documents/policies/external/Competition%20Requirements.pdf">WCA
+        Competition Requirements Policy</a>).
+    secrecy:
+      title: Confidentialité des mélanges
+      encrypt_html: Chiffrez <b>toujours</b> vos mélanges dans TNoodle avec un 
+        mot de passe impossible à deviner. Le mot de passe ne doit avoir aucun 
+        rapport avec la compétition ni avec les données personnelles (nom, date 
+        de naissance) d'aucun des Délégués.
+      digital_display_html: Si vous affichez les mélanges sur un appareil 
+        numérique, partagez uniquement <code>[Nom de la compétition] - Computer 
+        Display PDFs.zip</code>.
+      delegates_only: Assurez-vous que seuls les Délégués ont accès à tous les 
+        autres fichiers.
+      guest_account: Si vous utilisez l'ordinateur d'un Délégué, utilisez le 
+        système d'exploitation pour créer un compte utilisateur invité et 
+        partagez avec celui-ci uniquement les PDF d'affichage sur ordinateur 
+        protégés par code d'accès.
+      passcode_timing_html: Donnez les codes d'accès aux mélangeurs au début des
+        groupes correspondants, mais <b>pas avant</b>. (En particulier, ne 
+        donnez pas aux mélangeurs les codes d'accès de tous les ensembles de 
+        mélanges d'un tour au début de ce tour.)
+      passcode_delegation: Ne confiez pas la gestion des codes d'accès à 
+        quelqu'un d'autre, sauf en cas d'absolue nécessité, et ne lui donnez que
+        le nombre minimum de codes d'accès nécessaires.
+      accountability_html: Des précautions supplémentaires sont décrites dans la
+        <a 
+        href="https://documents.worldcubeassociation.org/documents/policies/external/Scramble%20Accountability.pdf">Scramble
+        Accountability Policy</a>.
+    instructions:
+      title: Instructions détaillées pour TNoodle
+      java_html: TNoodle nécessite que <a 
+        href="https://www.java.com/en/">Java</a> soit installé sur votre 
+        ordinateur.
+      run_html: Exécutez le fichier <code>%{jarfile}</code> sur votre 
+        ordinateur.
+      open_page_html: La page <a 
+        href="http://localhost:2014/scramble">http://localhost:2014/scramble</a>
+        s'ouvrira dans votre navigateur.
+      enter_details: Saisissez les détails de votre compétition (nom de la 
+        compétition, nombre de tours pour chaque épreuve, détails de chaque 
+        tour).
+      password: Si vous souhaitez protéger le fichier par un mot de passe, 
+        saisissez un mot de passe.
+      wait: Attendez la fin de la barre de chargement et cliquez sur le bouton «
+        Scramble ! » qui apparaît.
+      zip_html: Un fichier <code>.zip</code> sera téléchargé dans votre 
+        navigateur.
+    notes:
+      title: Remarques
+      four_by_four_html: L'initialisation et la génération des séquences de 
+        mélange 4x4x4 <strong>peuvent prendre quelques minutes</strong>. Si vous
+        générez des séquences de mélange 4x4x4, soyez patient, même si la barre 
+        de chargement semble bloquée.
+      resources_html: TNoodle crée un dossier <code>tnoodle_resources</code> 
+        contenant quelques Mo de fichiers (principalement des tables en cache) 
+        dans le dossier depuis lequel il est exécuté.
+      resources_keep: Conservez ce dossier si vous souhaitez générer plus 
+        rapidement d'autres séquences de mélange 4x4x4 à l'avenir, mais 
+        n'hésitez pas à le supprimer si vous avez besoin de libérer de l'espace 
+        disque.
+      filtering_html: TNoodle filtre les mélanges conformément à l'<a 
+        href="https://www.worldcubeassociation.org/regulations/#4b3">Article 
+        4b3</a>.
+    about:
+      title: À propos de TNoodle
+      description_html: TNoodle utilise du code développé ou adapté par Jeremy 
+        Fleischman, Ryan Zheng, Clément Gallet, Shuang Chen, Bruce Norskog et 
+        Lucas Garron. Consultez le <a 
+        href="https://github.com/thewca/tnoodle">projet TNoodle sur GitHub</a> 
+        pour voir le code source, signaler un problème ou contribuer à son 
+        développement.
+    history:
+      title: Historique des versions officielles
+      description: Les anciennes versions ne doivent pas être utilisées. Elles 
+        sont fournies au cas où vous souhaiteriez vérifier le comportement d'une
+        version antérieure.
+  privacy:
+    title: Déclaration de confidentialité de la WCA
+  translation_disclaimer:
+    title: Avertissement concernant les traductions
+    description_html: Les traductions sont fournies par des <a 
+      href='/translators'>bénévoles issus de la communauté du speedcubing</a>. 
+      Cela signifie que les traductions peuvent parfois être incomplètes. Si 
+      vous souhaitez aider à la traduction dans votre langue, merci de contacter
+      votre <a href='/delegates'>Délégué local</a>.
+    accept: J'ai compris

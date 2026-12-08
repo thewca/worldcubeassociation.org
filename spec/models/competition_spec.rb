@@ -40,7 +40,7 @@ RSpec.describe Competition do
     let(:fto_error) { "Face Turning Octahedron cannot be held at competitions starting before January 02, 2027." }
 
     it "rejects a competition starting before the introduction date" do
-      competition = build(:competition, starts: Date.new(2027, 1, 1), event_ids: %w[333 fto])
+      competition = build(:competition, starts: Date.new(2027, 1, 1), event_ids: %w[333 fto], scoretaking_software: :wca_live)
       expect(competition).to be_invalid_with_errors(competition_events: [fto_error])
     end
 
@@ -49,21 +49,69 @@ RSpec.describe Competition do
       expect(competition).to be_valid
     end
 
-    it "rejects the event without internal scoretaking" do
-      competition = build(:competition, starts: Competition::FTO_INTRODUCTION_DATE, event_ids: %w[333 fto], scoretaking_software: :external)
-      expect(competition).to be_invalid_with_errors(scoretaking_software: ["must be set to Internal Live Results when holding Face Turning Octahedron."])
+    it "accepts the event with WCA Live scoretaking" do
+      competition = build(:competition, starts: Competition::FTO_INTRODUCTION_DATE, event_ids: %w[333 fto], scoretaking_software: :wca_live)
+      expect(competition).to be_valid
     end
 
-    it "rejects adding the event through the WCIF without internal scoretaking" do
+    it "accepts the event with external scoretaking" do
+      competition = build(:competition, starts: Competition::FTO_INTRODUCTION_DATE, event_ids: %w[333 fto], scoretaking_software: :external)
+      expect(competition).to be_valid
+    end
+
+    it "accepts adding the event through the WCIF with WCA Live scoretaking" do
       competition = create(:competition, starts: Competition::FTO_INTRODUCTION_DATE, event_ids: %w[333], scoretaking_software: :wca_live)
       admin = create(:admin)
 
       wcif = competition.to_wcif
-      wcif['events'] += [{ 'id' => 'fto', 'rounds' => [] }]
+      updated_wcif = wcif.merge("events" => wcif["events"] + [{ "id" => "fto", "rounds" => [] }])
 
-      expect { competition.set_wcif!(wcif, admin) }.to raise_error(ActiveRecord::RecordInvalid, /Internal Live Results/)
-      expect(competition.reload.event_ids).not_to include('fto')
+      competition.set_wcif!(updated_wcif, admin)
+
+      expect(competition.reload.event_ids).to include("fto")
     end
+
+    it "accepts adding the event through the WCIF with external scoretaking" do
+      competition = create(:competition, starts: Competition::FTO_INTRODUCTION_DATE, event_ids: %w[333], scoretaking_software: :external)
+      admin = create(:admin)
+
+      wcif = competition.to_wcif
+      updated_wcif = wcif.merge("events" => wcif["events"] + [{ "id" => "fto", "rounds" => [] }])
+
+      competition.set_wcif!(updated_wcif, admin)
+
+      expect(competition.reload.event_ids).to include("fto")
+    end
+
+    shared_examples "FTO WCIF result synchronization" do |scoretaking_software|
+      it "imports and exports FTO results through WCIF with #{scoretaking_software} scoretaking" do
+        competition = create(:competition, starts: Competition::FTO_INTRODUCTION_DATE, event_ids: %w[fto], scoretaking_software: scoretaking_software)
+        round = create(:round, competition: competition, event_id: "fto")
+        registration = create(:registration, :accepted, competition: competition, event_ids: %w[fto])
+        admin = create(:admin)
+
+        result = {
+          "personId" => registration.registrant_id,
+          "ranking" => 1,
+          "attempts" => [3000, 3100, 3200, 3300, -1].map { { "value" => it, "reconstruction" => nil } },
+          "best" => 3000,
+          "average" => 3200,
+        }
+        wcif = competition.reload.to_wcif(authorized: true, version: "2.2")
+        updated_wcif = wcif.merge(
+          "events" => [{ "id" => "fto", "rounds" => [round.to_wcif(version: "2.2").merge("results" => [result])] }],
+        )
+
+        competition.set_wcif!(updated_wcif, admin)
+
+        expect(round.reload.live_results.sole.registration_id).to eq(registration.id)
+        exported = competition.reload.to_wcif(authorized: true, version: "2.2")
+        expect(exported["events"].sole["rounds"].sole["results"]).to eq([result])
+      end
+    end
+
+    it_behaves_like "FTO WCIF result synchronization", :wca_live
+    it_behaves_like "FTO WCIF result synchronization", :external
 
     it "accepts a competition starting before the introduction date without the event" do
       competition = build(:competition, starts: Date.new(2027, 1, 1), event_ids: %w[333])
@@ -2127,6 +2175,56 @@ RSpec.describe Competition do
         create(:registration, :accepted, competition: not_open)
         expect(not_open.can_show_competitors_page?).to be(true)
       end
+    end
+  end
+
+  describe '#status' do
+    it "is unconfirmed for a draft" do
+      draft = create(:competition, :not_visible)
+
+      expect(draft.status).to eq "unconfirmed"
+    end
+
+    it "is confirmed once confirmed but not yet announced" do
+      confirmed_competition = create(:competition, :confirmed, :not_visible)
+
+      expect(confirmed_competition.status).to eq "confirmed"
+    end
+
+    it "stays confirmed when it is over without ever being announced" do
+      unannounced_past_competition = create(:competition, :confirmed, :not_visible, :past)
+
+      expect(unannounced_past_competition.status).to eq "confirmed"
+    end
+
+    it "is announced once visible" do
+      announced_competition = create(:competition, :confirmed, :visible, :announced, :future)
+
+      expect(announced_competition.status).to eq "announced"
+    end
+
+    it "is results_pending once over without results" do
+      over_competition = create(:competition, :confirmed, :visible, :announced, :past)
+
+      expect(over_competition.status).to eq "results_pending"
+    end
+
+    it "is results_posted once results are posted" do
+      posted_competition = create(:competition, :confirmed, :visible, :announced, :past, :results_posted)
+
+      expect(posted_competition.status).to eq "results_posted"
+    end
+
+    it "is hidden when it was announced but is no longer visible" do
+      hidden_competition = create(:competition, :confirmed, :announced, :not_visible)
+
+      expect(hidden_competition.status).to eq "hidden"
+    end
+
+    it "stays cancelled even though it was announced" do
+      cancelled_competition = create(:competition, :confirmed, :visible, :cancelled)
+
+      expect(cancelled_competition.status).to eq "cancelled"
     end
   end
 end
