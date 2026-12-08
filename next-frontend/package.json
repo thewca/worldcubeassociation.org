@@ -58,7 +58,7 @@
     "next": "16.5.0",
     "nextjs-routes": "^2.2.5",
     "nextjs-toploader": "^3.9.17",
-    "openapi-fetch": "^0.16.0",
+    "openapi-fetch": "^0.17.0",
     "openapi-react-query": "^0.5.4",
     "payload": "3.94.2",
     "react": "^19.3.1",
