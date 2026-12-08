@@ -1,8 +1,10 @@
-import { HStack, Heading, Tabs, Text, VStack } from "@chakra-ui/react";
+import { Alert, HStack, Heading, Tabs, Text, VStack } from "@chakra-ui/react";
 import { Metadata } from "next";
+import { connection } from "next/server";
+import { Suspense } from "react";
 import { getT } from "@/lib/i18n/get18n";
 import { getLiveCompetitions } from "@/lib/wca/live/getLiveCompetitions";
-import OpenapiError from "@/components/ui/openapiError";
+import Loading from "@/components/ui/loading";
 import LiveCompetitionsTable from "./LiveCompetitionsTable";
 import LiveCompetitionSearch from "./LiveCompetitionSearch";
 
@@ -14,18 +16,12 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function LiveCompetitionsPage() {
+async function LiveCompetitionsDirectory() {
+  await connection();
   const { t, lng } = await getT();
 
-  const {
-    data: liveCompetitions,
-    error,
-    response,
-  } = await getLiveCompetitions();
-
-  if (error) return <OpenapiError response={response} t={t} />;
-
-  const { upcoming, in_progress, past } = liveCompetitions;
+  const { upcoming, in_progress, past, hasLoadingError } =
+    await getLiveCompetitions();
 
   const hasUpcoming = upcoming.length > 0;
   const hasInProgress = in_progress.length > 0;
@@ -38,6 +34,14 @@ export default async function LiveCompetitionsPage() {
         <Heading textStyle="h1">{t("competitions.live.title")}</Heading>
         <LiveCompetitionSearch />
       </HStack>
+      {hasLoadingError && (
+        <Alert.Root status="warning">
+          <Alert.Indicator />
+          <Alert.Title>
+            {t("errors.next_frontend.load_error.results")}
+          </Alert.Title>
+        </Alert.Root>
+      )}
       <Tabs.Root defaultValue={defaultTab} variant="enclosed" fitted lazyMount>
         <Tabs.List>
           <Tabs.Trigger value="upcoming">
@@ -69,5 +73,13 @@ export default async function LiveCompetitionsPage() {
         </Tabs.Content>
       </Tabs.Root>
     </VStack>
+  );
+}
+
+export default function LiveCompetitionsPage() {
+  return (
+    <Suspense fallback={<Loading />}>
+      <LiveCompetitionsDirectory />
+    </Suspense>
   );
 }
