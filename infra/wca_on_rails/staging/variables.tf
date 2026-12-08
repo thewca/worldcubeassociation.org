@@ -96,9 +96,6 @@ variable "shared" {
     anycable_staging : object({
       arn : string
     })
-    rails_staging-api : object({
-      arn : string
-    })
     nextjs_staging : object({
       arn : string
     })
