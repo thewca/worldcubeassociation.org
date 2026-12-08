@@ -52,7 +52,8 @@ export default function TabMenu({
 
   const isAdminRoute = pathName.includes("/admin");
   const path = _.last(pathName.split("/"));
-  const currentPath = path === competitionInfo.id ? "general" : path;
+  const currentPath =
+    path?.toLowerCase() === competitionInfo.id.toLowerCase() ? "general" : path;
 
   const eventId = activityCodeFromPath(currentPath!);
 

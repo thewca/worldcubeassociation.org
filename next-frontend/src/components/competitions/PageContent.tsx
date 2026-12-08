@@ -88,7 +88,8 @@ export default function Content({
   const { t } = useT();
   const pathName = usePathname();
   const path = _.last(pathName.split("/")) || "";
-  const currentPath = path === competition.id ? "general" : path;
+  const currentPath =
+    path.toLowerCase() === competition.id.toLowerCase() ? "general" : path;
 
   const pageId = pageIdFromPath(currentPath, pathName);
 
