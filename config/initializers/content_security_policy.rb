@@ -9,6 +9,7 @@ Rails.application.configure do
   config.content_security_policy do |policy|
     policy.default_src :self, :https
     policy.base_uri    :self
+     policy.connect_src :self, :https, "http://localhost:3035", "ws://localhost:3035" if Rails.env.development?
     policy.object_src  :none
     # Organizers embed images from arbitrary hosts in competition markdown.
     policy.img_src     :self, :https, :data, :blob
@@ -17,7 +18,7 @@ Rails.application.configure do
     #   This must not carry a nonce, otherwise browsers ignore 'unsafe-inline'.
     policy.style_src   :self, :https, :unsafe_inline
     # 'strict-dynamic' lets nonced scripts load their own dependencies (AdSense, gtag, PayPal, Stripe, reCAPTCHA).
-    #   Browsers that understand nonces ignore 'unsafe-inline' and https:, which are only fallbacks for older ones.
+    #   The nonce makes browsers ignore 'unsafe-inline' and 'strict-dynamic' makes them ignore https:, both are only fallbacks for older ones.
     policy.script_src  :strict_dynamic, :https, :unsafe_inline
   end
 

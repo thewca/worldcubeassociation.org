@@ -71,15 +71,17 @@ const contentSecurityPolicy = [
   ],
   ["style-src", "'self'", "'unsafe-inline'", "https:"],
   // Organizers embed images from arbitrary hosts in competition markdown.
-  ["img-src", "'self'", "https:", "data:", "blob:", ...developmentSources],
+  ["img-src", "'self'", "https:", "data:", ...developmentSources],
   ["font-src", "'self'", "https:", "data:"],
-  ["worker-src", "'self'", "blob:"],
   [
     "frame-src",
     "'self'",
     "https://www.youtube.com",
     "https://js.stripe.com",
+    "https://*.js.stripe.com",
     "https://hooks.stripe.com",
+    "https://link.com",
+    "https://*.link.com",
   ],
 ]
   .map((directive) => directive.join(" "))
