@@ -56,6 +56,7 @@ const developmentSources = isDevelopment
 
 // Without a nonce, because a nonce makes every page render dynamically and loses the cacheComponents shells.
 //   Next.js inlines its RSC payload as scripts, so script-src has to allow 'unsafe-inline' in return.
+//   Hashes are no alternative because that payload differs per page and request.
 //   React Refresh in development needs 'unsafe-eval'.
 const contentSecurityPolicy = [
   ["default-src", "'self'", "https:", ...developmentSources],
@@ -66,7 +67,11 @@ const contentSecurityPolicy = [
     "script-src",
     "'self'",
     "'unsafe-inline'",
-    "https:",
+    ...(process.env.NEXT_ASSET_PREFIX
+      ? [new URL(process.env.NEXT_ASSET_PREFIX).origin]
+      : []),
+    "https://js.stripe.com",
+    "https://*.js.stripe.com",
     ...(isDevelopment ? ["'unsafe-eval'"] : []),
   ],
   ["style-src", "'self'", "'unsafe-inline'", "https:"],
