@@ -21,7 +21,17 @@ export default function CompetitionPodiums({
       {podiums.map((podium) => (
         <VStack key={podium.event_id} align="stretch" gap="4">
           <Heading size="2xl" display="inline-flex" alignItems="center" gap="2">
-            <ChakraLink asChild colorPalette="blue">
+            <ChakraLink
+              asChild
+              color="inherit"
+              fontSize="inherit"
+              fontWeight="inherit"
+              textDecoration="none"
+              display="inline-flex"
+              alignItems="center"
+              gap="2"
+              _hover={{ color: "inherit", textDecoration: "none" }}
+            >
               <Link
                 href={route({
                   pathname: "/competitions/[competitionId]/results/all",
