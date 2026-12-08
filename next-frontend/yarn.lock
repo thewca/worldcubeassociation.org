@@ -5751,23 +5751,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@trieb.work/nextjs-turbo-redis-cache@npm:1.18.2":
-  version: 1.18.2
-  resolution: "@trieb.work/nextjs-turbo-redis-cache@npm:1.18.2"
+"@trieb.work/nextjs-turbo-redis-cache@npm:1.19.1":
+  version: 1.19.1
+  resolution: "@trieb.work/nextjs-turbo-redis-cache@npm:1.19.1"
   peerDependencies:
     next: ">=15.0.3 <17.0.0"
-    redis: 4.7.0
-  checksum: 10c0/17b4a18633be1f79ed258a2301c1999969d65fb60e1da93b0f306d4e7ae869e3b134b0d37f2234d8a72ac53b7d5e55d2156d4e02199ccf4c3c4cea15a6e663cd
-  languageName: node
-  linkType: hard
-
-"@trieb.work/nextjs-turbo-redis-cache@patch:@trieb.work/nextjs-turbo-redis-cache@npm%3A1.18.2#~/.yarn/patches/@trieb.work-nextjs-turbo-redis-cache-npm-1.18.2-bf855c2080.patch":
-  version: 1.18.2
-  resolution: "@trieb.work/nextjs-turbo-redis-cache@patch:@trieb.work/nextjs-turbo-redis-cache@npm%3A1.18.2#~/.yarn/patches/@trieb.work-nextjs-turbo-redis-cache-npm-1.18.2-bf855c2080.patch::version=1.18.2&hash=428df3"
-  peerDependencies:
-    next: ">=15.0.3 <17.0.0"
-    redis: 4.7.0
-  checksum: 10c0/e277b9632640cd089c00eb97ce75080ae738dbd375cb9215cfcdb8e06f10b130d31a33958a9bbd381ebde35ff5b669c21f23713c02062f09ff4493865bd5054a
+    redis: 4.7.0 || ^5.0.0 || ^6.0.0
+  checksum: 10c0/a3a14d09780204bca2a276dc904f9e3bacdd17c9f208e11faf1b0d26f4d1930bba8b2765ec99d1e7b6e64fff0f8ff987296d3a721e217bd9d738b5ed1f324d4f
   languageName: node
   linkType: hard
 
@@ -13146,7 +13136,7 @@ __metadata:
     "@testing-library/dom": "npm:^10.4.2"
     "@testing-library/jest-dom": "npm:^8.0.0"
     "@testing-library/react": "npm:^16.3.3"
-    "@trieb.work/nextjs-turbo-redis-cache": "patch:@trieb.work/nextjs-turbo-redis-cache@npm%3A1.18.2#~/.yarn/patches/@trieb.work-nextjs-turbo-redis-cache-npm-1.18.2-bf855c2080.patch"
+    "@trieb.work/nextjs-turbo-redis-cache": "npm:1.19.1"
     "@types/accept-language-parser": "npm:^1"
     "@types/aws4": "npm:^1"
     "@types/culori": "npm:^4.0.1"
