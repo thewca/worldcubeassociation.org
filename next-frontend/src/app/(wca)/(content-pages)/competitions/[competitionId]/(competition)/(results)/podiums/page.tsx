@@ -25,7 +25,11 @@ export default async function PodiumsPage({
         <Card.Title asChild>
           <Text textStyle="s3">{t("competitions.nav.menu.podiums")}</Text>
         </Card.Title>
-        <CompetitionPodiums podiums={podiumResults} t={t} />
+        <CompetitionPodiums
+          competitionId={competitionId}
+          podiums={podiumResults}
+          t={t}
+        />
       </Card.Body>
     </Card.Root>
   );

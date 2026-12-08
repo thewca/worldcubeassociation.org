@@ -99,7 +99,11 @@ async function GeneralPage({ competitionId }: { competitionId: string }) {
           <Heading as="h2" textStyle="h2">
             {t("competitions.nav.menu.podiums")}
           </Heading>
-          <CompetitionPodiums podiums={podiums} t={t} />
+          <CompetitionPodiums
+            competitionId={competitionId}
+            podiums={podiums}
+            t={t}
+          />
         </>
       ) : null}
     </VStack>
