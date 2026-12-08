@@ -275,7 +275,7 @@ da:
       #context: the user has to type the exact text of %{input} before they can confirm
       type_to_confirm_html: Skriv <code>%{input}</code> for at bekræfte
       input_mismatch: Teksten stemmer ikke overens. Prøv igen.
-    all_regions: Alle lande og kontinenter
+    all_regions: Alle regioner
     errors:
       invalid: ugyldig
     #context: Key used for the pluralization of "x day(s)" in a sentence like "Stars in x days".
