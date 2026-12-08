@@ -134,6 +134,17 @@ export default function WcaSearch() {
     itemToString: itemLabel,
   });
 
+  // The navbar survives client-side navigation, so before navigating we close the
+  // mobile drawer and dismiss the keyboard. Otherwise the open menu covers the new
+  // page and it looks like nothing happened. Both exit paths run while the input
+  // has focus, so blurring the active element targets the input.
+  const leaveSearch = () => {
+    closeMobileNav();
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+  };
+
   // Enter with nothing highlighted used to close the box and go nowhere. Anything the competitor
   //   has typed is a good enough query for the full search page, so send them there.
   //   `isComposing` leaves Enter alone while an IME candidate is being confirmed.
@@ -144,11 +155,7 @@ export default function WcaSearch() {
       !event.nativeEvent.isComposing &&
       query.length > 0
     ) {
-      // The navbar survives client-side navigation, so explicitly close the
-      // mobile drawer and dismiss the keyboard. Otherwise the open menu covers
-      // the new page and it looks like nothing happened.
-      closeMobileNav();
-      event.currentTarget.blur();
+      leaveSearch();
       router.push(searchPageRoute(query));
     }
   };
@@ -158,13 +165,7 @@ export default function WcaSearch() {
 
     if (!selected) return;
 
-    // The navbar survives client-side navigation, so explicitly close the
-    // mobile drawer and dismiss the keyboard. Otherwise the open menu covers
-    // the new page and it looks like nothing happened.
-    closeMobileNav();
-    if (document.activeElement instanceof HTMLElement) {
-      document.activeElement.blur();
-    }
+    leaveSearch();
 
     // Regulations live in a document that Next.js doesn't route, so they need a
     // full navigation rather than a client-side push.
