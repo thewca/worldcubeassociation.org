@@ -189,7 +189,7 @@ da:
   time_limit:
     cumulative:
       one_round: '%{time} sammenlagt'
-      across_rounds: '%{time} i alt for %{rounds}'
+      across_rounds: '%{time} sammenlagt for %{rounds}'
     333fm: 1 time
     333mbf: '10:00.00 pr. terning, dog højst 60:00.00'
   #context: Words used to describe qualification limits.
