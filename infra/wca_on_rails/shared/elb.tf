@@ -533,8 +533,8 @@ locals {
     },
   ]
 
-  # Staging's must stay ahead of rails_forward_staging_api (40), which would
-  # otherwise take /api/auth. The listener also holds rules created outside
+  # Staging's must stay ahead of rails_forward_staging (60), which would
+  # otherwise take every path. The listener also holds rules created outside
   # Terraform (e.g. the /contact/website redirect at 29), so check the live
   # listener before moving either range.
   next_forward_first_priority = {
