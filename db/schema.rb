@@ -443,6 +443,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_140000) do
     t.integer "guests_entry_fee_lowest_denomination"
     t.integer "guests_per_registration_limit"
     t.text "information", size: :medium
+    t.boolean "is_4_pad", default: false, null: false
     t.integer "latitude"
     t.bigint "lead_delegate_id"
     t.integer "longitude"
@@ -779,7 +780,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_140000) do
     t.string "event_id", limit: 6, default: "", null: false
     t.string "format_id", limit: 1, default: "", null: false
     t.integer "global_pos", limit: 2, default: 0, null: false
-    t.boolean "is_4_pad", default: false, null: false
     t.string "person_id", limit: 20, null: false
     t.integer "pos", limit: 2, default: 0, null: false
     t.bigint "round_id", null: false
@@ -871,7 +871,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_140000) do
     t.bigint "round_id", null: false
     t.string "single_record_tag", limit: 255
     t.datetime "updated_at", null: false
-    t.boolean "is_4_pad", default: false, null: false
     t.index ["locked_by_id"], name: "index_live_results_on_locked_by_id"
     t.index ["quit_by_id"], name: "index_live_results_on_quit_by_id"
     t.index ["registration_id", "round_id"], name: "index_live_results_on_registration_id_and_round_id", unique: true
@@ -1255,7 +1254,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_140000) do
     t.bigint "round_id", null: false
     t.string "round_type_id", limit: 1, default: "", null: false
     t.timestamp "updated_at", default: -> { "CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP" }, null: false
-    t.boolean "is_4_pad", default: false, null: false
     t.index ["competition_id", "person_id"], name: "index_results_on_competition_id_and_person_id"
     t.index ["competition_id", "updated_at"], name: "index_Results_on_competitionId_and_updated_at"
     t.index ["competition_id"], name: "Results_fk_tournament"

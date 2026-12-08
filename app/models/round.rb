@@ -236,7 +236,7 @@ class Round < ApplicationRecord
     advancing_reg_ids = participation_source.advancing_competitor_ids
 
     empty_results = advancing_reg_ids.map do |reg_id|
-      LiveResult.empty_result_attributes(reg_id, self)
+      LiveResult.empty_result_attributes(reg_id, self.id)
     end
     LiveResult.insert_all!(empty_results)
     # live_results were inserted via raw SQL, refresh the loaded association so lifecycle_state is accurate
@@ -249,7 +249,7 @@ class Round < ApplicationRecord
 
   def create_empty_live_result(registration_id)
     live_results.find_or_create_by(registration_id: registration_id) do |lr|
-      lr.assign_attributes(LiveResult.empty_result_attributes(registration_id, self))
+      lr.assign_attributes(LiveResult.empty_result_attributes(registration_id, id))
     end
   end
 
@@ -499,7 +499,6 @@ class Round < ApplicationRecord
           local_pos: round_result_wcif["ranking"],
           last_attempt_entered_at: last_attempt_entered_at,
           live_attempts_count: attempts_count,
-          is_4_pad: four_pad?,
         }
       end
 
@@ -778,10 +777,6 @@ class Round < ApplicationRecord
     end
   end
 
-  def four_pad?
-    competition.start_date >= Result::FOUR_PAD_INTRODUCTION_DATE
-  end
-
   def first_round?
     number == 1 || (linked_round.present? && linked_round.first_round_in_link.number == 1)
   end
@@ -840,7 +835,7 @@ class Round < ApplicationRecord
       Live::DiffHelper.broadcast_changes(self) do
         result = live_results.find_by!(registration_id: registration_id)
         result.destroy!
-        live_results.create(to_advance.map { { **LiveResult.empty_result_attributes(it.registration_id, self) } }) if to_advance.present?
+        live_results.create(to_advance.map { { **LiveResult.empty_result_attributes(it.registration_id, self.id) } }) if to_advance.present?
         recompute_advancing
         live_results.reset
       end
@@ -860,7 +855,7 @@ class Round < ApplicationRecord
     with_lock do
       Live::DiffHelper.broadcast_changes(self) do
         live_results.where(registration_id: registration_ids).find_each(&:destroy!)
-        live_results.create(to_advance.map { { **LiveResult.empty_result_attributes(it.registration_id, self) } }) if to_advance.present?
+        live_results.create(to_advance.map { { **LiveResult.empty_result_attributes(it.registration_id, self.id) } }) if to_advance.present?
         recompute_advancing
         live_results.reset
       end

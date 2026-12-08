@@ -44,6 +44,7 @@ module DatabaseDumper
           information
           start_date
           end_date
+          is_4_pad
           venue
           venue_address
           venue_details
@@ -280,7 +281,6 @@ module DatabaseDumper
           person_name
           pos
           global_pos
-          is_4_pad
           regional_average_record
           regional_single_record
           round_type_id

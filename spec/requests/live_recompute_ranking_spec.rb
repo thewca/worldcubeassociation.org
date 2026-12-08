@@ -120,19 +120,19 @@ RSpec.describe "WCA Live API" do
       # Three complete results with valid means (25, 30, 35 moves)
       [[20, 25, 30], [25, 30, 35], [30, 35, 40]].each do |moves|
         registration = create(:registration, :accepted, competition: competition, event_ids: ["333fm"])
-        live_result = LiveResult.create!(LiveResult.empty_result_attributes(registration.id, round))
+        live_result = LiveResult.create!(LiveResult.empty_result_attributes(registration.id, round.id))
         attempts = moves.each_with_index.map { |v, i| { attempt_number: i + 1, value: v } }
         UpdateLiveResultJob.perform_now(live_result, attempts, delegate.id)
       end
 
       # One result with only the first attempt entered (39 moves) — still competing, no mean yet
       registration = create(:registration, :accepted, competition: competition, event_ids: ["333fm"])
-      live_result = LiveResult.create!(LiveResult.empty_result_attributes(registration.id, round))
+      live_result = LiveResult.create!(LiveResult.empty_result_attributes(registration.id, round.id))
       UpdateLiveResultJob.perform_now(live_result, [{ attempt_number: 1, value: 39 }], delegate.id)
 
       # One result with two valid attempts (40, 50) and one DNF — mean is DNF, best single is 40
       registration = create(:registration, :accepted, competition: competition, event_ids: ["333fm"])
-      live_result = LiveResult.create!(LiveResult.empty_result_attributes(registration.id, round))
+      live_result = LiveResult.create!(LiveResult.empty_result_attributes(registration.id, round.id))
       UpdateLiveResultJob.perform_now(live_result, [
                                         { attempt_number: 1, value: 40 },
                                         { attempt_number: 2, value: 50 },

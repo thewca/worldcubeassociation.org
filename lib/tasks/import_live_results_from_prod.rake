@@ -62,7 +62,6 @@ namespace :live_results do
           local_pos: result["local_pos"],
           last_attempt_entered_at: result["last_attempt_entered_at"] || Time.now.utc,
           live_attempts: attempts,
-          is_4_pad: round.four_pad?,
         )
       end
 

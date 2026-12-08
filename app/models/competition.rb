@@ -226,6 +226,7 @@ class Competition < ApplicationRecord
   NEWCOMER_MONTH_RESERVATIONS_FRACTION = 0.5
   # Face Turning Octahedron only becomes an official event from this date onwards.
   FTO_INTRODUCTION_DATE = Date.new(2027, 1, 2)
+  FOUR_PAD_INTRODUCTION_DATE = Date.new(2027, 1, 1)
 
   validates :competitor_limit_enabled, inclusion: { in: [true, false], if: :competitor_limit_required? }
   validates :competitor_limit, numericality: { greater_than_or_equal_to: 1, less_than_or_equal_to: MAX_COMPETITOR_LIMIT, if: :competitor_limit_enabled? }
@@ -879,6 +880,11 @@ class Competition < ApplicationRecord
   end
 
   after_save :move_schedule, if: :any_date_has_changed?
+
+  before_save :set_is_4_pad, if: :will_save_change_to_start_date?
+  private def set_is_4_pad
+    self.is_4_pad = start_date.present? && start_date >= FOUR_PAD_INTRODUCTION_DATE
+  end
   def move_schedule
     old_end_date = saved_changes["end_date"]&.first || end_date
     old_start_date = saved_changes["start_date"]&.first || start_date

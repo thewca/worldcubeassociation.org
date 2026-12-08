@@ -41,7 +41,8 @@ RSpec.describe "AuxiliaryDataComputation" do
 
     it "only includes 4-pad results in the 4-pad tables" do
       create(:result, event_id: "333", best: 700, average: 800, competition: competition_2016, person: person)
-      create(:result, event_id: "333", best: 750, average: 850, competition: next_competition_2016, person: person, is_4_pad: true)
+      next_competition_2016.update!(is_4_pad: true)
+      create(:result, event_id: "333", best: 750, average: 850, competition: next_competition_2016, person: person)
       AuxiliaryDataComputation.compute_everything
       concise_single_results = ActiveRecord::Base.connection.execute "SELECT event_id, person_id, reg_year, best FROM concise_single_results_4_pad"
       expect(concise_single_results).to contain_exactly(["333", person.wca_id, 2016, 750])
