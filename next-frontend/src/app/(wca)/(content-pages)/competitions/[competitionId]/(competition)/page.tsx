@@ -97,7 +97,7 @@ async function GeneralPage({ competitionId }: { competitionId: string }) {
         <>
           <Separator />
           <Heading as="h2" textStyle="h2">
-            {t("competitions.nav.menu.podiums")}
+            {t("competitions.nav.menu.results")}
           </Heading>
           <CompetitionPodiums
             competitionId={competitionId}
