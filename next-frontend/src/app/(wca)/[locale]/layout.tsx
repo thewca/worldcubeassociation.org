@@ -8,7 +8,6 @@ import { ThemeProvider } from "@wrksz/themes/next";
 import { appFont } from "@/styles/fonts";
 import NextTopLoader from "nextjs-toploader";
 import TranslationDisclaimer from "@/components/TranslationDisclaimer";
-import Loading from "@/components/ui/loading";
 import NavbarSkeleton from "./navbar-skeleton";
 import FooterSkeleton from "./footer-skeleton";
 import { EmotionRegistry } from "@/components/ui/emotion-registry";
@@ -70,7 +69,7 @@ export default async function RootLayout({
                     <Navbar />
                   </Suspense>
                   <NextTopLoader height={5} showForHashAnchor={false} />
-                  <Suspense fallback={<Loading />}>{children}</Suspense>
+                  {children}
                   <Suspense fallback={<FooterSkeleton />}>
                     <Footer />
                   </Suspense>
