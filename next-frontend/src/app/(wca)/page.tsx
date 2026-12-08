@@ -17,8 +17,8 @@ import {
   LinkBox,
   LinkOverlay,
   Center,
+  Container,
   HStack,
-  AbsoluteCenter,
   Float,
   Carousel,
   Alert,
@@ -155,28 +155,35 @@ const AnnouncementsSection = ({
 
 const BannerImageWithGradient = ({
   mainImage,
-  targetColor,
   gradientDirection,
-  boxWidth = "50%",
+  boxWidth,
 }: {
   mainImage: Media;
-  targetColor: ComponentProps<typeof Box>["bg"];
   gradientDirection: "left" | "right";
-  boxWidth?: ComponentProps<typeof Box>["width"];
+  boxWidth: ComponentProps<typeof Box>["width"];
 }) => {
   return (
-    <Box position="relative" width={boxWidth} hideBelow="md">
+    <Box
+      width={boxWidth}
+      // A right-side image follows the text in the markup, so move it above on small screens.
+      order={{ base: -1, md: 0 }}
+    >
       <MediaImage
         media={mainImage as Media}
         sizes="100vw"
         width="full"
+        height={{ base: "auto", md: "full" }}
+        aspectRatio={
+          mainImage.width && mainImage.height
+            ? `${mainImage.width} / ${mainImage.height}`
+            : undefined
+        }
         maxHeight="sm"
-        bg={targetColor}
-      />
-      <AbsoluteCenter
-        width="101%" // weirdly enough, 100% (or "full") creates a tiny gap even though it shouldn't. Shout if you know how to fix this!
-        height="full"
-        bg={`linear-gradient(to ${gradientDirection}, transparent, transparent, {colors.${targetColor}})`}
+        align="left top"
+        maskImage={{
+          base: "linear-gradient(to bottom, black 75%, transparent)",
+          md: `linear-gradient(to ${gradientDirection}, black, black, transparent)`,
+        }}
       />
     </Box>
   );
@@ -185,21 +192,20 @@ const BannerImageWithGradient = ({
 const ImageBanner = ({ block }: { block: ImageBannerBlock }) => {
   return (
     <Card.Root
-      flexDirection="row"
+      flexDirection={{ base: "column", md: "row" }}
       // Always keep main image and its gradient on the left side
-      _rtl={{ flexDirection: "row-reverse" }}
+      _rtl={{ flexDirection: { base: "column", md: "row-reverse" } }}
       colorPalette={block.colorPalette}
       colorVariant="solid"
       width="full"
-      maxHeight="xs" // somewhat arbitrary, if you have a better idea please shout
+      maxHeight={{ base: "none", md: "xs" }}
       overflow="hidden"
     >
       {block.imagePosition === "left" && (
         <BannerImageWithGradient
           mainImage={block.mainImage as Media}
-          targetColor="colorPalette.solid"
           gradientDirection="right"
-          boxWidth={block.heading ? "50%" : "100%"}
+          boxWidth={{ base: "full", md: block.heading ? "50%" : "full" }}
         />
       )}
       {block.heading && (
@@ -237,9 +243,8 @@ const ImageBanner = ({ block }: { block: ImageBannerBlock }) => {
       {block.imagePosition === "right" && (
         <BannerImageWithGradient
           mainImage={block.mainImage as Media}
-          targetColor="colorPalette.solid"
           gradientDirection="left"
-          boxWidth={block.heading ? "50%" : "100%"}
+          boxWidth={{ base: "full", md: block.heading ? "50%" : "full" }}
         />
       )}
     </Card.Root>
@@ -574,7 +579,7 @@ const PayloadContents = async () => {
 
   if (homepageEntries.length === 0) {
     return (
-      <Center p={HOMEPAGE_SPACING} asChild>
+      <Center py={HOMEPAGE_SPACING} asChild>
         <Text>
           {/* eslint-disable-line no-restricted-syntax -- Backoffice-only text */}
           No homepage content yet, go ahead and{" "}
@@ -592,7 +597,7 @@ const PayloadContents = async () => {
   }
 
   return (
-    <Center p={HOMEPAGE_SPACING} asChild>
+    <Center py={HOMEPAGE_SPACING} asChild>
       {renderVerticalLayout(homepageEntries)}
     </Center>
   );
@@ -610,9 +615,9 @@ export default async function Homepage({
   const { signed_out: signedOut } = await searchParams;
 
   return (
-    <>
+    <Container>
       {signedOut === "true" && (
-        <Box px={HOMEPAGE_SPACING} pt={HOMEPAGE_SPACING}>
+        <Box pt={HOMEPAGE_SPACING}>
           <Alert.Root status="success">
             <Alert.Indicator />
             <Alert.Title>{t("devise.sessions.destroy.success")}</Alert.Title>
@@ -625,6 +630,6 @@ export default async function Homepage({
         </Box>
       )}
       <PayloadContents />
-    </>
+    </Container>
   );
 }
