@@ -55,26 +55,26 @@ da:
     XW: Flere lande (verden)
   #context: Continent name
   continents:
-    "Multiple Continents": Flere kontinenter
+    Multiple Continents: Flere kontinenter
     Africa: Afrika
     Asia: Asien
     Europe: Europa
-    "North America": Nordamerika
+    North America: Nordamerika
     Oceania: Oceanien
-    "South America": Sydamerika
+    South America: Sydamerika
   #context: On the country bands page
   country_bands:
     title: WCA's landegrupper
-    band_title: Gruppe %{number}
-    due_value: $%{value} pr. deltager pr. konkurrence
+    band_title: 'Gruppe %{number}'
+    due_value: '$%{value} pr. deltager pr. konkurrence'
   #context: Event name
   events:
-    "333": 3x3x3 Terning
-    "222": 2x2x2 Terning
-    "444": 4x4x4 Terning
-    "555": 5x5x5 Terning
-    "666": 6x6x6 Terning
-    "777": 7x7x7 Terning
+    '333': 3x3x3 Terning
+    '222': 2x2x2 Terning
+    '444': 4x4x4 Terning
+    '555': 5x5x5 Terning
+    '666': 6x6x6 Terning
+    '777': 7x7x7 Terning
     333bf: 3x3x3 med Bind for Øjnene
     333fm: 3x3x3 i Færrest Træk
     333oh: 3x3x3 med Én Hånd
@@ -93,63 +93,63 @@ da:
     333mbo: 3x3x3 Multi-Blind (Gammelt Format)
   #context: Formats name
   formats:
-    "1": Bedst af 1
-    "2": Bedst af 2
-    "3": Bedst af 3
-    "5": Bedst af 5
-    "a": Gennemsnit af 5
-    "m": Middelværdi af 3
+    '1': Bedst af 1
+    '2': Bedst af 2
+    '3': Bedst af 3
+    '5': Bedst af 5
+    a: Gennemsnit af 5
+    m: Middelværdi af 3
     #context: short name alternative
     short:
-      "1": Ba1
-      "2": Ba2
-      "3": Ba3
-      "5": Ba5
-      "a": Ga5
-      "m": Ma3
-      "h": H2H
+      '1': Ba1
+      '2': Ba2
+      '3': Ba3
+      '5': Ba5
+      a: Ga5
+      m: Ma3
+      h: H2H
   #context: Round name
   rounds:
-    "0":
+    '0':
       name: Kvalifikationsrunde
       cell_name: Kvalifikationsrunde
-    "1":
+    '1':
       name: Første runde
       cell_name: Første runde
-    "2":
+    '2':
       name: Anden runde
       cell_name: Anden runde
-    "3":
+    '3':
       name: Semifinale
       cell_name: Semifinale
-    "b":
+    b:
       name: B-finale
       cell_name: B-finale
-    "c":
+    c:
       name: Finale
       cell_name: Finale
-    "d":
+    d:
       name: Første runde
       cell_name: Første runde
-    "e":
+    e:
       name: Anden runde
       cell_name: Anden runde
-    "f":
+    f:
       name: Finale
       cell_name: Finale
-    "g":
+    g:
       name: Semifinale
       cell_name: Semifinale
-    "h":
+    h:
       name: Kvalifikationsrunde
       cell_name: Kvalifikationsrunde
   #context: attempt name
   attempts:
-    attempt_name: "%{number}. forsøg"
+    attempt_name: '%{number}. forsøg'
   round:
     title: Runder
     #context: e.g. event_name can be "3x3x3 Cube", and round_name can be "Cutoff First round"
-    name: "%{event_name} %{round_name}"
+    name: '%{event_name} %{round_name}'
     #context: round_number will be a numeral like 1,2,3 and NOT a written word like "First", "Second" or "Third".
     round_number: Runde %{round_number}
   scramble_set:
@@ -160,38 +160,38 @@ da:
   #context: Words used to describe the requirement to advance to the next round
   advancement_condition:
     short:
-      ranking: Top %{ranking}
-      percent: Top %{percent}%
+      ranking: 'Top %{ranking}'
+      percent: 'Top %{percent}%'
       all_advance: Alle går videre
       attempt_result:
-        time: "%{round_format} < %{time}"
-        moves: "%{round_format} < %{moves}"
-        points: "%{round_format} > %{points}"
+        time: '%{round_format} < %{time}'
+        moves: '%{round_format} < %{moves}'
+        points: '%{round_format} > %{points}'
     all_advance: Alle deltagere går videre
-    ranking: De %{ranking} bedste går videre til næste runde
-    percent: De bedste %{percent}% går videre til næste runde
+    ranking: 'De %{ranking} bedste går videre til næste runde'
+    percent: 'De bedste %{percent}% går videre til næste runde'
     attempt_result:
-      time: "%{round_format} < %{time} går videre til næste runde"
-      moves: "%{round_format} < %{moves} træk går videre til næste runde"
-      points: "%{round_format} > %{points} point går videre til næste runde"
+      time: '%{round_format} < %{time} går videre til næste runde'
+      moves: '%{round_format} < %{moves} træk går videre til næste runde'
+      points: '%{round_format} > %{points} point går videre til næste runde'
   #context: Words used to describe cutoff round cutoffs
   cutoff:
     time:
-      one: "%{count} forsøg til at få under %{time}"
-      other: "%{count} forsøg til at få under %{time}"
+      one: '%{count} forsøg til at få under %{time}'
+      other: '%{count} forsøg til at få under %{time}'
     moves:
-      one: "%{count} forsøg til at få under %{moves} træk"
-      other: "%{count} forsøg til at få under %{moves} træk"
+      one: '%{count} forsøg til at få under %{moves} træk'
+      other: '%{count} forsøg til at få under %{moves} træk'
     points:
-      one: "%{count} forsøg til at få over %{points} point"
-      other: "%{count} forsøg til at få over %{points} point"
+      one: '%{count} forsøg til at få over %{points} point'
+      other: '%{count} forsøg til at få over %{points} point'
   #context: Words used to describe time limits
   time_limit:
     cumulative:
-      one_round: "%{time} sammenlagt"
-      across_rounds: "%{time} i alt for %{rounds}"
+      one_round: '%{time} sammenlagt'
+      across_rounds: '%{time} i alt for %{rounds}'
     333fm: 1 time
-    333mbf: 10:00.00 pr. terning, dog højst 60:00.00
+    333mbf: '10:00.00 pr. terning, dog højst 60:00.00'
   #context: Words used to describe qualification limits.
   qualification:
     type_label: Kvalifikationstype
@@ -251,7 +251,7 @@ da:
     average: Gennemsnit
     solves: Tider
     #context: Used as an introduction in emails
-    hello: Hej %{name},
+    hello: 'Hej %{name},'
     #context: Key used when we want to show a date, but the date is missing. For example, a competition that has been created, but has not had a start and end date assigned yet.
     date:
       no_date: Ingen dato
@@ -281,7 +281,7 @@ da:
     #context: Key used for the pluralization of "x day(s)" in a sentence like "Stars in x days".
     days:
       one: 1 dag
-      other: "%{count} dage"
+      other: '%{count} dage'
     search_site: Søg på siden
     #context: Label of a button that scrolls the user back to the top of a long page.
     back_to_top: Til toppen
@@ -290,7 +290,7 @@ da:
     filter: Filtrér
     delete: Slet
     date_placeholder: ÅÅÅÅ-MM-DD
-    datetime_placeholder: ÅÅÅÅ-MM-DD TT:MM
+    datetime_placeholder: 'ÅÅÅÅ-MM-DD TT:MM'
     #context: the time format in the schedule table. Please set this to *exactly* "12h" to use am/pm time, or "24h" for 24 hours time (do not translate the 'h' or anything).
     time_format: 24h
     #context: used to phrase a result, e.g. 24.45 seconds, 25.66 moves
@@ -349,7 +349,7 @@ da:
         receive_delegate_reports: Jeg vil gerne modtage delegeretrapporter fra WCA-konkurrencer via e-mail
         delegate_reports_region: Jeg vil kun modtage delegeretrapporter fra følgende region
         user_preferred_events: Foretrukne discipliner
-        otp_attempt: "Indtast din kode til totrinsbekræftelse:"
+        otp_attempt: 'Indtast din kode til totrinsbekræftelse:'
       #context: a registration to a competition
       registration:
         guests: Gæster
@@ -401,7 +401,7 @@ da:
         title: Titel
         body: Brødtekst
         sticky: Fastgjort
-        unstick_at: "Fjern fastgørelsen af opslaget på følgende dato:"
+        unstick_at: 'Fjern fastgørelsen af opslaget på følgende dato:'
         tags: Tags
         show_on_homepage: Vis på hovedsiden
       #context: a team
@@ -488,18 +488,18 @@ da:
         multimedia: Multimedia
   #context: This key is an element of a form on the website
   simple_form:
-    "yes": Ja
-    "no": Nej
+    'yes': Ja
+    'no': Nej
     required:
       text: påkrævet
-      mark: "*"
+      mark: '*'
     error_notification:
-      default_message: "Gennemgå venligst problemerne nedenfor:"
+      default_message: 'Gennemgå venligst problemerne nedenfor:'
     #context: and a hint given about a specific field
     hints:
       #context: for an incident
       incident:
-        title: Husk, at dette er offentligt og skal udfyldes på engelsk!
+        title: 'Husk, at dette er offentligt og skal udfyldes på engelsk!'
         private_description: En beskrivelse af hændelsen, som kun kan ses af delegerede. Udfyld dette på engelsk.
         private_wrc_decision: WRC's endelige afgørelse, herunder private oplysninger. Udfyld dette på engelsk.
         public_summary: En samlet beskrivelse af hændelsen og afgørelsen, som vises offentligt. Udfyld dette på engelsk.
@@ -510,8 +510,8 @@ da:
         pending_avatar: Når du har uploadet et nyt profilbillede, skal du vente på, at WCA's resultathold godkender det.
         registration_notifications_enabled: Dette gælder kun for konkurrencer, som du arrangerer eller er delegeret for, og indstillingen kan ændres for hver enkelt konkurrence.
         receive_developer_mails: Dette omfatter kun beskeder om større versionsændringer i ressourcer som dataeksporter, WCIF-skemaet og offentlige API'er. Anbefales til udviklere, der vedligeholder software, som bruger disse værktøjer.
-        receive_delegate_reports: "Hvis du er seniordelegeret eller medlem af WRC eller WQAC, modtager du som standard delegeretrapporter. Bemærk: Der kan gå op til 12 timer, før ændringen træder i kraft."
-        delegate_reports_region: "Hvis du vil modtage alle rapporter, skal du lade dette felt stå tomt (den øverste mulighed i rullemenuen). Bemærk: Der kan gå op til 12 timer, før ændringen træder i kraft."
+        receive_delegate_reports: 'Hvis du er seniordelegeret eller medlem af WRC eller WQAC, modtager du som standard delegeretrapporter. Bemærk: Der kan gå op til 12 timer, før ændringen træder i kraft.'
+        delegate_reports_region: 'Hvis du vil modtage alle rapporter, skal du lade dette felt stå tomt (den øverste mulighed i rullemenuen). Bemærk: Der kan gå op til 12 timer, før ændringen træder i kraft.'
         otp_attempt: Find en engangskode i den mobilapp, du har konfigureret, eller indtast en af dine gendannelseskoder.
       dob_contact:
         dob: Din korrekte fødselsdato i formatet ÅÅÅÅ-MM-DD
@@ -535,10 +535,10 @@ da:
         remarks: Beskriv andre forhold, du gerne vil dele (f.eks. fremgang eller tilbagegang i fællesskabet eller fremtidsplaner for regionen). Hvis du af hensyn til længden udelod noget i de tidligere afsnit, kan du tilføje det her.
       #context: for a competition tab
       competition_tab:
-        name: "Eksempler: Transport, betaling, præmier, overnatning"
+        name: 'Eksempler: Transport, betaling, præmier, overnatning'
       regional_organization:
         website: Skal være en gyldig HTTP(S)-URL. HTTPS anbefales
-        logo: Skal være i PNG-format, i god opløsning og med gennemsigtig baggrund
+        logo: 'Skal være i PNG-format, i god opløsning og med gennemsigtig baggrund'
         email: Bør være en mailingliste, der omfatter alle bestyrelsesmedlemmer og øvrige ledelsesmedlemmer
         bylaws: Skal være i PDF-format
         extra_file: Skal være i PDF-format. Hvis du har brug for at vedhæfte flere filer, skal du samle dem i én fil
@@ -586,9 +586,9 @@ da:
     #These are locales used in lib/ (ignored by configuration)
     #context: Error message when submitting a profile picture
     messages:
-      wrong_size: har forkert størrelse (skal være %{file_size})
-      size_too_small: er for lille (skal være mindst %{file_size})
-      size_too_big: er for stor (må højst være %{file_size})
+      wrong_size: 'har forkert størrelse (skal være %{file_size})'
+      size_too_small: 'er for lille (skal være mindst %{file_size})'
+      size_too_big: 'er for stor (må højst være %{file_size})'
       no_permission: Du har ikke de nødvendige rettigheder til at få adgang til denne side.
   devise:
     #context: Overridden key for sign in
@@ -626,23 +626,23 @@ da:
             unknown: Ukendt fejl ved afsendelse af din e-mail. Kontakt WST.
           otp_email:
             subject: Din engangskode til WCA
-            2fa_attempt: "Du forsøger at logge ind på WCA's hjemmeside. Du har aktiveret totrinsbekræftelse og har netop bedt om at få en engangskode via e-mail. Du finder den nedenfor:"
+            2fa_attempt: 'Du forsøger at logge ind på WCA''s hjemmeside. Du har aktiveret totrinsbekræftelse og har netop bedt om at få en engangskode via e-mail. Du finder den nedenfor:'
             disclaimer: Hvis du ikke har bedt om denne bekræftelseskode, skal du straks kontakte WST ved at svare på denne e-mail. Du kan have en åben session et sted, eller dit kodeord kan være kompromitteret.
           name: Totrinsbekræftelse (2FA)
-          support_desc_html: "WCA's hjemmeside understøtter %{two_factor_link} ved hjælp af en engangskode:"
+          support_desc_html: 'WCA''s hjemmeside understøtter %{two_factor_link} ved hjælp af en engangskode:'
           #context: describes the 2FA options
           options:
             app: genereret af en særlig 2FA-app på din smartphone (f.eks. Authy, Google Authenticator eller iOS Adgangskoder).
             recovery: fra de gendannelseskoder, der blev genereret, da du aktiverede 2FA.
             email: sendt til dig via e-mail, når du logger ind.
           #context: status is either "enabled" or "disabled"
-          status_html: Totrinsbekræftelse er %{status} for din konto.
+          status_html: 'Totrinsbekræftelse er %{status} for din konto.'
           enabled: aktiveret
           disabled: deaktiveret
           enable: Aktiver 2FA
           disable: Deaktiver 2FA
           reset: Nulstil hemmelig 2FA-nøgle
-          reset_if_needed: "Hvis en af dine enheder er blevet kompromitteret, eller du vil tilbagekalde adgangen fra dine enheder, kan du nulstille din hemmelige nøgle til totrinsbekræftelse nedenfor:"
+          reset_if_needed: 'Hvis en af dine enheder er blevet kompromitteret, eller du vil tilbagekalde adgangen fra dine enheder, kan du nulstille din hemmelige nøgle til totrinsbekræftelse nedenfor:'
           reset_warning: Du skal konfigurere alle dine 2FA-enheder igen.
           methods: Metoder til totrinsbekræftelse
           methods_description: Du kan få en engangskode på flere måder, når du logger ind. De er beskrevet nedenfor.
@@ -659,7 +659,7 @@ da:
           disable_section_title: Deaktiver totrinsbekræftelse
           disable_section_content: WST fraråder kraftigt at deaktivere 2FA, men du kan gøre det ved at klikke på knappen nedenfor. Bemærk, at du skal konfigurere dine enheder igen, hvis du genaktiverer 2FA.
           disabled_success: Totrinsbekræftelse er blevet deaktiveret.
-          disabled_failed: 2FA kunne ikke deaktiveres. Se fejlene nedenfor.
+          disabled_failed: '2FA kunne ikke deaktiveres. Se fejlene nedenfor.'
       destroy:
         success: Du er blevet logget ud.
       destroy_other:
@@ -668,8 +668,8 @@ da:
       links:
         sign_in: Log ind
     failure:
-      invalid: Ugyldig e-mail, WCA ID eller kodeord.
-      not_found_in_database: Ugyldig e-mail, WCA ID eller kodeord.
+      invalid: 'Ugyldig e-mail, WCA ID eller kodeord.'
+      not_found_in_database: 'Ugyldig e-mail, WCA ID eller kodeord.'
       unconfirmed: Du skal bekræfte din e-mailadresse, før du kan fortsætte. Har du ikke modtaget en bekræftelsesmail? Gå til https://www.worldcubeassociation.org/users/confirmation/new for at bede om en ny.
     #context: Overridden key for Devise reconfirmation email subject
     mailer:
@@ -683,8 +683,8 @@ da:
       messages:
         #context: Generic error message in forms
         form_error:
-          one: "Formularen indeholder en fejl:"
-          other: "Formularen indeholder %{count} fejl:"
+          one: 'Formularen indeholder en fejl:'
+          other: 'Formularen indeholder %{count} fejl:'
       error_pages:
         #context: The error pages in the case of 500s or 400s
         500_error: Beklager, der opstod en fejl.
@@ -700,7 +700,7 @@ da:
     doorkeeper:
       applications:
         help:
-          https_info: HTTPS er påkrævet, medmindre værten er "localhost"
+          https_info: 'HTTPS er påkrævet, medmindre værten er "localhost"'
           confidential: Applikationen bruges i et miljø, hvor klientens hemmelige nøgle kan holdes fortrolig. Native mobilapps og enkeltsideapplikationer betragtes som ikke-fortrolige.
           scopes_html: Adskil adgangsomfang med mellemrum. Lad feltet stå tomt for at bruge standardomfangene. Se <a href="https://github.com/thewca/worldcubeassociation.org/blob/main/config/initializers/doorkeeper.rb#L4-L10" target="_blank">her</a> for en liste over understøttede adgangsomfang.
       #context: and asking the user "The application will be able to"
@@ -708,7 +708,7 @@ da:
         public: Se dine offentlige oplysninger (navn, WCA ID, køn, statsborgerskab og profilbillede)
         dob: Se din fødselsdato
         email: Se din e-mailadresse
-        manage_competitions: Administrere kommende konkurrencer, som du arrangerer
+        manage_competitions: 'Administrere kommende konkurrencer, som du arrangerer'
         manage_registrations: Tilmelde dig konkurrencer og ændre eller annullere dine tilmeldinger
         translations: Se listen over de sprog, du er WCA-oversætter for
 
@@ -717,7 +717,7 @@ da:
       no_account: Ingen konto?
       have_competed: Jeg har deltaget i en WCA-konkurrence.
       have_never_competed: Jeg har aldrig deltaget i en WCA-konkurrence.
-      let_us_know: "Fortæl os, om du tidligere har deltaget i en WCA-konkurrence:"
+      let_us_know: 'Fortæl os, om du tidligere har deltaget i en WCA-konkurrence:'
       welcome_back: Velkommen tilbage! For at oprette din konto på WCA's hjemmeside skal vi kende det WCA ID, du har konkurreret under.
       welcome_html: Velkommen! Før du kan deltage i din første WCA-konkurrence, har vi brug for nogle yderligere oplysninger til vores registreringer.<br/><br/>Hvis du opretter en konto på vegne af en anden, skal du angive <strong>deltagerens</strong> oplysninger.
       #context: shown below the birthdate field on the sign up page
@@ -734,7 +734,7 @@ da:
       translators: Oversættere
       faq: Ofte stillede spørgsmål
       forum: Forum
-      teams: Hold og komitéer
+      teams: 'Hold og komitéer'
       education: Undervisningsmaterialer
       wca_live: WCA Live
       contact: Kontakt
@@ -1045,11 +1045,11 @@ da:
       declaration_has_delegate_support: Jeg bekræfter, at jeg har talt med en kvalificeret delegeret i min region, som støtter mit kandidatur.
       declaration_proficient_in_english: Jeg bekræfter, at jeg kan læse og skrive engelsk på et godt niveau.
       declaration_read_regulations_html: Jeg bekræfter, at jeg har læst <a href="%{regulations_url}" target="_blank" rel="noreferrer">WCA's regelsæt</a>.
-      regulations_note: "Bemærk: Delegerede forventes ikke at kende alle regler. De forventes dog at kende de grundlæggende regler og slå op, når de er i tvivl."
+      regulations_note: 'Bemærk: Delegerede forventes ikke at kende alle regler. De forventes dog at kende de grundlæggende regler og slå op, når de er i tvivl.'
       cubing_business_involvement: Er du involveret i en cubingrelateret virksomhed?
       cubing_business_involvement_details: Beskriv din tilknytning til den cubingrelaterede virksomhed.
-      "yes": Ja
-      "no": Nej
+      'yes': Ja
+      'no': Nej
       submit: Indsend ansøgning
   #context: Key used in the context of editing a user profile
   users:
@@ -1063,31 +1063,31 @@ da:
       #context: user creating new account and receiving confirmation mail
       create_new_account:
         header: Bekræftelsesinstruktioner
-        welcome: Velkommen %{user_email}!
-        confirm: "Din konto er oprettet og skal aktiveres, før du kan bruge den. Bekræft din konto via linket nedenfor:"
+        welcome: 'Velkommen %{user_email}!'
+        confirm: 'Din konto er oprettet og skal aktiveres, før du kan bruge den. Bekræft din konto via linket nedenfor:'
         confirmation_link: Bekræft min konto.
-        activate: "Efter aktivering kan du logge ind på World Cube Associations hjemmeside:"
+        activate: 'Efter aktivering kan du logge ind på World Cube Associations hjemmeside:'
         login_form: loginformular
         addendum: Denne e-mail er genereret automatisk. Hvis du ikke har oprettet en konto på World Cube Associations hjemmeside og har modtaget denne besked ved en fejl, kan du ignorere og slette den.
         questions: Har du flere spørgsmål? Vi hjælper gerne! Send en e-mail til %{contact_link}.
       #context: user changing mail address and receiving reconfirmation mail
       reconfirmation_mail:
-        welcome: Hej %{user_email}!
-        confirm: "Du kan bekræfte din kontos nye e-mailadresse via linket nedenfor:"
+        welcome: 'Hej %{user_email}!'
+        confirm: 'Du kan bekræfte din kontos nye e-mailadresse via linket nedenfor:'
         confirmation_link: Bekræft e-mailadresse.
       #context: notification to organizer that delegate submitted competition to the WCAT
       competition_submission_email:
-        header: "%{delegate_name} bekræftede %{competition}"
-        organizers: Kære arrangører af %{competition},
+        header: '%{delegate_name} bekræftede %{competition}'
+        organizers: 'Kære arrangører af %{competition},'
         confirmed: Konkurrencens delegerede %{delegate_name} har bekræftet %{competition} og sendt den til WCAT. Du får besked igen, så snart WCAT annoncerer konkurrencen offentligt.
-        contact: "Hvis du har flere spørgsmål, kan du kontakte konkurrencens delegerede via e-mail:"
+        contact: 'Hvis du har flere spørgsmål, kan du kontakte konkurrencens delegerede via e-mail:'
       #context: notification to organizers after the WCAT announced their competition
       competition_announcement_email:
-        header: WCAT annoncerede %{competition}
+        header: 'WCAT annoncerede %{competition}'
         announced: WCAT har godkendt din konkurrence og officielt annonceret den.
       id_claim_possibility_email:
         header: Knyt dit WCA ID til din konto
-        intro: Kære cuber
+        intro: 'Kære cuber'
         information_html: Du tilmeldte dig %{competition_link}. Vi har netop uploadet konkurrencens resultater og oprettet WCA ID'er til alle førstegangsdeltagere. Hvis du deltog, og det var din første konkurrence, bør du nu knytte dit WCA ID til din WCA-konto. Det kan du gøre %{claim_link}.
 
 
@@ -1096,37 +1096,37 @@ da:
 
       #context: notification to users after they were added to a competition as organizers
       organizer_addition_email:
-        header: Du blev tilføjet som arrangør af %{competition}
-        intro: Hej %{name},
-        information: "%{confirmer} tilføjede dig som arrangør af %{competition}. Du kan redigere konkurrencen her:"
+        header: 'Du blev tilføjet som arrangør af %{competition}'
+        intro: 'Hej %{name},'
+        information: '%{confirmer} tilføjede dig som arrangør af %{competition}. Du kan redigere konkurrencen her:'
       organizer_removal_email:
-        header: Du blev fjernet som arrangør fra %{competition}
-        information: "%{remover} fjernede dig som arrangør af %{competition}."
+        header: 'Du blev fjernet som arrangør fra %{competition}'
+        information: '%{remover} fjernede dig som arrangør af %{competition}.'
       registration_reminder_email:
-        header: Tilmeldingen til %{competition} åbner snart
-        intro: Hej %{name},
+        header: 'Tilmeldingen til %{competition} åbner snart'
+        intro: 'Hej %{name},'
         information_html: Dette er en påmindelse om at tilmeldingen til <a href=%{competition_url}>%{competition}</a> åbner om mindre end 24 timer.
-        not_accepted_html: Du har tilmeldt dig, men din tilmelding er endnu ikke godkendt.
+        not_accepted_html: 'Du har tilmeldt dig, men din tilmelding er endnu ikke godkendt.'
         more_info_html: Se <a href=%{competition_url}>konkurrencens WCA-side</a> for flere oplysninger og tilmeldingskrav.
       #context: notification to users after a competition results have been posted
       results_presence_email:
-        header: Resultaterne fra %{competition} er offentliggjort
-        intro_html: Dine resultater fra %{competition_link} er netop offentliggjort.
-        information_html: Du kan se alle dine resultater %{result_link}.
+        header: 'Resultaterne fra %{competition} er offentliggjort'
+        intro_html: 'Dine resultater fra %{competition_link} er netop offentliggjort.'
+        information_html: 'Du kan se alle dine resultater %{result_link}.'
         more_info_html: Du kan ændre dine e-mailindstillinger %{preferences_link}.
-        regards_html: Med venlig hilsen<br/>WCA's resultathold på vegne af %{managers}.
+        regards_html: 'Med venlig hilsen<br/>WCA''s resultathold på vegne af %{managers}.'
       reset_password_instructions:
         subject: Nulstil kodeordet til din WCA-konto
         greeting: Hej,
         instruction1: Vi har modtaget en anmodning om at nulstille kodeordet til den WCA-konto, der er knyttet til %{user_email}. Der er endnu ikke foretaget ændringer af din konto.
-        instruction2: "Du kan nulstille dit kodeord ved at klikke på linket nedenfor:"
+        instruction2: 'Du kan nulstille dit kodeord ved at klikke på linket nedenfor:'
         instruction3: Hvis du ikke har bedt om et nyt kodeord, kan du ignorere denne e-mail.
         instruction4: Har du flere spørgsmål? Vi hjælper gerne! Send en e-mail til %{contact_link}.
     #context: related to claiming a WCA ID
     claim_wca_id:
       title: Tilknyt WCA ID
       competition: konkurrence
-      already_have_html: Du har allerede WCA ID %{wca_id}.
+      already_have_html: 'Du har allerede WCA ID %{wca_id}.'
       already_claimed_html: Du har anmodet om at få tilknyttet WCA ID %{wca_id}. Kontakt %{delegate}, hvis du har spørgsmål.
       info_competed_before: Hvis du har deltaget i en konkurrence før, kan du anmode om at få dit WCA ID knyttet til din konto.
       info_never_competed_html: Hvis du aldrig har deltaget før, så tag til en %{comp}! Du får oprettet et WCA ID, når resultaterne fra din første konkurrence offentliggøres.
@@ -1135,8 +1135,8 @@ da:
     edit_avatar_thumbnail:
       cdn_explanation: Alle profilbilleder opbevares i skyen, så det kan tage flere minutter, før ændringer af miniaturebilledet vises korrekt.
       cdn_warning: Vær opmærksom på, at dit miniaturebillede muligvis ikke opdateres med det samme, når du har gemt!
-      current: "Nuværende miniaturebillede:"
-      new: "Nyt miniaturebillede:"
+      current: 'Nuværende miniaturebillede:'
+      new: 'Nyt miniaturebillede:'
       save: Gem
       reset: Nulstil
     edit:
@@ -1145,29 +1145,29 @@ da:
       preferences: Præferencer
       password: Kodeord
       preferred_events_desc: Når du vælger dine foretrukne discipliner, går tilmelding til konkurrencer hurtigere.
-      please_fix_profile: "For at tilmelde dig konkurrencer skal du rette følgende problemer:"
+      please_fix_profile: 'For at tilmelde dig konkurrencer skal du rette følgende problemer:'
       profile: Profil
       approve: Godkend
       approve_confirm: Er du sikker på, at du vil godkende WCA ID %{wca_id}?
       clear_claim: Fjern tilknytningsanmodning
       clear_claim_confirm: Er du sikker på, at du vil fjerne anmodningen om tilknytning af WCA ID %{wca_id}?
-      unconfirmed_email: Denne kontos e-mailadresse (%{email}) er ikke bekræftet.
+      unconfirmed_email: 'Denne kontos e-mailadresse (%{email}) er ikke bekræftet.'
       confirm_new_email: Hvis du ændrer din e-mailadresse, skal du bekræfte den nye adresse, før ændringen træder i kraft.
-      pending_mail_confirmation: Denne konto afventer bekræftelse af den nye e-mailadresse %{email}.
+      pending_mail_confirmation: 'Denne konto afventer bekræftelse af den nye e-mailadresse %{email}.'
       pending_avatar_confirmation: Denne konto afventer godkendelse af et nyt profilbillede.
-      pending_avatar_edit_action: "Klik her, hvis du vil redigere det i stedet:"
+      pending_avatar_edit_action: 'Klik her, hvis du vil redigere det i stedet:'
       pending_avatar_edit_warning: Du redigerer et profilbillede, der afventer godkendelse!
       pending_claim_confirmation_html: Denne konto afventer, at %{delegate} bekræfter anmodningen om tilknytning af WCA ID %{wca_id}.
       pending_claim_mail_confirmation_html: Denne bruger har anmodet om at få tilknyttet WCA ID %{wca_id}. Den delegerede %{delegate} får besked om anmodningen, så snart kontoens e-mailadresse er bekræftet.
-      your_thumbnail: "Din kontos miniaturebillede:"
+      your_thumbnail: 'Din kontos miniaturebillede:'
       edit_thumbnail: Klik for at redigere miniaturebilledet
       manage_pending: Administrer profilbilleder, der afventer godkendelse
       have_no_wca_id_html: Du har endnu ikke et WCA ID tilknyttet. Hvis du har deltaget i en konkurrence før, kan du anmode om at få dit WCA ID knyttet til din konto %{here}!
-      have_wca_id_html: Dit WCA ID er %{link_id}.
+      have_wca_id_html: 'Dit WCA ID er %{link_id}.'
       account_is_special: WCA ID'et og kontoen er knyttet til særlige roller i WCA (f.eks. delegeret, arrangør eller holdmedlem), så tilknytningen kan ikke fjernes. Send en e-mail til WCA's resultathold for at få hjælp til at flytte WCA ID'et til en anden konto.
       #context: used in the error message when a user can't edit some part of their profile
       cannot_edit:
-        msg: "Du kan ikke ændre dit navn, din fødselsdato, dit køn eller din region. Årsag: %{reason}. Kontakt <a href='%{wrt_contact_path}' target='_blank'>WCA's resultathold</a> eller din <a href='%{delegate_url}'>delegerede</a>, hvis du har brug for at ændre nogen af disse oplysninger."
+        msg: 'Du kan ikke ændre dit navn, din fødselsdato, dit køn eller din region. Årsag: %{reason}. Kontakt <a href=''%{wrt_contact_path}'' target=''_blank''>WCA''s resultathold</a> eller din <a href=''%{delegate_url}''>delegerede</a>, hvis du har brug for at ændre nogen af disse oplysninger.'
         reason:
           no_access: du har ikke adgang til at redigere brugeren
           assigned: du har et WCA ID tilknyttet
@@ -1186,12 +1186,12 @@ da:
         '1': Alle profilbilleder skal vise virkelige personer.
         '2': Billedet skal vise, hvordan du ser ud nu.
         '3': Hvis der er flere personer på billedet, skal det være tydeligt, hvem af dem du er.
-        '4': Dit hoved skal være synligt, men ikke nødvendigvis hele dit ansigt.
+        '4': 'Dit hoved skal være synligt, men ikke nødvendigvis hele dit ansigt.'
         '5': Profilbilledet må ikke indeholde pålagt tekst, klistermærker eller unaturlige filtre, herunder rammer.
         '6': Profilbilledet skal vende korrekt, når det indsendes.
         '7': Profilbilledet må ikke indeholde stødende indhold (f.eks. stødende håndbevægelser).
       staff_avatar_guidelines:
-        title: "Yderligere retningslinjer for frivillige og lærlingdelegerede:"
+        title: 'Yderligere retningslinjer for frivillige og lærlingdelegerede:'
         paragraphs:
           '1': Profilbilledet skal vise dit nuværende udseende, sådan som du vil se ud ved en konkurrence.
           '2': Profilbilledets udsnit, beskæring, vinkel og belysning skal gøre det muligt for enhver deltager eller tilskuer entydigt at genkende dig i lokalet.
@@ -1232,7 +1232,7 @@ da:
       select_delegate_html: For at knytte dit WCA ID til din konto skal en <a href='%{link_delegate}' target='_blank'>WCA-delegeret</a> bekræfte din identitet. Indtast din fødselsdato, og vælg den delegerede, som du mener kender dig bedst.
       already_assigned_html: WCA ID %{link_id} er allerede knyttet til en anden konto. Kontakt din lokale <a href='%{link_delegate}' target='_blank'>WCA-delegerede</a>, hvis du mener, at det er en fejl.
       missing_dob_html: WCA ID %{link_id} har ingen registreret fødselsdato. Kontakt WCA's resultathold via <a href="%{dob_form_path}">denne særlige formular</a>.
-      unknown_wca_id_html: WCA ID %{link_id} eksisterer ikke.
+      unknown_wca_id_html: 'WCA ID %{link_id} eksisterer ikke.'
   user_roles:
     email:
       role_metadata:
@@ -1290,18 +1290,18 @@ da:
       added: Tilmeldingen er tilføjet!
     edit_registration:
       #context: the title for a specific registration to a competition
-      title: "%{person} til %{comp}"
+      title: '%{person} til %{comp}'
 
     #context: text appearing in mails sent to competitors during registration
     mailer:
       #context: "people" is replaced by the organizers and Delegates' names
-      regards_html: Hilsen %{people}.
+      regards_html: 'Hilsen %{people}.'
       #context: for a new registration
       new:
         #context: "comp_name" contains the competition's name
-        mail_subject: "Tilmelding afventer godkendelse: %{comp_name}"
+        mail_subject: 'Tilmelding afventer godkendelse: %{comp_name}'
         #context: "comp_name" contains the competition's name
-        registered_html: Din tilmelding til %{comp_name} afventer nu arrangørholdets godkendelse.
+        registered_html: 'Din tilmelding til %{comp_name} afventer nu arrangørholdets godkendelse.'
         awaits_approval: Sørg for, at du har fulgt konkurrencens tilmeldingskrav. Det kan f.eks. være nødvendigt at betale deltagergebyret, før tilmeldingen er fuldført.
 
         #context: "here" is replaced by a link to view the registration
@@ -1315,22 +1315,22 @@ da:
       #context: when registration is accepted
       accepted:
         #context: "comp_name" contains the competition's name
-        mail_subject: "Tilmelding godkendt: %{comp_name}"
+        mail_subject: 'Tilmelding godkendt: %{comp_name}'
         #context: "comp_name" contains the competition's name, and "here" is replaced by a link to edit the registration
         message_html: Din tilmelding til %{comp_name} er godkendt. Du kan som altid se din tilmeldings status %{here}.
         #context: "comp_name" contains the competition's name
-        see_you_soon: Vi ser frem til at se dig til %{comp_name}!
+        see_you_soon: 'Vi ser frem til at se dig til %{comp_name}!'
       #context: when registration is moved to waiting list
       waiting_list:
         #context: "comp_name" contains the competition's name
-        mail_subject: "Du er på ventelisten: %{comp_name}"
+        mail_subject: 'Du er på ventelisten: %{comp_name}'
         waitlisted_html: Konkurrencen er fuldt booket, men du er kommet på ventelisten. Du modtager en e-mail, hvis der bliver tilstrækkeligt mange ledige pladser til, at du kan deltage. Se din placering på ventelisten %{here}.
         email_if_error: Hvis du mener, at dette er en fejl, bedes du svare på denne e-mail.
       #context: when registration is deleted
       deleted:
         #context: "comp_name" contains the competition's name
-        mail_subject: Din tilmelding til %{comp_name} er blevet slettet
-        message_html: "Din tilmelding til %{comp_name} er blevet slettet. Mulige årsager er:"
+        mail_subject: 'Din tilmelding til %{comp_name} er blevet slettet'
+        message_html: 'Din tilmelding til %{comp_name} er blevet slettet. Mulige årsager er:'
         email_if_error: Hvis du mener, at dette er en fejl, bedes du svare på denne e-mail.
         #context: this key is one of the reasons explaining why a registration could be deleted
         causes:
@@ -1340,17 +1340,17 @@ da:
           multiple_registrations: Du tilmeldte dig to eller flere gange
           competition_canceled: Konkurrencen er blevet aflyst
       formerly_banned:
-        ban_count: "Deltageren har været udelukket %{ban_count} gang(e) med følgende omfang og årsager:"
-        scope_and_reason: "Omfang: %{ban_scope}, årsag: %{ban_reason}"
+        ban_count: 'Deltageren har været udelukket %{ban_count} gang(e) med følgende omfang og årsager:'
+        scope_and_reason: 'Omfang: %{ban_scope}, årsag: %{ban_reason}'
         wic_message: Hvis du har spørgsmål om deltagerens disciplinære historik, kan du kontakte WIC ved at svare på denne e-mail.
     #context: on the registrations list
     list:
-      title: Tilmeldinger til %{comp}
+      title: 'Tilmeldinger til %{comp}'
       edit: Rediger
       #context: pluralization of "x country", used on its own, below registrations list
       country_plural:
         one: 1 region
-        other: "%{count} regioner"
+        other: '%{count} regioner'
       export_to_csv:
         one: Eksportér %{count} tilmelding til CSV
         other: Eksportér %{count} tilmeldinger til CSV
@@ -1362,12 +1362,12 @@ da:
         without_stripe: Tilmeldt den
         with_stripe: Betalt den
       #context: date is the registration creation date, eg: "2016-12-01 16:18:56 UTC"
-      payment_requested_on: "Betaling anmodet den: %{date}"
+      payment_requested_on: 'Betaling anmodet den: %{date}'
       #context: Counts how many parallel registrations in the same Series there are. Will display a number behind this label.
       series_registrations: Tilmeldinger i konkurrenceserien
       total: I alt
     new_registration:
-      title: Tilmeld dig %{comp}
+      title: 'Tilmeld dig %{comp}'
     sign_in: Log ind
     profile: profil
     register: Tilmeld dig!
@@ -1376,16 +1376,16 @@ da:
     update: Opdater tilmelding
     delete_confirm: Er du sikker på, at du vil slette din tilmelding?
     delete_registration: Slet tilmelding
-    will_open_html: Tilmeldingen åbner om <strong>%{days}</strong>, den %{time}.
-    will_close_html: Tilmeldingen lukker om <strong>%{days}</strong>, den %{time}.
-    closed_html: Tilmeldingen lukkede for <strong>%{days}</strong> siden, den %{time}.
-    please_sign_in_past_html: "%{sign_in} for at se din tilmeldings status. Hvis du endnu ikke har en WCA-konto, kan du oprette en %{here}, men det er for sent at tilmelde sig denne konkurrence."
-    please_sign_in_not_yet_open_html: "%{sign_in} for at se din tilmeldings status. Hvis du endnu ikke har en WCA-konto, kan du oprette en %{here}, men tilmeldingen er endnu ikke åben."
-    please_sign_in_html: "%{sign_in} for at tilmelde dig %{comp}. Hvis du endnu ikke har en WCA-konto, kan du oprette en %{here}."
-    please_fix_profile_html: "For at tilmelde dig %{comp} skal du rette følgende problemer med din %{profile}:"
+    will_open_html: 'Tilmeldingen åbner om <strong>%{days}</strong>, den %{time}.'
+    will_close_html: 'Tilmeldingen lukker om <strong>%{days}</strong>, den %{time}.'
+    closed_html: 'Tilmeldingen lukkede for <strong>%{days}</strong> siden, den %{time}.'
+    please_sign_in_past_html: '%{sign_in} for at se din tilmeldings status. Hvis du endnu ikke har en WCA-konto, kan du oprette en %{here}, men det er for sent at tilmelde sig denne konkurrence.'
+    please_sign_in_not_yet_open_html: '%{sign_in} for at se din tilmeldings status. Hvis du endnu ikke har en WCA-konto, kan du oprette en %{here}, men tilmeldingen er endnu ikke åben.'
+    please_sign_in_html: '%{sign_in} for at tilmelde dig %{comp}. Hvis du endnu ikke har en WCA-konto, kan du oprette en %{here}.'
+    please_fix_profile_html: 'For at tilmelde dig %{comp} skal du rette følgende problemer med din %{profile}:'
     registration_full: Deltagergrænsen for denne konkurrence er %{competitor_limit}, og den er allerede nået. Hvis du tilmelder dig, kommer du på ventelisten. Din tilmelding kan kun godkendes, hvis der bliver en ledig plads.
     registration_full_include_waiting_list: Deltagergrænsen for denne konkurrence er %{competitor_limit}, og den kan være nået. Hvis du tilmelder dig, kommer du på ventelisten. Din tilmelding kan kun godkendes, hvis der bliver en ledig plads.
-    entry_fees_fully_paid: Du har betalt %{paid}, som dækker hele deltagergebyret.
+    entry_fees_fully_paid: 'Du har betalt %{paid}, som dækker hele deltagergebyret.'
     entry_fees_partially_paid: Du har betalt %{paid} af %{total}. Spørg arrangørerne, om du skal betale resten.
     entry_fees_fully_refunded: Dit deltagergebyr er refunderet fuldt ud. Hvis du skal betale igen, kan du gøre det nedenfor
     entry_fees_pay_again: Jeg vil betale igen
@@ -1417,15 +1417,15 @@ da:
         amount_rather_high: Du er ved at betale mindst det dobbelte af det beløb, der kræves for at behandle din tilmelding.
       errors:
         registration_closed: Tilmeldingen er lukket. Der kan ikke foretages flere betalinger.
-        already_paid: Pengene blev ikke trukket, fordi deltagergebyret allerede var betalt.
+        already_paid: 'Pengene blev ikke trukket, fordi deltagergebyret allerede var betalt.'
         not_allowed: Du kan ikke betale for denne tilmelding.
         cpi_disconnected: En betaling blev forsøgt bekræftet, men betalingsintegrationen var deaktiveret. Kontakt konkurrencens arrangører.
         generic:
           failed: Kontrollér transaktionen hos %{provider}.
-          not_found: "%{provider} returnerede et transaktions-ID, som ikke kunne findes."
-          intent_not_found: "%{provider} returnerede et transaktions-ID, som ikke svarer til et registreret betalingsforsøg hos os."
-          remote_not_found: "%{provider} kunne ikke levere API-oplysninger for det returnerede transaktions-ID."
-          secret_invalid: "%{provider} returnerede en hemmelig transaktionsnøgle, som ikke stemmer overens med vores registreringer."
+          not_found: '%{provider} returnerede et transaktions-ID, som ikke kunne findes.'
+          intent_not_found: '%{provider} returnerede et transaktions-ID, som ikke svarer til et registreret betalingsforsøg hos os.'
+          remote_not_found: '%{provider} kunne ikke levere API-oplysninger for det returnerede transaktions-ID.'
+          secret_invalid: '%{provider} returnerede en hemmelig transaktionsnøgle, som ikke stemmer overens med vores registreringer.'
         paypal_canceled: PayPal oplyste, at ordren blev annulleret manuelt. Prøv igen.
         payment_reset: Betalingen blev afvist af Stripe.
         payment_pending: Betalingen er endnu ikke gennemført.
@@ -1433,14 +1433,14 @@ da:
         payment_canceled: Betalingen blev annulleret og bliver ikke gennemført.
     preferred_events_prompt_html: For at gøre fremtidige tilmeldinger hurtigere kan du vælge dine foretrukne discipliner %{link}.
     preferred_events_populated_html: Vi har automatisk valgt dine foretrukne discipliner, som du kan ændre %{link}.
-    registration_requirements: "Tilmeldingskravene for konkurrencen:"
+    registration_requirements: 'Tilmeldingskravene for konkurrencen:'
     registration_history:
       acting_user: Bruger, der udførte handlingen
       action: Handling
       changes: Ændringer
       title: Tilmeldingshistorik
     import:
-      title: Importér tilmeldinger til %{comp}
+      title: 'Importér tilmeldinger til %{comp}'
       info: Du kan importere tilmeldinger flere gange. Ændringer identificeres, og databasen opdateres i overensstemmelse med dem.
       registrations_file_label: Tilmeldingsfil
       registrations_file_hint: CSV-fil med kolonnerne Status, Name, Region, WCA ID, Birth Date, Gender, Email og én kolonne for hver disciplin, eller en JSON-fil med WCIF-data.
@@ -1448,23 +1448,23 @@ da:
       import: Importér
       cancel: Annuller
       errors:
-        error: "Der skete en fejl under importeringen af %{registration}: %{error}."
-        missing_columns: "Manglende kolonner: %{columns}."
+        error: 'Der skete en fejl under importeringen af %{registration}: %{error}.'
+        missing_columns: 'Manglende kolonner: %{columns}.'
         over_competitor_limit: Filen indeholder %{accepted_count} godkendte tilmeldinger, hvilket overstiger deltagergrænsen på %{limit}.
         invalid_event_column: Disciplinkolonner skal indeholde enten 0 eller 1. Fandt %{value} i kolonnen %{column}.
-        non_existent_wca_id: WCA ID'et %{wca_id} eksisterer ikke.
+        non_existent_wca_id: 'WCA ID''et %{wca_id} eksisterer ikke.'
         email_user_with_different_wca_id: Der er allerede en bruger med e-mailen %{email}, men den har WCA ID'et %{user_wca_id} i stedet for %{registration_wca_id}.
-        email_user_with_different_unconfirmed_wca_id: "Der er allerede en bruger med e-mailen %{email}, men den har et ubekræftet WCA ID. I stedet for %{registration_wca_id} har den dette ubekræftede ID: %{unconfirmed_wca_id}."
-        email_duplicates: "E-mailadresser skal være unikke. Følgende dubletter blev fundet: %{emails}."
-        wca_id_duplicates: "WCA ID'er skal være unikke. Følgende dubletter blev fundet: %{wca_ids}."
-        wrong_dob_format: "Fødselsdatoer skal angives i formatet ÅÅÅÅ-MM-DD (år-måned-dag, f.eks. 1944-07-13). Følgende datoer kunne ikke fortolkes: %{raw_dobs}."
-        invalid_country: "Ugyldigt land: %{country}."
+        email_user_with_different_unconfirmed_wca_id: 'Der er allerede en bruger med e-mailen %{email}, men den har et ubekræftet WCA ID. I stedet for %{registration_wca_id} har den dette ubekræftede ID: %{unconfirmed_wca_id}.'
+        email_duplicates: 'E-mailadresser skal være unikke. Følgende dubletter blev fundet: %{emails}.'
+        wca_id_duplicates: 'WCA ID''er skal være unikke. Følgende dubletter blev fundet: %{wca_ids}.'
+        wrong_dob_format: 'Fødselsdatoer skal angives i formatet ÅÅÅÅ-MM-DD (år-måned-dag, f.eks. 1944-07-13). Følgende datoer kunne ikke fortolkes: %{raw_dobs}.'
+        invalid_country: 'Ugyldigt land: %{country}.'
         invalid_wcif: JSON-filen indeholder ikke gyldige WCIF-data.
         empty_file: Filen er tom.
         unsupported_file_format: Filformatet understøttes ikke. Upload en JSON- eller CSV-fil.
     add:
       add_on_the_spot: Tilføj tilmelding i lokalet
-      title: Tilføj tilmelding til %{comp}
+      title: 'Tilføj tilmelding til %{comp}'
       info: Dette opretter en godkendt tilmelding. Brug formularen til at tilføje deltagere, der tilmelder sig i lokalet under konkurrencen.
       add: Tilføj tilmelding
       ots_not_enabled: Tilmeldingen er lukket, og tilmelding i lokalet er ikke aktiveret. Du skal først redigere konkurrencen for at aktivere det
@@ -1501,10 +1501,10 @@ da:
       results_already_posted: Resultaterne er allerede offentliggjort.
       results_preview_alert: Du ser resultater, der endnu ikke er offentliggjort.
       upload_results: Denne konkurrence er afsluttet. Vi arbejder på at uploade resultaterne så hurtigt som muligt!
-      provisional_live_results: "I mellemtiden kan du se de foreløbige resultater her:"
+      provisional_live_results: 'I mellemtiden kan du se de foreløbige resultater her:'
       computing_auxiliary_data: Vent, indtil de supplerende data er beregnet.
       no_results: Der er ingen resultater.
-      no_main_event_results: Der er ingen resultater for hoveddisciplinen (%{event_name}).
+      no_main_event_results: 'Der er ingen resultater for hoveddisciplinen (%{event_name}).'
       in_progress: Denne konkurrence er i gang. Kom tilbage efter den %{date} for at se resultaterne!
       in_progress_at_wca_live_html: Denne konkurrence er i gang. Du kan følge resultaterne løbende <a href='%{link_here}'>her</a>!
       reg_opens_too_early: Tilmeldingen er indstillet til at åbne om mindre end de påkrævede 48 timer.
@@ -1517,14 +1517,14 @@ da:
       confirmed_not_visible: Denne konkurrence er bekræftet, men ikke synlig.
       not_confirmed_visible: Denne konkurrence er ikke bekræftet, men er synlig.
       not_confirmed_not_visible: Denne konkurrence er hverken bekræftet eller synlig.
-      championship_exists: Der er allerede et %{championship_type} i %{year}.
+      championship_exists: 'Der er allerede et %{championship_type} i %{year}.'
       orga_closed_reg_success: Tilmeldingen er lukket.
       orga_closed_reg_failure: Tilmeldingen kan ikke lukkes.
       no_waiting_list_specified: Denne konkurrence har ingen frist for at godkende deltagere fra ventelisten. Angiv en frist, hvis du bruger en venteliste. Hvis du ikke bruger en venteliste, skal du huske at angive det i tilmeldingskravene.
       schedule_locked_after_results_submitted: Tidsskemaet kan ikke redigeres, efter at resultaterne er indsendt.
       spots_left:
         one: Én ledig plads
-        other: "%{count} ledige pladser"
+        other: '%{count} ledige pladser'
       no_spots_left: Konkurrencen er fuldt booket
       administering: Du administrerer denne konkurrence
       back_to_public_page: Tilbage til den offentlige side
@@ -1543,7 +1543,7 @@ da:
       manage_rounds: Administrer runder
       incompatible:
         external: Denne konkurrence bruger et eksternt program til resultatregistrering. Se konkurrenceinformationen for at finde ud af, hvor du kan følge resultaterne løbende.
-        wca_live: "Denne konkurrence bruger WCA Live til resultatregistrering. Følg dette link for at se liveresultaterne:"
+        wca_live: 'Denne konkurrence bruger WCA Live til resultatregistrering. Følg dette link for at se liveresultaterne:'
       round_state:
         ongoing: i gang
         done: afsluttet
@@ -1567,7 +1567,7 @@ da:
         open: Åbn
         clear: Ryd
         close: Luk
-        competitors_entered: "%{competitors_live_results_entered}/%{total_competitors} indtastet"
+        competitors_entered: '%{competitors_live_results_entered}/%{total_competitors} indtastet'
         round_locked: låst
         #context: tooltip on an icon next to competitors who don't have a WCA ID yet
         first_timer: Førstegangsdeltager
@@ -1611,7 +1611,7 @@ da:
             one: Frameld deltager fra runden
             other: Frameld deltagere fra runden
           bulk:
-            success: "%{count} deltagere er frameldt"
+            success: '%{count} deltagere er frameldt'
             failure: Deltagerne kunne ikke frameldes samlet
             menu: Frameld flere
             select_all: Vælg alle
@@ -1657,11 +1657,11 @@ da:
       #context: used on the pdf export
       pdf:
         terms_and_abbr: Tekniske termer og forkortelser
-        formats_abbr: "Forkortelser for formater:"
-        abbr_description: "%{short_name}: %{long_name}"
+        formats_abbr: 'Forkortelser for formater:'
+        abbr_description: '%{short_name}: %{long_name}'
         #context: the "short" version of cutoff, which appear below the format (eg: Bo2/Ao5)
-        cutoff: "Tidskrav: %{short_cutoff}"
-        download_html: Download alle oplysninger om konkurrencen som PDF %{here}.
+        cutoff: 'Tidskrav: %{short_cutoff}'
+        download_html: 'Download alle oplysninger om konkurrencen som PDF %{here}.'
         download_pdf: Download tidsskemaet som PDF her
         download: Download
       date: Dato
@@ -1681,12 +1681,12 @@ da:
       report_posted: Rapport offentliggjort
       results_submitted: Resultater indsendt
       relative_days:
-        before: "%{amount_of_days} før"
-        after: "%{amount_of_days} efter"
+        before: '%{amount_of_days} før'
+        after: '%{amount_of_days} efter'
       pending: Afventer
       submitted_by_other: Indsendt af en anden
       #context: Used to display an explicit tag when the competition is cancelled
-      display_name: "[Aflyst] %{name}"
+      display_name: '[Aflyst] %{name}'
       #context: Pluralization of the "Organizer" label for a competition form
       organizer_plural:
         one: Arrangør
@@ -1704,18 +1704,18 @@ da:
       events: Discipliner
       main_event: Hoveddisciplin
       registration_requirements: Tilmeldingskrav
-      create_wca_account_html: Opret en WCA-konto %{here}, hvis du ikke har en.
+      create_wca_account_html: 'Opret en WCA-konto %{here}, hvis du ikke har en.'
       claim_wca_id_html: Hvis dette ikke er din første konkurrence, skal du knytte dit WCA ID til din WCA-konto %{here}.
-      register_link_html: Tilmeld dig denne konkurrence %{here}.
+      register_link_html: 'Tilmeld dig denne konkurrence %{here}.'
       register_below_html: Tilmeld dig denne konkurrence nedenfor.
       part_of_a_series: Denne konkurrence er en del af en konkurrenceserie.
-      part_of_a_series_list: "Denne konkurrence er en del af konkurrenceserien %{name}. De øvrige konkurrencer i serien er:"
+      part_of_a_series_list: 'Denne konkurrence er en del af konkurrenceserien %{name}. De øvrige konkurrencer i serien er:'
       series_registration_warning_html: Du kan sende en tilmelding til hver konkurrence i serien. Kun én af dine tilmeldinger kan bekræftes og godkendes. <b>Du må kun deltage i én af konkurrencerne i serien!</b>
       competitor_limit: Deltagergrænse
-      competitor_limit_is: Der er en deltagergrænse på %{competitor_limit} deltagere.
+      competitor_limit_is: 'Der er en deltagergrænse på %{competitor_limit} deltagere.'
       no_competitor_limit: Der er ingen deltagergrænse.
       waiting_list_size: Antal på ventelisten
-      entry_fee_is: Grundgebyret for tilmelding til denne konkurrence er %{base_entry_fee}.
+      entry_fee_is: 'Grundgebyret for tilmelding til denne konkurrence er %{base_entry_fee}.'
       no_entry_fee: Tilmelding til denne konkurrence er gratis.
       use_stripe_link_html: Deltagergebyret skal betales via Stripe %{here}, når du har tilmeldt dig.
       use_stripe_below_html: Deltagergebyret skal betales via Stripe nedenfor, når du har tilmeldt dig.
@@ -1728,7 +1728,7 @@ da:
       on_the_spot_registration_fee_html: Tilmelding i lokalet accepteres, hvis der er ledige pladser, med et grundgebyr på %{on_the_spot_base_entry_fee}.
       on_the_spot_registration_free: Tilmelding i lokalet accepteres gratis, hvis der er ledige pladser.
       no_on_the_spot_registration: Tilmelding i lokalet accepteres ikke.
-      guests_pay: Det koster %{guests_base_fee} for tilskuere.
+      guests_pay: 'Det koster %{guests_base_fee} for tilskuere.'
       guests_free:
         free: Alle tilskuere har gratis adgang.
         restricted: Tilskuere har kun adgang som ledsagere til deltagere.
@@ -1749,21 +1749,21 @@ da:
         range_ongoing_html: Onlinetilmeldingen åbnede %{start_date_and_time} og lukker %{end_date_and_time}.
         range_past_html: Onlinetilmeldingen åbnede %{start_date_and_time} og lukkede %{end_date_and_time}.
       highlights: Højdepunkter
-      click_to_display_highlights_html: Klik %{link_here} for at vise højdepunkterne for konkurrencen.
+      click_to_display_highlights_html: 'Klik %{link_here} for at vise højdepunkterne for konkurrencen.'
       hide_highlights: Skjul højdepunkter.
       result: et resultat
       single: en single
       average: et gennemsnit
       mean: en middelværdi
-      result_sentence: med %{a_win_by_word} på %{result}
+      result_sentence: 'med %{a_win_by_word} på %{result}'
       no_winner: Hoveddisciplinen var %{event_name}. Der blev ikke fundet en vinder, da ingen deltagere opnåede et gyldigt resultat i disciplinen.
-      h2h_winner: "%{winner} vandt head-to-head-finalen i disciplinen %{event_name}."
-      winner: "%{winner} vandt %{result_sentence} i disciplinen %{event_name}."
-      first_runner_up: "%{first_runner_up} blev nummer to (%{first_runner_up_result})"
-      h2h_first_runner_up: "%{first_runner_up} blev nummer to"
+      h2h_winner: '%{winner} vandt head-to-head-finalen i disciplinen %{event_name}.'
+      winner: '%{winner} vandt %{result_sentence} i disciplinen %{event_name}.'
+      first_runner_up: '%{first_runner_up} blev nummer to (%{first_runner_up_result})'
+      h2h_first_runner_up: '%{first_runner_up} blev nummer to'
       and: og
-      second_runner_up: "%{second_runner_up} blev nummer tre (%{second_runner_up_result})."
-      h2h_second_runner_up: "%{second_runner_up} blev nummer tre."
+      second_runner_up: '%{second_runner_up} blev nummer tre (%{second_runner_up_result}).'
+      h2h_second_runner_up: '%{second_runner_up} blev nummer tre.'
       records:
         wr: Verdensrekorder
         afr: Afrikanske rekorder
@@ -1772,8 +1772,8 @@ da:
         er: Europæiske rekorder
         nar: Nordamerikanske rekorder
         sar: Sydamerikanske rekorder
-      regional_single_record: "%{event_name} %{result} (single)"
-      regional_average_record: "%{event_name} %{result} (gennemsnit)"
+      regional_single_record: '%{event_name} %{result} (single)'
+      regional_average_record: '%{event_name} %{result} (gennemsnit)'
       bookmark: Gem denne konkurrence
       is_bookmarked: Du har gemt denne konkurrence
       number_of_bookmarks: Antal gange gemt
@@ -1830,7 +1830,7 @@ da:
       hide_filters: Skjul filtre
       reset_filters: Nulstil filtre
       #context: selecting a specific year ('year' is a number)
-      past_from: Tidligere fra %{year}
+      past_from: 'Tidligere fra %{year}'
       past_all: Tidligere fra alle år
       no_delegates: Ingen
       delegates_loading: Venter på, at alle delegerede er indlæst...
@@ -1839,48 +1839,48 @@ da:
       championship_only: Vis kun mesterskaber
       sort:
         order: Sorteringsrækkefølge
-        start_date_asc: "Startdato: stigende"
-        start_date_desc: "Startdato: faldende"
-        end_date_asc: "Slutdato: stigende"
-        end_date_desc: "Slutdato: faldende"
-        announced_at_asc: "Annonceringsdato: stigende"
-        announced_at_desc: "Annonceringsdato: faldende"
-        name_asc: "Navn: A-Z"
-        name_desc: "Navn: Z-A"
+        start_date_asc: 'Startdato: stigende'
+        start_date_desc: 'Startdato: faldende'
+        end_date_asc: 'Slutdato: stigende'
+        end_date_desc: 'Slutdato: faldende'
+        announced_at_asc: 'Annonceringsdato: stigende'
+        announced_at_desc: 'Annonceringsdato: faldende'
+        name_asc: 'Navn: A-Z'
+        name_desc: 'Navn: Z-A'
       show_registration_status: Vis ikon for tilmeldingsstatus
       use_admin_view: Brug administrationsvisning
       #context: date range and city beneath a competition's name on narrow screens
-      date_and_city: "%{date} – %{city}"
+      date_and_city: '%{date} – %{city}'
       #context: titles for the competitions list
       titles:
         in_progress: Konkurrencer i gang
         #context: the titles without a count are still used in legacy, so we keep them separated for now
         in_progress_count: Igangværende konkurrencer (%{count})
         #context: when selecting a specific year ('year' is a number)
-        past: Tidligere konkurrencer fra %{year}
+        past: 'Tidligere konkurrencer fra %{year}'
         #context: when selecting a specific year ('year' is a number)
         past_count: Tidligere konkurrencer fra %{year} (%{count})
         past_all: Tidligere konkurrencer fra alle år
         past_all_count: Tidligere konkurrencer fra alle år (%{count})
-        recent: Seneste konkurrencer (de seneste %{count} dage)
+        recent: 'Seneste konkurrencer (de seneste %{count} dage)'
         upcoming: Kommende konkurrencer
         upcoming_count: Kommende konkurrencer (%{count})
         ongoing_and_upcoming: Igangværende og kommende konkurrencer
         custom: Konkurrencer i den valgte periode
-        by_announcement: Konkurrencer sorteret efter annonceringstidspunkt, de nyeste i toppen
+        by_announcement: 'Konkurrencer sorteret efter annonceringstidspunkt, de nyeste i toppen'
       #context: tooltip displayed when hovering
       tooltips:
         #context: the hourglass icon
         hourglass:
-          ended: Sluttede for %{days} siden
+          ended: 'Sluttede for %{days} siden'
           in_progress: I gang
           posted: Resultaterne er oppe!
-          starts_in: Starter om %{days}
-          announced_on: Annonceret %{announcement_date}
+          starts_in: 'Starter om %{days}'
+          announced_on: 'Annonceret %{announcement_date}'
         #context: the "search" button
         search: Navn eller by
         #context: the "recent" button
-        recent: De seneste %{count} dage
+        recent: 'De seneste %{count} dage'
         #context: the registration status icon
         registration:
           opens_in: Tilmeldingen åbner %{relativeDate}.
@@ -1888,7 +1888,7 @@ da:
           open: Tilmeldingen er åben!
           full: Deltagergrænsen er nået. Nye tilmeldinger kommer på ventelisten.
       #context: introduces the legend explaining the registration status icons
-      registration_key: "Forklaring af tilmeldingsstatus:"
+      registration_key: 'Forklaring af tilmeldingsstatus:'
       #context: short labels for the registration status icons
       registration_status:
         open: Åben
@@ -1917,7 +1917,7 @@ da:
       report: Se delegeretrapporten
       edit_report: Rediger rapporten
       missing_report: Din rapport er endnu ikke offentliggjort!
-      no_upcoming_competitions_html: Du har i øjeblikket ingen kommende konkurrencer! Se %{link}.
+      no_upcoming_competitions_html: 'Du har i øjeblikket ingen kommende konkurrencer! Se %{link}.'
       competitions_list: konkurrencelisten
       no_past_competitions: Du har ingen tidligere konkurrencer.
       no_bookmarked_competitions: Du har ikke gemt nogen kommende konkurrencer. Klik på bogmærkeikonet på en konkurrenceside for at gemme den her!
@@ -1926,7 +1926,7 @@ da:
     competition_form:
       wcat: WCA's konkurrenceannonceringshold
       supports_md_html: Understøtter <a href='https://daringfireball.net/projects/markdown/basics' target='_blank'>Markdown</a>
-      series_save_first_hint: "Bemærk: Du skal gemme konkurrencen, før du kan tilføje en ny serie."
+      series_save_first_hint: 'Bemærk: Du skal gemme konkurrencen, før du kan tilføje en ny serie.'
       events: Discipliner
       public_and_locked_html: Denne konkurrence er offentligt synlig og låst for redigering. Hvis du har brug for at ændre noget, skal du svare i den e-mailtråd, hvor konkurrencen blev bekræftet.
       confirmed_but_not_visible_html: Du har bekræftet denne konkurrence, men den er endnu ikke offentligt synlig. Vent på, at %{contact} gør den synlig.
@@ -1942,10 +1942,10 @@ da:
       add_championship: Tilføj mesterskab
       championship_types:
         world: Verdensmesterskab
-        continental: "Kontinentalmesterskab: %{continent}"
-        national: "Nationalmesterskab: %{country}"
+        continental: 'Kontinentalmesterskab: %{continent}'
+        national: 'Nationalmesterskab: %{country}'
         greater_china: Mesterskab for Storkina
-        generic: "Mesterskab: %{type}"
+        generic: 'Mesterskab: %{type}'
       dues_estimate:
         calculated: Den anslåede WCA-afgift for %{limit} deltagere er %{estimate}
         per_competitor: Den anslåede WCA-afgift pr. deltager er %{estimate}
@@ -2044,7 +2044,7 @@ da:
         name_reason_html: En kort forklaring på konkurrencens navn. Navnet skal overholde <a href='https://documents.worldcubeassociation.org/documents/policies/external/Competition%20Requirements.pdf'>WCA's politik om konkurrencekrav</a>.
         venue:
           city_name: Navnet på byen og eventuelt delstaten, hvor konkurrencen afholdes. Angiv ikke landet (f.eks. Paris eller San Francisco, California).
-          name_html: "Lokalet, hvor konkurrencen afholdes. %{md}. For eksempel: [Cité des Sciences et de l'Industrie](http://www.cite-sciences.fr)"
+          name_html: 'Lokalet, hvor konkurrencen afholdes. %{md}. For eksempel: [Cité des Sciences et de l''Industrie](http://www.cite-sciences.fr)'
           details_html: Oplysninger om lokalet (f.eks. på første sal helt bagerst, følg skiltene). %{md}
         #context: when part of a Competition Series
         series:
@@ -2064,7 +2064,7 @@ da:
           staff_delegate_ids: WCA-delegerede for konkurrencen.
           trainee_delegate_ids: WCA-lærlingdelegerede for konkurrencen.
           organizer_ids: Konkurrencens arrangører (de skal have en konto for at kunne stå på listen her).
-          contact_html: "Valgfrie kontaktoplysninger. Hvis feltet ikke udfyldes, sendes henvendelser via en formular, uden at arrangørernes e-mailadresser vises. %{md}. Eksempel: [Tekst, der skal vises](mailto:some@email.com)"
+          contact_html: 'Valgfrie kontaktoplysninger. Hvis feltet ikke udfyldes, sendes henvendelser via en formular, uden at arrangørernes e-mailadresser vises. %{md}. Eksempel: [Tekst, der skal vises](mailto:some@email.com)'
           lead_delegate_id: Den hovedansvarlige delegerede har ansvaret for konkurrencens administrative opgaver (resultater, rapport og WCA-afgiftsfaktura)
         website:
           external_website: Konkurrencens hjemmeside. Skal være en gyldig HTTP(S)-URL.
@@ -2072,13 +2072,13 @@ da:
           scoretaking_software: Vælg '%{choice_ilr}' eller et eksternt værktøj, hvis du vil bruge dobbeltrunder
         entry_fees:
           currency_code: Valutakoden for deltagergebyret.
-          base_entry_fee: "Grundgebyret for tilmelding til konkurrencen. Det vises på konkurrencens informationsside og på tilmeldingssiden, hvis den bruges. Hvis beløbet er 0, vises en tekst om, at tilmelding er gratis. <br><br><b>FORBEHOLD: Det følgende skøn over WCA-afgiften er kun vejledende og bygger på aktuelle valutakurser. Det er på ingen måde juridisk bindende for betalingen af afgiften.</b>"
+          base_entry_fee: 'Grundgebyret for tilmelding til konkurrencen. Det vises på konkurrencens informationsside og på tilmeldingssiden, hvis den bruges. Hvis beløbet er 0, vises en tekst om, at tilmelding er gratis. <br><br><b>FORBEHOLD: Det følgende skøn over WCA-afgiften er kun vejledende og bygger på aktuelle valutakurser. Det er på ingen måde juridisk bindende for betalingen af afgiften.</b>'
           on_the_spot_entry_fee: Hvis beløbet er 0, vises en tekst om, at tilmelding i lokalet er gratis.
           guest_entry_fee: Dette beløb er indtil videre kun til information. Gæstegebyrer kan ikke administreres via denne hjemmeside. Hvis beløbet er 0, vises en tekst efter dit valg om reglerne for tilskuere.
           refund_policy_percent: Denne procentsats er indtil videre kun til information. Refunderinger skal foretages manuelt. Hvis værdien er 0, vises en tekst om, at deltagergebyrer under ingen omstændigheder refunderes.
           refund_policy_limit_date: Datoen, hvorefter der ikke længere foretages refunderinger.
         registration:
-          opening_date_time: "Bemærk: Tilmeldingens åbnings- og lukketidspunkter er angivet i UTC"
+          opening_date_time: 'Bemærk: Tilmeldingens åbnings- og lukketidspunkter er angivet i UTC'
           waiting_list_deadline_date: Datoen, hvorefter deltagere på ventelisten ikke længere kan godkendes. Hvis du har en frist for refundering, bør fristen for godkendelse ikke ligge før denne.
           event_change_deadline_date: Indtil denne frist har deltagerne ret til at ændre deres valg af discipliner ved at kontakte arrangørholdet. Fristen må ikke ligge før det tidspunkt, hvor tilmeldingen lukker. Hvis du lader feltet stå tomt, kan deltagerne tilføje en disciplin, indtil den starter. Hvis du tillader tilmelding i lokalet, skal fristen ligge på konkurrencedagen.
           guests_per_registration: Det tilladte antal gæster pr. tilmelding ved denne konkurrence. Tilmeldinger med for mange gæster blokeres. Lad feltet stå tomt, hvis der ikke er nogen grænse.
@@ -2098,16 +2098,16 @@ da:
       choices:
         #context: about guests
         guests_enabled:
-          "true": Spørg om gæster
-          "false": Spørg IKKE om gæster
+          'true': Spørg om gæster
+          'false': Spørg IKKE om gæster
         competitor_limit:
           enabled:
-            "true": Jeg vil gerne sætte en deltagergrænse
-            "false": Jeg vil IKKE sætte en deltagergrænse
+            'true': Jeg vil gerne sætte en deltagergrænse
+            'false': Jeg vil IKKE sætte en deltagergrænse
           auto_accept_preference:
-            "disabled": Deaktiver knappen 'Automatisk godkendelse af flere'
-            "bulk": Aktiver knappen 'Automatisk godkendelse af flere' i tilmeldingsmenuen
-            "live": Godkend tilmeldinger automatisk, når der er betalt
+            disabled: Deaktiver knappen 'Automatisk godkendelse af flere'
+            bulk: Aktiver knappen 'Automatisk godkendelse af flere' i tilmeldingsmenuen
+            live: Godkend tilmeldinger automatisk, når der er betalt
         website:
           scoretaking_software:
             external: Et eksternt værktøj, som ikke vedligeholdes af WCA
@@ -2115,24 +2115,24 @@ da:
             internal: Integrerede liveresultater
         registration:
           allow_on_the_spot:
-            "true": Tilmelding i lokalet accepteres
-            "false": Tilmelding i lokalet accepteres IKKE
+            'true': Tilmelding i lokalet accepteres
+            'false': Tilmelding i lokalet accepteres IKKE
           allow_self_edits:
-            "true": Deltagere kan ændre deres tilmelding indtil fristen for ændring af discipliner
-            "false": Deltagere kan IKKE ændre deres tilmelding, når den er godkendt
+            'true': Deltagere kan ændre deres tilmelding indtil fristen for ændring af discipliner
+            'false': Deltagere kan IKKE ændre deres tilmelding, når den er godkendt
           competitor_can_cancel:
-            "always": Altid
-            "not_accepted": Indtil tilmeldingen er godkendt
-            "unpaid": Indtil de har betalt
+            always: Altid
+            not_accepted: Indtil tilmeldingen er godkendt
+            unpaid: Indtil de har betalt
           guest_entry_status:
             unclear: Vis ingen tekst (uddyb eventuelt i afsnittet 'Ekstra tilmeldingskrav')
-            free: "\"Alle tilskuere har gratis adgang\""
-            restricted: "\"Tilskuere har kun adgang som ledsagere til deltagere\""
+            free: '"Alle tilskuere har gratis adgang"'
+            restricted: '"Tilskuere har kun adgang som ledsagere til deltagere"'
         event_restrictions:
           qualification_results:
             allow_registration_without:
-              "true": Deltagere kan tilmelde sig discipliner, som de ikke er kvalificeret til (jeg fjerner dem senere)
-              "false": Deltagere SKAL være kvalificeret for at tilmelde sig en disciplin
+              'true': Deltagere kan tilmelde sig discipliner, som de ikke er kvalificeret til (jeg fjerner dem senere)
+              'false': Deltagere SKAL være kvalificeret for at tilmelde sig en disciplin
     #context: new registration system
     registration_v2:
       preview:
@@ -2159,8 +2159,8 @@ da:
       list:
         empty: Ingen
         spots_remaining_plural:
-          one: "%{count} ledig plads"
-          other: "%{count} ledige pladser"
+          one: '%{count} ledig plads'
+          other: '%{count} ledige pladser'
         no_spots_remaining: ingen ledige pladser
         pending:
           title: Afventende tilmeldinger
@@ -2190,7 +2190,7 @@ da:
          refunded: Betalingen blev refunderet den %{date}.
         psychsheets:
           show_me: Vis mig
-          rank: "Placering: %{userPosition}"
+          rank: 'Placering: %{userPosition}'
         timestamp: Tidsstempel
         comment_and_note: Kommentar og note
         edit_waiting_list: Aktiver redigering af ventelisten
@@ -2207,7 +2207,7 @@ da:
         organizer_update_confirm: Er du sikker på, at du vil opdatere brugerens tilmelding?
         update_confirm_contact: Du skal kontakte arrangørerne for at opdatere din tilmelding. Klik på Ja for at gå til kontaktformularen.
         delete_confirm_contact: Du skal kontakte arrangørerne for at slette din tilmelding. Klik på Ja for at gå til kontaktformularen.
-        update_contact_message: "Jeg vil gerne ændre mine tilmeldingsoplysninger som følger: %{update_params}"
+        update_contact_message: 'Jeg vil gerne ændre mine tilmeldingsoplysninger som følger: %{update_params}'
         delete_contact_message: Jeg vil gerne slette min tilmelding
         no_changes: Der er ingen ændringer
         send_email:
@@ -2339,7 +2339,7 @@ da:
       start_date_must_be_28_days_in_advance: Startdato skal være mindst 28 dage i fremtiden.
       end_date_before_start: Slutdatoen må ikke ligge før startdatoen.
       refund_date_after_start: Fristen for refundering må ikke ligge efter startdatoen.
-      span_too_many_days: Konkurrencer kan ikke vare mere end %{max_days} dage.
+      span_too_many_days: 'Konkurrencer kan ikke vare mere end %{max_days} dage.'
       invalid_currency_code: Den valgte valutakode er ugyldig
       advancement_condition_must_be_present_for_all_non_final_rounds: skal have en betingelse for at gå videre fra alle runder undtagen finaler.
       registration_period_after_start: Tilmeldingsperioden må ikke ligge efter startdatoen.
@@ -2363,13 +2363,13 @@ da:
     update:
       save_success: Konkurrencen er gemt.
       confirm_success: Konkurrencen er bekræftet. Tjek din e-mail, og vent på, at WCAT annoncerer den!
-      delete_success: Konkurrencen %{id} er slettet.
+      delete_success: 'Konkurrencen %{id} er slettet.'
     time_until_competition:
-      competition_in: Konkurrencen er om %{n_days}.
-      competition_was: Konkurrencen var for %{n_days} siden.
+      competition_in: 'Konkurrencen er om %{n_days}.'
+      competition_was: 'Konkurrencen var for %{n_days} siden.'
     #context: in any general "nearby competitions" list
     adjacent_competitions:
-      label: Konkurrencer i nærheden (inden for %{days} dage og %{kms} km)
+      label: 'Konkurrencer i nærheden (inden for %{days} dage og %{kms} km)'
       no_comp_nearby: Ingen konkurrencer i nærheden!
       no_date_yet: Du har endnu ikke angivet en dato for denne konkurrence.
       no_location_yet: Du har endnu ikke angivet denne konkurrences geografiske placering.
@@ -2396,21 +2396,21 @@ da:
       opens_registration_at: åbner tilmeldingen
     announcements: Annonceringer
     post_announcement: Annoncer konkurrencen
-    announced_by_html: Annonceret af %{announcer_name} %{date_time}
+    announced_by_html: 'Annonceret af %{announcer_name} %{date_time}'
     announce_confirm: Er du sikker på, at du vil annoncere denne konkurrence?
     cancel: Aflys konkurrencen
     uncancel: Fjern aflysningen af konkurrencen
-    cancelled_by_html: Aflyst af %{name} den %{date_time}
+    cancelled_by_html: 'Aflyst af %{name} den %{date_time}'
     cancel_confirm: Er du sikker på at du vil aflyse konkurrencen?
-    results_posted_by_html: Uploadet af %{poster_name} %{date_time}
+    results_posted_by_html: 'Uploadet af %{poster_name} %{date_time}'
     cancel_mistake: Lavede du en fejl?
-    note_before_cancel: "Bemærk: Kun bekræftede konkurrencer kan aflyses."
+    note_before_cancel: 'Bemærk: Kun bekræftede konkurrencer kan aflyses.'
     orga_close_reg: Luk tilmelding
     orga_close_reg_confirm: Er du sikker på, at du vil lukke tilmeldingen? Dette kan ikke fortrydes.
-    note_reg_not_full_orga_close_reg: "Bemærk: Du kan først lukke tilmeldingen, når deltagergrænsen er nået."
+    note_reg_not_full_orga_close_reg: 'Bemærk: Du kan først lukke tilmeldingen, når deltagergrænsen er nået.'
     user_preferences: Brugerindstillinger
     receive_registration_emails: Giv mig besked via e-mail, når nogen tilmelder sig denne konkurrence
-    note_reg_closed_orga_close_reg: "Bemærk: Tilmeldingen er allerede lukket."
+    note_reg_closed_orga_close_reg: 'Bemærk: Tilmeldingen er allerede lukket.'
     show:
       general_info: Generelle oplysninger
       events: Discipliner
@@ -2422,10 +2422,10 @@ da:
       time_limit_information:
         time_limit_html: Hvis du når tidsgrænsen under din løsning, stopper dommeren dig, og dit resultat bliver DNF (se %{regulation_link}).
         #context: as used in "please see Regulation A1a4"
-        regulation_link_text: Regel %{number}
+        regulation_link_text: 'Regel %{number}'
         #context: used in the sentence "a cumulative time limit may be enforced [...]"
         cumulative_time_limit: sammenlagt tidsgrænse
-        cumulative_one_round_html: En %{cumulative_time_limit} kan gælde (se %{regulation_link}).
+        cumulative_one_round_html: 'En %{cumulative_time_limit} kan gælde (se %{regulation_link}).'
         cumulative_across_rounds_html: En %{cumulative_time_limit} kan gælde på tværs af runder (se %{regulation_link}).
         cutoff_html: Det resultat, du skal slå for at gå videre til anden del af en tidskravrunde (se %{regulation_link}).
         format_html: Formatet beskriver, hvordan deltagernes placering bestemmes ud fra deres resultater. De tilladte formater for hver disciplin er beskrevet i %{link_to_9b}. Se %{link_to_9f} for en beskrivelse af hvert format.
@@ -2446,7 +2446,7 @@ da:
         table: Tabel
         calendar: Kalender
       #context: when selecting the rooms to display on the schedule
-      display_for_room: "Vis skema for:"
+      display_for_room: 'Vis skema for:'
       #context: when talking about a time frame, like "From 8:00 To 12:00"
       range:
         from: Fra
@@ -2468,13 +2468,13 @@ da:
         hide_buttons: Skjul tidszoneknapper
         use_time_zone: Brug denne tidszone
       #context: when displaying the room on the general schedule, we may also display the venue if there are multiple venues
-      room_in_venue: "%{room} i %{venue}"
+      room_in_venue: '%{room} i %{venue}'
       venue_selection_html:
         one: Du ser tidsskemaet for %{venue_name}, som er denne konkurrences eneste lokale.
         other: Du ser tidsskemaet for %{venue_name}, som er ét af %{count} lokaler ved denne konkurrence.
       venue_selection_all: Du ser tidsskemaet for alle %{venueCount} lokaler på én gang.
-      timezone_message: Tidszonen for dette lokale er %{timezone}.
-      timezone_setting: "Du ser dette tidsskema i følgende tidszone:"
+      timezone_message: 'Tidszonen for dette lokale er %{timezone}.'
+      timezone_setting: 'Du ser dette tidsskema i følgende tidszone:'
       no_timezone_selected: Ingen tidszone valgt
       multiple_timezones_available: Bemærk, at nogle lokaler ligger i forskellige tidszoner. Vær opmærksom på dette!
       select_a_timezone: Vælg en tidszone
@@ -2482,7 +2482,7 @@ da:
       timezone_set_local: Brug lokal tidszone
       timezone_set_venue: Brug lokalets tidszone
       timezone_follow_venue: Brug automatisk tidszonen for det aktive lokale
-      schedule_for_date: Tidsskema for %{day_name} (%{full_date})
+      schedule_for_date: 'Tidsskema for %{day_name} (%{full_date})'
       schedule_for_full_date: Tidsskema for %{date}
       schedule_change_warning: Tidsskemaer kan blive ændret, især når antallet af tilmeldinger kendes. Tilmeldte deltagere får besked via e-mail om større ændringer.
     #context: results-relative tabs
@@ -2566,20 +2566,20 @@ da:
       name: Navn
     form_elements:
       create_button: Opret fane
-      goto_button: Gå til fanen %{tab_name}
+      goto_button: 'Gå til fanen %{tab_name}'
       new_tab: Ny fane
       edit: Rediger
       update: Opdater
       delete: Slet
-      confirm_delete: Er du sikker på, at du vil slette fanen %{tab_name}?
+      confirm_delete: 'Er du sikker på, at du vil slette fanen %{tab_name}?'
       back_to_tabs: Tilbage til faner
     new:
-      new_tab_title: Ny fane til %{comp_name}
+      new_tab_title: 'Ny fane til %{comp_name}'
     index:
       tabs_list_title: Administrer faner
       tabs_introduction_text: Her kan du tilføje og redigere faner, som vises på konkurrencens informationsside.
     edit:
-      edit_tab_title: Rediger fanen %{tab_name}
+      edit_tab_title: 'Rediger fanen %{tab_name}'
   #context: Key used for results (rankings, records, etc.)
   results:
     #context: On the rankings page
@@ -2591,7 +2591,7 @@ da:
     records:
       title: Rekorder
       load_error: Fejl ved hentning af rekorder
-    last_updated_html: "Senest opdateret: %{timestamp}"
+    last_updated_html: 'Senest opdateret: %{timestamp}'
     filters_fixes_underway: Bemærk, at nogle filtre (f.eks. tidligere år) midlertidigt er deaktiveret. Softwareholdet arbejder på at gendanne filtrene. Vi beklager ulejligheden.
     selector_elements:
       events_selector:
@@ -2657,7 +2657,7 @@ da:
       disconnect_account: Fjern tilknytning til %{provider}-konto
       confirm_account_disconnect: Er du sikker på, at du vil fjerne tilknytningen til %{provider}-kontoen? Denne handling kan ikke fortrydes.
       edit_account: Rediger konto
-      supported_currency_warning: "Kontrollér, at den valgte valuta understøttes af din betalingsintegration! De understøttede valutaer afhænger af det land, hvor kontoen er registreret. Du kan se dem nedenfor:"
+      supported_currency_warning: 'Kontrollér, at den valgte valuta understøttes af din betalingsintegration! De understøttede valutaer afhænger af det land, hvor kontoen er registreret. Du kan se dem nedenfor:'
       supported_currencies: Valutaer understøttet af %{provider}
       provider_heading: Betalinger via %{provider}
       accept_payments_header: Modtag deltagerbetalinger
@@ -2706,7 +2706,7 @@ da:
         title: Præstationer
         explanation_title: Forklaring af profilpræstationer
         explanation: Deltagere kan opnå 'præstationer', som vises på deres profil. De er hovedsageligt, men ikke udelukkende, baseret på resultater.
-        badges_intro: "De mærker, der i øjeblikket kan opnås eller vises, er:"
+        badges_intro: 'De mærker, der i øjeblikket kan opnås eller vises, er:'
         career: Karriere
         career_length: Karrierens længde
         #context: unit that is shown after the number of years
@@ -2746,11 +2746,11 @@ da:
       copy_profile_link: Kopiér link til profil
       #context: number of head-to-head matches and the result, with W/L short for won/lost
       h2h_summary:
-        one: "%{count} kamp · %{wins}V %{losses}T"
-        other: "%{count} kampe · %{wins}V %{losses}T"
+        one: '%{count} kamp · %{wins}V %{losses}T'
+        other: '%{count} kampe · %{wins}V %{losses}T'
   posts:
     confirm_delete_post: Er du sikker på, at du vil slette dette opslag? Handlingen kan ikke fortrydes.
-    announcement_info_html: Annonceret af %{author_name} %{date_time}
+    announcement_info_html: 'Annonceret af %{author_name} %{date_time}'
     #context: placeholder of the search field on the announcements list
     search: Søg i annonceringer
     no_announcements: Der er endnu ingen annonceringer.
@@ -2766,7 +2766,7 @@ da:
     dob:
       title: Formular til ændring af fødselsdato
       description: Brug denne formular, hvis din fødselsdato i vores database ikke er korrekt.
-      important_message_html: "<span class=\"text-danger\">VIGTIGT</span>: Vedhæft et billede af et <u>officielt dokument</u> (ID-kort, kørekort, pas osv.), der viser dit navn OG din fødselsdato. Du må gerne sløre eller skjule alle andre personoplysninger på dokumentet."
+      important_message_html: '<span class="text-danger">VIGTIGT</span>: Vedhæft et billede af et <u>officielt dokument</u> (ID-kort, kørekort, pas osv.), der viser dit navn OG din fødselsdato. Du må gerne sløre eller skjule alle andre personoplysninger på dokumentet.'
       submit: Indsend anmodning
     messages:
       success: Tak for din besked. Vi vil kontakte dig snart!
@@ -2779,12 +2779,12 @@ da:
   #context: FAQ page
   faq:
     title: Ofte stillede spørgsmål
-    contact_html: Hvis ingen af disse svar hjalp dig, så %{contact_us}!
+    contact_html: 'Hvis ingen af disse svar hjalp dig, så %{contact_us}!'
     contact_us: kontakt os
-    search_for_competition: "Søg efter en konkurrence her:"
+    search_for_competition: 'Søg efter en konkurrence her:'
     already_logged_in: Du er allerede logget ind med en WCA-konto.
-    create_an_account: Du kan oprette en konto %{here}.
-    claim_your_wca_id: Du kan anmode om at få tilknyttet dit WCA ID %{here}.
+    create_an_account: 'Du kan oprette en konto %{here}.'
+    claim_your_wca_id: 'Du kan anmode om at få tilknyttet dit WCA ID %{here}.'
     create_an_account_and_claim: Opret en konto %{here}. Når du logger ind med din nye konto, bliver du bedt om at anmode om tilknytning af dit WCA ID.
     answers:
       '1':
@@ -2822,8 +2822,8 @@ da:
           '1': Du får tildelt et WCA ID, når resultaterne fra din første officielt godkendte WCA-konkurrence offentliggøres.
           '2': En WCA-konto gør det muligt at bekræfte din identitet over for os. Med kontoen kan du tilføje et billede til din WCA-profil og tilmelde dig konkurrencer. Det beskytter dig også mod, at andre udgiver sig for at være dig.
           #context: Yup, nothing to translate here! Just hit "Use the original version"
-          '3': "%{current_user_status}"
-      'results':
+          '3': '%{current_user_status}'
+      results:
         title: Hvornår bliver resultater fra en WCA-konkurrence uploadet til WCA's hjemmeside?
         #context: Paragraph of the answer to "When are the results of a WCA competition uploaded?"
         content:
@@ -2841,28 +2841,28 @@ da:
         #context: Answer to "How do I connect my WCA account ...?"
         content:
           #context: Yup, nothing to translate here! Just hit "Use the original version"
-          '1': "%{current_user_claim}"
+          '1': '%{current_user_claim}'
       '9':
         title: Jeg er tilmeldt en konkurrence og vil gerne tilføje en disciplin. Hvad skal jeg gøre? Kan jeg tage gæster med?
         #context: Answer to "I want to sign up for an additional event ...?"
         content:
           '1': Kontakt arrangøren. Du kan finde kontaktoplysningerne på konkurrencens hjemmeside. Hvis du er i tvivl om, hvor du finder den, kan du se <a href='/competitions'>konkurrencelisten</a>.
-      'regulations1':
+      regulations1:
         title: Må min kube bruges til en konkurrence?
         #context: Answer to "Is my puzzle competition legal?"
         content:
           '1': Reglerne for terninger findes i <a href='https://www.worldcubeassociation.org/regulations/#3'>artikel 3</a>. Alle terninger skal godkendes af en WCA-delegeret. Spørg konkurrencens delegerede, hvis du er i tvivl. For en sikkerheds skyld bør du tage en ekstra terning med. Så har du en i reserve, hvis den første ikke bliver godkendt.
-      'regulations2':
+      regulations2:
         title: Må jeg bruge en magnetisk terning ved en officiel WCA-konkurrence?
         #context: Answer to "May I use a magnetic puzzle in an official WCA competition?"
         content:
           '1': Du må bruge magnetiske terninger, så længe de overholder <a target='_blank' href='https://www.worldcubeassociation.org/regulations/'>WCA's regelsæt</a>. Vær særligt opmærksom på <a href='https://www.worldcubeassociation.org/regulations/#3h'>regel 3h</a>.
-      'regulations3':
+      regulations3:
         title: Jeg har mistet en centerbrik eller en anden brik fra min kube. Må jeg stadig bruge den?
         #context: Answer to "Am I allowed to use damaged puzzles?"
         content:
           '1': Du må ikke bruge denne terning. Terninger må ikke have skader eller andre forskelle, der tydeligt adskiller en brik fra en tilsvarende brik (se <a href='https://www.worldcubeassociation.org/regulations/#3j'>regel 3j</a>).
-      'regulations4':
+      regulations4:
         title: Hvor gammel skal jeg være for at tilmelde mig en WCA-konkurrence?
         #context: Answer to "How old do I have to be ...?"
         content:
@@ -2884,7 +2884,7 @@ da:
     world_championship_title: Verdensmesterskab
     world_championship_content_html: <p>Hvert andet år godkender vi den konkurrence, der afgør, hvem der bliver verdensmester. Disse begivenheder kræver meget omhyggelig planlægning fra mange frivillige samt betydelige økonomiske midler til at reservere lokalet og gennemføre de nødvendige forberedelser.</p>
     contributing_title: Donationer
-    contributing_content_html: "Du kan donere med kreditkort via Guidestar %{here_credit} eller med PayPal %{here_paypal}. Hvis du foretrækker at sende en check, kan du sende den til:"
+    contributing_content_html: 'Du kan donere med kreditkort via Guidestar %{here_credit} eller med PayPal %{here_paypal}. Hvis du foretrækker at sende en check, kan du sende den til:'
     tax_deductible_note: Donationer er fradragsberettigede i USA.
     other_help_title: Andre måder at hjælpe
     other_help_content_html: <p>Hvis du mener, at du kan bidrage til World Cube Association på andre måder end økonomisk, vil vi meget gerne høre fra dig! Kontakt os på <a href="mailto:communication@worldcubeassociation.org">communication@worldcubeassociation.org</a>.</p>
@@ -2898,15 +2898,15 @@ da:
       board:
         description: WCA's bestyrelse har ansvaret for at lede organisationen som helhed og varetage opgaver, der ikke udføres af andre hold og komitéer
       users:
-        profile: Profil for %{user_name}
-      operations_html: Den daglige drift varetages af WCA's %{committees_and_teams}.
+        profile: 'Profil for %{user_name}'
+      operations_html: 'Den daglige drift varetages af WCA''s %{committees_and_teams}.'
       teams_committees: Hold og komitéer
       delegates_html: <p><strong>WCA-delegeret</strong> er en rolle, der er defineret i WCA's beslutninger og beskrevet i WCA's regelsæt. Den delegeredes vigtigste opgave er at føre tilsyn med konkurrencer på vegne af WCA. En WCA-delegeret har ansvaret for at sikre, at alle WCA-konkurrencer afholdes i overensstemmelse med WCA's formål, værdier og regelsæt. WCA skelner mellem <strong>seniordelegerede</strong>, <strong>regionaldelegerede</strong>, <strong>fuldgyldige delegerede</strong>, <strong>juniordelegerede</strong> og <strong>lærlingdelegerede</strong>%{see_link}.</p> <p>Ud over opgaverne som WCA-delegeret har en seniordelegeret eller regionaldelegeret ansvaret for at lede de WCA-delegerede i sit område og kan også kontaktes af fællesskabet om regionale spørgsmål.</p> <p>Nye delegerede begynder som juniordelegerede. De skal derefter vise, at de kan lede WCA-konkurrencer, før de forfremmes til WCA-delegerede.</p> <p>Lærlingdelegerede oplæres til rollen som WCA-delegeret og kan kun føre tilsyn med konkurrencer, hvor en WCA-delegeret er til stede.</p> <p>Hvis du er interesseret i at blive lærlingdelegeret, kan du kontakte din regionaldelegerede for at høre, om du opfylder kravene.</p>
 
 
 
 
-      see_link_html: " (se %{link})"
+      see_link_html: ' (se %{link})'
       members_html: Alle deltagere bliver automatisk <strong>medlemmer</strong> af WCA ved deres første WCA-konkurrence.
   speedcubing_history:
     title: Speedcubing-fællesskabets og WCA's historie
@@ -2936,7 +2936,7 @@ da:
   #context: Delegates page
   delegates_page:
     title: WCA-delegerede
-    acknowledges: "WCA anerkender følgende WCA-delegerede:"
+    acknowledges: 'WCA anerkender følgende WCA-delegerede:'
     regions: Regioner
     all_regions: Alle regioner
     table:
@@ -2951,7 +2951,7 @@ da:
     copy_email: Kopiér e-mailadresse
   regional_organizations:
     title: Regionale organisationer
-    content: "WCA anerkender følgende regionale organisationer:"
+    content: 'WCA anerkender følgende regionale organisationer:'
     empty: WCA anerkender i øjeblikket ingen regionale organisationer.
     how_to:
       title: Sådan bliver man en WCA-anerkendt regional organisation
@@ -3067,7 +3067,7 @@ da:
       posts: Opslag
       regulations_and_guidelines: Regelsæt
       #context: Used in the homepage's omnisearch
-      search_for: Søg efter <b>%{search_string}</b>
+      search_for: 'Søg efter <b>%{search_string}</b>'
       #context: Shown on the search results page when no search term was given
       empty_query: Prøv at søge efter noget!
       #context: Used when there are no search results. E.g. "No people found for *Sherlock Holmes*".
@@ -3082,10 +3082,10 @@ da:
   incidents_log:
     #context: disclaimer displayed to inform incidents are only in English
     i18n_disclaimer: Husk, at alle hændelser kun er tilgængelige på engelsk. Indholdet er ikke oversat.
-    incident: "Hændelse:"
+    incident: 'Hændelse:'
     title: Hændelseslogbog
     #context: browser tab title of a single incident, "%{title}" is the title of that incident
-    page_title: "Hændelse: %{title}"
+    page_title: 'Hændelse: %{title}'
     #context: shown when no incident exists for the requested ID
     not_found: Hændelsen blev ikke fundet
     #context: link leading from a single incident back to the list of all incidents
@@ -3103,7 +3103,7 @@ da:
     #context: "<select>" is a dropdown to pick how many incidents are shown per page, please keep it within the sentence
     showing_entries: Viser post %{first} til %{last} af %{total} poster med <select></select> pr. side
     #context: warning shown to Delegates when looking at an incident which is not resolved yet
-    not_public_warning: "Bemærk: Denne hændelse er endnu ikke afklaret og er derfor ikke offentligt synlig."
+    not_public_warning: 'Bemærk: Denne hændelse er endnu ikke afklaret og er derfor ikke offentligt synlig.'
     public_summary: Beskrivelse af hændelsen og afgørelsen
     private_description: Beskrivelse (kun for delegerede)
     private_wrc_decision: WRC's afgørelse (kun for delegerede)
@@ -3140,8 +3140,8 @@ da:
       content2_html: Vigtige afgørelser fra WCA's regelsætskomité om hændelser ved konkurrencer findes i <a href="/incidents">hændelseslogbogen</a>.
     panel2:
       title: Oversættelser
-      content1_html: "WCA's regelsæt findes ikke kun på engelsk. Medlemmer af WCA har oversat det til flere sprog: <a href=\"/regulations/translations/\">Oversættelser</a>."
-      content2_html: "<strong>Vigtigt</strong>: Selvom oversættelserne er nyttige, er de ikke officielle. Ved konkurrencer er den engelske version af WCA's regelsæt bindende."
+      content1_html: 'WCA''s regelsæt findes ikke kun på engelsk. Medlemmer af WCA har oversat det til flere sprog: <a href="/regulations/translations/">Oversættelser</a>.'
+      content2_html: '<strong>Vigtigt</strong>: Selvom oversættelserne er nyttige, er de ikke officielle. Ved konkurrencer er den engelske version af WCA''s regelsæt bindende.'
     panel3:
       title: Ofte stillede spørgsmål om reglerne
       content1_html: Afsnittet med <a href="/faq">ofte stillede spørgsmål</a> besvarer en række almindelige spørgsmål om WCA's regelsæt.
@@ -3151,7 +3151,7 @@ da:
       content2_html: Dette dokument indeholder vigtige oplysninger og bør læses af alle konkurrencearrangører.
   #context: Translations of the regulations
   regulations_translations:
-    title: "WCA's regelsæt: Oversættelser"
+    title: 'WCA''s regelsæt: Oversættelser'
     paragraph1: Hvis du taler et andet sprog end engelsk, kan disse oversættelser være nyttige.
     paragraph2: Bemærk, at oversættelserne ikke har officiel status, selvom de findes på WCA's hjemmeside. Der gives ingen garantier for dem. Hvis der er forskel på en oversættelse og den gældende officielle engelske version, skal den engelske version bruges.
     translations: Oversættelser
@@ -3180,8 +3180,8 @@ da:
   regulations_scrambles:
     title: WCA-blandinger
     current_program_html: Det gældende officielle blandingsprogram er <i>%{version}</i>. Det genererer blandingssekvenser af høj kvalitet til alle konkurrencens discipliner på én gang.
-    download: "Download det officielle blandingsprogram:"
-    last_change: "Seneste officielle ændring: 1. januar 2026"
+    download: 'Download det officielle blandingsprogram:'
+    last_change: 'Seneste officielle ændring: 1. januar 2026'
     delegates:
       title: Vigtige bemærkninger til delegerede
       current_version_html: Officielle konkurrencer skal altid bruge en gældende version af det officielle blandingsprogram (se <a href="/regulations#4b">regel 4b</a>).
@@ -3245,7 +3245,7 @@ da:
       title: Godkend medier
     media_table:
       year: År
-      location: Land, by
+      location: 'Land, by'
       accept: Godkend
       confirm_accept: Er du sikker på, at du vil godkende dette medie?
       edit: Rediger
@@ -3257,7 +3257,7 @@ da:
     instagram_submission:
       title: Indsendelse til Instagram
       paragraph1_html: Som du måske har set, har WCA en <a href="https://www.instagram.com/thewcaofficial/">aktiv Instagram-profil</a>! For bedst muligt at afspejle det globale cubing-fællesskab deler vi indhold, som cubere fra hele verden sender til os.
-      paragraph2: "Hvis du har billeder eller videoer af høj kvalitet, som du gerne vil have os til at dele, kan du klikke på knappen nedenfor og udfylde formularen! Du skal eje indholdet og give WCA tilladelse til at offentliggøre det. Vi modtager mange bidrag og kan derfor ikke dele alt, men her er nogle tips til at få dit indhold med:"
+      paragraph2: 'Hvis du har billeder eller videoer af høj kvalitet, som du gerne vil have os til at dele, kan du klikke på knappen nedenfor og udfylde formularen! Du skal eje indholdet og give WCA tilladelse til at offentliggøre det. Vi modtager mange bidrag og kan derfor ikke dele alt, men her er nogle tips til at få dit indhold med:'
       photo_quality: Sørg for god billed- eller videokvalitet. Det behøver ikke at være professionelt optaget, men kvaliteten bør ikke forringe oplevelsen af billedet eller videoen.
       photo_interest: Prøv at gøre dit indhold interessant for et bredt publikum. Indhold, der kun er interessant for nogle få personer, hører ikke hjemme her.
       wca_related: Del billeder og videoer, der har forbindelse til WCA – det er dét, vores profil handler om! Vi elsker at se cubere have det sjovt!
@@ -3266,12 +3266,12 @@ da:
       title: Vært på Instagram
       paragraph1_html: Nogle gange giver vi medlemmer af fællesskabet mulighed for at være værter for WCA's officielle Instagram-story fra en konkurrence, de deltager i! Hvis du er interesseret, kan du klikke på knappen og udfylde formularen nedenfor. Når alle oplysninger er indsendt, kontakter WCA's kommunikationshold dig, hvis du bliver godkendt som vært. Hvis du har spørgsmål, kan du <a href="https://www.worldcubeassociation.org/contact/website">kontakte os</a>.
       paragraph2: Vores mål er at vise en personlig side af hver cuber og hver konkurrence. Det skal ikke være en stor byrde i løbet af weekenden. Vi vil selvfølgelig have, at du først og fremmest nyder konkurrencen og derefter deler oplevelsen.
-      paragraph3: "Værtsrollen kan kort beskrives sådan:"
-      short_intro: Lav en kort introduktion, hvor du fortæller om dig selv og konkurrencen
+      paragraph3: 'Værtsrollen kan kort beskrives sådan:'
+      short_intro: 'Lav en kort introduktion, hvor du fortæller om dig selv og konkurrencen'
       venue_feel: Optag nogle klip, der giver et indtryk af lokalet og menneskene, f.eks. fra deltagerområdet og området, hvor deltagerne løser deres terninger
       people_solving: Prøv at filme folk, der løser (helst hurtige deltagere i deres hoveddiscipliner)
       mini_interviews: Du kan lave korte interviews med f.eks. arrangører og delegerede om deres oplevelse af konkurrencen
-      pictures_too: Du må også sende billeder. Det behøver ikke kun at være videoer
+      pictures_too: 'Du må også sende billeder. Det behøver ikke kun at være videoer'
       paragraph4: I løbet af weekenden kommunikerer vi typisk via en WhatsApp-gruppe. Sørg for, at du kender denne beskedplatform, eller fortæl os, hvis du ikke kan bruge den, så vi kan aftale en anden løsning.
       apply_to_host: Ansøg om at blive vært
     other_suggestions:
@@ -3283,10 +3283,10 @@ da:
   #context: Key used when describing the API
   api:
     manage_oauth_html: Gå til %{oauth_link} for at administrere dine OAuth-applikationer.
-    token_request_intro: "Her er et eksempel med curl på, hvordan du får et adgangstoken ved hjælp af et applikations-ID, en hemmelig klientnøgle, din WCA-e-mailadresse og dit kodeord:"
+    token_request_intro: 'Her er et eksempel med curl på, hvordan du får et adgangstoken ved hjælp af et applikations-ID, en hemmelig klientnøgle, din WCA-e-mailadresse og dit kodeord:'
     user_email_placeholder: DIN_EMAIL
     user_password_placeholder: DIT_KODEORD
-    user_info_request_intro: "Et OAuth-adgangstoken kan bruges til godkendte API-kald, indtil det udløber. For eksempel til at hente oplysninger om din konto:"
+    user_info_request_intro: 'Et OAuth-adgangstoken kan bruges til godkendte API-kald, indtil det udløber. For eksempel til at hente oplysninger om din konto:'
     legal_tnoodle_api_header: Tilladt TNoodle-version
     login_message: Log ind
   merch:
@@ -3298,14 +3298,14 @@ da:
   database:
     results_export:
       heading: WCA-resultateksport
-      deprecation_warning: "MEDDELELSE OM UDFASNING: Version %{old_version} af resultateksporten er forældet, og understøttelsen ophører den %{deprecation_date}. Skift til version %{new_version} inden da."
+      deprecation_warning: 'MEDDELELSE OM UDFASNING: Version %{old_version} af resultateksporten er forældet, og understøttelsen ophører den %{deprecation_date}. Skift til version %{new_version} inden da.'
       description: På denne side kan du downloade WCA's resultater i flere formater, så du kan bruge og analysere dem samlet. Vi opdaterer normalt efter hver konkurrenceweekend, når resultaterne er endelige. Filerne er nummererede og daterede, så du kan se, om du allerede har den nyeste version.
       permalink: permanent link
-      permalink_note: "Bemærk: Permanente links giver den nyeste resultateksport inden for en bestemt version. Det permanente v2-link giver altså den nyeste v2-eksport og bliver ved med at bruge v2, selv når v3 udgives."
+      permalink_note: 'Bemærk: Permanente links giver den nyeste resultateksport inden for en bestemt version. Det permanente v2-link giver altså den nyeste v2-eksport og bliver ved med at bruge v2, selv når v3 udgives.'
       file_formats:
         sql: SQL-kommandoer til import i SQL-databaser.
         tsv: Tabulatorseparerede værdier til regneark i OpenOffice.org, Excel osv.
-      hint_readme_html: "Den medfølgende fil %{readme_filename} indeholder brugsbetingelserne og en generel beskrivelse (på engelsk, ikke oversat):"
+      hint_readme_html: 'Den medfølgende fil %{readme_filename} indeholder brugsbetingelserne og en generel beskrivelse (på engelsk, ikke oversat):'
     developer_export:
       heading: WST-udviklereksport
       description_html: På denne side kan du downloade WST's udviklereksport som et SQL-dump. Flere oplysninger findes på %{github_link}.
@@ -3313,13 +3313,13 @@ da:
       download: Download
   validators:
     persons:
-      dob_is_jan_one_warning: "%{name} har fødselsdato den 1. januar. Kontrollér, at det er korrekt."
-      dob_is_too_young_warning: "%{name} ser ud til at være under 3 år. Kontrollér, at det er korrekt."
-      dob_is_too_old_warning: "%{name} ser ud til at være omkring 100 år. Kontrollér, at det er korrekt."
+      dob_is_jan_one_warning: '%{name} har fødselsdato den 1. januar. Kontrollér, at det er korrekt.'
+      dob_is_too_young_warning: '%{name} ser ud til at være under 3 år. Kontrollér, at det er korrekt.'
+      dob_is_too_old_warning: '%{name} ser ud til at være omkring 100 år. Kontrollér, at det er korrekt.'
       person_doesnt_have_any_results_error: Der er ingen resultater for %{person_name} med person-ID %{person_id}
       results_not_associated_with_any_person_error: Der er resultater for en ukendt person med person-ID %{person_id}
       whitespace_in_name_error: Personen '%{name}' har mellemrum før eller efter navnet eller dobbelte mellemrum.
-      person_with_non_existing_wca_id_error: "Personen %{name} har et WCA ID, der ikke findes: %{wca_id}."
+      person_with_non_existing_wca_id_error: 'Personen %{name} har et WCA ID, der ikke findes: %{wca_id}.'
       no_space_before_parenthesis_error: Der skal være et mellemrum før venstreparentesen i '%{name}'.
       same_person_name_warning: Der findes allerede mindst én person med navnet '%{name}' i WCA's database (%{wca_ids}). Kontrollér, at din '%{name}' er en anden person. Hvis ikke, skal du knytte det korrekte WCA ID til brugerkontoen og generere resultat-JSON-filen igen.
       non_matching_dob_warning: Fødselsdatoen '%{dob}' for %{name} (%{wca_id}) stemmer ikke overens med den nuværende registrering i WCA's database ('%{expected_dob}'). Ret det, hvis det er en fejl. Ellers skal du skrive en kommentar om det til WRT.
@@ -3327,62 +3327,62 @@ da:
       empty_gender_warning: Der mangler køn for førstegangsdeltageren %{name}. Gyldige værdier er 'female', 'male' og 'other'. Skriv en kommentar om dette til WRT.
       non_matching_name_warning: Navnet '%{name}' for %{wca_id} stemmer ikke overens med den nuværende registrering i WCA's database ('%{expected_name}').
       non_matching_country_warning: Landet '%{country}' for %{name} (%{wca_id}) stemmer ikke overens med den nuværende registrering i WCA's database ('%{expected_country}'). Ret det, hvis det er en fejl. Ellers skal du skrive en kommentar om det til WRT.
-      multiple_newcomers_with_same_name_warning: "Flere nye deltagere har præcis samme navn: %{name}. Kontrollér, at alle resultater er korrekte for disse deltagere, og at resultaterne er korrekt adskilt efter deres tilhørende ID."
+      multiple_newcomers_with_same_name_warning: 'Flere nye deltagere har præcis samme navn: %{name}. Kontrollér, at alle resultater er korrekte for disse deltagere, og at resultaterne er korrekt adskilt efter deres tilhørende ID.'
       wrong_parenthesis_type_error: Parentesen i '%{name}' er et usædvanligt tegn. Erstat den med en almindelig parentes '(' eller ')' med korrekte mellemrum.
       special_characters_in_name_warning: Navnet '%{name}' indeholder ugyldige specialtegn (f.eks. tal, anførselstegn eller andre symboler). Navne bør kun indeholde bogstaver, mellemrum, bindestreger, apostroffer, punktummer og almindelige parenteser.
-      suspicious_last_name_warning: "'%{name}' har '%{suffix}' som efternavn, hvilket muligvis ikke er et egentligt efternavn (f.eks. en generationsbetegnelse skrevet fuldt ud). Bekræft, at det er personens officielle efternavn, eller ret eller fjern det efter behov."
-      successive_uppercase_name_warning: "'%{name}' har flere store bogstaver i træk i navnet. Bekræft, at stavemåden er korrekt, eller ret navnet."
-      lowercase_name_warning: "'%{name}' har et navn skrevet med små bogstaver. Bekræft, at stavemåden er korrekt, eller ret navnet."
-      missing_period_in_single_letter_middle_name_warning: "'%{name}' har et mellemnavn på ét bogstav uden forkortelsespunktum. Bekræft, at stavemåden er korrekt, eller ret navnet."
-      letter_after_period_warning: "'%{name}' mangler et mellemrum efter et punktum i navnet. Bekræft, at stavemåden er korrekt, eller ret navnet."
-      single_letter_first_or_last_name_warning: "'%{name}' har kun ét bogstav som fornavn eller efternavn. Ret navnet, eller bekræft, at det er deltagerens korrekte navn ifølge et officielt dokument."
-      single_name_warning: "'%{name}' har kun ét navn. Bekræft, at det er deltagerens fulde navn ifølge et officielt dokument."
+      suspicious_last_name_warning: '''%{name}'' har ''%{suffix}'' som efternavn, hvilket muligvis ikke er et egentligt efternavn (f.eks. en generationsbetegnelse skrevet fuldt ud). Bekræft, at det er personens officielle efternavn, eller ret eller fjern det efter behov.'
+      successive_uppercase_name_warning: '''%{name}'' har flere store bogstaver i træk i navnet. Bekræft, at stavemåden er korrekt, eller ret navnet.'
+      lowercase_name_warning: '''%{name}'' har et navn skrevet med små bogstaver. Bekræft, at stavemåden er korrekt, eller ret navnet.'
+      missing_period_in_single_letter_middle_name_warning: '''%{name}'' har et mellemnavn på ét bogstav uden forkortelsespunktum. Bekræft, at stavemåden er korrekt, eller ret navnet.'
+      letter_after_period_warning: '''%{name}'' mangler et mellemrum efter et punktum i navnet. Bekræft, at stavemåden er korrekt, eller ret navnet.'
+      single_letter_first_or_last_name_warning: '''%{name}'' har kun ét bogstav som fornavn eller efternavn. Ret navnet, eller bekræft, at det er deltagerens korrekte navn ifølge et officielt dokument.'
+      single_name_warning: '''%{name}'' har kun ét navn. Bekræft, at det er deltagerens fulde navn ifølge et officielt dokument.'
       competitor_limit_exceeded_warning: Antallet af personer i konkurrencen (%{n_competitors}) overstiger deltagergrænsen (%{competitor_limit}). Resultaterne for deltagere, der tilmeldte sig, efter at deltagergrænsen var nået, skal fjernes.
-      registration_details_mismatch_warning: "Personen med tilmeldings-ID %{person_id} (%{name}) har oplysninger, som ikke stemmer overens med tilmeldingen: %{mismatches}"
+      registration_details_mismatch_warning: 'Personen med tilmeldings-ID %{person_id} (%{name}) har oplysninger, som ikke stemmer overens med tilmeldingen: %{mismatches}'
       missing_matching_registration_warning: Personen %{name} har ingen tilsvarende tilmelding.
       unaccepted_registration_with_results_warning: Personen %{name} har resultater i konkurrencen, men tilmeldingen er ikke markeret som 'accepted'.
     results:
-      automatically_position_fixed_info: "[%{round_id}] Rettede automatisk placeringen for %{person_name} fra %{pos} til %{expected_pos}."
-      automatically_global_position_fixed_info: "[%{round_id}] Rettede automatisk den samlede placering for %{person_name} fra %{pos} til %{expected_pos}."
-      mbf_result_over_time_limit_warning: "[%{round_id}] Resultatet '%{result}' for %{person_name} overskrider tidsgrænsen. Kontrollér, at det skyldes tidsstraffe, før du indsender resultaterne, eller ret resultatet til DNF."
-      result_after_dns_warning: "[%{round_id}] %{person_name} har mindst ét DNS-resultat efterfulgt af et gyldigt resultat. Kontrollér, at det faktisk skal være DNS, og forklar i så fald hændelsen til WRT."
-      similar_results_warning: "[%{round_id}] Resultaterne for %{person_name} ligner resultaterne for %{similar_person_name}. Kontrollér, at resultaterne er registreret korrekt for begge deltagere."
-      met_cutoff_but_missing_results_error: "[%{round_id}] %{person_name} opfyldte tidskravet, men mangler resultater fra rundens anden del. Tidskravet var %{cutoff}."
-      didnt_meet_cutoff_but_has_results_error: "[%{round_id}] %{person_name} har mindst ét resultat fra rundens anden del, men opfyldte ikke tidskravet. Tidskravet var %{cutoff}."
-      wrong_attempts_for_cutoff_error: "[%{round_id}] %{person_name} mangler mindst ét forsøg i tidskravsdelen. Rediger resultatet for at tilføje de manglende forsøg, eller opdater rundens oplysninger på konkurrencens side 'Administrer discipliner'."
-      result_over_time_limit_error: "[%{round_id}] Mindst ét resultat for %{person_name} overskrider rundens tidsgrænse på %{time_limit} pr. forsøg. Alle resultater over tidsgrænsen skal ændres til DNF."
-      results_over_cumulative_time_limit_error: "[%{round_ids}] Summen af resultaterne for %{person_name} overskrider den sammenlagte tidsgrænse på %{time_limit}."
-      undefined_time_limit_warning: "[%{round_id}] Tidsgrænsen for denne runde er ikke defineret, så kontrollen af tidsgrænser er sprunget over. Dette forventes kun ved konkurrencer fra før 2013."
-      suspicious_dnf_warning: "[%{round_ids}] Runden har en sammenlagt tidsgrænse. Beregnet ud fra %{person_name}s gyldige resultater ville der være meget lidt tid tilbage til mindst ét af deltagerens DNF-resultater. Kontrollér, at alle DNF- og DNS-resultater er korrekte. Hvis deltageren ikke påbegyndte et forsøg eller ikke havde tid tilbage, før forsøget blev påbegyndt, skal det registreres som DNS."
-      missing_cumulative_round_id_error: "[%{original_round_id}] Runden %{wcif_id} kunne ikke findes for den sammenlagte tidsgrænse, der er angivet i WCIF. Gå til konkurrencens side 'Administrer discipliner', og fjern %{wcif_id} fra den sammenlagte tidsgrænse for %{original_round_id}. WST kender til denne fejl (GitHub-sag #3254)."
-      wrong_position_in_results_error: "[%{round_id}] %{person_name} har forkert placering: Forventede %{expected_pos}, men fik %{pos}."
-      wrong_global_position_in_results_error: "[%{round_id}] %{person_name} har forkert samlet placering: Forventede %{expected_pos}, men fik %{pos}."
+      automatically_position_fixed_info: '[%{round_id}] Rettede automatisk placeringen for %{person_name} fra %{pos} til %{expected_pos}.'
+      automatically_global_position_fixed_info: '[%{round_id}] Rettede automatisk den samlede placering for %{person_name} fra %{pos} til %{expected_pos}.'
+      mbf_result_over_time_limit_warning: '[%{round_id}] Resultatet ''%{result}'' for %{person_name} overskrider tidsgrænsen. Kontrollér, at det skyldes tidsstraffe, før du indsender resultaterne, eller ret resultatet til DNF.'
+      result_after_dns_warning: '[%{round_id}] %{person_name} har mindst ét DNS-resultat efterfulgt af et gyldigt resultat. Kontrollér, at det faktisk skal være DNS, og forklar i så fald hændelsen til WRT.'
+      similar_results_warning: '[%{round_id}] Resultaterne for %{person_name} ligner resultaterne for %{similar_person_name}. Kontrollér, at resultaterne er registreret korrekt for begge deltagere.'
+      met_cutoff_but_missing_results_error: '[%{round_id}] %{person_name} opfyldte tidskravet, men mangler resultater fra rundens anden del. Tidskravet var %{cutoff}.'
+      didnt_meet_cutoff_but_has_results_error: '[%{round_id}] %{person_name} har mindst ét resultat fra rundens anden del, men opfyldte ikke tidskravet. Tidskravet var %{cutoff}.'
+      wrong_attempts_for_cutoff_error: '[%{round_id}] %{person_name} mangler mindst ét forsøg i tidskravsdelen. Rediger resultatet for at tilføje de manglende forsøg, eller opdater rundens oplysninger på konkurrencens side ''Administrer discipliner''.'
+      result_over_time_limit_error: '[%{round_id}] Mindst ét resultat for %{person_name} overskrider rundens tidsgrænse på %{time_limit} pr. forsøg. Alle resultater over tidsgrænsen skal ændres til DNF.'
+      results_over_cumulative_time_limit_error: '[%{round_ids}] Summen af resultaterne for %{person_name} overskrider den sammenlagte tidsgrænse på %{time_limit}.'
+      undefined_time_limit_warning: '[%{round_id}] Tidsgrænsen for denne runde er ikke defineret, så kontrollen af tidsgrænser er sprunget over. Dette forventes kun ved konkurrencer fra før 2013.'
+      suspicious_dnf_warning: '[%{round_ids}] Runden har en sammenlagt tidsgrænse. Beregnet ud fra %{person_name}s gyldige resultater ville der være meget lidt tid tilbage til mindst ét af deltagerens DNF-resultater. Kontrollér, at alle DNF- og DNS-resultater er korrekte. Hvis deltageren ikke påbegyndte et forsøg eller ikke havde tid tilbage, før forsøget blev påbegyndt, skal det registreres som DNS.'
+      missing_cumulative_round_id_error: '[%{original_round_id}] Runden %{wcif_id} kunne ikke findes for den sammenlagte tidsgrænse, der er angivet i WCIF. Gå til konkurrencens side ''Administrer discipliner'', og fjern %{wcif_id} fra den sammenlagte tidsgrænse for %{original_round_id}. WST kender til denne fejl (GitHub-sag #3254).'
+      wrong_position_in_results_error: '[%{round_id}] %{person_name} har forkert placering: Forventede %{expected_pos}, men fik %{pos}.'
+      wrong_global_position_in_results_error: '[%{round_id}] %{person_name} har forkert samlet placering: Forventede %{expected_pos}, men fik %{pos}.'
     rounds:
-      too_many_qualified_warning: "Runde %{round_id}: Flere deltagere kvalificerede sig, end betingelsen for at gå videre angav (%{actual} i stedet for %{expected}; betingelsen var: %{condition}). Opdater rundens oplysninger på siden 'Administrer discipliner'."
+      too_many_qualified_warning: 'Runde %{round_id}: Flere deltagere kvalificerede sig, end betingelsen for at gå videre angav (%{actual} i stedet for %{expected}; betingelsen var: %{condition}). Opdater rundens oplysninger på siden ''Administrer discipliner''.'
       regulation_9m1_error: Runde %{round_id} har 99 eller færre deltagere, men har mere end to efterfølgende runder. Det er ikke tilladt ifølge regel 9m1.
       regulation_9m2_error: Runde %{round_id} har 15 eller færre deltagere, men har mere end én efterfølgende runde. Det er ikke tilladt ifølge regel 9m2.
       regulation_9m3_error: Runde %{round_id} har 7 eller færre deltagere, men har mindst én efterfølgende runde. Det er ikke tilladt ifølge regel 9m3.
-      regulation_9p1_error: "Runde %{round_id}: Færre end 25% af deltagerne blev elimineret. Det er ikke tilladt ifølge regel 9p1."
-      no_competitor_eliminated_error: "Runde %{round_id}: Mindst én deltager skal elimineres ifølge regel 9p (konkurrencer før april 2010)."
-      less_than_twenty_five_percent_eliminated_error: "Runde %{round_id}: Ifølge betingelsen for at gå videre (%{condition}) ville færre end 25%% af deltagerne blive elimineret. Det er ikke tilladt ifølge regel 9p1. Opdater rundens oplysninger på siden 'Administrer discipliner'."
-      not_enough_qualified_warning: "Runde %{round_id}: Ifølge disciplinoplysningerne kunne højst %{expected} deltagere være gået videre, men kun %{actual} deltog i runden. Skriv en kommentar om dette, eller ret disciplinoplysningerne, hvis du brugte en anden betingelse for at gå videre."
-      competed_not_qualified_error: "Runde %{round_id}: %{ids} deltog, men opfyldte ikke resultatkravet for at gå videre (%{condition}). Kontrollér, at betingelsen for at gå videre svarer til den, der blev brugt under konkurrencen, og fjern resultaterne om nødvendigt."
+      regulation_9p1_error: 'Runde %{round_id}: Færre end 25% af deltagerne blev elimineret. Det er ikke tilladt ifølge regel 9p1.'
+      no_competitor_eliminated_error: 'Runde %{round_id}: Mindst én deltager skal elimineres ifølge regel 9p (konkurrencer før april 2010).'
+      less_than_twenty_five_percent_eliminated_error: 'Runde %{round_id}: Ifølge betingelsen for at gå videre (%{condition}) ville færre end 25%% af deltagerne blive elimineret. Det er ikke tilladt ifølge regel 9p1. Opdater rundens oplysninger på siden ''Administrer discipliner''.'
+      not_enough_qualified_warning: 'Runde %{round_id}: Ifølge disciplinoplysningerne kunne højst %{expected} deltagere være gået videre, men kun %{actual} deltog i runden. Skriv en kommentar om dette, eller ret disciplinoplysningerne, hvis du brugte en anden betingelse for at gå videre.'
+      competed_not_qualified_error: 'Runde %{round_id}: %{ids} deltog, men opfyldte ikke resultatkravet for at gå videre (%{condition}). Kontrollér, at betingelsen for at gå videre svarer til den, der blev brugt under konkurrencen, og fjern resultaterne om nødvendigt.'
       round_not_found_error: Runde %{round_id} kunne ikke findes. Kontrollér, at panelet til redigering af discipliner på WCA's hjemmeside og WCA Live er synkroniseret.
       missing_round_results_error: Der er ingen resultater for runde %{round_id}, men den står under fanen med discipliner. Hvis runden ikke blev afholdt, skal du fjerne den på konkurrencens side 'Administrer discipliner'.
     events:
-      not_333_main_event_warning: "Den valgte hoveddisciplin er %{main_event_id}. Selvom dette blev godkendt af WCAT FØR konkurrencen, har WRT ansvaret for EFTER konkurrencen at sikre, at retningslinjerne for en passende hoveddisciplin i WCA's politik om konkurrencekrav blev fulgt. Angiv ét tiltag, der UNDER konkurrencen blev gjort for at behandle %{main_event_id} som hoveddisciplin (gyldige eksempler: udpegning af konkurrencens vinder, flest runder eller en større præmie)."
+      not_333_main_event_warning: 'Den valgte hoveddisciplin er %{main_event_id}. Selvom dette blev godkendt af WCAT FØR konkurrencen, har WRT ansvaret for EFTER konkurrencen at sikre, at retningslinjerne for en passende hoveddisciplin i WCA''s politik om konkurrencekrav blev fulgt. Angiv ét tiltag, der UNDER konkurrencen blev gjort for at behandle %{main_event_id} som hoveddisciplin (gyldige eksempler: udpegning af konkurrencens vinder, flest runder eller en større præmie).'
       no_main_event_warning: Der er ikke valgt en hoveddisciplin for denne konkurrence. Giv WRT besked om, at det er korrekt.
       missing_results_warning: Der er ingen resultater for %{event_id}, men den står som en officiel disciplin. Hvis disciplinen blev afholdt, skal du uploade JSON-filen igen med resultaterne. Hvis disciplinen ikke blev afholdt, skal du skrive en kommentar til WRT.
     scrambles:
-      missing_scrambles_for_round_error: "[%{round_id}] Blandinger mangler. Brug Scrambles Matcher til at tilføje de korrekte blandinger til runden."
+      missing_scrambles_for_round_error: '[%{round_id}] Blandinger mangler. Brug Scrambles Matcher til at tilføje de korrekte blandinger til runden.'
       missing_scrambles_for_competition_error: Blandinger til konkurrencen mangler. Brug Scrambles Matcher til at tilføje blandinger.
-      missing_scrambles_for_group_error: "[%{round_id}] Gruppe %{group_id}: Blandinger mangler. Der blev kun fundet %{actual} i stedet for %{expected}."
-      missing_scrambles_for_multi_error: "[%{round_id}] Selv om du kan have flere grupper i 3x3x3 Multi-Blind, skal mindst én gruppe indeholde blandinger til alle forsøg."
-      mbld_scrambles_warning: "[%{round_id}] Denne runde indeholder resultater i 3x3x3 Multi-Blind. Angiv i indsendelseskommentaren, hvor mange blandinger fra hvert blandingssæt deltagerne faktisk brugte, så WRT kan fjerne de ubrugte ekstra blandinger."
-      multiple_fmc_groups_warning: "[%{round_id}] Der er brugt flere FMC-grupper. Hvis der kun blev brugt én FMC-gruppe, skal du fjerne markeringen af de ubrugte blandinger i Scrambles Matcher. Ellers skal du skrive en kommentar til WRT og forklare, hvorfor der blev brugt flere FMC-grupper."
-      wrong_number_of_scramble_sets_error: "[%{round_id}] Denne runde har et andet antal blandingssæt (%{actual}) end angivet under fanen 'Administrer discipliner' (%{expected}). Ret antallet af blandingssæt under fanen til det antal, der blev brugt."
+      missing_scrambles_for_group_error: '[%{round_id}] Gruppe %{group_id}: Blandinger mangler. Der blev kun fundet %{actual} i stedet for %{expected}.'
+      missing_scrambles_for_multi_error: '[%{round_id}] Selv om du kan have flere grupper i 3x3x3 Multi-Blind, skal mindst én gruppe indeholde blandinger til alle forsøg.'
+      mbld_scrambles_warning: '[%{round_id}] Denne runde indeholder resultater i 3x3x3 Multi-Blind. Angiv i indsendelseskommentaren, hvor mange blandinger fra hvert blandingssæt deltagerne faktisk brugte, så WRT kan fjerne de ubrugte ekstra blandinger.'
+      multiple_fmc_groups_warning: '[%{round_id}] Der er brugt flere FMC-grupper. Hvis der kun blev brugt én FMC-gruppe, skal du fjerne markeringen af de ubrugte blandinger i Scrambles Matcher. Ellers skal du skrive en kommentar til WRT og forklare, hvorfor der blev brugt flere FMC-grupper.'
+      wrong_number_of_scramble_sets_error: '[%{round_id}] Denne runde har et andet antal blandingssæt (%{actual}) end angivet under fanen ''Administrer discipliner'' (%{expected}). Ret antallet af blandingssæt under fanen til det antal, der blev brugt.'
     schedule:
-      activity_outside_competition_dates_warning: "I lokalets tidszone ligger aktiviteten '%{activity_name}' (kode: %{activity_code}) uden for konkurrenceperioden. Opdater tidsskemaet, så det passer til konkurrencens faktiske datoer."
+      activity_outside_competition_dates_warning: 'I lokalets tidszone ligger aktiviteten ''%{activity_name}'' (kode: %{activity_code}) uden for konkurrenceperioden. Opdater tidsskemaet, så det passer til konkurrencens faktiske datoer.'
   tickets:
     type:
       edit_person: Rediger person
