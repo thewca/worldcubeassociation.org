@@ -19,7 +19,7 @@ module AuxiliaryDataComputation
       connection = ActiveRecord::Base.connection
       quoted_field = connection.quote_column_name(field)
       quoted_table_name = connection.quote_table_name(table_name)
-      four_pad_condition = "AND rrl.is_4_pad" if only_4_pad
+      four_pad_condition = "AND rrl.is_4_pad AND rrl.event_id IN (#{Event::FOUR_PAD_EVENT_IDS.map { connection.quote(it) }.join(', ')})" if only_4_pad
 
       # Cleanup step: If we have merged profiles (for example, because of newcomers who aren't really newcomers)
       #   then there might be orphaned rows in the concise_* tables containing the old pre-merge WCA ID.

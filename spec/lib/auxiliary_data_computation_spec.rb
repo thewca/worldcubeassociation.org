@@ -40,14 +40,22 @@ RSpec.describe "AuxiliaryDataComputation" do
     end
 
     it "only includes 4-pad results in the 4-pad tables" do
-      create(:result, event_id: "333", best: 700, average: 800, competition: competition_2016, person: person)
+      create(:result, event_id: "222", best: 700, average: 800, competition: competition_2016, person: person)
+      next_competition_2016.update!(is_4_pad: true)
+      create(:result, event_id: "222", best: 750, average: 850, competition: next_competition_2016, person: person)
+      AuxiliaryDataComputation.compute_everything
+      concise_single_results = ActiveRecord::Base.connection.execute "SELECT event_id, person_id, reg_year, best FROM concise_single_results_4_pad"
+      expect(concise_single_results).to contain_exactly(["222", person.wca_id, 2016, 750])
+      concise_average_results = ActiveRecord::Base.connection.execute "SELECT event_id, person_id, reg_year, average FROM concise_average_results_4_pad"
+      expect(concise_average_results).to contain_exactly(["222", person.wca_id, 2016, 850])
+    end
+
+    it "excludes non-4-pad events from the 4-pad tables" do
       next_competition_2016.update!(is_4_pad: true)
       create(:result, event_id: "333", best: 750, average: 850, competition: next_competition_2016, person: person)
       AuxiliaryDataComputation.compute_everything
-      concise_single_results = ActiveRecord::Base.connection.execute "SELECT event_id, person_id, reg_year, best FROM concise_single_results_4_pad"
-      expect(concise_single_results).to contain_exactly(["333", person.wca_id, 2016, 750])
-      concise_average_results = ActiveRecord::Base.connection.execute "SELECT event_id, person_id, reg_year, average FROM concise_average_results_4_pad"
-      expect(concise_average_results).to contain_exactly(["333", person.wca_id, 2016, 850])
+      expect(ActiveRecord::Base.connection.select_value("SELECT COUNT(*) FROM concise_single_results_4_pad")).to eq 0
+      expect(ActiveRecord::Base.connection.select_value("SELECT COUNT(*) FROM concise_average_results_4_pad")).to eq 0
     end
   end
 

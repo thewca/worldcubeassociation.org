@@ -6,6 +6,7 @@ class Event < ApplicationRecord
 
   OFFICIAL = self.all_raw.select { |e| e[:is_official] }.freeze
   OFFICIAL_IDS = OFFICIAL.pluck(:id).freeze
+  FOUR_PAD_EVENT_IDS = %w[222 clock pyram skewb].freeze
 
   has_many :competition_events
   has_many :competitions, through: :competition_events
