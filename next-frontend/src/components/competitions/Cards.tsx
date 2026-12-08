@@ -35,6 +35,7 @@ import DetailsIcon from "@/components/icons/DetailsIcon";
 import LocalDateTime from "@/components/LocalDateTime";
 import RefundPolicyText from "@/components/competitions/RefundPolicyText";
 import BookmarkButton from "@/components/competitions/BookmarkButton";
+import RailsLink from "@/components/RailsLink";
 import { hasNotPassed, hasPassed } from "@/lib/wca/dates";
 import { connection } from "next/server";
 import { googleMapsPlaceUrl } from "@/lib/wca/maps";
@@ -391,6 +392,10 @@ export function InfoCard({
   const showCompetitorCountLabel =
     registrationStatus === "completed" ||
     (registrationStatus === "open" && showAcceptedRegistrationCount);
+  const contactFormHref = `/contact?${new URLSearchParams({
+    contactRecipient: "competition",
+    competitionId: competitionInfo.id,
+  })}`;
 
   return (
     <Card.Root>
@@ -556,6 +561,17 @@ export function InfoCard({
               ) : (
                 address
               )}
+            </Stat.ValueText>
+          </Stat.Root>
+
+          <Stat.Root variant="competition">
+            <Stat.Label>
+              {t("competitions.competition_info.contact")}
+            </Stat.Label>
+            <Stat.ValueText>
+              <RailsLink href={contactFormHref}>
+                {t("competitions.competition_info.organization_team")}
+              </RailsLink>
             </Stat.ValueText>
           </Stat.Root>
 
