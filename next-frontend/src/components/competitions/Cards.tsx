@@ -1,4 +1,5 @@
 import {
+  Badge,
   Box,
   Button,
   Card,
@@ -389,9 +390,6 @@ export function InfoCard({
   const showAcceptedRegistrationCount =
     registrationInfo.accepted_registration_count > 0 ||
     registrationInfo.external_registration_page === null;
-  const showCompetitorCountLabel =
-    registrationStatus === "completed" ||
-    (registrationStatus === "open" && showAcceptedRegistrationCount);
   const contactFormHref = `/contact?${new URLSearchParams({
     contactRecipient: "competition",
     competitionId: competitionInfo.id,
@@ -448,14 +446,14 @@ export function InfoCard({
           {registrationStatus && (
             <Stat.Root variant="competition">
               <Stat.Label>
-                {showCompetitorCountLabel ? (
+                {registrationStatus === "completed" ? (
                   <CompetitorsIcon />
+                ) : registrationStatus === "closed" ? (
+                  <CompRegoCloseDateIcon />
                 ) : (
                   <CompRegoOpenDateIcon />
                 )}
-                {showCompetitorCountLabel
-                  ? t("competitions.nav.menu.competitors")
-                  : t("competitions.nav.menu.registration")}
+                {t("competitions.nav.menu.registration")}
               </Stat.Label>
               <Stat.ValueText>
                 {registrationStatus === "upcoming" ? (
@@ -482,22 +480,24 @@ export function InfoCard({
                     </Text>
                   </>
                 ) : registrationStatus === "open" ? (
-                  showAcceptedRegistrationCount ? (
-                    <>
-                      <FormatNumber
-                        value={registrationInfo.accepted_registration_count}
-                      />
-                      {competitorLimit !== null && (
-                        <>
-                          {" / "}
-                          <FormatNumber value={competitorLimit} />
-                        </>
-                      )}
-                    </>
-                  ) : (
-                    <>
+                  <>
+                    <Badge colorPalette="green" variant="subtle" me="2">
                       {t("competitions.index.registration_status.open")}
-                      {competitorLimit !== null && (
+                    </Badge>
+                    {showAcceptedRegistrationCount ? (
+                      <>
+                        <FormatNumber
+                          value={registrationInfo.accepted_registration_count}
+                        />
+                        {competitorLimit !== null && (
+                          <>
+                            {" / "}
+                            <FormatNumber value={competitorLimit} />
+                          </>
+                        )}
+                      </>
+                    ) : (
+                      competitorLimit !== null && (
                         <>
                           <br />
                           <Text as="span">
@@ -507,11 +507,13 @@ export function InfoCard({
                             : <FormatNumber value={competitorLimit} />
                           </Text>
                         </>
-                      )}
-                    </>
-                  )
+                      )
+                    )}
+                  </>
                 ) : registrationStatus === "closed" ? (
-                  t("competitions.index.registration_status.closed")
+                  <Badge colorPalette="red" variant="subtle">
+                    {t("competitions.index.registration_status.closed")}
+                  </Badge>
                 ) : (
                   <FormatNumber
                     value={registrationInfo.accepted_registration_count}
