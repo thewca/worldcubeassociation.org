@@ -217,7 +217,7 @@ function getCompetitorStat({
     };
   }
 
-  if (spotsLeft === null || competitorLimit === null) {
+  if (spotsLeft == null || competitorLimit == null) {
     return {
       label: t("competitions.competition_info.competitor_limit"),
       value: t("competitions.competition_info.no_competitor_limit"),
