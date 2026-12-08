@@ -210,7 +210,7 @@ function getCompetitorStat({
   const { competitor_limit: competitorLimit, spots_left: spotsLeft } =
     competitionInfo.registration_info;
 
-  if (competitorsWithResultsCount !== null) {
+  if (competitorsWithResultsCount != null) {
     return {
       label: t("competitions.nav.menu.competitors"),
       value: <FormatNumber value={competitorsWithResultsCount} />,
