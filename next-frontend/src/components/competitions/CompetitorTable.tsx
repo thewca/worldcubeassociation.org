@@ -125,11 +125,15 @@ export default function CompetitorTable({
   registrations,
   t,
   setPsychSheetEvent,
+  linkToLive = false,
+  competitionId,
 }: {
   eventIds: string[];
   registrations: Registration[];
   setPsychSheetEvent: (eventId: string) => void;
   t: TFunction;
+  linkToLive?: boolean;
+  competitionId: string;
 }) {
   const [sortColumn, setSortColumn] = useState<SortColumn>("name");
   const [sortOrder, setSortOrder] = useState<SortOrder>("asc");
@@ -196,20 +200,37 @@ export default function CompetitorTable({
         <Table.Body>
           {orderedRegistrations.map((registration) => (
             <Table.Row key={registration.id}>
-              <Table.Cell>
-                {registration.user.wca_id ? (
+              {linkToLive ? (
+                <Table.Cell>
                   <Link
                     href={route({
-                      pathname: "/persons/[wcaId]",
-                      query: { wcaId: registration.user.wca_id },
+                      pathname:
+                        "/competitions/[competitionId]/live/competitors/[registrationId]",
+                      query: {
+                        registrationId: registration.id.toString(),
+                        competitionId: competitionId,
+                      },
                     })}
                   >
                     <Text fontWeight="medium">{registration.user.name}</Text>
                   </Link>
-                ) : (
-                  <Text fontWeight="medium">{registration.user.name}</Text>
-                )}
-              </Table.Cell>
+                </Table.Cell>
+              ) : (
+                <Table.Cell>
+                  {registration.user.wca_id ? (
+                    <Link
+                      href={route({
+                        pathname: "/persons/[wcaId]",
+                        query: { wcaId: registration.user.wca_id },
+                      })}
+                    >
+                      <Text fontWeight="medium">{registration.user.name}</Text>
+                    </Link>
+                  ) : (
+                    <Text fontWeight="medium">{registration.user.name}</Text>
+                  )}
+                </Table.Cell>
+              )}
               <Table.Cell>
                 <RegionFlag code={registration.user.country_iso2} t={t} />
               </Table.Cell>

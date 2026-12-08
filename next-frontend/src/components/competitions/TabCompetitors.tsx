@@ -11,12 +11,14 @@ import Loading from "@/components/ui/loading";
 interface CompetitorData {
   id: string;
   eventIds: string[];
+  isLive?: boolean;
   addOnTheSpotSlot?: React.ReactNode;
 }
 
 const TabCompetitors: React.FC<CompetitorData> = ({
   id,
   eventIds,
+  isLive = false,
   addOnTheSpotSlot,
 }) => {
   const [psychSheetEvent, setPsychSheetEvent] = useState<string | null>(null);
@@ -73,6 +75,8 @@ const TabCompetitors: React.FC<CompetitorData> = ({
               registrations={registrationsQuery}
               setPsychSheetEvent={setPsychSheetEvent}
               t={t}
+              linkToLive={isLive}
+              competitionId={id}
             />
           )}
         </Table.ScrollArea>
