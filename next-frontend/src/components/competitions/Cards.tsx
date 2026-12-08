@@ -390,6 +390,12 @@ export function InfoCard({
   const showAcceptedRegistrationCount =
     registrationInfo.accepted_registration_count > 0 ||
     registrationInfo.external_registration_page === null;
+  const hasPostedResults = competitionInfo.status === "results_posted";
+  const showCompetitorCount =
+    registrationStatus === "completed" && hasPostedResults;
+  const registrationIsClosed =
+    registrationStatus === "closed" ||
+    (registrationStatus === "completed" && !hasPostedResults);
   const contactFormHref = `/contact?${new URLSearchParams({
     contactRecipient: "competition",
     competitionId: competitionInfo.id,
@@ -446,14 +452,18 @@ export function InfoCard({
           {registrationStatus && (
             <Stat.Root variant="competition">
               <Stat.Label>
-                {registrationStatus === "completed" ? (
+                {showCompetitorCount ? (
                   <CompetitorsIcon />
-                ) : registrationStatus === "closed" ? (
+                ) : registrationIsClosed ? (
                   <CompRegoCloseDateIcon />
                 ) : (
                   <CompRegoOpenDateIcon />
                 )}
-                {t("competitions.nav.menu.registration")}
+                {t(
+                  showCompetitorCount
+                    ? "competitions.nav.menu.competitors"
+                    : "competitions.nav.menu.registration",
+                )}
               </Stat.Label>
               <Stat.ValueText>
                 {registrationStatus === "upcoming" ? (
@@ -510,7 +520,7 @@ export function InfoCard({
                       )
                     )}
                   </>
-                ) : registrationStatus === "closed" ? (
+                ) : registrationIsClosed ? (
                   <Badge colorPalette="red" variant="subtle">
                     {t("competitions.index.registration_status.closed")}
                   </Badge>
