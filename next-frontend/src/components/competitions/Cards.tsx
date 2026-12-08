@@ -355,11 +355,13 @@ export function InfoCard({
   competitionInfo,
   bookmark,
   userId,
+  registrationStatus,
   t,
 }: {
   competitionInfo: components["schemas"]["V1CompetitionInfo"];
   bookmark?: components["schemas"]["CompetitionBookmark"];
   userId?: number;
+  registrationStatus?: "upcoming" | "open" | "closed" | "completed";
   t: TFunction;
 }) {
   const { address, details, latitude_degrees, longitude_degrees } =
@@ -381,6 +383,14 @@ export function InfoCard({
           role === "trainee_delegate",
       ),
   );
+  const registrationInfo = competitionInfo.registration_info;
+  const competitorLimit = registrationInfo.competitor_limit;
+  const showAcceptedRegistrationCount =
+    registrationInfo.accepted_registration_count > 0 ||
+    registrationInfo.external_registration_page === null;
+  const showCompetitorCountLabel =
+    registrationStatus === "completed" ||
+    (registrationStatus === "open" && showAcceptedRegistrationCount);
 
   return (
     <Card.Root>
@@ -429,6 +439,94 @@ export function InfoCard({
               />
             </Stat.ValueText>
           </Stat.Root>
+
+          {registrationStatus && (
+            <Stat.Root variant="competition">
+              <Stat.Label>
+                {showCompetitorCountLabel ? (
+                  <CompetitorsIcon />
+                ) : (
+                  <CompRegoOpenDateIcon />
+                )}
+                {showCompetitorCountLabel
+                  ? t("competitions.nav.menu.competitors")
+                  : t("competitions.nav.menu.registration")}
+              </Stat.Label>
+              <Stat.ValueText>
+                {registrationStatus === "upcoming" ? (
+                  <>
+                    <Text as="span">
+                      {t(
+                        "competitions.competition_form.labels.registration.opening_date_time",
+                      )}
+                      :{" "}
+                      {registrationInfo.opens_at && (
+                        <LocalDateTime
+                          isoDateTime={registrationInfo.opens_at}
+                        />
+                      )}
+                    </Text>
+                    <br />
+                    <Text as="span">
+                      {t("competitions.competition_info.competitor_limit")}:{" "}
+                      {competitorLimit !== null ? (
+                        <FormatNumber value={competitorLimit} />
+                      ) : (
+                        t("competitions.competition_info.no_competitor_limit")
+                      )}
+                    </Text>
+                  </>
+                ) : registrationStatus === "open" ? (
+                  showAcceptedRegistrationCount ? (
+                    <>
+                      <FormatNumber
+                        value={registrationInfo.accepted_registration_count}
+                      />
+                      {competitorLimit !== null && (
+                        <>
+                          {" / "}
+                          <FormatNumber value={competitorLimit} />
+                        </>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      {t("competitions.index.registration_status.open")}
+                      {competitorLimit !== null && (
+                        <>
+                          <br />
+                          <Text as="span">
+                            {t(
+                              "competitions.competition_info.competitor_limit",
+                            )}
+                            : <FormatNumber value={competitorLimit} />
+                          </Text>
+                        </>
+                      )}
+                    </>
+                  )
+                ) : registrationStatus === "closed" ? (
+                  t("competitions.index.registration_status.closed")
+                ) : (
+                  <FormatNumber
+                    value={registrationInfo.accepted_registration_count}
+                  />
+                )}
+                {registrationStatus !== "completed" &&
+                  registrationInfo.on_the_spot_registration && (
+                    <>
+                      <br />
+                      <Text as="span" fontWeight="normal">
+                        {t(
+                          "competitions.competition_form.labels.registration.allow_on_the_spot",
+                        )}
+                        : {t("simple_form.yes")}
+                      </Text>
+                    </>
+                  )}
+              </Stat.ValueText>
+            </Stat.Root>
+          )}
 
           <Stat.Root variant="competition">
             <Stat.Label>

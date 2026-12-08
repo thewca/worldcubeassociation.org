@@ -9,6 +9,8 @@ import {
 import OrganizationTeamCard from "@/components/competitions/OrganizerCard";
 import OpenapiError from "@/components/ui/openapiError";
 import { getSession } from "@/auth";
+import { hasNotPassed, hasPassed, hasPassedEndOfDay } from "@/lib/wca/dates";
+import { connection } from "next/server";
 import { serverClientWithToken } from "@/lib/wca/wcaAPI";
 import LegacyHashRedirect from "./LegacyHashRedirect";
 
@@ -36,6 +38,16 @@ async function GeneralPage({ competitionId }: { competitionId: string }) {
     return <Text>{t("competitions.registration_v2.errors.-1000")}</Text>;
   }
 
+  await connection();
+  const registrationInfo = competitionInfo.registration_info;
+  const registrationStatus = hasPassedEndOfDay(competitionInfo.end_date)
+    ? "completed"
+    : hasNotPassed(registrationInfo.opens_at)
+      ? "upcoming"
+      : hasPassed(registrationInfo.closes_at)
+        ? "closed"
+        : "open";
+
   const session = await getSession();
   const bookmarkRequest =
     session &&
@@ -57,6 +69,7 @@ async function GeneralPage({ competitionId }: { competitionId: string }) {
           competitionInfo={competitionInfo}
           bookmark={bookmarkRequest?.data}
           userId={session?.user.wcaUserId}
+          registrationStatus={registrationStatus}
           t={t}
         />
         <RegistrationCard competitionInfo={competitionInfo} />
