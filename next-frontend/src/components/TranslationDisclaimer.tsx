@@ -1,5 +1,4 @@
 import { ClientOnly } from "@chakra-ui/react";
-import { cookies } from "next/headers";
 import DisclaimerDialog from "@/components/DisclaimerDialog";
 import TransWithLinks from "@/components/TransWithLinks";
 import { getT } from "@/lib/i18n/get18n";
@@ -10,13 +9,8 @@ const TRANSLATION_DISCLAIMER_COOKIE = "translation_disclaimer_accepted";
 
 export default async function TranslationDisclaimer() {
   const { t, lng } = await getT();
-  const cookieList = await cookies();
 
-  // Only the language selector writes this cookie, so a locale that was merely
-  //   picked from Accept-Language doesn't count as the user changing it.
-  const hasChosenLocale = cookieList.has(storageKey);
-
-  if (!hasChosenLocale || lng === fallbackLng) return null;
+  if (lng === fallbackLng) return null;
 
   const { hiddenLocales } = await getCachedGlobal("translation-disclaimer");
 
@@ -28,6 +22,9 @@ export default async function TranslationDisclaimer() {
     <ClientOnly>
       <DisclaimerDialog
         cookieName={TRANSLATION_DISCLAIMER_COOKIE}
+        // Only the language selector writes this cookie, so a locale that was merely
+        //   picked from Accept-Language doesn't count as the user changing it.
+        requiredCookieName={storageKey}
         title={t("translation_disclaimer.title")}
         acceptLabel={t("translation_disclaimer.accept")}
       >

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import React, { Suspense } from "react";
+import React from "react";
 import WCAQueryClientProvider from "@/providers/WCAQueryClientProvider";
 import { Provider as UiProvider } from "@/components/ui/provider";
 import Navbar from "./navbar";
@@ -60,9 +60,7 @@ export default async function RootLayout({
             <EmotionRegistry>
               <UiProvider>
                 <LocaleProvider lng={locale}>
-                  <Suspense>
-                    <TranslationDisclaimer />
-                  </Suspense>
+                  <TranslationDisclaimer />
                   <Navbar />
                   <NextTopLoader height={5} showForHashAnchor={false} />
                   {children}
