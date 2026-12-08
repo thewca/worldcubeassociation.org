@@ -8,8 +8,6 @@ import { ThemeProvider } from "@wrksz/themes/next";
 import { appFont } from "@/styles/fonts";
 import NextTopLoader from "nextjs-toploader";
 import TranslationDisclaimer from "@/components/TranslationDisclaimer";
-import NavbarSkeleton from "./navbar-skeleton";
-import FooterSkeleton from "./footer-skeleton";
 import { EmotionRegistry } from "@/components/ui/emotion-registry";
 import { Toaster } from "@/components/ui/toaster";
 import LocaleProvider from "@/lib/i18n/LocaleProvider";
@@ -65,14 +63,10 @@ export default async function RootLayout({
                   <Suspense>
                     <TranslationDisclaimer />
                   </Suspense>
-                  <Suspense fallback={<NavbarSkeleton />}>
-                    <Navbar />
-                  </Suspense>
+                  <Navbar />
                   <NextTopLoader height={5} showForHashAnchor={false} />
                   {children}
-                  <Suspense fallback={<FooterSkeleton />}>
-                    <Footer />
-                  </Suspense>
+                  <Footer />
                   <Toaster />
                 </LocaleProvider>
               </UiProvider>
