@@ -1590,6 +1590,8 @@ export interface components {
                 spots_left: number | null;
                 /** @example 7 */
                 waiting_list_count: number;
+                /** @example 157 */
+                accepted_registration_count: number;
                 on_the_spot_registration: boolean | null;
                 extra_requirements: string | null;
                 /** @example https://example.com/register */
@@ -2259,6 +2261,8 @@ export interface components {
             spots_left?: number | null;
             /** @example 7 */
             waiting_list_count: number;
+            /** @example 157 */
+            accepted_registration_count: number;
             tabs: {
                 id: number;
                 name: string;

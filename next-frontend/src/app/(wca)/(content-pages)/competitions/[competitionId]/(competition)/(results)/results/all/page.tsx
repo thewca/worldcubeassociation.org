@@ -11,8 +11,11 @@ export default async function PodiumsPage({
   params,
 }: {
   params: Promise<{ competitionId: string }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const { competitionId } = await params;
+  const { event } = await searchParams;
+  const initialEventId = Array.isArray(event) ? event[0] : event;
 
   const { t } = await getT();
 
@@ -48,6 +51,7 @@ export default async function PodiumsPage({
       <Card.Body>
         <FilteredResults
           competitionInfo={competitionInfo}
+          initialEventId={initialEventId}
           roundsByEvent={roundsByEvent}
           h2hRoundsById={h2hRoundsById}
         />

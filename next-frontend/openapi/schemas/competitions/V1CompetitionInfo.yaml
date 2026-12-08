@@ -146,6 +146,7 @@ properties:
       - competitor_limit
       - spots_left
       - waiting_list_count
+      - accepted_registration_count
       - on_the_spot_registration
       - extra_requirements
       - external_registration_page
@@ -174,6 +175,9 @@ properties:
       waiting_list_count:
         type: integer
         example: 7
+      accepted_registration_count:
+        type: integer
+        example: 157
       on_the_spot_registration:
         type: [boolean, "null"]
       extra_requirements:

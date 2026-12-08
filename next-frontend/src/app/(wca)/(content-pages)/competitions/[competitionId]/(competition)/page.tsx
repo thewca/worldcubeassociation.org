@@ -1,18 +1,18 @@
 import { getCompetitionInfo } from "@/lib/wca/competitions/getCompetitionInfo";
-import { GridItem, SimpleGrid, Stack, Text, VStack } from "@chakra-ui/react";
+import { Heading, Separator, SimpleGrid, Text, VStack } from "@chakra-ui/react";
+import CompetitionPodiums from "@/components/competitions/CompetitionPodiums";
+import { getPodiums } from "@/lib/wca/competitions/getPodiums";
 import { getT } from "@/lib/i18n/get18n";
-import { MarkdownFirstImage } from "@/components/MarkdownFirstImage";
 import {
   AdditionalInformationCard,
-  EventCard,
   InfoCard,
-  RefundPolicyCard,
   RegistrationCard,
-  VenueDetailsCard,
 } from "@/components/competitions/Cards";
 import OrganizationTeamCard from "@/components/competitions/OrganizerCard";
 import OpenapiError from "@/components/ui/openapiError";
 import { getSession } from "@/auth";
+import { hasNotPassed, hasPassed, hasPassedEndOfDay } from "@/lib/wca/dates";
+import { connection } from "next/server";
 import { serverClientWithToken } from "@/lib/wca/wcaAPI";
 import LegacyHashRedirect from "./LegacyHashRedirect";
 
@@ -40,42 +40,72 @@ async function GeneralPage({ competitionId }: { competitionId: string }) {
     return <Text>{t("competitions.registration_v2.errors.-1000")}</Text>;
   }
 
-  const session = await getSession();
-  const bookmarkRequest =
-    session &&
-    (await serverClientWithToken(session.accessToken).GET(
-      "/v1/competitions/{competitionId}/bookmark",
-      { params: { path: { competitionId } } },
-    ));
+  await connection();
+  const registrationInfo = competitionInfo.registration_info;
+  const registrationStatus = hasPassedEndOfDay(competitionInfo.end_date)
+    ? "completed"
+    : hasNotPassed(registrationInfo.opens_at)
+      ? "upcoming"
+      : hasPassed(registrationInfo.closes_at)
+        ? "closed"
+        : "open";
 
+  const session = await getSession();
+  const [bookmarkRequest, podiumResponse] = await Promise.all([
+    session
+      ? serverClientWithToken(session.accessToken).GET(
+          "/v1/competitions/{competitionId}/bookmark",
+          { params: { path: { competitionId } } },
+        )
+      : undefined,
+    competitionInfo.status === "results_posted"
+      ? getPodiums(competitionId)
+      : undefined,
+  ]);
+  const podiums = podiumResponse?.data ?? [];
+
+  // Two columns only from `lg`: at `md` the tab sidebar appears and takes 3xs of the
+  //   row, which leaves each of two columns narrower than the cards in them.
   return (
-    // Two columns only from `lg`: at `md` the tab sidebar appears and takes 3xs of the
-    //   row, which leaves each of two columns narrower than the cards in them.
-    <SimpleGrid gap="8" columns={{ base: 1, lg: 2 }}>
-      <LegacyHashRedirect
-        competitionId={competitionId}
-        tabs={competitionInfo.tabs}
-      />
-      <VStack gap="8" alignItems="stretch">
-        <InfoCard
-          competitionInfo={competitionInfo}
-          bookmark={bookmarkRequest?.data}
-          t={t}
+    <VStack gap="8" alignItems="stretch">
+      <SimpleGrid gap="8" columns={{ base: 1, lg: 2 }}>
+        <LegacyHashRedirect
+          competitionId={competitionId}
+          tabs={competitionInfo.tabs}
         />
-        <RegistrationCard competitionInfo={competitionInfo} />
-        <EventCard competitionInfo={competitionInfo} />
-      </VStack>
-      <VStack gap="8" alignItems="stretch">
-        <OrganizationTeamCard competitionInfo={competitionInfo} />
-        <Stack gap="8" width="100%" direction={{ base: "column", sm: "row" }}>
-          <VenueDetailsCard competitionInfo={competitionInfo} />
-          <MarkdownFirstImage content={competitionInfo.information} />
-        </Stack>
-        <RefundPolicyCard competitionInfo={competitionInfo} />
-      </VStack>
-      <GridItem colSpan={{ base: 1, lg: 2 }}>
-        <AdditionalInformationCard competitionInfo={competitionInfo} />
-      </GridItem>
-    </SimpleGrid>
+        <VStack gap="8" alignItems="stretch">
+          <InfoCard
+            competitionInfo={competitionInfo}
+            bookmark={bookmarkRequest?.data}
+            userId={session?.user.wcaUserId}
+            registrationStatus={registrationStatus}
+            t={t}
+          />
+          <RegistrationCard competitionInfo={competitionInfo} />
+        </VStack>
+        <VStack gap="8" alignItems="stretch">
+          <AdditionalInformationCard competitionInfo={competitionInfo} />
+          <OrganizationTeamCard competitionInfo={competitionInfo} />
+        </VStack>
+      </SimpleGrid>
+      {podiumResponse?.error ? (
+        <>
+          <Separator />
+          <Text>{t("errors.next_frontend.load_error.podiums")}</Text>
+        </>
+      ) : podiums.length > 0 ? (
+        <>
+          <Separator />
+          <Heading as="h2" textStyle="h2">
+            {t("competitions.nav.menu.results")}
+          </Heading>
+          <CompetitionPodiums
+            competitionId={competitionId}
+            podiums={podiums}
+            t={t}
+          />
+        </>
+      ) : null}
+    </VStack>
   );
 }

@@ -52,7 +52,8 @@ export default function TabMenu({
 
   const isAdminRoute = pathName.includes("/admin");
   const path = _.last(pathName.split("/"));
-  const currentPath = path === competitionInfo.id ? "general" : path;
+  const currentPath =
+    path?.toLowerCase() === competitionInfo.id.toLowerCase() ? "general" : path;
 
   const eventId = activityCodeFromPath(currentPath!);
 
@@ -142,8 +143,11 @@ function TabList({
           <Tabs.Trigger
             key={tabName}
             value={tabKey}
+            height="auto"
             minHeight="fit-content"
             maxWidth="xs"
+            alignItems="flex-start"
+            whiteSpace="normal"
             asChild
           >
             <Text textStyle="bodyEmphasis" asChild justifyContent="left">
@@ -225,8 +229,11 @@ function TabLink({
       value={tab.menuKey}
       asChild
       disabled={isTabDisabled(tab)}
+      height="auto"
       minHeight="fit-content"
+      alignItems="flex-start"
       justifyContent="left"
+      whiteSpace="normal"
     >
       {tab.type === "tab-with-external-link" ? (
         <ChakraLink
@@ -354,7 +361,15 @@ function CollapsibleTabChild({
     );
 
   return (
-    <Tabs.Trigger value={tab.menuKey} asChild disabled={isTabDisabled(tab)}>
+    <Tabs.Trigger
+      value={tab.menuKey}
+      asChild
+      disabled={isTabDisabled(tab)}
+      height="auto"
+      minHeight="fit-content"
+      alignItems="flex-start"
+      whiteSpace="normal"
+    >
       {link}
     </Tabs.Trigger>
   );

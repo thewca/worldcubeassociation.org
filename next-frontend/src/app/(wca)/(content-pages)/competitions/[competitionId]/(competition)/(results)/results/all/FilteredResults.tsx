@@ -15,21 +15,26 @@ import BackToTopButton from "@/components/BackToTopButton";
 
 export default function FilteredResults({
   competitionInfo,
+  initialEventId,
   roundsByEvent,
   h2hRoundsById,
 }: {
   competitionInfo: components["schemas"]["V1CompetitionInfo"];
+  initialEventId?: string;
   roundsByEvent: Record<string, components["schemas"]["V1CompetitionRound"][]>;
   h2hRoundsById: Record<string, components["schemas"]["H2hRound"]>;
 }) {
   const [activeEventId, setActiveEventId] = useState<string>(
-    competitionInfo.events.event_ids[0],
+    initialEventId && competitionInfo.events.event_ids.includes(initialEventId)
+      ? initialEventId
+      : competitionInfo.events.event_ids[0],
   );
 
   const { t } = useT();
 
   const { isScrolledDown, topSentinelRef } = useIsScrolled();
 
+  // API rounds are ordered chronologically, so reversing opens the final round first.
   // The rounds of a Dual Round are shown together, in place of the first one.
   const roundGroups = _.values(
     _.groupBy(roundsByEvent[activeEventId] ?? [], (round) =>
