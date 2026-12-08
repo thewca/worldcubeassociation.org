@@ -243,7 +243,7 @@ da:
   common:
     world: Verden
     continent: Kontinent
-    country: Region
+    country: Land
     #context: "here" is used in html links such as "You can create an account here".
     here: her
     best: Bedste
@@ -251,13 +251,13 @@ da:
     average: Gennemsnit
     solves: Tider
     #context: Used as an introduction in emails
-    hello: 'Hej %{name},'
+    hello: 'Hej %{name}'
     #context: Key used when we want to show a date, but the date is missing. For example, a competition that has been created, but has not had a start and end date assigned yet.
     date:
       no_date: Ingen dato
     user:
       wca_id: WCA ID
-      representing: Repræsenterer
+      representing: Nationalitet
       #context: alternative text of a user's profile picture, read out by screen readers
       profile_picture: Profilbillede
     #context: column headers of tables that list rankings. They are short forms of "Position", "World Ranking", "Continental Ranking" and "National Ranking"
@@ -275,7 +275,7 @@ da:
       #context: the user has to type the exact text of %{input} before they can confirm
       type_to_confirm_html: Skriv <code>%{input}</code> for at bekræfte
       input_mismatch: Teksten stemmer ikke overens. Prøv igen.
-    all_regions: Alle regioner
+    all_regions: Alle lande og kontinenter
     errors:
       invalid: ugyldig
     #context: Key used for the pluralization of "x day(s)" in a sentence like "Stars in x days".
@@ -329,7 +329,7 @@ da:
         wca_id: WCA ID
         unconfirmed_wca_id: Ubekræftet WCA ID
         login: E-mail eller WCA ID
-        country_iso2: Repræsenterer
+        country_iso2: Nationalitet
         dob: Fødselsdato
         dob_verification: Din fødselsdato
         gender: Køn
@@ -387,7 +387,7 @@ da:
       #context: a person
       person:
         wca_id: Person
-        country_id: Repræsenterer
+        country_id: Nationalitet
         dob: Fødselsdato
         gender: Køn
         name: Navn
@@ -431,7 +431,7 @@ da:
         status: Status
       regional_organization:
         name: Navn
-        country: Region
+        country: Land
         website: Hjemmeside
         logo: Logo
         email: E-mail
@@ -963,7 +963,7 @@ da:
     see_all_announcements: Se alle annonceringer
     about_us:
       title: Om os
-      text: World Cube Association organiserer konkurrencer i mekaniske terninger, hvor grupper af brikker drejes i forhold til hinanden. Disse kaldes ofte 'twisty puzzles'.
+      text: World Cube Association fastsætter reglerne for konkurrencer i mekaniske terninger, hvor grupper af brikker drejes i forhold til hinanden. Disse kaldes ofte 'twisty puzzles'.
     competitions:
       title: Konkurrencer
       text_html: Se mere om konkurrencer nær dig eller konkurrenceresultater. Hvis du er til en konkurrence nu, kan du se resultaterne på %{wca_live_link}!
@@ -1078,7 +1078,7 @@ da:
       #context: notification to organizer that delegate submitted competition to the WCAT
       competition_submission_email:
         header: '%{delegate_name} bekræftede %{competition}'
-        organizers: 'Kære arrangører af %{competition},'
+        organizers: 'Kære arrangører af %{competition}'
         confirmed: Konkurrencens delegerede %{delegate_name} har bekræftet %{competition} og sendt den til WCAT. Du får besked igen, så snart WCAT annoncerer konkurrencen offentligt.
         contact: 'Hvis du har flere spørgsmål, kan du kontakte konkurrencens delegerede via e-mail:'
       #context: notification to organizers after the WCAT announced their competition
@@ -1097,14 +1097,14 @@ da:
       #context: notification to users after they were added to a competition as organizers
       organizer_addition_email:
         header: 'Du blev tilføjet som arrangør af %{competition}'
-        intro: 'Hej %{name},'
+        intro: 'Hej %{name}'
         information: '%{confirmer} tilføjede dig som arrangør af %{competition}. Du kan redigere konkurrencen her:'
       organizer_removal_email:
         header: 'Du blev fjernet som arrangør fra %{competition}'
         information: '%{remover} fjernede dig som arrangør af %{competition}.'
       registration_reminder_email:
         header: 'Tilmeldingen til %{competition} åbner snart'
-        intro: 'Hej %{name},'
+        intro: 'Hej %{name}'
         information_html: Dette er en påmindelse om at tilmeldingen til <a href=%{competition_url}>%{competition}</a> åbner om mindre end 24 timer.
         not_accepted_html: 'Du har tilmeldt dig, men din tilmelding er endnu ikke godkendt.'
         more_info_html: Se <a href=%{competition_url}>konkurrencens WCA-side</a> for flere oplysninger og tilmeldingskrav.
@@ -1117,7 +1117,7 @@ da:
         regards_html: 'Med venlig hilsen<br/>WCA''s resultathold på vegne af %{managers}.'
       reset_password_instructions:
         subject: Nulstil kodeordet til din WCA-konto
-        greeting: Hej,
+        greeting: Hej
         instruction1: Vi har modtaget en anmodning om at nulstille kodeordet til den WCA-konto, der er knyttet til %{user_email}. Der er endnu ikke foretaget ændringer af din konto.
         instruction2: 'Du kan nulstille dit kodeord ved at klikke på linket nedenfor:'
         instruction3: Hvis du ikke har bedt om et nyt kodeord, kan du ignorere denne e-mail.
@@ -1167,7 +1167,7 @@ da:
       account_is_special: WCA ID'et og kontoen er knyttet til særlige roller i WCA (f.eks. delegeret, arrangør eller holdmedlem), så tilknytningen kan ikke fjernes. Send en e-mail til WCA's resultathold for at få hjælp til at flytte WCA ID'et til en anden konto.
       #context: used in the error message when a user can't edit some part of their profile
       cannot_edit:
-        msg: 'Du kan ikke ændre dit navn, din fødselsdato, dit køn eller din region. Årsag: %{reason}. Kontakt <a href=''%{wrt_contact_path}'' target=''_blank''>WCA''s resultathold</a> eller din <a href=''%{delegate_url}''>delegerede</a>, hvis du har brug for at ændre nogen af disse oplysninger.'
+        msg: 'Du kan ikke ændre dit navn, din fødselsdato, dit køn eller din nationalitet. Årsag: %{reason}. Kontakt <a href=''%{wrt_contact_path}'' target=''_blank''>WCA''s resultathold</a> eller din <a href=''%{delegate_url}''>delegerede</a>, hvis du har brug for at ændre nogen af disse oplysninger.'
         reason:
           no_access: du har ikke adgang til at redigere brugeren
           assigned: du har et WCA ID tilknyttet
@@ -1211,8 +1211,8 @@ da:
       unique_html: bruges allerede af %{used_name} med e-mailadressen %{used_email}. For at frigøre WCA ID'et kan du <a href="%{used_edit_path}" target="_blank">redigere den konto</a> og fjerne tilknytningen af WCA ID'et.
       dob_past: skal være i fortiden
       dob_recent: skal ligge mindst to år tilbage
-      already_represented_country: Regionen kan ikke ændres til en region, som personen tidligere har repræsenteret.
-      must_have_a_change: Navnet eller regionen skal være ændret for at opdatere personen.
+      already_represented_country: Du kan ikke vælge et land, som personen tidligere har stillet op for.
+      must_have_a_change: Du skal ændre personens navn eller nationalitet for at kunne opdatere profilen.
       already_have_id: kan ikke anmode om tilknytning af et WCA ID, fordi du allerede har WCA ID %{wca_id}
       wca_id_no_birthdate_html: Vi har ikke registreret en fødselsdato for dette WCA ID. Kontakt WCA's resultathold via <a href="%{dob_form_path}">denne særlige formular</a>.
       wca_id_no_gender_html: Vi har ikke registreret et køn for dette WCA ID. Kontakt <a href='%{wrt_contact_path}' target='_blank'>WCA's resultathold</a> for at få det rettet.
@@ -1257,7 +1257,7 @@ da:
       need_name: Navn mangler
       need_gender: Køn mangler
       need_dob: Fødselsdato mangler
-      need_country: Region mangler
+      need_country: Nationalitet mangler
       must_register: Du skal tilmelde dig mindst én disciplin.
       exceeds_event_limit:
         one: Du skal tilmelde dig præcis 1 disciplin.
@@ -1276,8 +1276,8 @@ da:
         other: førstegangsdeltagere
       #context: pluralization of "x returner(s)"
       returner:
-        one: tidligere deltager
-        other: tidligere deltagere
+        one: tilbagevendende deltager
+        other: tilbagevendende deltagere
       #context: pluralization of "x person/people"
       person:
         one: person
@@ -1349,8 +1349,8 @@ da:
       edit: Rediger
       #context: pluralization of "x country", used on its own, below registrations list
       country_plural:
-        one: 1 region
-        other: '%{count} regioner'
+        one: 1 land
+        other: '%{count} lande'
       export_to_csv:
         one: Eksportér %{count} tilmelding til CSV
         other: Eksportér %{count} tilmeldinger til CSV
@@ -1788,7 +1788,7 @@ da:
       list: Liste
       map: Kort
       event: Disciplin
-      region: Region
+      region: Land eller kontinent
       search: Søg
       #context: filters competitions by their name
       name: Navn
@@ -1960,7 +1960,7 @@ da:
         short_name: Konkurrencens korte navn
         name_reason: Årsag til konkurrencens navn
         venue:
-          country_id: Region
+          country_id: Land
           city_name: Bynavn
           name: Lokale
           details: Oplysninger om lokalet
@@ -2299,7 +2299,7 @@ da:
         '-4010': Placeringen på ventelisten er ugyldig
         '-4011': Du kan kun godkende den første person på ventelisten
         '-4012': Du er ikke kvalificeret til at deltage i de valgte discipliner
-        '-4013': En deltager, der har konkurreret før, kan ikke godkendes, når kun pladser reserveret til førstegangsdeltagere er tilbage
+        '-4013': Du kan ikke godkende en tilbagevendende deltager, når de sidste ledige pladser er reserveret til førstegangsdeltagere
         '-4014': Du er allerede tilmeldt denne konkurrence.
         '-4015': Angiv et rimeligt antal gæster, eller kontakt arrangørerne, hvis du har brug for at medbringe usædvanligt mange gæster.
         '-6001': WCA-betaling er ikke aktiveret for denne konkurrence
@@ -2604,7 +2604,7 @@ da:
         show: Vis
         persons: Personer
         results: Resultater
-        by_region: Efter region
+        by_region: Efter land
         mixed: Blandet
         slim: Smal visning
         separate: Separat
@@ -2620,7 +2620,7 @@ da:
       result: Resultat
       competition: Konkurrence
       solves: Resultater
-      region: Region
+      region: Land
       world: Verden
       event: Disciplin
       date_circa: Dato (ca.)
@@ -2690,7 +2690,7 @@ da:
     index:
       name_or_wca_id: Dele af navn eller WCA ID
       name: Navn
-      country: Repræsenterer
+      country: Nationalitet
       podiums: Podier
       no_persons_found: Ingen personer opfylder de angivne kriterier.
     #context: Person profile page
@@ -2717,7 +2717,7 @@ da:
         medals_won: Vundne medaljer
       completed_solves: Fuldendte løsninger
       personal_records: Nuværende personlige rekorder
-      odd_rank_reason: En manglende placering eller en dårligere regional placering end den kontinentale skyldes et skift af region. Resultater fra den tidligere region tæller ikke med på ranglisten for den nuværende region.
+      odd_rank_reason: Hvis en deltager nu stiller op for et andet land, kan en placering mangle, eller den nationale placering kan være dårligere end den kontinentale. Resultater opnået for det tidligere land tæller ikke med på det nye lands rangliste.
 
 
 
@@ -2873,14 +2873,14 @@ da:
     mission_statement: Vores formål er at styrke det globale speedcubing-fællesskab og sikre et sjovt og fair konkurrencemiljø for alle.
     mission_footer: WCA's formålserklæring
     who_we_are_title: Hvem vi er
-    who_we_are_content_html: <p>World Cube Association organiserer konkurrencer i mekaniske terninger, hvor grupper af brikker drejes i forhold til hinanden. Disse kaldes ofte 'twisty puzzles'. Den mest kendte af disse terninger er Rubiks terning, som blev opfundet af professor Rubik fra Ungarn. Et udvalg af disse terninger udgør WCA's officielle discipliner.</p> <p>WCA har udviklet sig gennem det seneste årti, og over 245.000 personer har deltaget i vores konkurrencer. Trods denne vækst er vi stadig en organisation, der næsten udelukkende drives af frivillige – fra lokale arrangører til WCA-delegerede og endda WCA's bestyrelse. Vi er meget taknemmelige for alle, der bruger deres tid på at få WCA til at fungere. Med mere økonomisk støtte håber vi at kunne gøre vores konkurrencer endnu mere professionelle, samtidig med at vi godkender flere arrangementer verden over.</p>
+    who_we_are_content_html: <p>World Cube Association fastsætter reglerne for konkurrencer i mekaniske terninger, hvor grupper af brikker drejes i forhold til hinanden. Disse kaldes ofte 'twisty puzzles'. Den mest kendte af disse terninger er Rubiks terning, som blev opfundet af professor Rubik fra Ungarn. Et udvalg af disse terninger udgør WCA's officielle discipliner.</p> <p>WCA har udviklet sig gennem det seneste årti, og over 245.000 personer har deltaget i WCA-konkurrencer. Trods denne vækst er vi stadig en organisation, der næsten udelukkende drives af frivillige – fra lokale arrangører til WCA-delegerede og endda WCA's bestyrelse. Vi er meget taknemmelige for alle, der bruger deres tid på at få WCA til at fungere. Med mere økonomisk støtte håber vi at kunne hjælpe arrangørerne med at gøre konkurrencerne endnu mere professionelle, samtidig med at vi godkender flere arrangementer verden over.</p>
 
     spirit: Vores værdier er fællesskab, fairness, sjov, dygtighed og frivillighed.
     spirit_footer: WCA's værdier
     our_goals_title: Vores mål
-    our_goals_content_html: <p>World Cube Association vil give unge verden over mulighed for at blive en del af et fællesskab og påtage sig lederroller ved at gøre vores konkurrencer i 'twisty puzzles' mere tilgængelige. Vi mener, at oplevelser ved konkurrencer og i vores fællesskab giver de unge mulighed for at udvikle sig, og at hele fællesskabet styrkes, når nye grupper introduceres til terningdiscipliner. Bestyrelsens strategiske plan for WCA findes <a href="https://documents.worldcubeassociation.org/documents/WCA_Strategic_Plan.pdf">her</a>.</p>
+    our_goals_content_html: <p>World Cube Association vil give unge verden over mulighed for at blive en del af et fællesskab og påtage sig lederroller ved at gøre konkurrencer i 'twisty puzzles' mere tilgængelige. Vi mener, at oplevelser ved konkurrencer og i vores fællesskab giver de unge mulighed for at udvikle sig, og at hele fællesskabet styrkes, når nye grupper introduceres til terningdiscipliner. Bestyrelsens strategiske plan for WCA findes <a href="https://documents.worldcubeassociation.org/documents/WCA_Strategic_Plan.pdf">her</a>.</p>
     whats_next_title: Hvad er det næste for WCA?
-    whats_next_content_html: <p>World Cube Association har haft over 245.000 forskellige deltagere fra 158 regioner, og vi har ingen planer om at sætte farten ned! Cubing-fællesskabet er vokset støt siden vores grundlæggelse i 2004. Vi vil fremme denne udvikling ved at gøre konkurrencer tilgængelige i nye områder. I fremtiden håber vi at kunne støtte fællesskabet endnu mere gennem samarbejder og kontakt til mennesker med interesse for terninger.</p>
+    whats_next_content_html: <p>World Cube Association har haft over 245.000 forskellige deltagere fra 158 lande og områder, og vi har ingen planer om at sætte farten ned! Cubing-fællesskabet er vokset støt siden vores grundlæggelse i 2004. Vi vil fremme denne udvikling ved at gøre konkurrencer tilgængelige i nye områder. I fremtiden håber vi at kunne støtte fællesskabet endnu mere gennem samarbejder og kontakt til mennesker med interesse for terninger.</p>
     world_championship_title: Verdensmesterskab
     world_championship_content_html: <p>Hvert andet år godkender vi den konkurrence, der afgør, hvem der bliver verdensmester. Disse begivenheder kræver meget omhyggelig planlægning fra mange frivillige samt betydelige økonomiske midler til at reservere lokalet og gennemføre de nødvendige forberedelser.</p>
     contributing_title: Donationer
@@ -2955,7 +2955,7 @@ da:
     empty: WCA anerkender i øjeblikket ingen regionale organisationer.
     how_to:
       title: Sådan bliver man en WCA-anerkendt regional organisation
-      description: WCA anerkender forskellige regionale organisationer verden over. Formålet med en regional WCA-organisation er at arrangere WCA-konkurrencer og støtte WCA's aktiviteter i regionen. Regioner, der vil danne en regional organisation, opfordres til at bidrage til WCA's arbejde i deres område, før de indsender en ansøgning. Kontakt din nærmeste WCA-delegerede, hvis du ønsker hjælp til at arrangere en WCA-konkurrence i dit område.
+      description: WCA anerkender forskellige regionale organisationer verden over. De regionale organisationer har til formål at arrangere WCA-konkurrencer og støtte WCA's aktiviteter i regionen. Regioner, der vil danne en regional organisation, opfordres til at bidrage til WCA's arbejde i deres område, før de indsender en ansøgning. Kontakt din nærmeste WCA-delegerede, hvis du ønsker hjælp til at arrangere en WCA-konkurrence i dit område.
     requirements:
       title: Krav til regionale WCA-organisationer
       list:
