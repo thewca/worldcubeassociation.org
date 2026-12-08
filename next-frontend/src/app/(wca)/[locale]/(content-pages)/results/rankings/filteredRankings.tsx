@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useTransition } from "react";
-import { Heading, VStack } from "@chakra-ui/react";
+import { VStack } from "@chakra-ui/react";
 import Loading from "@/components/ui/loading";
 import { RankingsFilterBox } from "@/components/results/FilterBox";
 import { useT } from "@/lib/i18n/useI18n";
@@ -71,9 +71,6 @@ export default function FilteredRecords({
 
   return (
     <VStack align="left" gap={2}>
-      <Heading size={{ base: "3xl", md: "5xl" }}>
-        {t("results.rankings.title")}
-      </Heading>
       {t("results.last_updated_html", {
         timestamp: getMediumDateString(timestamp, lng),
       })}

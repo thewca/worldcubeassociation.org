@@ -34,11 +34,25 @@ type DelegatesPageProps = {
   searchParams: Promise<{ region?: string; admin?: string }>;
 };
 
-export default function DelegatesPage({ searchParams }: DelegatesPageProps) {
+export default async function DelegatesPage({
+  searchParams,
+}: DelegatesPageProps) {
+  const { t } = await getT();
+
   return (
-    <Suspense fallback={<Loading />}>
-      <Delegates searchParams={searchParams} />
-    </Suspense>
+    <VStack align="left" gap="8" width="full" alignItems="left">
+      <Heading size="5xl">{t("delegates_page.title")}</Heading>
+      <Trans
+        parent={Prose}
+        t={t}
+        i18nKey="about.structure.delegates_html"
+        values={{ see_link: "" }}
+      />
+      <Prose>{t("delegates_page.acknowledges")}</Prose>
+      <Suspense fallback={<Loading />}>
+        <Delegates searchParams={searchParams} />
+      </Suspense>
+    </VStack>
   );
 }
 
@@ -82,15 +96,7 @@ async function Delegates({ searchParams }: DelegatesPageProps) {
   });
 
   return (
-    <VStack align="left" gap="8" width="full" alignItems="left">
-      <Heading size="5xl">{t("delegates_page.title")}</Heading>
-      <Trans
-        parent={Prose}
-        t={t}
-        i18nKey="about.structure.delegates_html"
-        values={{ see_link: "" }}
-      />
-      <Prose>{t("delegates_page.acknowledges")}</Prose>
+    <>
       {canViewAdminPage && (
         <AdminModeToggle region={activeFriendlyId} isAdminMode={isAdminMode} />
       )}
@@ -110,7 +116,7 @@ async function Delegates({ searchParams }: DelegatesPageProps) {
           <DelegateTab group={activeGroup} isAdminMode={isAdminMode} />
         </Tabs.Content>
       </Tabs.Root>
-    </VStack>
+    </>
   );
 }
 

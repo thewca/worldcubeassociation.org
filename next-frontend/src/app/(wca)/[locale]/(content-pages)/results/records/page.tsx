@@ -11,6 +11,7 @@ import FilteredRecords from "@/app/(wca)/[locale]/(content-pages)/results/record
 import { Metadata } from "next";
 import { getT } from "@/lib/i18n/get18n";
 import Loading from "@/components/ui/loading";
+import { Heading, VStack } from "@chakra-ui/react";
 
 const GENDER_ALL = "All";
 const SHOW_MIXED = "mixed";
@@ -27,11 +28,18 @@ type RecordsPageProps = {
   searchParams: Promise<{ [key: string]: string | undefined }>;
 };
 
-export default function RecordsPage({ searchParams }: RecordsPageProps) {
+export default async function RecordsPage({ searchParams }: RecordsPageProps) {
+  const { t } = await getT();
+
   return (
-    <Suspense fallback={<Loading />}>
-      <Records searchParams={searchParams} />
-    </Suspense>
+    <VStack align="left" gap={2}>
+      <Heading size={{ base: "3xl", md: "5xl" }}>
+        {t("results.records.title")}
+      </Heading>
+      <Suspense fallback={<Loading />}>
+        <Records searchParams={searchParams} />
+      </Suspense>
+    </VStack>
   );
 }
 

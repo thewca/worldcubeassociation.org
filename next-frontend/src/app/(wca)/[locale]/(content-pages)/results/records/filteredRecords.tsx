@@ -2,7 +2,7 @@
 
 import React from "react";
 import { EventId } from "@/lib/wca/data/events";
-import { Alert, Heading, VStack } from "@chakra-ui/react";
+import { Alert, VStack } from "@chakra-ui/react";
 import Loading from "@/components/ui/loading";
 import RecordsTable from "@/components/results/RecordsTable";
 import { RecordsFilterBox } from "@/components/results/FilterBox";
@@ -65,9 +65,6 @@ export default function FilteredRecords() {
 
   return (
     <VStack align="left" gap={2}>
-      <Heading size={{ base: "3xl", md: "5xl" }}>
-        {t("results.records.title")}
-      </Heading>
       {data &&
         t("results.last_updated_html", {
           timestamp: getMediumDateString(data.timestamp, lng),

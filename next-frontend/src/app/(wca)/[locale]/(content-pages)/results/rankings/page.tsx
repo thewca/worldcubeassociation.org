@@ -6,6 +6,7 @@ import { Metadata } from "next";
 import { getT } from "@/lib/i18n/get18n";
 import OpenapiError from "@/components/ui/openapiError";
 import Loading from "@/components/ui/loading";
+import { Heading, VStack } from "@chakra-ui/react";
 
 const GENDER_ALL = "All";
 const SHOW_100_PERSONS = "100 persons";
@@ -23,11 +24,20 @@ type RankingsPageProps = {
   searchParams: Promise<{ [key: string]: string | undefined }>;
 };
 
-export default function RankingsPage({ searchParams }: RankingsPageProps) {
+export default async function RankingsPage({
+  searchParams,
+}: RankingsPageProps) {
+  const { t } = await getT();
+
   return (
-    <Suspense fallback={<Loading />}>
-      <Rankings searchParams={searchParams} />
-    </Suspense>
+    <VStack align="left" gap={2}>
+      <Heading size={{ base: "3xl", md: "5xl" }}>
+        {t("results.rankings.title")}
+      </Heading>
+      <Suspense fallback={<Loading />}>
+        <Rankings searchParams={searchParams} />
+      </Suspense>
+    </VStack>
   );
 }
 

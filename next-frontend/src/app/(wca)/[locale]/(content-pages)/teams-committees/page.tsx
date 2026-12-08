@@ -41,13 +41,19 @@ type TeamsCommitteesPageProps = {
   searchParams: Promise<{ team?: string }>;
 };
 
-export default function TeamsCommitteesPage({
+export default async function TeamsCommitteesPage({
   searchParams,
 }: TeamsCommitteesPageProps) {
+  const { t } = await getT();
+
   return (
-    <Suspense fallback={<Loading />}>
-      <TeamsCommittees searchParams={searchParams} />
-    </Suspense>
+    <VStack align="left" gap="8" width="full" alignItems="left">
+      <Heading size="5xl">{t("page.teams_committees_councils.title")}</Heading>
+      <Prose>{t("page.teams_committees_councils.description")}</Prose>
+      <Suspense fallback={<Loading />}>
+        <TeamsCommittees searchParams={searchParams} />
+      </Suspense>
+    </VStack>
   );
 }
 
@@ -82,28 +88,24 @@ async function TeamsCommittees({ searchParams }: TeamsCommitteesPageProps) {
   }));
 
   return (
-    <VStack align="left" gap="8" width="full" alignItems="left">
-      <Heading size="5xl">{t("page.teams_committees_councils.title")}</Heading>
-      <Prose>{t("page.teams_committees_councils.description")}</Prose>
-      <Tabs.Root
-        variant="enclosed"
-        orientation="vertical"
-        value={activeTeam.metadata.friendly_id}
-        sideNav
-        lazyMount
-        fitted
-        unmountOnExit
-        gap={{ base: 8, md: 4 }}
-      >
-        <ResponsiveTabsList
-          label={t("page.teams_committees_councils.title")}
-          items={teamItems}
-        />
-        <Tabs.Content value={activeTeam.metadata.friendly_id} w="full">
-          <TeamTab group={activeTeam} />
-        </Tabs.Content>
-      </Tabs.Root>
-    </VStack>
+    <Tabs.Root
+      variant="enclosed"
+      orientation="vertical"
+      value={activeTeam.metadata.friendly_id}
+      sideNav
+      lazyMount
+      fitted
+      unmountOnExit
+      gap={{ base: 8, md: 4 }}
+    >
+      <ResponsiveTabsList
+        label={t("page.teams_committees_councils.title")}
+        items={teamItems}
+      />
+      <Tabs.Content value={activeTeam.metadata.friendly_id} w="full">
+        <TeamTab group={activeTeam} />
+      </Tabs.Content>
+    </Tabs.Root>
   );
 }
 
