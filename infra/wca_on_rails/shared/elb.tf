@@ -248,30 +248,6 @@ resource "aws_lb_target_group" "anycable-production" {
   }
 }
 
-resource "aws_lb_target_group" "rails-staging-api" {
-  name        = "wca-rails-staging-api"
-  port        = 3000
-  protocol    = "HTTP"
-  vpc_id      = aws_default_vpc.default.id
-  target_type = "ip"
-
-  deregistration_delay = 10
-  health_check {
-    interval            = 5
-    path                = "/api/v0/healthcheck"
-    port                = "traffic-port"
-    protocol            = "HTTP"
-    timeout             = 2
-    healthy_threshold   = 2
-    unhealthy_threshold = 5
-    matcher             = 200
-  }
-  tags = {
-    Name = var.name_prefix
-    Env  = "staging"
-  }
-}
-
 resource "aws_lb_target_group" "mailcatcher-staging" {
   name        = "wca-staging-mailcatcher"
   port        = 1080
@@ -679,28 +655,6 @@ resource "aws_lb_listener_rule" "anycable_forward_prod" {
   }
 }
 
-resource "aws_lb_listener_rule" "rails_forward_staging_api" {
-  listener_arn = aws_lb_listener.https.arn
-  priority     = 40
-
-  action {
-    type             = "forward"
-    target_group_arn = aws_lb_target_group.rails-staging-api.arn
-  }
-
-  condition {
-    host_header {
-      values = ["staging.worldcubeassociation.org"]
-    }
-  }
-
-  condition {
-    path_pattern {
-      values = ["/api*"]
-    }
-  }
-}
-
 resource "aws_lb_listener_rule" "pma_forward_staging" {
   listener_arn = aws_lb_listener.https.arn
   priority     = 20
@@ -960,10 +914,6 @@ output "anycable_production" {
 
 output "anycable_staging" {
   value = aws_lb_target_group.anycable-staging
-}
-
-output "rails_staging-api" {
-  value = aws_lb_target_group.rails-staging-api
 }
 
 output "pma_production" {
