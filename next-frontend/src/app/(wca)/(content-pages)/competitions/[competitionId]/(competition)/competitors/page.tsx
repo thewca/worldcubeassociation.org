@@ -35,7 +35,6 @@ export default async function Competitors({
     <TabCompetitors
       id={competitionId}
       eventIds={competitionInfo.events.event_ids}
-      isLive={isLive}
       addOnTheSpotSlot={
         isLive && (
           <Suspense fallback={null}>
