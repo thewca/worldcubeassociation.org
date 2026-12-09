@@ -7,11 +7,18 @@ module CheckRegionalRecords
   def self.add_to_lookup_table(competition_id = nil)
     ActiveRecord::Base.connection.execute <<~SQL.squish
       INSERT INTO #{LOOKUP_TABLE_NAME}
-      (result_id, person_id, country_id, continent_id, event_id, competition_end_date, competition_reg_year, best, average)
-      SELECT results.id, results.person_id, results.country_id, countries.continent_id, results.event_id, competitions.end_date, YEAR(competitions.start_date), results.best, results.average
+      (result_id, person_id, country_id, continent_id, event_id, competition_end_date, schedule_end_date, competition_reg_year, best, average)
+      SELECT results.id, results.person_id, results.country_id, countries.continent_id, results.event_id, competitions.end_date, schedule_end_dates.schedule_end_date, YEAR(competitions.start_date), results.best, results.average
       FROM results
       INNER JOIN competitions ON results.competition_id = competitions.id
       INNER JOIN countries ON results.country_id = countries.id
+      LEFT JOIN (
+        SELECT schedule_activities.round_id, MAX(DATE(CONVERT_TZ(schedule_activities.end_time, 'UTC', competition_venues.timezone_id))) AS schedule_end_date
+        FROM schedule_activities
+        INNER JOIN venue_rooms ON venue_rooms.id = schedule_activities.venue_room_id
+        INNER JOIN competition_venues ON competition_venues.id = venue_rooms.competition_venue_id
+        GROUP BY schedule_activities.round_id
+      ) AS schedule_end_dates ON schedule_end_dates.round_id = results.round_id
       #{"WHERE results.competition_id = #{ActiveRecord::Base.connection.quote(competition_id)}" if competition_id.present?}
       ON DUPLICATE KEY UPDATE
         person_id = results.person_id,
@@ -19,6 +26,7 @@ module CheckRegionalRecords
         continent_id = countries.continent_id,
         event_id = results.event_id,
         competition_end_date = competitions.end_date,
+        schedule_end_date = schedule_end_dates.schedule_end_date,
         competition_reg_year = YEAR(competitions.start_date),
         best = results.best,
         average = results.average
@@ -148,19 +156,11 @@ module CheckRegionalRecords
         connection.execute ActiveRecord::Base.sanitize_sql_array([<<~SQL.squish, { value_name: value_name, result_ids: result_ids, **RegionalRecord.record_scopes.symbolize_keys }])
           INSERT INTO regional_records
           (record_type, result_id, value, event_id, country_id, continent_id, record_timestamp, record_scope, created_at, updated_at)
-          SELECT :value_name, results.id, results.#{value_column_name}, results.event_id, results.country_id, countries.continent_id,
-            COALESCE(
-              (SELECT MAX(DATE(CONVERT_TZ(schedule_activities.end_time, 'UTC', competition_venues.timezone_id)))
-               FROM schedule_activities
-               INNER JOIN venue_rooms ON venue_rooms.id = schedule_activities.venue_room_id
-               INNER JOIN competition_venues ON competition_venues.id = venue_rooms.competition_venue_id
-               WHERE schedule_activities.round_id = results.round_id),
-              competitions.end_date
-            ),
+          SELECT :value_name, results.id, lookup.#{value_column_name}, lookup.event_id, lookup.country_id, lookup.continent_id,
+            COALESCE(lookup.schedule_end_date, lookup.competition_end_date),
             scopes.record_scope, NOW(), NOW()
           FROM results
-          INNER JOIN competitions ON competitions.id = results.competition_id
-          INNER JOIN countries ON countries.id = results.country_id
+          INNER JOIN #{LOOKUP_TABLE_NAME} AS lookup ON lookup.result_id = results.id
           INNER JOIN (SELECT :national AS record_scope UNION ALL SELECT :continental UNION ALL SELECT :world) AS scopes
             ON scopes.record_scope <= CASE results.#{marker_column_name}
               WHEN 'WR' THEN :world
