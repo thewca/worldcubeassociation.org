@@ -3,7 +3,7 @@ import type { ConditionalValue } from "../css.types"
 
 export interface BadgeVariant {
   /** @default "subtle" */
-  variant?: "solid" | "subtle" | "outline" | "surface" | "plain" | "achievement" | undefined
+  variant?: "solid" | "subtle" | "outline" | "surface" | "plain" | undefined
   /** @default "sm" */
   size?: "xs" | "sm" | "md" | "lg" | undefined
 }
@@ -1315,7 +1315,7 @@ export type StatSlot = "root" | "label" | "helpText" | "valueText" | "valueUnit"
 export interface StatVariant {
   /** @default "md" */
   size?: "sm" | "md" | "lg" | undefined
-  variant?: "competition" | undefined
+  variant?: "achievement" | "competition" | undefined
 }
 
 export type StatVariantProps = {

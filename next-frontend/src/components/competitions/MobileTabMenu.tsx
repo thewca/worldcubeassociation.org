@@ -118,7 +118,6 @@ export default function MobileTabMenu({
   customTabs?: string[];
   competitionId: string;
 }) {
-  console.log(tabs);
   const { t } = useT();
   const pathName = usePathname();
   const isAdminRoute = pathName.includes("/admin");

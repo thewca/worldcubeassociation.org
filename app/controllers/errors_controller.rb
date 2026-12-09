@@ -23,7 +23,7 @@ class ErrorsController < ApplicationController
   private
 
     def api_request?
-      EnvConfig.API_ONLY? || original_path.start_with?("/api/")
+      original_path.start_with?("/api/")
     end
 
     def original_path

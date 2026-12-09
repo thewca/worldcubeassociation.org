@@ -21,11 +21,11 @@ locals {
       value = "1"
     },
     {
-      name = "ANYCABLE_REDIS_URL",
+      name  = "ANYCABLE_REDIS_URL",
       value = "redis://${aws_elasticache_replication_group.sidekiq.primary_endpoint_address}:6379"
     },
     {
-      name = "ANYCABLE_PATH",
+      name  = "ANYCABLE_PATH",
       value = var.anycable_path
     }
   ]
@@ -47,14 +47,14 @@ resource "aws_ecs_task_definition" "anycable" {
   execution_role_arn = aws_iam_role.task_execution_role.arn
   task_role_arn      = aws_iam_role.task_role.arn
 
-  cpu = "512"
+  cpu    = "512"
   memory = "1955"
 
   container_definitions = jsonencode([
 
     {
-      name              = "anycable-staging"
-      image             = "anycable/anycable-go:1.6"
+      name   = "anycable-staging"
+      image  = "anycable/anycable-go:1.6"
       cpu    = 512
       memory = 1955
       portMappings = [

@@ -2271,8 +2271,8 @@ eu:
       is_bookmarked: Lehiaketa hau laster-markatu duzu
       number_of_bookmarks: Laster-markatutako aldiak
       waiting_list_size: Itxaron-zerrendaren tamaina
-      view_more_members: Ikusi %[count] taldekide gehiago
-      see_more: + %[count] gehiago
+      view_more_members: Ikusi %{count} taldekide gehiago
+      see_more: + %{count} gehiago
       refund_policy: Diru-itzulketa politika
     index:
       title: Lehiaketak
@@ -2936,6 +2936,7 @@ eu:
           competing:
             title: Izena eman
             description: Aukeratu zure probak
+            summary_title: Izen-ematea
           requirements:
             title: Baldintzak
             description: Lehiaketaren terminoak onartu
@@ -3290,6 +3291,8 @@ eu:
         Ordutegiek aldaketak jasan ditzakete, antolatzaileek erregistroen kopuru
         totala zein den dakitenean bereziki. Izena emandako lehiakideei aldaketa
         handienak e-mail bidez jakinaraziko zaizkie.
+      no_schedule: Lehiaketa honek ez dauka ordutegirik.
+      no_timezone_selected: Ez dago ezer aukeratuta
     nav:
       menu:
         results: Emaitzak
@@ -3314,6 +3317,14 @@ eu:
         register: Izena eman
         competitors: Lehiakideak
         scrambles: Nahasteak
+        upload_and_check_results: Emaitzak ikuskatu eta igo
+        check_existing_results: Existitzen diren emaitzak ikuskatu
+        competitor_results: Lehiakideen emaitzak
+      general: Orokorra
+      more: Gehiago
+      admin: Admin
+      results: Emaitzak
+      events: Probak
     results_table:
       wca_profile: WCAko profila
       event: Proba
@@ -3323,12 +3334,39 @@ eu:
         national: Mailaketa nazionala
         continent: Mailaketa kontinentala
         world: Mailaketa mundiala
+      show_all_linked_results: Bi txandetako emaitzak erakutsi
+      h2h_results_disclaimer_html: Emaitzak buruz buruko final baten bidez 
+        erabaki dira. Hemen, sailkapeneko ordena eta ebazpen hoberena erakusten 
+        dira bakarrik; buruz buruko kako guztiak ikusi nahi badituzu <a 
+        href="%{results_url}">emaitzen orri berrian</a> dituzu ikusgai.
+      linked_results_disclaimer_html: Txanda hau txanda bikoitz bateko zati bat 
+        da. Azpiko emaitzak txandako erakusten dira; bi txanden artean 
+        konbinatutako emaitzak <a href="%{results_url}">emaitzen orri 
+        berrian</a> daude ikusgai.
     scrambles_table:
       group: Taldea
       scramble: Nahasketa
+      extra: Extra %{number}
     competition_series_fields:
       add_series: Serie batera gehitu
       remove_series: Serie batetik atera
+    results:
+      query_search: Bilatu WCA IDarekin edo izenarekin
+      country_search: Herrialdeka iragazi
+      no_results: Ez da emaitzarik aurkitu
+      all_countries: Herrialde guztiak
+    h2h:
+      match_number: '%{number}. partida'
+      set_number: '%{number}. seta'
+      score:
+        win: I %{own}–%{opponent}
+        loss: G %{own}–%{opponent}
+        tie: = %{own}–%{opponent}
+      stage_of: '%{number}ko fasea'
+      quarterfinal_stage: Final-laurdeneko fasea
+      semifinal_stage: Finalerdiko fasea
+      final_stage: Finaleko fasea
+      third_place: Hirugarren postua
   competition_tabs:
     headers:
       tabs: Etiketak
@@ -3351,6 +3389,7 @@ eu:
         eta editatu ditzakezu.
     edit:
       edit_tab_title: '%{tab_name} etiketa editatu'
+    not_found: Fitxa ez da existitzen
   results:
     rankings:
       title: Mailaketak
@@ -3361,6 +3400,7 @@ eu:
         behar du.
     records:
       title: Errekorrak
+      load_error: Arazo bat egon da errekorrak ekartzerakoan
     last_updated_html: 'Azkeneko aldiz eguneratua: %{timestamp}'
     filters_fixes_underway: >-
       Ohar zaitez filtro batzuk (aurreko urteak, adibidez) denboraldi baterako
@@ -3537,6 +3577,14 @@ eu:
       world_records: Munduko errekorren historia
       continental_records: Errekor kontinentalen historia
       national_records: Errekor nazionalen historia
+      not_found: Pertsona hau ez da existitzen
+      record_levels:
+        world: Mundialak
+        continental: Kontinentalak
+        national: Nazionalak
+      achievements:
+        title: Lorpenak
+        explanation_title: Perfileko lorpenak azaldurik
   posts:
     confirm_delete_post: Post hau ezabatu nahi duzula ziur zaude? Ekintza hau 
       ezin da desegin.

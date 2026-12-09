@@ -1,5 +1,5 @@
 resource "aws_cloudwatch_log_group" "nextjs" {
-  name = "${var.name_prefix}-next"
+  name              = "${var.name_prefix}-next"
   retention_in_days = 30
 }
 
@@ -12,23 +12,23 @@ locals {
       value = var.WCA_LIVE_SITE
     },
     {
-      name = "VAULT_ADDR",
+      name  = "VAULT_ADDR",
       value = var.VAULT_ADDR
     },
     {
-      name = "VAULT_APPLICATION"
+      name  = "VAULT_APPLICATION"
       value = "wca-nextjs-production"
     },
     {
-      name = "AWS_REGION"
+      name  = "AWS_REGION"
       value = var.region
     },
     {
-      name = "MEDIA_BUCKET"
+      name  = "MEDIA_BUCKET"
       value = aws_s3_bucket.next-media.id
     },
     {
-      name = "MEDIA_BUCKET_CDN"
+      name  = "MEDIA_BUCKET_CDN"
       value = "https://assets-nextjs.worldcubeassociation.org"
     },
     {
@@ -36,7 +36,7 @@ locals {
       value = "https://www.worldcubeassociation.org/"
     },
     {
-      name = "NEW_RELIC_APP_NAME"
+      name  = "NEW_RELIC_APP_NAME"
       value = "next-js-production"
     },
     {
@@ -60,11 +60,11 @@ locals {
       value = "TTNormsPro"
     },
     {
-      name = "BETTER_AUTH_URL"
+      name  = "BETTER_AUTH_URL"
       value = var.ROOT_URL
     },
     {
-      name = "TASK_ROLE",
+      name  = "TASK_ROLE",
       value = aws_iam_role.nextjs_role.name
     },
     {
@@ -107,7 +107,7 @@ data "aws_iam_policy_document" "nextjs_task_policy" {
     resources = [aws_s3_bucket.next-media.arn,
       "${aws_s3_bucket.next-media.arn}/*",
       aws_s3_bucket.assets.arn,
-      "${aws_s3_bucket.assets.arn}/*",]
+    "${aws_s3_bucket.assets.arn}/*", ]
   }
 }
 
@@ -126,15 +126,19 @@ resource "aws_ecs_task_definition" "nextjs" {
   execution_role_arn = aws_iam_role.task_execution_role.arn
   task_role_arn      = aws_iam_role.nextjs_role.arn
 
-  cpu = "1024"
-  memory = "3910"
+  memory = "3850"
+
+  runtime_platform {
+    cpu_architecture        = "ARM64"
+    operating_system_family = "LINUX"
+  }
 
   container_definitions = jsonencode([
     {
-      name              = "nextjs-production"
-      image             = "${var.shared.next_repository_url}:nextjs-production"
+      name   = "nextjs-production"
+      image  = "${var.shared.next_repository_url}:nextjs-production-arm64"
       cpu    = 1024
-      memory = 3910
+      memory = 3850
       portMappings = [
         {
           # The hostPort is automatically set for awsvpc network mode,
@@ -153,7 +157,7 @@ resource "aws_ecs_task_definition" "nextjs" {
       }
       environment = local.nextjs_environment
     }
-    ])
+  ])
 
   tags = {
     Name = "${var.name_prefix}-nextjs"
@@ -165,8 +169,8 @@ data "aws_ecs_task_definition" "nextjs" {
 }
 
 resource "aws_ecs_service" "nextjs" {
-  name                               = "${var.name_prefix}-nextjs-production"
-  cluster                            = var.shared.ecs_cluster.id
+  name    = "${var.name_prefix}-nextjs-production"
+  cluster = var.shared.ecs_cluster.id
   # During deployment a new task revision is created with modified
   # container image, so we want use data.aws_ecs_task_definition to
   # always point to the active task definition
@@ -178,7 +182,7 @@ resource "aws_ecs_service" "nextjs" {
   health_check_grace_period_seconds  = 60
 
   capacity_provider_strategy {
-    capacity_provider = var.shared.t3_capacity_provider.name
+    capacity_provider = var.shared.m8g_capacity_provider.name
     weight            = 1
   }
 
@@ -191,7 +195,7 @@ resource "aws_ecs_service" "nextjs" {
 
   ordered_placement_strategy {
     type  = "spread"
-    field = "instanceId"
+    field = "attribute:ecs.availability-zone"
   }
 
   ordered_placement_strategy {
@@ -206,7 +210,7 @@ resource "aws_ecs_service" "nextjs" {
   }
 
   service_connect_configuration {
-    enabled = true
+    enabled   = true
     namespace = aws_service_discovery_private_dns_namespace.this.name
   }
 
