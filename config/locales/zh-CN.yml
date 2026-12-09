@@ -177,6 +177,15 @@ zh-CN:
     deadline:
       description: 资格截止日期
       by_date: '在%{date}之前'
+    preview: 资格预览
+    earliest_date:
+      description: 资格获取期起始日期
+      from_date: '%{date} 及之后'
+      window_too_short: 窗口起始日期必须至少比窗口截止日期提前 %{days} 天。
+      explanation:
+        '1': “资格认定期间起始日期”为选填项。若留空，则截止日期前取得的任何成绩均计入有效范围。
+        '2': 如果输入了“窗口起始日期”，则仅在该日期当天或之后取得的成果才计入资格认定。
+        '3': 窗口起始日期必须至少比窗口截止日期提前 %{days} 天。
   activity:
     registration: 现场报名
     checkin: 签到
@@ -204,6 +213,7 @@ zh-CN:
     user:
       wca_id: WCA ID
       representing: 国家/地区
+      profile_picture: 头像
     all_regions: 所有国家/地区
     errors:
       invalid: 不正确
@@ -220,6 +230,17 @@ zh-CN:
       unit_moves: 步
     back_to_top: 回到顶部
     back: 返回
+    ranking_abbreviations:
+      position: 排名
+      world: 世界纪录
+      continental: 洲记录
+      national: 地区记录
+    more_information: 更多信息
+    confirm_dialog:
+      title: 确认操作
+      message: 确定吗？此操作无法撤销。
+      type_to_confirm_html: 输入 <code>%{input}</code> 以确认
+      input_mismatch: 输入不匹配。请重试。
   oauth:
     applications:
       your_apps: 你的 OAuth 应用
@@ -1522,7 +1543,7 @@ zh-CN:
       waiting_list_size: 候补名单人数
     index:
       title: 比赛
-      all_competitions: 全部参赛者
+      all_competitions: 比赛
       all_events: 所有
       all_years: 所有
       clear: 清除
