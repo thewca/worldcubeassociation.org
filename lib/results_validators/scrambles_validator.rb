@@ -12,6 +12,9 @@ module ResultsValidators
     DUPLICATE_SCRAMBLE_WITHIN_COMPETITION_WARNING = :duplicate_scramble_within_competition_warning
     SCRAMBLES_USED_AT_OTHER_COMPETITION_WARNING = :scrambles_used_at_other_competition_warning
 
+    # Same rule as sanity check 21: in these events single scrambles are shared across competitions by chance,
+    # so they are only reported when the same two competitions share at least 3 of them. That limit was tested
+    # against the live data, where a limit of 2 reported pairs of competitions sharing 2 scrambles by chance.
     SMALL_SCRAMBLE_SPACE_EVENT_IDS = %w[222 skewb].freeze
     MIN_SHARED_SMALL_SCRAMBLE_SPACE_SCRAMBLES = 3
 
@@ -124,9 +127,9 @@ module ResultsValidators
                                                        .values
                                                        .filter { it.size > 1 }
 
-        reused_scrambles_by_scramble_sets = usages_of_reused_scrambles.group_by { |usages| usages.map { scramble_set_code(it) }.uniq.sort }
+        reused_scrambles_by_scramble_set_codes = usages_of_reused_scrambles.group_by { |usages| usages.map { scramble_set_code(it) }.uniq.sort }
 
-        reused_scrambles_by_scramble_sets.each do |scramble_set_codes, reused_scrambles|
+        reused_scrambles_by_scramble_set_codes.each do |scramble_set_codes, reused_scrambles|
           @warnings << ValidationWarning.new(DUPLICATE_SCRAMBLE_WITHIN_COMPETITION_WARNING,
                                              :scrambles, competition.id,
                                              scramble_sets: scramble_set_codes.join(", "),
@@ -135,25 +138,25 @@ module ResultsValidators
       end
 
       def check_scrambles_used_at_other_competitions(competition, scrambles_for_comp, usages_by_scramble_key)
-        scrambles_with_other_competition_ids = scrambles_for_comp.flat_map do |scramble|
+        scramble_and_other_competition_id_pairs = scrambles_for_comp.flat_map do |scramble|
           usages_by_scramble_key.fetch(scramble_key(scramble.scramble), [])
                                 .filter { |other_competition_id, other_event_id| other_competition_id != competition.id && comparable_events?(scramble.event_id, other_event_id) }
                                 .map { |other_competition_id, _| [scramble, other_competition_id] }
         end
 
-        scrambles_by_event_and_other_competition = scrambles_with_other_competition_ids.group_by { |scramble, other_competition_id| [scramble.event_id, other_competition_id] }
-        reported_scrambles_with_other_competition_ids = scrambles_by_event_and_other_competition.filter { |(event_id, _), shared_with_competition| beyond_chance?(event_id, shared_with_competition) }
-                                                                                                .values
-                                                                                                .flatten(1)
+        pairs_by_event_id_and_other_competition_id = scramble_and_other_competition_id_pairs.group_by { |scramble, other_competition_id| [scramble.event_id, other_competition_id] }
+        reported_pairs = pairs_by_event_id_and_other_competition_id.filter { |(event_id, _), pairs| beyond_chance?(event_id, pairs) }
+                                                                   .values
+                                                                   .flatten(1)
 
-        reported_scrambles_by_round = reported_scrambles_with_other_competition_ids.group_by { |scramble, other_competition_id| [scramble.round, other_competition_id] }
+        reported_pairs_by_round_and_other_competition_id = reported_pairs.group_by { |scramble, other_competition_id| [scramble.round, other_competition_id] }
 
-        reported_scrambles_by_round.each do |(round, other_competition_id), shared_in_round|
+        reported_pairs_by_round_and_other_competition_id.each do |(round, other_competition_id), pairs_in_round|
           @warnings << ValidationWarning.new(SCRAMBLES_USED_AT_OTHER_COMPETITION_WARNING,
                                              :scrambles, competition.id,
                                              round_id: round.wcif_id,
                                              other_competition_id: other_competition_id,
-                                             count: shared_in_round.map(&:first).uniq.size)
+                                             count: pairs_in_round.map(&:first).uniq.size)
         end
       end
 
