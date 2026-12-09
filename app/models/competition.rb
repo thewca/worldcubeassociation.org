@@ -321,6 +321,7 @@ class Competition < ApplicationRecord
   NEARBY_DISTANCE_KM_WARNING = 250
   NEARBY_DISTANCE_KM_DANGER = 30
   NEARBY_DISTANCE_KM_INFO = 100
+  VENUE_DISTANCE_KM_WARNING = 0.1
   NEARBY_DAYS_WARNING = 180
   NEARBY_DAYS_DANGER = 5
   NEARBY_DAYS_INFO = 365
@@ -585,9 +586,25 @@ class Competition < ApplicationRecord
     else
       warnings[:invisible] = I18n.t('competitions.messages.not_visible')
 
+      if self.start_date.present?
+        year = self.start_date.year.to_s
+        unless self.name.to_s.end_with?(year) &&
+               self.id.to_s.end_with?(year) &&
+               self.cell_name.to_s.end_with?(year)
+          warnings[:year] = I18n.t('competitions.messages.name_must_end_with_start_year')
+        end
+      end
+
       warnings[:name] = I18n.t('competitions.messages.name_too_long') if self.name.length > 32
 
-      warnings[:id] = I18n.t('competitions.messages.id_starts_with_lowercase') unless /^[[:upper:]]|^\d/.match?(self.id)
+      warnings[:id] = I18n.t('competitions.messages.id_should_be_short_name_without_spaces') unless self.id == id_from_cell_name
+
+      warnings[:id_casing] = I18n.t('competitions.messages.id_starts_with_lowercase') unless /^[[:upper:]]|^\d/.match?(self.id)
+
+      if self.latitude.present? && self.longitude.present? &&
+         competition_venues.any? { |venue| venue.kilometers_to(self) > VENUE_DISTANCE_KM_WARNING }
+        warnings[:venue_coordinates] = I18n.t('competitions.messages.venue_coordinates_too_far_away')
+      end
 
       warnings[:events] = I18n.t('competitions.messages.must_have_events') if no_events?
 
@@ -785,23 +802,39 @@ class Competition < ApplicationRecord
   alias_attribute :latitude_microdegrees, :latitude
   alias_attribute :longitude_microdegrees, :longitude
 
+  private def split_name_and_year(name)
+    VALID_NAME_RE.match(name)&.captures
+  end
+
+  # Generate competition id from name
+  # By replacing accented chars with their ascii equivalents, and then
+  # removing everything that isn't a digit or a character.
+  private def id_from_name_and_year(name_without_year, year)
+    safe_name = ActiveSupport::Inflector.transliterate(name_without_year, locale: :en).gsub(/[^a-z0-9]+/i, '')
+    safe_name[0...(MAX_ID_LENGTH - year.length)] + year
+  end
+
+  private def id_from_cell_name
+    cell_name_without_year, year = split_name_and_year(cell_name)
+    return if year.blank?
+
+    id_from_name_and_year(cell_name_without_year, year)
+  end
+
   def create_id_and_cell_name(force_override: false)
-    m = VALID_NAME_RE.match(name)
-    return unless m
+    name_without_year, year = split_name_and_year(name)
+    return if year.blank?
 
-    name_without_year = m[1]
-    year = m[2]
-    if id.blank? || force_override
-      # Generate competition id from name
-      # By replacing accented chars with their ascii equivalents, and then
-      # removing everything that isn't a digit or a character.
-      safe_name_without_year = ActiveSupport::Inflector.transliterate(name_without_year, locale: :en).gsub(/[^a-z0-9]+/i, '')
-      self.id = safe_name_without_year[0...(MAX_ID_LENGTH - year.length)] + year
+    # The cell_name must be set first, because the id is derived from it.
+    # WCRP 1.13.2: The competition ID should be the same as the short name without spaces.
+    if cell_name.blank? || force_override
+      max_length = MAX_CELL_NAME_LENGTH - (year.length + 1)
+      self.cell_name = "#{name_without_year.truncate(max_length)} #{year}"
     end
-    return unless cell_name.blank? || force_override
+    return unless id.blank? || force_override
 
-    year = " #{year}"
-    self.cell_name = name_without_year.truncate(MAX_CELL_NAME_LENGTH - year.length) + year
+    # Fall back to the name if a user-provided cell_name does not have a valid format.
+    self.id = id_from_cell_name || id_from_name_and_year(name_without_year, year)
   end
 
   attr_writer :staff_delegate_ids, :trainee_delegate_ids
@@ -1049,7 +1082,7 @@ class Competition < ApplicationRecord
   end
 
   def longitude_radians
-    to_radians longitude_degrees
+    GeoCalculation.to_radians longitude_degrees
   end
 
   def latitude_degrees
@@ -1061,7 +1094,7 @@ class Competition < ApplicationRecord
   end
 
   def latitude_radians
-    to_radians latitude_degrees
+    GeoCalculation.to_radians latitude_degrees
   end
 
   def country_zones
@@ -1278,17 +1311,13 @@ class Competition < ApplicationRecord
                .order(:registration_open)
   end
 
-  private def to_radians(degrees)
-    degrees * Math::PI / 180
-  end
-
-  # Source http://www.movable-type.co.uk/scripts/latlong.html
   def kilometers_to(competition)
-    6371 *
-      Math.sqrt(
-        (((competition.longitude_radians - longitude_radians) * Math.cos((competition.latitude_radians + latitude_radians) / 2))**2) +
-        ((competition.latitude_radians - latitude_radians)**2),
-      )
+    GeoCalculation.haversine_distance_km(
+      self.latitude_radians,
+      self.longitude_radians,
+      competition.latitude_radians,
+      competition.longitude_radians,
+    )
   end
 
   def registration_start_date_present?
