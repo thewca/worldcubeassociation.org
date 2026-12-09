@@ -1168,6 +1168,10 @@ class Competition < ApplicationRecord
     confirmed? && confirmed_at >= Date.new(2026, 4, 1)
   end
 
+  def lead_organizer_enabled?
+    LeadOrganizerRegion.exists?(region_id: [country_id, country&.continent_id])
+  end
+
   def pending_results_or_report(num_days)
     self.end_date < num_days.days.ago && (self.delegate_report.posted_at.nil? || results_posted_at.nil?)
   end

@@ -2227,4 +2227,34 @@ RSpec.describe Competition do
       expect(cancelled_competition.status).to eq "cancelled"
     end
   end
+
+  describe '#lead_organizer_enabled?' do
+    it "is enabled when the competition's country is a Lead Organizer region" do
+      LeadOrganizerRegion.create!(region_id: "Canada")
+      competition = build(:competition, country_id: "Canada")
+
+      expect(competition.lead_organizer_enabled?).to be true
+    end
+
+    it "is enabled when the competition's continent is a Lead Organizer region" do
+      LeadOrganizerRegion.create!(region_id: "_Oceania")
+      competition = build(:competition, country_id: "Australia")
+
+      expect(competition.lead_organizer_enabled?).to be true
+    end
+
+    it "is disabled when neither the country nor the continent is a Lead Organizer region" do
+      LeadOrganizerRegion.create!(region_id: "Canada")
+      competition = build(:competition, country_id: "France")
+
+      expect(competition.lead_organizer_enabled?).to be false
+    end
+
+    it "is disabled while the competition has no country yet" do
+      LeadOrganizerRegion.create!(region_id: "Canada")
+      competition = build(:competition, country_id: nil)
+
+      expect(competition.lead_organizer_enabled?).to be false
+    end
+  end
 end
