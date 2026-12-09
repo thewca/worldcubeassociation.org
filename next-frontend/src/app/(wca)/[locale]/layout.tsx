@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import React, { Suspense } from "react";
+import React from "react";
 import WCAQueryClientProvider from "@/providers/WCAQueryClientProvider";
 import { Provider as UiProvider } from "@/components/ui/provider";
 import Navbar from "./navbar";
@@ -8,7 +8,6 @@ import { ThemeProvider } from "@wrksz/themes/next";
 import { appFont } from "@/styles/fonts";
 import NextTopLoader from "nextjs-toploader";
 import TranslationDisclaimer from "@/components/TranslationDisclaimer";
-import Loading from "@/components/ui/loading";
 import { EmotionRegistry } from "@/components/ui/emotion-registry";
 import { Toaster } from "@/components/ui/toaster";
 import LocaleProvider from "@/lib/i18n/LocaleProvider";
@@ -64,7 +63,7 @@ export default async function RootLayout({
                   <TranslationDisclaimer />
                   <Navbar />
                   <NextTopLoader height={5} showForHashAnchor={false} />
-                  <Suspense fallback={<Loading />}>{children}</Suspense>
+                  {children}
                   <Footer />
                   <Toaster />
                 </LocaleProvider>

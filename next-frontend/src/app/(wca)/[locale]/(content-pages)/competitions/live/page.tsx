@@ -1,5 +1,6 @@
 import { HStack, Heading, Tabs, Text, VStack } from "@chakra-ui/react";
 import { Metadata } from "next";
+import { connection } from "next/server";
 import { getT } from "@/lib/i18n/get18n";
 import { getLiveCompetitions } from "@/lib/wca/live/getLiveCompetitions";
 import OpenapiError from "@/components/ui/openapiError";
@@ -15,6 +16,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function LiveCompetitionsPage() {
+  // Luxon reads the current time while parsing dates, which is not allowed during prerendering
+  await connection();
   const { t, lng } = await getT();
 
   const {
