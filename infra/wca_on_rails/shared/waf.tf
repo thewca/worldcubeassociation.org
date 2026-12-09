@@ -8,6 +8,8 @@ resource "aws_wafv2_web_acl" "this" {
   description = "Blocking some malicous Ips"
   scope       = "REGIONAL"
 
+  token_domains = ["worldcubeassociation.org"]
+
   default_action {
     allow {}
   }
