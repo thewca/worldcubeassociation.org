@@ -146,7 +146,7 @@ RSpec.describe TicketsController do
         round = create(:round, competition: competition, number: 2)
         create(:result, competition: competition, event_id: "333", round: round)
 
-        post :post_results, params: { ticket_id: results_ticket.ticket.id }
+        post :post_results, params: { ticket_id: results_ticket.ticket.id, current_status: results_ticket.status }
 
         expect(response).to redirect_to root_url
         expect(competition.reload.results_posted_at).to be_nil
@@ -163,7 +163,7 @@ RSpec.describe TicketsController do
         round = create(:round, competition: competition, number: 2)
         create(:result, competition: competition, event_id: "333", round: round)
 
-        post :post_results, params: { ticket_id: results_ticket.ticket.id }
+        post :post_results, params: { ticket_id: results_ticket.ticket.id, current_status: results_ticket.status }
 
         expect(response).to redirect_to root_url
         expect(competition.reload.results_posted_at).to be_nil
@@ -189,7 +189,7 @@ RSpec.describe TicketsController do
         expect(competition.results_posted_by).to be_nil
         expect(CompetitionsMailer).to receive(:notify_users_of_results_presence).and_call_original.exactly(4).times
         expect do
-          post :post_results, params: { ticket_id: results_ticket.ticket.id }
+          post :post_results, params: { ticket_id: results_ticket.ticket.id, current_status: results_ticket.status }
         end.to change(enqueued_jobs, :size).by(4)
         competition.reload
         expect(competition.results_posted_at.to_f).to be < Time.now.to_f
@@ -217,7 +217,7 @@ RSpec.describe TicketsController do
         expect(RegistrationsMailer).to receive(:notify_registrant_of_locked_account_creation).with(locked_user, competition).and_call_original
 
         expect do
-          post :post_results, params: { ticket_id: results_ticket.ticket.id }
+          post :post_results, params: { ticket_id: results_ticket.ticket.id, current_status: results_ticket.status }
         end.to change(enqueued_jobs, :size).by(1)
       end
 
@@ -233,7 +233,7 @@ RSpec.describe TicketsController do
 
         expect(CompetitionsMailer).to receive(:notify_users_of_id_claim_possibility).and_call_original.twice
         expect do
-          post :post_results, params: { ticket_id: results_ticket.ticket.id }
+          post :post_results, params: { ticket_id: results_ticket.ticket.id, current_status: results_ticket.status }
         end.to change(enqueued_jobs, :size).by(2)
       end
 
@@ -246,7 +246,7 @@ RSpec.describe TicketsController do
         wca_id = reg.user.wca_id
         reg.user.update(wca_id: nil)
 
-        post :post_results, params: { ticket_id: results_ticket.ticket.id }
+        post :post_results, params: { ticket_id: results_ticket.ticket.id, current_status: results_ticket.status }
 
         expect(reg.user.reload.wca_id).to eq wca_id
       end
@@ -263,7 +263,7 @@ RSpec.describe TicketsController do
 
         user.update(wca_id: nil)
 
-        post :post_results, params: { ticket_id: results_ticket.ticket.id }
+        post :post_results, params: { ticket_id: results_ticket.ticket.id, current_status: results_ticket.status }
 
         expect(user.reload.wca_id).to be_nil
       end
@@ -280,7 +280,7 @@ RSpec.describe TicketsController do
         user.update(wca_id: nil)
         user2.update(wca_id: wca_id)
 
-        post :post_results, params: { ticket_id: results_ticket.ticket.id }
+        post :post_results, params: { ticket_id: results_ticket.ticket.id, current_status: results_ticket.status }
 
         expect(user.reload.wca_id).to be_nil
       end
@@ -300,10 +300,56 @@ RSpec.describe TicketsController do
         ticket_id: results_ticket.ticket.id,
         acting_stakeholder_id: results_ticket.ticket.user_stakeholders(wrt_member)[0].id,
         unfinished_persons: [{ "personId" => 99_999, "editedSemiId" => "2026TEST01" }],
+        current_status: results_ticket.status,
       }
 
       expect(response).to have_http_status :not_found
       expect(response.parsed_body["error"]).to include("Registration with registrant ID 99999 not found")
+    end
+  end
+
+  describe 'current_status optimistic check' do
+    let(:wrt_member) { create(:user, :wrt_member) }
+
+    before { sign_in wrt_member }
+
+    it 'allows verify_warnings when current_status matches DB status' do
+      results_ticket = create(:tickets_competition_result, status: :locked_for_posting)
+
+      post :verify_warnings, params: {
+        ticket_id: results_ticket.ticket.id,
+        acting_stakeholder_id: results_ticket.ticket.user_stakeholders(wrt_member)[0].id,
+        current_status: "locked_for_posting",
+      }
+
+      expect(response).to have_http_status :ok
+      expect(results_ticket.reload.status).to eq "warnings_verified"
+    end
+
+    it 'rejects verify_warnings with conflict when current_status does not match DB status' do
+      results_ticket = create(:tickets_competition_result, status: :created_wca_ids)
+
+      post :verify_warnings, params: {
+        ticket_id: results_ticket.ticket.id,
+        acting_stakeholder_id: results_ticket.ticket.user_stakeholders(wrt_member)[0].id,
+        current_status: "locked_for_posting",
+      }
+
+      expect(response).to have_http_status :conflict
+      expect(response.parsed_body["error"]).to include("Ticket status has changed to 'created_wca_ids'")
+      expect(results_ticket.reload.status).to eq "created_wca_ids"
+    end
+
+    it 'rejects post_results with conflict when current_status does not match DB status' do
+      results_ticket = create(:tickets_competition_result, status: :warnings_verified)
+
+      post :post_results, params: {
+        ticket_id: results_ticket.ticket.id,
+        current_status: "created_wca_ids",
+      }
+
+      expect(response).to have_http_status :conflict
+      expect(results_ticket.reload.status).to eq "warnings_verified"
     end
   end
 

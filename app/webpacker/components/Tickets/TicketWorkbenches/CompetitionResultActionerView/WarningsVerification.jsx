@@ -9,7 +9,7 @@ import verifyWarnings from '../../api/competitionResult/verify_warnings';
 import { updateTicketMetadata } from '../../../../lib/helpers/update-ticket-query-data';
 
 export default function WarningsVerification({ ticketDetails, currentStakeholder }) {
-  const { ticket: { id } } = ticketDetails;
+  const { ticket: { id, metadata: { status } } } = ticketDetails;
 
   const queryClient = useQueryClient();
   const {
@@ -56,6 +56,7 @@ export default function WarningsVerification({ ticketDetails, currentStakeholder
         onClick={() => verifyWarningsMutate({
           ticketId: id,
           actingStakeholderId: currentStakeholder.id,
+          currentStatus: status,
         })}
       >
         Warnings verified
