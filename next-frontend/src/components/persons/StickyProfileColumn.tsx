@@ -41,7 +41,7 @@ export default function StickyProfileColumn({
   }, []);
 
   return (
-    <Box ref={ref} position={{ base: "static", lg: "sticky" }} style={{ top }}>
+    <Box ref={ref} position={{ base: "static", lg: "sticky" }} top={top}>
       {children}
     </Box>
   );
