@@ -169,7 +169,6 @@ interface AttemptsCellProps {
   bestResultIndex: number;
   worstResultIndex: number;
   eventId: string;
-  recordTag?: string | null;
   // Only head-to-head tables need more, when a set holds more than five attempts.
   attemptCount?: number;
 }
@@ -179,7 +178,6 @@ export function AttemptsCells({
   bestResultIndex,
   worstResultIndex,
   eventId,
-  recordTag,
   attemptCount = ATTEMPT_COLUMN_COUNT,
 }: AttemptsCellProps) {
   return _.times(attemptCount).map((a) => {
@@ -196,27 +194,16 @@ export function AttemptsCells({
     return (
       // One Cell per Solve of an Average. The exact same result may occur multiple times
       //   in the same average (think FMC), so we use the iteration index as key.
-      //   Every attempt cell keeps room at its end for a hanging badge, so the
-      //   times stay end-aligned whether or not one of them carries a record.
-      <Table.Cell
-        key={key}
-        textAlign="end"
-        width="20%"
-        paddingEnd={RECORD_TAG_SLOT}
-      >
-        <WithRecordTag
-          recordTag={bestResultIndex === a ? recordTag : null}
-          hanging
-        >
-          {isBracketed ? `(${formatted})` : formatted}
-          {/* An unbracketed time ends with an invisible ")", so its last digit lines
+      //   Record badges belong to the single and average columns, never to a solve.
+      <Table.Cell key={key} textAlign="end" width="20%">
+        {isBracketed ? `(${formatted})` : formatted}
+        {/* An unbracketed time ends with an invisible ")", so its last digit lines
                 up with the last digit of a bracketed time in the same column. */}
-          {!isBracketed && (
-            <Box as="span" visibility="hidden" aria-hidden>
-              )
-            </Box>
-          )}
-        </WithRecordTag>
+        {!isBracketed && (
+          <Box as="span" visibility="hidden" aria-hidden>
+            )
+          </Box>
+        )}
       </Table.Cell>
     );
   });

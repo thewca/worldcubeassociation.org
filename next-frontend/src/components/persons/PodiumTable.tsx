@@ -141,7 +141,6 @@ async function PodiumResultRow({ result }: { result: Result }) {
         bestResultIndex={bestResultIndex}
         worstResultIndex={worstResultIndex}
         eventId={result.event_id}
-        recordTag={singleRecord}
       />
     </Table.Row>
   );

@@ -204,7 +204,6 @@ export function ResultsTable({
                     bestResultIndex={bestResultIndex}
                     worstResultIndex={worstResultIndex}
                     eventId={eventId}
-                    recordTag={competitorResult.regional_single_record}
                   />
                 </Table.Row>
               );
@@ -326,7 +325,6 @@ export function ByPersonTable({
                   bestResultIndex={bestResultIndex}
                   worstResultIndex={worstResultIndex}
                   eventId={eventId}
-                  recordTag={competitorResult.regional_single_record}
                 />
               </Table.Row>
             );

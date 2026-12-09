@@ -110,12 +110,10 @@ function stageLabel({ stage, matchNumber }: AnalysedMatch, t: TFunction) {
 function SolveCell({
   race,
   eventId,
-  bestSingle,
   open,
 }: {
   race?: AnalysedRace;
   eventId: string;
-  bestSingle: BestSingle;
   open: boolean;
 }) {
   const recipe = useRecipe({ key: "h2hSolve" });
@@ -123,13 +121,7 @@ function SolveCell({
   if (race?.own === undefined) return <RevealCell open={open} />;
 
   const { own, opponent, outcome } = race;
-  const isBestSingle = own === bestSingle.value;
-
-  const ownTime = (
-    <WithRecordTag recordTag={isBestSingle ? bestSingle.tag : null}>
-      {formatAttemptResult(own, eventId)}
-    </WithRecordTag>
-  );
+  const ownTime = formatAttemptResult(own, eventId);
 
   return (
     <RevealCell open={open} px="1">
@@ -267,7 +259,6 @@ function MatchRows({
             key={attemptNumber}
             race={raceByAttemptNumber[attemptNumber]}
             eventId={eventId}
-            bestSingle={bestSingle}
             open={open}
           />
         ))}
