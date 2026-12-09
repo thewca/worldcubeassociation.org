@@ -168,6 +168,7 @@ class Competition < ApplicationRecord
     id
     start_date
     end_date
+    is_4_pad
     name
     name_reason
     cell_name
@@ -767,6 +768,12 @@ class Competition < ApplicationRecord
   #   but we need to map them down to just the general `competition_delegates` association.
   before_validation :unpack_staff_delegate_ids
   before_validation :unpack_trainee_delegate_ids
+
+  before_save :set_is_4_pad, if: -> { will_save_change_to_start_date? && !results_submitted? }
+  private def set_is_4_pad
+    self.is_4_pad = start_date.present? && start_date >= FOUR_PAD_INTRODUCTION_DATE
+  end
+
   # After the cloned competition is created, clone other associations which cannot just be copied.
   after_create :clone_associations
   private def clone_associations
@@ -880,11 +887,6 @@ class Competition < ApplicationRecord
   end
 
   after_save :move_schedule, if: :any_date_has_changed?
-
-  before_save :set_is_4_pad, if: :will_save_change_to_start_date?
-  private def set_is_4_pad
-    self.is_4_pad = start_date.present? && start_date >= FOUR_PAD_INTRODUCTION_DATE
-  end
   def move_schedule
     old_end_date = saved_changes["end_date"]&.first || end_date
     old_start_date = saved_changes["start_date"]&.first || start_date

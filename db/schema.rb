@@ -1150,7 +1150,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_140000) do
     t.boolean "is_4_pad", default: false, null: false
     t.index ["event_id", "country_id", "average", "competition_end_date"], name: "idx_on_eventId_countryId_average_competitionEndDate_b424c59953"
     t.index ["event_id", "country_id", "best", "competition_end_date"], name: "idx_on_eventId_countryId_best_competitionEndDate_4e01b1ae38"
-    t.index ["is_4_pad"], name: "index_regional_records_lookup_on_is_4_pad"
+    t.index ["is_4_pad", "person_id", "country_id", "event_id", "competition_reg_year", "average", "result_id"], name: "concise_average_4_pad_speedup"
+    t.index ["is_4_pad", "person_id", "country_id", "event_id", "competition_reg_year", "best", "result_id"], name: "concise_single_4_pad_speedup"
     t.index ["person_id", "country_id", "event_id", "competition_reg_year", "average", "result_id"], name: "concise_average_speedup"
     t.index ["person_id", "country_id", "event_id", "competition_reg_year", "best", "result_id"], name: "concise_single_speedup"
   end

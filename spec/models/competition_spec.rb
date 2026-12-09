@@ -141,6 +141,13 @@ RSpec.describe Competition do
       competition = create(:competition, starts: Competition::FOUR_PAD_INTRODUCTION_DATE)
       expect(competition.is_4_pad).to be true
     end
+
+    it "keeps a manually set value when the start date changes after results were submitted" do
+      competition = create(:competition, starts: Competition::FOUR_PAD_INTRODUCTION_DATE)
+      competition.update_columns(is_4_pad: false, results_submitted_at: Time.now)
+      competition.update!(start_date: competition.start_date + 1.day, end_date: competition.end_date + 1.day)
+      expect(competition.reload.is_4_pad).to be false
+    end
   end
 
   context "when there is an entry fee" do
