@@ -611,7 +611,6 @@ const customConfig = defineConfig({
       bestResult: {
         value: {
           fontWeight: "extrabold",
-          textAlign: "center",
         },
       },
       annotation: {

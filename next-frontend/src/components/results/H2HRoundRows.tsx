@@ -31,7 +31,6 @@ import {
   Outcome,
   analyseMatches,
 } from "@/lib/wca/competitions/h2hMatches";
-import { CompetitionClickableNameCell } from "./ResultsTable";
 
 const OUTCOME_PALETTE = {
   win: "green",
@@ -177,11 +176,11 @@ function OpponentLink({ opponent }: { opponent: AnalysedMatch["opponent"] }) {
 
 // One row per set. The first one carries the match (stage, opponent, score) in a
 // cell that spans all the sets of the match.
-//   Competition column -> stage, opponent, match score
-//   Round column       -> set number
-//   Single column      -> person's best solve of the set
-//   Place column       -> set score (points won in the set)
-//   Solves             -> person's time large, the opponent's small, coloured per solve
+//   Round column   -> stage, opponent, match score
+//   Place column   -> set number
+//   Single column  -> person's best solve of the set
+//   Average column -> set score (points won in the set)
+//   Solves         -> person's time large, the opponent's small, coloured per solve
 function MatchRows({
   match,
   stage,
@@ -273,14 +272,12 @@ function MatchRows({
 // aligned with the classic rows.
 export function HeadToHeadRoundRows({
   result,
-  isFirstOfCompetition,
   attemptCount,
   anyAverages,
   isSinglePersonalBest = false,
   defaultOpen = false,
 }: {
   result: ByCompetitionResultsRow;
-  isFirstOfCompetition: boolean;
   attemptCount: number;
   anyAverages: boolean;
   isSinglePersonalBest?: boolean;
@@ -307,12 +304,6 @@ export function HeadToHeadRoundRows({
 
   return (
     <>
-      {isFirstOfCompetition && (
-        <CompetitionClickableNameCell
-          result={result}
-          attemptCount={attemptCount}
-        />
-      )}
       <Table.Row>
         <Table.Cell>
           <HStack gap="2">

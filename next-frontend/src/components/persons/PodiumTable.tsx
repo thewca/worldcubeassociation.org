@@ -16,7 +16,7 @@ import { formatAttemptResult } from "@/lib/wca/wcif/attempts";
 
 type Result = components["schemas"]["V1Result"];
 
-export const LEADING_COLUMN_COUNT = 4;
+const LEADING_COLUMN_COUNT = 4;
 
 export default async function PodiumTable({
   title,
@@ -40,12 +40,10 @@ export default async function PodiumTable({
         <Table.Root>
           <Table.Header>
             <Table.Row>
-              <Table.ColumnHeader textAlign="center">
+              <Table.ColumnHeader>
                 {t("competitions.results_table.event")}
               </Table.ColumnHeader>
-              <Table.ColumnHeader textAlign="center">
-                {t("persons.show.place")}
-              </Table.ColumnHeader>
+              <Table.ColumnHeader>{t("persons.show.place")}</Table.ColumnHeader>
               <Table.ColumnHeader textAlign="center">
                 {t("common.single")}
               </Table.ColumnHeader>

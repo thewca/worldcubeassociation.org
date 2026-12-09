@@ -184,7 +184,7 @@ export function AttemptsCells({
     const attempt = attempts[a];
     const key = `attempt-${attempt}-${a}`;
 
-    if (!attempt) return <Table.Cell key={key} width="20%" />;
+    if (!attempt) return <Table.Cell key={key} width="1/5" />;
 
     const formatted = formatAttemptResult(attempt, eventId);
     const isBracketed =
@@ -195,7 +195,7 @@ export function AttemptsCells({
       // One Cell per Solve of an Average. The exact same result may occur multiple times
       //   in the same average (think FMC), so we use the iteration index as key.
       //   Record badges belong to the single and average columns, never to a solve.
-      <Table.Cell key={key} textAlign="end" width="20%">
+      <Table.Cell key={key} textAlign="end" width="1/5">
         {isBracketed ? `(${formatted})` : formatted}
         {/* An unbracketed time ends with an invisible ")", so its last digit lines
                 up with the last digit of a bracketed time in the same column. */}
