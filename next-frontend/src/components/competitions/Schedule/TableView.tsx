@@ -18,6 +18,7 @@ import {
   getActivityEventId,
   getActivityRoundId,
   groupActivities,
+  isOrphanedActivity,
   localizeActivityName,
   toDegrees,
   type WcifActivity,
@@ -75,9 +76,11 @@ export default function TableView({
     .flatMap((room) => room.activities)
     .toSorted(earliestWithLongestTieBreaker);
 
-  const visibleActivities = sortedActivities.filter((activity) =>
-    ["other", ...activeEventIds].includes(getActivityEventId(activity)),
-  );
+  const visibleActivities = sortedActivities
+    .filter((activity) =>
+      ["other", ...activeEventIds].includes(getActivityEventId(activity)),
+    )
+    .filter((activity) => !isOrphanedActivity(activity, wcifEvents));
 
   const { t } = useT();
 
