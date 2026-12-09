@@ -114,6 +114,7 @@ function RecordBadge({
 export function WithRecordTag({
   recordTag,
   hanging = false,
+  centered = false,
   children,
 }: {
   recordTag?: string | null;
@@ -121,6 +122,9 @@ export function WithRecordTag({
   //   it, so tagged and untagged values stay aligned. The badge then sits in
   //   the cell padding, which must be wide enough for it.
   hanging?: boolean;
+  // For a centred value: reserve the badge's space on both sides, so the value
+  //   stays in the middle of the cell, level with untagged values in the column.
+  centered?: boolean;
   children: ReactNode;
 }) {
   const badge = recordTagBadge(recordTag);
@@ -147,6 +151,7 @@ export function WithRecordTag({
       as="span"
       position="relative"
       display={hanging ? undefined : "inline-block"}
+      paddingStart={centered ? RECORD_TAG_SLOT : undefined}
       paddingEnd={hanging ? undefined : RECORD_TAG_SLOT}
     >
       {children}
@@ -186,8 +191,18 @@ export function AttemptsCells({
     return (
       // One Cell per Solve of an Average. The exact same result may occur multiple times
       //   in the same average (think FMC), so we use the iteration index as key.
-      <Table.Cell key={key} textAlign="end" width="20%">
-        <WithRecordTag recordTag={bestResultIndex === a ? recordTag : null}>
+      //   Every attempt cell keeps room at its end for a hanging badge, so the
+      //   times stay end-aligned whether or not one of them carries a record.
+      <Table.Cell
+        key={key}
+        textAlign="end"
+        width="20%"
+        paddingEnd={RECORD_TAG_SLOT}
+      >
+        <WithRecordTag
+          recordTag={bestResultIndex === a ? recordTag : null}
+          hanging
+        >
           {attempts.filter(Boolean).length === 5 &&
           (a === bestResultIndex || a === worstResultIndex)
             ? `(${formatAttemptResult(attempt, eventId)})`

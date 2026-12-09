@@ -123,7 +123,7 @@ async function PodiumResultRow({ result }: { result: Result }) {
         textStyle="bestResult"
         textAlign="center"
       >
-        <WithRecordTag recordTag={singleRecord}>
+        <WithRecordTag centered recordTag={singleRecord}>
           {formatAttemptResult(result.best, result.event_id)}
         </WithRecordTag>
       </Table.Cell>
@@ -132,7 +132,7 @@ async function PodiumResultRow({ result }: { result: Result }) {
         textStyle="bestResult"
         textAlign="center"
       >
-        <WithRecordTag recordTag={avgRecord}>
+        <WithRecordTag centered recordTag={avgRecord}>
           {formatAttemptResult(result.average, result.event_id)}
         </WithRecordTag>
       </Table.Cell>

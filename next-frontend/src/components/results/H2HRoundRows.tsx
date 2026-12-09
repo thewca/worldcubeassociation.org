@@ -248,6 +248,7 @@ function MatchRows({
         >
           {set.best !== undefined && (
             <WithRecordTag
+              centered
               recordTag={setHoldsBestSingle ? bestSingle.tag : null}
             >
               {formatAttemptResult(set.best, eventId)}
@@ -360,7 +361,7 @@ export function HeadToHeadRoundRows({
           color={bestSingle.color}
           textStyle="bestResult"
         >
-          <WithRecordTag recordTag={bestSingle.tag}>
+          <WithRecordTag centered recordTag={bestSingle.tag}>
             {formatAttemptResult(result.best, eventId)}
           </WithRecordTag>
         </Table.Cell>

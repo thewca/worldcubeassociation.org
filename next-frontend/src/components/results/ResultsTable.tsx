@@ -161,6 +161,7 @@ export function ResultsTable({
                     fontWeight={showText ? "extrabold" : undefined}
                   >
                     <WithRecordTag
+                      centered
                       recordTag={competitorResult.regional_single_record}
                     >
                       {formatAttemptResult(competitorResult.best, eventId)}
@@ -172,6 +173,7 @@ export function ResultsTable({
                       fontWeight={showText ? "extrabold" : undefined}
                     >
                       <WithRecordTag
+                        centered
                         recordTag={competitorResult.regional_average_record}
                       >
                         {formatAttemptResult(competitorResult.average, eventId)}
@@ -297,6 +299,7 @@ export function ByPersonTable({
                 />
                 <Table.Cell textAlign="center" fontWeight="bold">
                   <WithRecordTag
+                    centered
                     recordTag={competitorResult.regional_single_record}
                   >
                     {formatAttemptResult(competitorResult.best, eventId)}
@@ -304,6 +307,7 @@ export function ByPersonTable({
                 </Table.Cell>
                 <Table.Cell textAlign="center" fontWeight="bold">
                   <WithRecordTag
+                    centered
                     recordTag={competitorResult.regional_average_record}
                   >
                     {formatAttemptResult(competitorResult.average, eventId)}
@@ -474,7 +478,7 @@ export function ByCompetitionTable({
                       textStyle="bestResult"
                       textAlign="center"
                     >
-                      <WithRecordTag recordTag={singleTag}>
+                      <WithRecordTag centered recordTag={singleTag}>
                         {formatAttemptResult(competitorResult.best, eventId)}
                       </WithRecordTag>
                     </Table.Cell>
@@ -486,7 +490,7 @@ export function ByCompetitionTable({
                         textStyle="bestResult"
                         textAlign="center"
                       >
-                        <WithRecordTag recordTag={avgTag}>
+                        <WithRecordTag centered recordTag={avgTag}>
                           {formatAttemptResult(
                             competitorResult.average,
                             eventId,
