@@ -188,6 +188,11 @@ export function AttemptsCells({
 
     if (!attempt) return <Table.Cell key={key} width="20%" />;
 
+    const formatted = formatAttemptResult(attempt, eventId);
+    const isBracketed =
+      attempts.filter(Boolean).length === 5 &&
+      (a === bestResultIndex || a === worstResultIndex);
+
     return (
       // One Cell per Solve of an Average. The exact same result may occur multiple times
       //   in the same average (think FMC), so we use the iteration index as key.
@@ -203,10 +208,14 @@ export function AttemptsCells({
           recordTag={bestResultIndex === a ? recordTag : null}
           hanging
         >
-          {attempts.filter(Boolean).length === 5 &&
-          (a === bestResultIndex || a === worstResultIndex)
-            ? `(${formatAttemptResult(attempt, eventId)})`
-            : formatAttemptResult(attempt, eventId)}
+          {isBracketed ? `(${formatted})` : formatted}
+          {/* An unbracketed time ends with an invisible ")", so its last digit lines
+                up with the last digit of a bracketed time in the same column. */}
+          {!isBracketed && (
+            <Box as="span" visibility="hidden" aria-hidden>
+              )
+            </Box>
+          )}
         </WithRecordTag>
       </Table.Cell>
     );
