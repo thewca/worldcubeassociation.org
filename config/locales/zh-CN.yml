@@ -253,6 +253,10 @@ zh-CN:
       secret: 密钥
       scopes: 权限
       callback_urls: 回调地址
+      confidential: 机密？
+      confidentiality:
+        'yes': 是
+        'no': 否
   helpers:
     submit:
       competition_medium:
@@ -508,6 +512,13 @@ zh-CN:
       title: 页面渲染时发生错误
       description: 如果此错误持续发生，请将以下详细信息报告给 WST
       details: 错误详细信息
+      session_outdated: 您的会话已过期。请退出后重新登录。
+      load_error:
+        podiums: 获取领奖台数据时出错
+        results: 获取成绩时出错
+        schedule: 获取比赛赛程时出错
+        person: 获取选手信息时出错
+        competitions: 获取你的比赛时出错
     messages:
       wrong_size: '尺寸不对（须是%{file_size}）'
       size_too_small: '太小了（至少%{file_size}）'
@@ -579,6 +590,8 @@ zh-CN:
         use_classic: 切换到旧的登录页面
       destroy_other:
         success: 成功地注销了其他设备。
+      destroy:
+        success: 你已退出登录。
     shared:
       links:
         sign_in: 登录
@@ -617,6 +630,7 @@ zh-CN:
             将权限用空格分开。留空将使用默认权限。 <a
             href="https://github.com/thewca/worldcubeassociation.org/blob/main/config/initializers/doorkeeper.rb#L4-L10"
             target="_blank">点击这里</a>查看支持的权限列表。
+          confidential: 应用将在能够对客户端密钥保密的环境中使用。原生移动应用和单页应用视为非机密。
       scopes:
         public: 获取你的公开数据（姓名、WCA ID、性别、国家/地区以及头像）
         dob: 获取你的生日
@@ -694,6 +708,23 @@ zh-CN:
       privacy: 隐私
       disclaimer: 免责声明
       find_us: 其他平台
+      panels:
+        admin: 管理面板
+        volunteer: 志愿者面板
+        delegate: 代表面板
+        wapc: WAC面板
+        wfc: WFC面板
+        wrt: WRT面板
+        wst: WST面板
+        board: 董事会面板
+        leader: 负责人面板
+        senior_delegate: 高级代表面板
+        wic: WIC面板
+        weat: WEAT面板
+        wqac: WQAC面板
+      switch_to_dark_mode: 切换到深色模式
+      switch_to_light_mode: 切换到浅色模式
+      toggle_navigation: 切换导航
   page:
     translators:
       title: 翻译者
@@ -746,6 +777,7 @@ zh-CN:
         wsot: 该团队负责监督和协助WCA成为一个国际认可的体育组织。
         wapc: 
           该委员会负责审查和解决针对其他WCA志愿者所做决定的申诉。WAC提供独立、公正的审查流程，以确保决定公平、合理且符合WCA政策和规定。
+      empty: 没有找到团队或委员会。请稍后再来查看。
     contacts:
       title: WCA联系表单
       faq_note_html: >-
@@ -846,6 +878,14 @@ zh-CN:
           label: 提交此表单即表示你确认已查看对方的法律证件并核实所提供的信息。
       success_message: 请求已提交——我们会尽快联系您。
       success_message_with_ticket_link_html: '请求已提交——我们会尽快回复。如需查看请求状态，请访问<a href="%{link}">此链接</a>。'
+    executives:
+      title: 执行团队
+      joined_wca: 加入WCA
+      joined_executives: 加入执行团队
+      board: 董事会
+      more_information: 更多信息
+      close: 关闭
+      person_not_found: 找不到 WCA ID 为 %{wca_id} 的选手
   homepage:
     learn_more: 了解更多
     title: 欢迎来到世界魔方协会（WCA）
@@ -1283,6 +1323,7 @@ zh-CN:
       competition_over: 比赛结束后，无法添加现场报名。
       errors:
         already_registered: 这个人已经有报名信息了。
+      add_on_the_spot: 添加现场报名
   competitions:
     messages:
       not_visible: 比赛尚未公示。
@@ -1337,6 +1378,8 @@ zh-CN:
         other: '剩%{count}个名额'
       provisional_live_results: 在此期间，你可以在此处查看初步结果：
       no_spots_left: 比赛名额已满
+      administering: 你正在管理这场比赛
+      back_to_public_page: 返回公开页面
     live:
       title: 实时成绩
       manage_rounds: 管理轮数
@@ -1401,6 +1444,7 @@ zh-CN:
             menu: 批次移除
             id: ID
             name: 名字
+            select_all: 全选
           quit_menu: 移除
           no_next: 没有下一位可晋级的参赛者。
           cancel: 取消
@@ -1414,9 +1458,27 @@ zh-CN:
             other: 将参赛者添加到本轮；由于双重轮的第二轮尚未开放，你需要稍后单独添加。
           event_edit_warning: 该参赛者未报名此项目，且比赛已不允许修改报名项目。仍可将其添加，但请确认这是有意操作。
           round_closed: 你无法将参赛选手添加到已结束轮次中
+          title: 添加参赛者
+          all_added: 本轮已包含所有参赛者
+        double_check_description: 
+          您可以按录入时间查看成绩（最新的在前）。复核时可以把记分卡放在表单旁边，快速比对每次还原的成绩。为了更顺手，请始终把刚录入或更新过的记分卡放在最上面。
+        type_to_search: 输入以搜索
+        no_cutoff: 无
+        exit_batch_mode_confirm: 确定要退出批次模式吗？所有未提交的成绩都会丢失。
+        scoretakers:
+          title: 记分员
+          manage: 管理记分员
+          add: 添加为记分员
+          remove: 移除
+          no_registrations: 没有找到报名。
       results:
         competitor: 参赛者
         mean: 平均
+        attempts: 还原
+        all_results: 全部成绩
+        show_combined: 显示合并成绩
+        forecast_view: 预测视图
+        processing: 处理中
       errors:
         round_closed: 该轮尚未开始
       overview:
@@ -1425,6 +1487,10 @@ zh-CN:
         past_month: 过去一个月
         no_upcoming: 目前没有即将举行且提供实时赛果的赛事。
         search: 搜索比赛
+      combined_title: 合并后的双重轮
+      projector:
+        play: 播放
+        pause: 暂停
     my_competitions:
       title: 我的比赛
       disclaimer: 只有使用 WCA 报名系统的比赛会列在此处。如果你的比赛没有列在下方，请查阅比赛官网的选手列表。
@@ -1438,6 +1504,8 @@ zh-CN:
         abbr_description: '%{short_name}: %{long_name}'
         cutoff: '门槛：%{short_cutoff}'
         download_html: '按%{here}下载本比赛所有细节(PDF)。'
+        download_pdf: 在此下载赛程 PDF
+        download: 下载
       date: 日期
       add_to_calendar: 加入行事历
       name: 名称
@@ -1541,6 +1609,9 @@ zh-CN:
       is_bookmarked: 您已将这个比赛加入书签
       number_of_bookmarks: 被加入书签的次数
       waiting_list_size: 候补名单人数
+      view_more_members: 再查看 %{count} 名团队成员
+      see_more: + %{count} 更多
+      refund_policy: 退款政策
     index:
       title: 比赛
       all_competitions: 比赛
@@ -1596,6 +1667,10 @@ zh-CN:
         ongoing_and_upcoming: 进行中以及即将举行的比赛
         custom: 选定时间内的比赛
         by_announcement: 按公告日期排序的比赛，最新的在上面
+        in_progress_count: 进行中的比赛（%{count}）
+        past_count: '%{year}年已结束的比赛（%{count}）'
+        past_all_count: 已结束的所有比赛（%{count}）
+        upcoming_count: 近期比赛（%{count}）
       tooltips:
         hourglass:
           ended: '%{days}之前结束了'
@@ -1615,6 +1690,7 @@ zh-CN:
         open: 报名开启中
         not_open: 报名未开启
         closed: 报名已结束
+        all: 全部
       register_now: 立即报名
       view_competition: 查看比赛
       no_more_comps: 无比赛存在。
@@ -1625,6 +1701,20 @@ zh-CN:
       why_compete_description_html: |-
         <p>魔方比赛不仅是速度的较量，更是魔友们交流互动的盛会！无论水平如何，只要你会还原魔方，都欢迎参加比赛，挑战自我、刷新个人纪录。在比赛中，大家齐心协力，共同保障赛事顺利进行，这也让结识志同道合的朋友变得更加容易。</p>
         <p>使用下方的搜索工具，寻找你附近的魔方比赛，开启你的魔方之旅吧！</p>
+      championship_only: 只显示锦标赛
+      sort:
+        order: 排序
+        start_date_asc: 开始日期：升序
+        start_date_desc: 开始日期：降序
+        end_date_asc: 结束日期：升序
+        end_date_desc: 结束日期：降序
+        announced_at_asc: 公告日期：升序
+        announced_at_desc: 公告日期：降序
+        name_asc: 名称：A-Z
+        name_desc: 名称：Z-A
+      date_and_city: '%{date} – %{city}'
+      why_compete_title: 为什么参赛？
+      why_compete_image_alt: 一位参赛者正在WCA比赛中还原魔方
     my_competitions_table:
       edit: 编辑
       registrations: 报名列表
@@ -1887,6 +1977,8 @@ zh-CN:
         is_cancelled: 您的报名已被取消所以您没法比赛，但您可以再次报名。
         is_rejected: 您的报名已被主办团队拒绝。如果您认为这是一个错误，请联系主办团队。
         is_waitlisted: 先别做旅行计划，但也先别放弃。比赛已满员，但您已在候补名单中，如果有名单空出，您会收到电子邮件。
+        additional: 请确认您已按照上方的其他说明完成付款或其他报名要求。
+        email: 报名状态更新时，您会收到一封电子邮件。
       list:
         empty: 无
         spots_remaining_plural:
@@ -1972,6 +2064,7 @@ zh-CN:
           competing:
             title: 报名
             description: 选择您要的比赛项目
+            summary_title: 报名
           requirements:
             title: 要求
             description: 接受比赛的条款
@@ -2035,6 +2128,9 @@ zh-CN:
         '-7003': 只能自动接受待处理报名或候补名单第一位的报名
         '-7004': 比赛已达到自动接受禁用阈值
         '-7005': 报名未开放时无法自动接受
+      preview:
+        notice: 这是预览。我们建议通过常规面板报名。
+        link: 前往当前报名页面
     errors:
       must_use_wca_registration: 自动批准只能在使用WCA网站报名系统时使用
       must_use_payment_integration: 必须启用支付集成（例如 Stripe）才能使用自动接受
@@ -2161,6 +2257,9 @@ zh-CN:
       proceed: 晋级条件
       qualification: 参赛资格
       advancement_condition: 晋级条件
+      dual_round_championship_final_html: 本场比赛是锦标赛，因此第 %{round_number} 
+        轮（决赛）不能作为双重轮的一部分，见<a href="%{regulation_url}" target="_blank" 
+        rel="noreferrer">规则 9v2</a>。如果要使用双重轮，请在它之后再添加一轮。
     schedule:
       display_as:
         table: 列表模式
@@ -2199,6 +2298,8 @@ zh-CN:
       schedule_for_date: '%{day_name}的赛程(%{full_date})'
       schedule_for_full_date: '%{date}的赛程'
       schedule_change_warning: 赛程可能会调整，尤其是在确定报名总人数之后。如有重大更改，已报名的参赛者将收到电子邮件通知。
+      no_schedule: 这场比赛没有赛程。
+      no_timezone_selected: 未选择
     nav:
       menu:
         results: 成绩
@@ -2223,6 +2324,14 @@ zh-CN:
         register: 报名
         competitors: 选手
         scrambles: 打乱内容
+        upload_and_check_results: 上传并检查成绩
+        check_existing_results: 检查已有成绩
+        competitor_results: 选手成绩
+      general: 常规
+      more: 更多
+      admin: 管理
+      results: 成绩
+      events: 项目
     results_table:
       wca_profile: WCA个人资料
       event: 项目
@@ -2232,12 +2341,35 @@ zh-CN:
         national: 国家排名
         continent: 洲排名
         world: 世界排名
+      h2h_results_disclaimer_html: 成绩由 Head-to-Head 决赛决定。这里只显示名次和最佳还原；完整的 
+        Head-to-Head 对阵表可在<a href="%{results_url}">新成绩页面</a>查看。
+      show_all_linked_results: 显示两轮的成绩
+      linked_results_disclaimer_html: 本轮是双重轮的一部分。下方按轮次显示成绩；两轮合并后的成绩可在<a 
+        href="%{results_url}">新成绩页面</a>查看。
     scrambles_table:
       group: 组
       scramble: 打乱
+      extra: 备用 %{number}
     competition_series_fields:
       add_series: 加到系列赛
       remove_series: 从系列赛中移除
+    results:
+      query_search: 按姓名或 WCA ID 搜索
+      country_search: 按国家/地区筛选
+      no_results: 没有找到成绩
+      all_countries: 所有国家/地区
+    h2h:
+      match_number: 第 %{number} 场
+      set_number: 第 %{number} 局
+      score:
+        win: 胜 %{own}–%{opponent}
+        loss: 负 %{own}–%{opponent}
+        tie: 平 %{own}–%{opponent}
+      stage_of: '%{number} 强'
+      quarterfinal_stage: 四分之一决赛
+      semifinal_stage: 半决赛
+      final_stage: 决赛
+      third_place: 季军赛
   competition_tabs:
     headers:
       tabs: 标签
@@ -2258,6 +2390,7 @@ zh-CN:
       tabs_introduction_text: 可以在此处增改标签，他们将显示在比赛基本信息页。
     edit:
       edit_tab_title: '编辑%{tab_name}标签'
+    not_found: 标签不存在
   results:
     rankings:
       title: 排行榜
@@ -2265,6 +2398,7 @@ zh-CN:
       unknown_show: 未知显示参数，必须是 "N个人"、"N个结果 "或 "按地区"
     records:
       title: 纪录
+      load_error: 获取纪录时出错
     last_updated_html: '上次更新：%{timestamp}'
     filters_fixes_underway: 请注意有些筛选功能（例如过去年份）已被暂时关闭。软件组正在想办法恢复这些筛选功能，造成不便敬请见谅。
     selector_elements:
@@ -2392,11 +2526,38 @@ zh-CN:
       world_records: 历史世界纪录
       continental_records: 历史洲际纪录
       national_records: 历史地区纪录
+      not_found: 选手不存在
+      record_levels:
+        world: 世界
+        continental: 洲
+        national: 国家/地区
+      achievements:
+        title: 成就
+        explanation_title: 个人资料成就说明
+        explanation: 参赛者可以解锁显示在个人资料上的“成就”。这些成就主要基于成绩，但不仅限于成绩。
+        badges_intro: 目前可以获得或显示的徽章有：
+        career: 职业生涯
+        career_length: 职业生涯长度
+        years:
+          other: 年
+        medals: 奖牌
+        medals_won: 获得的奖牌
+      round: 轮次
+      copy_profile_link: 复制个人资料链接
+      h2h_summary:
+        other: '%{count} 场 · %{wins}胜 %{losses}负'
   posts:
     confirm_delete_post: 确认要删除这篇文章吗？该操作无法撤消。
     announcement_info_html: '%{author_name}公示于%{date_time}'
     errors:
       unstick_at_future: 必须要是之后的日期
+    search: 搜索公告
+    no_announcements: 还没有公告。
+    no_search_results: 没有符合搜索的公告。
+    read_more: 阅读更多
+    share: 分享
+    previous_page: 上一页
+    next_page: 下一页
   contacts:
     dob:
       title: 生日修改请求表单
@@ -2690,6 +2851,8 @@ zh-CN:
       groups:
         title: CompetitionGroups (比赛组)
         description: 查看所有进行中的比赛组
+    guide: 指南
+    sources: 来源
   logo:
     title: WCA标志
     intro: WCA标志由Justin Eastman在2005年1月的设计比赛中提出。我们喜欢它的设计和颜色，也喜欢它没有特意展示三阶魔方的特点。
@@ -3025,6 +3188,8 @@ zh-CN:
         参赛，但未达到尝试成绩晋级条件（%{condition}）。请确认晋级条件与比赛实际使用的条件一致，并在需要时删除相关成绩。
       round_not_found_error: '找不到第 %{round_id} 轮。请确认 WCA 网站的“编辑项目”面板与 WCA Live 已同步。'
       missing_round_results_error: '第 %{round_id} 轮列在项目标签页中，但没有成绩。如果该轮未举办，请在比赛的“管理项目”页面删除该轮。'
+      regulation_9v2_warning: 第 %{round_id} 轮是锦标赛的决赛，但被作为双重轮的一部分进行。根据规则 
+        9v2，这是不允许的。请向 WRT 说明当时的情况。
     events:
       not_333_main_event_warning: >-
         所选主项目为 %{main_event_id}。尽管 WCAT 在赛前已批准，WRT 仍负责在赛后确认比赛符合《WCA
@@ -3116,3 +3281,78 @@ zh-CN:
       "no": 否
       submit: 提交申请
       relevant_skills: 请列出你所拥有的、能够帮助你成功胜任实习代表工作的最重要的技能和经验。
+  translation_disclaimer:
+    title: 翻译免责声明
+    description_html: 翻译由<a 
+      href='/translators'>速拧社区中的志愿者</a>提供，因此有时并不完整。如果您愿意帮忙翻译您所用的语言，请联系您的<a 
+      href='/delegates'>当地代表</a>。
+    accept: 我知道了
+  regulations_viewer:
+    search: 搜索规则…
+    no_matches: 没有匹配的规则。
+  regulations_history:
+    title: WCA规则历史
+    maintainers_html: 到2011年为止，规则由Ron van Bruchem和WCA董事会维护。此后由<a 
+      href="mailto:wrc@worldcubeassociation.org">WCA规则委员会</a>负责。
+    guidelines_merge: 
+      原先，从2013年1月1日版到2025年1月1日版，WCA规则被分为《WCA规则》和《WCA指南》。这两份文件的原有内容已在2025年7月17日版中合并为《WCA规则》。
+    changes_html: (<a href="%{changes_url}">变更</a>)
+    changes_with_summary_html: (<a href="%{changes_url}">变更</a>，<a 
+      href="%{summary_url}">变更摘要</a>)
+    current_updates_html: 规则的当前更新可在<a 
+      href="https://github.com/thewca/wca-regulations/">GitHub</a>上查看
+  regulations_scrambles:
+    title: WCA打乱
+    current_program_html: 当前的官方打乱程序是<i>%{version}</i>。它可以一次为比赛的所有项目生成高质量的打乱公式。
+    download: 下载官方打乱程序：
+    last_change: 最近一次官方变更：2026年1月1日
+    delegates:
+      title: 给代表的重要说明
+      current_version_html: 官方比赛必须始终使用当前版本的官方打乱程序（见<a href="/regulations#4b">规则 
+        4b</a>）。
+      no_public_server: 代表应下载TNoodle并在电脑上运行。出于安全原因，不应使用运行在公共服务器上的TNoodle。
+      save_scrambles_html: 代表必须保存为官方比赛生成的全部打乱公式，并随成绩一并提交（见<a 
+        href="https://documents.worldcubeassociation.org/documents/policies/external/Competition%20Requirements.pdf">《WCA赛事要求》</a>）。
+    secrecy:
+      title: 打乱保密
+      encrypt_html: 
+        <b>始终</b>在TNoodle中用不容易猜到的密码加密打乱。密码不得与比赛或任何代表的个人数据（姓名、出生日期）有关。
+      digital_display_html: 如果在电子设备上显示打乱，只分享<code>[Competition Name] - Computer 
+        Display PDFs.zip</code>。
+      delegates_only: 请确保只有代表能访问其他任何文件。
+      guest_account: 如果使用某位代表的电脑，请用操作系统创建来宾用户账户，并且只向该账户分享受通行码保护的电脑显示PDF。
+      passcode_timing_html: 
+        在对应分组开始时再把通行码交给打乱员，<b>不要提前</b>。（尤其不要在一轮开始时就把该轮所有打乱组的通行码交给打乱员。）
+      passcode_delegation: 除非绝对必要，不要把通行码交给其他人负责，并且只提供所需的最少通行码。
+      accountability_html: 更多预防措施见<a 
+        href="https://documents.worldcubeassociation.org/documents/policies/external/Scramble%20Accountability.pdf">《打乱问责政策》</a>。
+    instructions:
+      title: TNoodle详细说明
+      java_html: TNoodle需要在电脑上安装<a href="https://www.java.com/en/">Java</a>。
+      run_html: 在电脑上运行<code>%{jarfile}</code>文件。
+      open_page_html: 它会在浏览器中打开页面<a 
+        href="http://localhost:2014/scramble">http://localhost:2014/scramble</a>。
+      enter_details: 输入比赛信息（比赛名称、每个项目的轮次数、每轮的详细信息）。
+      password: 如果要为文件设置密码保护，请输入密码。
+      wait: 等待加载条完成，然后点击出现的“Scramble!”按钮。
+      zip_html: 浏览器会下载一个<code>.zip</code>文件。
+    notes:
+      title: 说明
+      four_by_four_html: 
+        四阶打乱公式的初始化和生成<strong>可能需要几分钟</strong>。如果正在生成四阶打乱，加载条看起来像是卡住了，请耐心等待。
+      resources_html: 
+        TNoodle会在运行时所在的文件夹中创建一个<code>tnoodle_resources</code>文件夹，里面有几MB的文件（主要是缓存表）。
+      resources_keep: 如果之后还想更快地生成更多四阶打乱，请保留这个文件夹；如果需要腾出磁盘空间，也可以删除它。
+      filtering_html: TNoodle会根据<a 
+        href="https://www.worldcubeassociation.org/regulations/#4b3">规则 
+        4b3</a>过滤打乱。
+    about:
+      title: 关于TNoodle
+      description_html: TNoodle使用由Jeremy Fleischman、Ryan Zheng、Clément 
+        Gallet、Shuang Chen、Bruce Norskog和Lucas Garron开发或改编的代码。查看<a 
+        href="https://github.com/thewca/tnoodle">GitHub上的TNoodle项目</a>，可以查看源代码、报告问题或参与开发。
+    history:
+      title: 官方版本历史
+      description: 不得使用旧版本。提供这些版本只是为了便于查看旧版本的行为。
+  privacy:
+    title: WCA隐私声明
