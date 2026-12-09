@@ -6,14 +6,23 @@ import { RoundsInfoProvider } from "@/providers/RoundInfoProvider";
 import LiveTabs from "@/components/competitions/LiveTabs";
 import TabShell from "@/components/competitions/TabShell";
 import LiveContentWrapper from "@/components/competitions/LiveContentWrapper";
+import Loading from "@/components/ui/loading";
+import { Suspense } from "react";
 
-export default async function LiveLayout({
-  children,
-  params,
-}: {
+type LiveLayoutProps = {
   children: React.ReactNode;
   params: Promise<{ competitionId: string }>;
-}) {
+};
+
+export default function LiveLayout({ children, params }: LiveLayoutProps) {
+  return (
+    <Suspense fallback={<Loading />}>
+      <LiveShell params={params}>{children}</LiveShell>
+    </Suspense>
+  );
+}
+
+async function LiveShell({ children, params }: LiveLayoutProps) {
   const { competitionId } = await params;
   const { t } = await getT();
 

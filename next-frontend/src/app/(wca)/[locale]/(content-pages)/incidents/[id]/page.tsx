@@ -13,6 +13,7 @@ import { Metadata } from "next";
 import { LuArrowLeft } from "react-icons/lu";
 import NextLink from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import IncidentAdminButtons from "@/components/incidents/IncidentAdminButtons";
 import IncidentMarkdown from "@/components/incidents/IncidentMarkdown";
 import { CompetitionTag, IncidentTags } from "@/components/incidents/Tags";
@@ -38,6 +39,8 @@ export async function generateMetadata({
 }
 
 export default async function IncidentPage({ params }: IncidentPageProps) {
+  // Luxon reads the current time while parsing dates, which is not allowed during prerendering
+  await connection();
   const { id } = await params;
   const { data: incident } = await getIncident(id);
 
