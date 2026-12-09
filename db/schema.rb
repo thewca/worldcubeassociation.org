@@ -1114,11 +1114,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_120000) do
     t.string "event_id"
     t.string "country_id"
     t.string "continent_id"
-    t.date "record_timestamp", null: false
+    t.date "record_date", null: false
     t.integer "record_scope", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["continent_id"], name: "index_regional_records_on_continent_id"
+    t.index ["continent_id", "record_scope"], name: "index_regional_records_on_continent_id_and_record_scope"
     t.index ["country_id", "record_scope"], name: "index_regional_records_on_country_id_and_record_scope"
     t.index ["event_id", "record_scope"], name: "index_regional_records_on_event_id_and_record_scope"
     t.index ["event_id", "record_type", "record_scope"], name: "idx_on_event_id_record_type_record_scope_bdec6938e0"
@@ -1129,12 +1129,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_120000) do
     t.integer "average", default: 0, null: false
     t.integer "best", default: 0, null: false
     t.date "competition_end_date", null: false
+    t.date "schedule_end_date"
     t.integer "competition_reg_year", null: false
     t.string "continent_id", null: false
     t.string "country_id", null: false
     t.string "event_id", null: false
     t.string "person_id", null: false
-    t.date "schedule_end_date"
     t.index ["event_id", "country_id", "average", "competition_end_date"], name: "idx_on_eventId_countryId_average_competitionEndDate_b424c59953"
     t.index ["event_id", "country_id", "best", "competition_end_date"], name: "idx_on_eventId_countryId_best_competitionEndDate_4e01b1ae38"
     t.index ["person_id", "country_id", "event_id", "competition_reg_year", "average", "result_id"], name: "concise_average_speedup"

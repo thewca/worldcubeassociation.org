@@ -598,7 +598,7 @@ module DatabaseDumper
           event_id
           country_id
           continent_id
-          record_timestamp
+          record_date
           record_scope
           created_at
           updated_at

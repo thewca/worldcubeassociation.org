@@ -155,7 +155,7 @@ module CheckRegionalRecords
 
         connection.execute ActiveRecord::Base.sanitize_sql_array([<<~SQL.squish, { value_name: value_name, result_ids: result_ids, **RegionalRecord.record_scopes.symbolize_keys }])
           INSERT INTO regional_records
-          (record_type, result_id, value, event_id, country_id, continent_id, record_timestamp, record_scope, created_at, updated_at)
+          (record_type, result_id, value, event_id, country_id, continent_id, record_date, record_scope, created_at, updated_at)
           SELECT :value_name, results.id, lookup.#{value_column_name}, lookup.event_id, lookup.country_id, lookup.continent_id,
             COALESCE(lookup.schedule_end_date, lookup.competition_end_date),
             scopes.record_scope, NOW(), NOW()
