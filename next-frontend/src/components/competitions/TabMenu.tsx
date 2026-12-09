@@ -30,6 +30,7 @@ import IconDisplay from "@/components/IconDisplay";
 import TabTarget from "@/components/ui/tabTarget";
 import { route } from "nextjs-routes";
 import { Tooltip } from "@/components/ui/tooltip";
+import useStickyTop from "@/lib/hooks/useStickyTop";
 
 export function activityCodeFromPath(path: string) {
   // Matches the eventId out of the path
@@ -58,9 +59,15 @@ export default function TabMenu({
 
   const [openGroup, setOpenGroup] = useState<string | null>(eventId);
 
+  // Overrides the fixed `top` from the `sideNav` tabs recipe, so a list
+  //   taller than the viewport can still be scrolled to its end.
+  const { ref: stickyRef, top: stickyTop } = useStickyTop<HTMLDivElement>(12);
+
   return (
     <>
       <Tabs.List
+        ref={stickyRef}
+        top={stickyTop}
         width="fit-content"
         minW="3xs"
         textAlign="start"
