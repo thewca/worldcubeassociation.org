@@ -55,7 +55,7 @@ export default function RecordsTable({ records, show }: WrapperTableProps) {
           return (
             recordsByEvent && (
               <VStack key={event} align="stretch">
-                <Heading size="2xl">
+                <Heading size="2xl" display="flex" alignItems="center" gap="2">
                   <EventIcon eventId={event} t={t} /> {events.byId[event].name}
                 </Heading>
                 <MixedRecordsTable records={recordsByEvent} />
@@ -117,13 +117,13 @@ function MixedHistoryTable({ records }: MixedHistoryTableProps) {
         <Table.Root size="xs" striped>
           <Table.Header>
             <Table.Row>
-              <Table.ColumnHeader textAlign="center">
+              <Table.ColumnHeader>
                 {t("results.table_elements.date_circa")}
               </Table.ColumnHeader>
-              <Table.ColumnHeader textAlign="center">
+              <Table.ColumnHeader>
                 {t("results.table_elements.event")}
               </Table.ColumnHeader>
-              <Table.ColumnHeader textAlign="center">
+              <Table.ColumnHeader>
                 {t("results.table_elements.name")}
               </Table.ColumnHeader>
               <Table.ColumnHeader textAlign="center">
@@ -132,10 +132,10 @@ function MixedHistoryTable({ records }: MixedHistoryTableProps) {
               <Table.ColumnHeader textAlign="center">
                 {t("results.selector_elements.type_selector.average")}
               </Table.ColumnHeader>
-              <Table.ColumnHeader textAlign="center">
+              <Table.ColumnHeader>
                 {t("results.table_elements.region")}
               </Table.ColumnHeader>
-              <Table.ColumnHeader textAlign="center">
+              <Table.ColumnHeader>
                 {t("results.table_elements.competition")}
               </Table.ColumnHeader>
               <Table.ColumnHeader
@@ -182,17 +182,17 @@ function HistoryTable({ records }: HistoryTableProps) {
 
         return (
           <VStack key={eventId} align="stretch">
-            <Heading size="2xl">
+            <Heading size="2xl" display="flex" alignItems="center" gap="2">
               <EventIcon eventId={eventId} t={t} /> {events.byId[eventId].name}
             </Heading>
             <Table.ScrollArea rounded="md">
               <Table.Root size="xs" striped>
                 <Table.Header>
                   <Table.Row>
-                    <Table.ColumnHeader textAlign="center">
+                    <Table.ColumnHeader>
                       {t("results.table_elements.date_circa")}
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader textAlign="center">
+                    <Table.ColumnHeader>
                       {t("results.table_elements.name")}
                     </Table.ColumnHeader>
                     <Table.ColumnHeader textAlign="center">
@@ -201,10 +201,10 @@ function HistoryTable({ records }: HistoryTableProps) {
                     <Table.ColumnHeader textAlign="center">
                       {t("results.selector_elements.type_selector.average")}
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader textAlign="center">
+                    <Table.ColumnHeader>
                       {t("results.table_elements.region")}
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader textAlign="center">
+                    <Table.ColumnHeader>
                       {t("results.table_elements.competition")}
                     </Table.ColumnHeader>
                     <Table.ColumnHeader
@@ -240,16 +240,16 @@ function SlimRecordsTable({ records }: SlimRecordsTableProps) {
       <Table.Root size="xs" striped>
         <Table.Header>
           <Table.Row>
-            <Table.ColumnHeader textAlign="center">
+            <Table.ColumnHeader>
               {t("results.table_elements.name")}
             </Table.ColumnHeader>
             <Table.ColumnHeader textAlign="center">
               {t("common.single")}
             </Table.ColumnHeader>
-            <Table.ColumnHeader textAlign="center">
+            <Table.ColumnHeader>
               {t("results.table_elements.event")}
             </Table.ColumnHeader>
-            <Table.ColumnHeader textAlign="center">
+            <Table.ColumnHeader>
               {t("results.table_elements.name")}
             </Table.ColumnHeader>
             <Table.ColumnHeader textAlign="center">
@@ -305,19 +305,19 @@ function SeparateRecordsTable({ recordsByType }: SeparateRecordsTableProps) {
             <Table.Root size="xs" striped>
               <Table.Header>
                 <Table.Row>
-                  <Table.ColumnHeader textAlign="center">
+                  <Table.ColumnHeader>
                     {t("results.table_elements.event")}
                   </Table.ColumnHeader>
                   <Table.ColumnHeader textAlign="center">
                     {t("results.table_elements.result")}
                   </Table.ColumnHeader>
-                  <Table.ColumnHeader textAlign="center">
+                  <Table.ColumnHeader>
                     {t("results.table_elements.name")}
                   </Table.ColumnHeader>
-                  <Table.ColumnHeader textAlign="center">
+                  <Table.ColumnHeader>
                     {t("results.table_elements.region")}
                   </Table.ColumnHeader>
-                  <Table.ColumnHeader textAlign="center">
+                  <Table.ColumnHeader>
                     {t("results.table_elements.competition")}
                   </Table.ColumnHeader>
                   {type === "average" && (
@@ -370,19 +370,19 @@ function MixedRecordsTable({ records }: RecordsTableProps) {
         </Table.ColumnGroup>
         <Table.Header>
           <Table.Row>
-            <Table.ColumnHeader textAlign="center">
+            <Table.ColumnHeader>
               {t("results.selector_elements.type_selector.type")}
             </Table.ColumnHeader>
-            <Table.ColumnHeader textAlign="center">
+            <Table.ColumnHeader>
               {t("results.table_elements.name")}
             </Table.ColumnHeader>
             <Table.ColumnHeader textAlign="center">
               {t("results.table_elements.result")}
             </Table.ColumnHeader>
-            <Table.ColumnHeader textAlign="center">
+            <Table.ColumnHeader>
               {t("results.table_elements.region")}
             </Table.ColumnHeader>
-            <Table.ColumnHeader textAlign="center">
+            <Table.ColumnHeader>
               {t("results.table_elements.competition")}
             </Table.ColumnHeader>
             <Table.ColumnHeader

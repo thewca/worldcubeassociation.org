@@ -92,7 +92,9 @@ interface EventCellProps {
 export function EventCell({ eventId, t }: EventCellProps) {
   return (
     <Table.Cell>
-      <EventIcon eventId={eventId} t={t} /> {events.byId[eventId].name}
+      <HStack align="center">
+        <EventIcon eventId={eventId} t={t} /> {events.byId[eventId].name}
+      </HStack>
     </Table.Cell>
   );
 }

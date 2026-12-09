@@ -81,14 +81,14 @@ export function ResultsTable({
       <Table.Root>
         <Table.Header>
           <Table.Row>
-            <Table.ColumnHeader textAlign="center">#</Table.ColumnHeader>
             {isAdmin && (
-              <Table.ColumnHeader textAlign="center">
+              <Table.ColumnHeader>
                 {/* eslint-disable-line no-restricted-syntax -- Backoffice-only text */}
                 Edit
               </Table.ColumnHeader>
             )}
-            <Table.ColumnHeader {...STICKY_COLUMN} textAlign="center">
+            <Table.ColumnHeader>#</Table.ColumnHeader>
+            <Table.ColumnHeader {...STICKY_COLUMN}>
               {t("competitions.live.results.competitor")}
             </Table.ColumnHeader>
             <Table.ColumnHeader textAlign="center">
@@ -99,7 +99,7 @@ export function ResultsTable({
                 {t("common.average")}
               </Table.ColumnHeader>
             )}
-            <Table.ColumnHeader textAlign="center">
+            <Table.ColumnHeader>
               {t("common.user.representing")}
             </Table.ColumnHeader>
             {showLinkedRoundsView && (
@@ -236,18 +236,18 @@ export function ByPersonTable({
         <Table.Header>
           <Table.Row>
             {isAdmin && (
-              <Table.ColumnHeader textAlign="center">
+              <Table.ColumnHeader>
                 {/* eslint-disable-line no-restricted-syntax -- Backoffice-only text */}
                 Edit
               </Table.ColumnHeader>
             )}
-            <Table.ColumnHeader textAlign="center">
+            <Table.ColumnHeader>#</Table.ColumnHeader>
+            <Table.ColumnHeader>
               {t("results.table_elements.event")}
             </Table.ColumnHeader>
-            <Table.ColumnHeader textAlign="center">
+            <Table.ColumnHeader>
               {t("competitions.results_table.round")}
             </Table.ColumnHeader>
-            <Table.ColumnHeader textAlign="center">#</Table.ColumnHeader>
             <Table.ColumnHeader textAlign="center">
               {t("common.best")}
             </Table.ColumnHeader>
@@ -283,6 +283,10 @@ export function ByPersonTable({
                     EDIT
                   </Table.Cell>
                 )}
+                <PositionCell
+                  result={competitorResult}
+                  rankingMode={competitorResult.rankingMode}
+                />
                 <Table.Cell>
                   {isFirstRoundOfEvent && events.byId[eventId].name}
                 </Table.Cell>
@@ -290,10 +294,6 @@ export function ByPersonTable({
                   roundTypeId={competitorResult.round_type_id}
                   rankingMode={competitorResult.rankingMode}
                   t={t}
-                />
-                <PositionCell
-                  result={competitorResult}
-                  rankingMode={competitorResult.rankingMode}
                 />
                 <Table.Cell textAlign="center" fontWeight="bold">
                   <WithRecordTag

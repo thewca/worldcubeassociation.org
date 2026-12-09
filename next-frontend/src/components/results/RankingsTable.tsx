@@ -34,21 +34,21 @@ export default function RankingsTable({
       <Table.Root size="xs" striped>
         <Table.Header>
           <Table.Row>
-            <Table.ColumnHeader textAlign="center">
+            <Table.ColumnHeader>
               {isByRegion ? t("results.table_elements.region") : "#"}
             </Table.ColumnHeader>
-            <Table.ColumnHeader textAlign="center">
+            <Table.ColumnHeader>
               {t("results.table_elements.name")}
             </Table.ColumnHeader>
             <Table.ColumnHeader textAlign="center">
               {t("results.table_elements.result")}
             </Table.ColumnHeader>
             {!isByRegion && (
-              <Table.ColumnHeader textAlign="center">
+              <Table.ColumnHeader>
                 {t("results.table_elements.region")}
               </Table.ColumnHeader>
             )}
-            <Table.ColumnHeader textAlign="center">
+            <Table.ColumnHeader>
               {t("results.table_elements.competition")}
             </Table.ColumnHeader>
             {isAverage && (
