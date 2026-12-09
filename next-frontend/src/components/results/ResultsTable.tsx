@@ -21,6 +21,7 @@ import WcaFlag from "@/components/WcaFlag";
 import { TFunction } from "i18next";
 import CountryMap from "@/components/CountryMap";
 import _ from "lodash";
+import { Fragment } from "react";
 import roundTypes from "@/lib/wca/data/roundTypes";
 import { DateTime } from "luxon";
 import NationalChampionshipIcon from "@/components/icons/NationalChampionshipIcon";
@@ -388,7 +389,7 @@ export function ByCompetitionTable({
               whiteSpace="nowrap"
               textAlign="center"
             >
-              {t("competitions.results_table.event")}
+              {t("persons.show.round")}
             </Table.ColumnHeader>
             <Table.ColumnHeader
               width="1%"
@@ -404,13 +405,15 @@ export function ByCompetitionTable({
             >
               {t("common.single")}
             </Table.ColumnHeader>
-            <Table.ColumnHeader
-              width="1%"
-              whiteSpace="nowrap"
-              textAlign="center"
-            >
-              {t("common.average")}
-            </Table.ColumnHeader>
+            {anyAverages && (
+              <Table.ColumnHeader
+                width="1%"
+                whiteSpace="nowrap"
+                textAlign="center"
+              >
+                {t("common.average")}
+              </Table.ColumnHeader>
+            )}
             <Table.ColumnHeader colSpan={attemptCount} textAlign="center">
               {t("common.solves")}
             </Table.ColumnHeader>
@@ -452,14 +455,14 @@ export function ByCompetitionTable({
               }
 
               return (
-                <>
+                <Fragment key={competitorResult.id}>
                   {index === 0 && (
                     <CompetitionClickableNameCell
                       result={competitorResult}
                       attemptCount={attemptCount}
                     />
                   )}
-                  <Table.Row key={competitorResult.id}>
+                  <Table.Row>
                     <RoundNameCell
                       roundTypeId={competitorResult.round_type_id}
                       rankingMode={competitorResult.ranking_mode}
@@ -504,7 +507,7 @@ export function ByCompetitionTable({
                       attemptCount={attemptCount}
                     />
                   </Table.Row>
-                </>
+                </Fragment>
               );
             });
           })}
