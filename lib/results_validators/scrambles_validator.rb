@@ -9,6 +9,11 @@ module ResultsValidators
     MULTIPLE_FMC_GROUPS_WARNING = :multiple_fmc_groups_warning
     WRONG_NUMBER_OF_SCRAMBLE_SETS_ERROR = :wrong_number_of_scramble_sets_error
     MBLD_SCRAMBLES_WARNING = :mbld_scrambles_warning
+    DUPLICATE_SCRAMBLE_WITHIN_COMPETITION_WARNING = :duplicate_scramble_within_competition_warning
+    SCRAMBLES_USED_AT_OTHER_COMPETITION_WARNING = :scrambles_used_at_other_competition_warning
+
+    SMALL_SCRAMBLE_SPACE_EVENT_IDS = %w[222 skewb].freeze
+    MIN_SHARED_SMALL_SCRAMBLE_SPACE_SCRAMBLES = 3
 
     def self.description
       "This validator checks that all results have matching scrambles, and if possible, checks that the scrambles have the correct number of attempts compared to the expected round format."
@@ -23,6 +28,8 @@ module ResultsValidators
     end
 
     def run_validation(validator_data)
+      usages_by_scramble_key = self.scramble_usages_by_key(validator_data)
+
       validator_data.each do |competition_data|
         competition = competition_data.competition
 
@@ -93,7 +100,90 @@ module ResultsValidators
             @errors.concat(errors_for_round)
           end
         end
+
+        self.check_duplicate_scrambles_within_competition(competition, scrambles_for_comp)
+        self.check_scrambles_used_at_other_competitions(competition, scrambles_for_comp, usages_by_scramble_key)
       end
     end
+
+    private
+
+      def scramble_usages_by_key(validator_data)
+        scramble_strings = validator_data.flat_map { it.scrambles.map(&:scramble) }.uniq
+        return {} if scramble_strings.empty?
+
+        Scramble.where(scramble: scramble_strings)
+                .distinct
+                .pluck(:scramble, :competition_id, :event_id)
+                .group_by { |scramble_string, _, _| scramble_key(scramble_string) }
+                .transform_values { |usages| usages.map { |_, competition_id, event_id| [competition_id, event_id] } }
+      end
+
+      def check_duplicate_scrambles_within_competition(competition, scrambles_for_comp)
+        usages_of_reused_scrambles = scrambles_for_comp.group_by { scramble_key(it.scramble) }
+                                                       .values
+                                                       .filter { it.size > 1 }
+
+        reused_scrambles_by_scramble_sets = usages_of_reused_scrambles.group_by { |usages| usages.map { scramble_set_code(it) }.uniq.sort }
+
+        reused_scrambles_by_scramble_sets.each do |scramble_set_codes, reused_scrambles|
+          @warnings << ValidationWarning.new(DUPLICATE_SCRAMBLE_WITHIN_COMPETITION_WARNING,
+                                             :scrambles, competition.id,
+                                             scramble_sets: scramble_set_codes.join(", "),
+                                             count: reused_scrambles.size)
+        end
+      end
+
+      def check_scrambles_used_at_other_competitions(competition, scrambles_for_comp, usages_by_scramble_key)
+        scrambles_with_other_competition_ids = scrambles_for_comp.flat_map do |scramble|
+          usages_by_scramble_key.fetch(scramble_key(scramble.scramble), [])
+                                .filter { |other_competition_id, other_event_id| other_competition_id != competition.id && comparable_events?(scramble.event_id, other_event_id) }
+                                .map { |other_competition_id, _| [scramble, other_competition_id] }
+        end
+
+        scrambles_by_event_and_other_competition = scrambles_with_other_competition_ids.group_by { |scramble, other_competition_id| [scramble.event_id, other_competition_id] }
+        reported_scrambles_with_other_competition_ids = scrambles_by_event_and_other_competition.filter { |(event_id, _), shared_with_competition| beyond_chance?(event_id, shared_with_competition) }
+                                                                                                .values
+                                                                                                .flatten(1)
+
+        reported_scrambles_by_round = reported_scrambles_with_other_competition_ids.group_by { |scramble, other_competition_id| [scramble.round, other_competition_id] }
+
+        reported_scrambles_by_round.each do |(round, other_competition_id), shared_in_round|
+          @warnings << ValidationWarning.new(SCRAMBLES_USED_AT_OTHER_COMPETITION_WARNING,
+                                             :scrambles, competition.id,
+                                             round_id: round.wcif_id,
+                                             other_competition_id: other_competition_id,
+                                             count: shared_in_round.map(&:first).uniq.size)
+        end
+      end
+
+      # Like sanity check 21, small-scramble-space events are only compared within the same event,
+      # and all other events only against each other (e.g. 333 against 333oh, but not against 222).
+      def comparable_events?(event_id, other_event_id)
+        if SMALL_SCRAMBLE_SPACE_EVENT_IDS.include?(event_id)
+          event_id == other_event_id
+        else
+          SMALL_SCRAMBLE_SPACE_EVENT_IDS.exclude?(other_event_id)
+        end
+      end
+
+      def beyond_chance?(event_id, shared_with_competition)
+        return true if SMALL_SCRAMBLE_SPACE_EVENT_IDS.exclude?(event_id)
+
+        shared_scramble_keys = shared_with_competition.map { |scramble, _| scramble_key(scramble.scramble) }.uniq
+        shared_scramble_keys.size >= MIN_SHARED_SMALL_SCRAMBLE_SPACE_SCRAMBLES
+      end
+
+      # The sanity checks compare scrambles in SQL, where the utf8mb4_unicode_ci collation
+      # ignores trailing spaces and letter case. Normalize the same way in Ruby, so that
+      # the scrambles matched by `scramble_usages_by_key` end up in the same group.
+      def scramble_key(scramble_string)
+        scramble_string.rstrip.downcase
+      end
+
+      # Language-neutral, so the warning stays translatable: "333oh-r1 A" for scramble set A of 333oh-r1.
+      def scramble_set_code(scramble)
+        "#{scramble.round.wcif_id} #{scramble.group_id}"
+      end
   end
 end

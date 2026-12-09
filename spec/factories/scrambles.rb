@@ -11,7 +11,7 @@ FactoryBot.define do
     group_id { "A" }
     is_extra { false }
     scramble_num { 1 }
-    scramble { "R2 D2" }
+    sequence(:scramble) { |n| "R2 D2 U#{n}" }
 
     competition { association(:competition, event_ids: [event_id]) }
     round { association(:round, competition: competition, event_id: event_id, format_id: format_id) }
