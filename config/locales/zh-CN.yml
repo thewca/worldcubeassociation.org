@@ -2563,10 +2563,12 @@ zh-CN:
       operations_html: 'WCA的日常事务由 %{committees_and_teams}来处理。'
       teams_committees: 团队与委员会
       delegates_html: >-
-        <p><strong>WCA 代表</strong>是《WCA 决议》中规定、并在《WCA 规则》中有所体现的职务。WCA 代表的主要职责是代表 WCA
-        监督比赛，确保所有 WCA 比赛均符合 WCA 的宗旨、价值观及规则。WCA 代表分为<strong>高级代表</strong>、<strong>区域代表</strong>、<strong>正式代表</strong>、<strong>初级代表</strong>和<strong>实习代表</strong>%{see_link}。</p><p>除履行
-        WCA 代表的基本职责外，高级代表和区域代表还负责管理其辖区内的 WCA 代表，并作为所在地区魔方社群处理地区事务的联系人。</p><p>新任代表最初担任初级代表，在证明其具备独立管理
-        WCA 比赛的能力后，方可晋升为正式代表。</p><p>实习代表正在接受成为 WCA 代表所需的培训，因此只能在有其他 WCA 代表在场的情况下监督比赛。</p>
+        <p><strong>WCA代表（WCA Delegate）</strong>是WCA相关决议中所定义、并在WCA竞赛规则中明确说明的一项角色。WCA代表的主要职责是代表WCA监督各项赛事。WCA代表负责确保所有WCA赛事均遵循WCA的宗旨、价值观及竞赛规则进行。WCA将代表分为<strong>资深代表（Senior
+        Delegate）</strong>、<strong>区域代表（Regional Delegate）</strong>、<strong>正式代表（Full
+        Delegate）</strong>、<strong>初级代表（Junior Delegate）</strong>和<strong>实习代表（Trainee
+        Delegate）</strong>等不同级别%{see_link}。</p> <p>除了担任WCA代表的常规职责外，资深代表或区域代表还负责管理其所在区域内的其他WCA代表；社区成员若有区域性相关事宜，也可与他们联系。</p>
+        <p>新任代表最初会被列为“初级代表”；此后，他们需展现出管理WCA赛事的能力，方可晋升为“WCA代表”。</p> <p>“实习代表”正处于WCA代表职位的培训阶段，仅可在有其他WCA代表在场的情况下监督赛事。</p>
+        <p>如果您有兴趣成为一名实习代表，请联系您所在区域的区域代表，以确认您是否符合相关资格要求。</p>
       see_link_html: ' （查看%{link}）'
       members_html: 所有选手在参加完第一场WCA比赛之后自动成为WCA<strong>成员</strong>。
   speedcubing_history:
