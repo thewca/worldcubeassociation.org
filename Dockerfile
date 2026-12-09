@@ -192,10 +192,3 @@ ENV PIDFILE="/rails/pids/puma.pid"
 
 ENTRYPOINT ["/rails/bin/docker-entrypoint"]
 CMD ["./bin/rails", "server"]
-
-FROM runtime AS monolith-api
-
-EXPOSE 3000
-
-ENV API_ONLY="true"
-CMD ["./bin/rails", "server"]

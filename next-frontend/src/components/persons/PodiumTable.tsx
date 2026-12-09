@@ -1,11 +1,15 @@
-import { Heading, Link, Table, VStack } from "@chakra-ui/react";
+import { Heading, HStack, Link, Table, VStack } from "@chakra-ui/react";
 import NextLink from "next/link";
 import { route } from "nextjs-routes";
 import _ from "lodash";
 import { components } from "@/types/openapi";
 import { getT } from "@/lib/i18n/get18n";
 import EventIcon from "@/components/EventIcon";
-import { AttemptsCells, WithRecordTag } from "@/components/results/TableCells";
+import {
+  AttemptsCells,
+  personalBestColor,
+  WithRecordTag,
+} from "@/components/results/TableCells";
 import { maxAttemptCount, resultAttempts } from "@/lib/wca/results/attempts";
 import { formatAttemptResult } from "@/lib/wca/wcif/attempts";
 
@@ -110,19 +114,31 @@ async function PodiumResultRow({
   const { definedAttempts, bestResultIndex, worstResultIndex } =
     resultAttempts(result);
 
+  const singleRecord = result.regional_single_record;
+  const avgRecord = result.regional_average_record;
+
   return (
     <Table.Row>
       <Table.Cell>
-        <EventIcon eventId={result.event_id} /> {t(`events.${result.event_id}`)}
+        <HStack gap={2}>
+          <EventIcon eventId={result.event_id} t={t} />{" "}
+          {t(`events.${result.event_id}`)}
+        </HStack>
       </Table.Cell>
       <Table.Cell>{result.pos}</Table.Cell>
-      <Table.Cell>
-        <WithRecordTag recordTag={result.regional_single_record}>
+      <Table.Cell
+        color={singleRecord ? personalBestColor(singleRecord) : undefined}
+        textStyle="bestResult"
+      >
+        <WithRecordTag recordTag={singleRecord}>
           {formatAttemptResult(result.best, result.event_id)}
         </WithRecordTag>
       </Table.Cell>
-      <Table.Cell>
-        <WithRecordTag recordTag={result.regional_average_record}>
+      <Table.Cell
+        color={avgRecord ? personalBestColor(avgRecord) : undefined}
+        textStyle="bestResult"
+      >
+        <WithRecordTag recordTag={avgRecord}>
           {formatAttemptResult(result.average, result.event_id)}
         </WithRecordTag>
       </Table.Cell>
@@ -131,7 +147,7 @@ async function PodiumResultRow({
         bestResultIndex={bestResultIndex}
         worstResultIndex={worstResultIndex}
         eventId={result.event_id}
-        recordTag={result.regional_single_record}
+        recordTag={singleRecord}
         attemptCount={attemptCount}
       />
     </Table.Row>

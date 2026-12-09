@@ -186,6 +186,19 @@ sl:
     deadline:
       description: Kvalifikacijski rok
       by_date: 'do %{date}'
+    preview: Predogled kvalifikacijskih pogojev
+    earliest_date:
+      description: Začetek kvalifikacijskega obdobja
+      from_date: od vključno %{date} naprej
+      window_too_short: Med začetnkom kvalifikacijskega obdobja in 
+        kvalifikacijskim rokom mora biti vsaj %{days} dni.
+      explanation:
+        '1': Datum začetka kvalifikacijskega obdobja ni obvezen. Če ga ne 
+          vnesete, šteje vsak rezultat, dosežen pred kvalifikacijskim rokom.
+        '2': Če vnesete datum začetka kvalifikacijskega obdobja, za 
+          kvalifikacije štejejo le rezultati, doseženi na ta datum ali pozneje.
+        '3': Med datumom začetka kvalifikacijskega obdobja in kvalifikacijskim 
+          rokom mora biti vsaj %{days} dni.
   activity:
     registration: Prijava na licu mesta
     checkin: Registracije
@@ -213,6 +226,7 @@ sl:
     user:
       wca_id: WCA ID
       representing: Država
+      profile_picture: Profilna slika
     all_regions: Vse regije
     errors:
       invalid: neveljaven
@@ -232,6 +246,17 @@ sl:
       unit_moves: potez
     back_to_top: Nazaj na vrh
     back: Nazaj
+    ranking_abbreviations:
+      position: Mesto
+      world: WR
+      continental: CR
+      national: NR
+    more_information: Več informacij
+    confirm_dialog:
+      title: Potrdi dejanje
+      message: Ali ste prepričani? Tega dejanja ni mogoče razveljaviti.
+      input_mismatch: Vneseno besedilo se ne ujema. Poskusite znova.
+      type_to_confirm_html: Za potrditev vnesite <code>%{input}</code>
   oauth:
     applications:
       your_apps: Vaše OAuth aplikacije
@@ -244,6 +269,10 @@ sl:
       secret: Tajnost
       scopes: Obseg
       callback_urls: Callback URL-i
+      confidential: Zaupno?
+      confidentiality:
+        'yes': Da
+        'no': Ne
   helpers:
     submit:
       competition_medium:
@@ -582,6 +611,14 @@ sl:
         Če se ta napaka ponavlja, jo prijavite WST in priložite spodnje
         podrobnosti
       details: Podrobnosti napake
+      session_outdated: Vaša seja ni več veljavna. Odjavite se in se znova 
+        prijavite.
+      load_error:
+        podiums: Napaka pri nalaganju stopničk
+        results: Napaka pri nalaganju rezultatov
+        schedule: Napaka pri nalaganju urnika tekmovanja
+        person: Napaka pri nalaganju podatkov o osebi
+        competitions: Pri nalaganju vaših tekmovanj je prišlo do napake
     messages:
       wrong_size: 'je napačne velikosti (mora biti %{file_size})'
       size_too_small: 'je premajhen (mora biti najmanj %{file_size})'
@@ -751,6 +788,9 @@ sl:
             obsegov. Seznam podprtih obsegov si lahko ogledate <a
             href="https://github.com/thewca/worldcubeassociation.org/blob/main/config/initializers/doorkeeper.rb#L4-L10"
             target="_blank">tukaj</a>.
+          confidential: Aplikacija se bo uporabljala v okolju, v katerem lahko 
+            odjemalec varno hrani svojo skrivnost. Izvorne mobilne aplikacije in
+            enostranske spletne aplikacije se štejejo za nezaupne.
       scopes:
         public: >-
           Dostopala do vaših javnih podatkov (ime, WCA ID, spol, državljanstvo
@@ -849,6 +889,9 @@ sl:
         wic: Plošča WIC
         weat: Plošča WEAT
         wqac: Plošča WQAC
+      switch_to_dark_mode: Preklopi na temni način
+      switch_to_light_mode: Preklopi na svetli način
+      toggle_navigation: Odpri ali zapri navigacijski meni
   page:
     translators:
       title: Prevajalci
@@ -1098,6 +1141,7 @@ sl:
       more_information: Več informacij
       close: Zapri
       person_not_found: Oseba z WCA ID %{wca_id} ni najdena
+      board: Upravni odbor
   homepage:
     learn_more: Več o tem
     title: Dobrodošli pri Svetovni kockarski zvezi
@@ -1762,6 +1806,7 @@ sl:
         already_registered: Za to osebo že obstaja prijava.
       ots_before_registration_open: Prijav na samem tekmovanju ni možno 
         uporabiti, dokler se prijave ne odprejo.
+      add_on_the_spot: Dodaj prijavo na samem tekmovanju
   competitions:
     messages:
       not_visible: To tekmovanje ni vidno javnosti.
@@ -1857,6 +1902,8 @@ sl:
         other: Še %{count} prostih mest
       no_spots_left: Vsa mesta so zapolnjena
       provisional_live_results: 'Medtem si lahko začasne rezultate ogledate tukaj:'
+      administering: To tekmovanje upravljate
+      back_to_public_page: Nazaj na javno stran
     live:
       title: Rezultati v živo
       manage_rounds: Upravljanje krogov
@@ -1940,6 +1987,7 @@ sl:
             menu: Množično izločanje
             id: ID
             name: Ime
+            select_all: Izberi vse
           quit_menu: Izločanje
           no_next: 'Ni naslednjega tekmovalca, ki bi lahko napredoval.'
           cancel: Prekliči
@@ -1968,10 +2016,32 @@ sl:
             spremembe disciplin pa niso več mogoče. Tekmovalca vseeno lahko 
             dodate, vendar se prepričajte, da je to res namerno.
           round_closed: Tekmovalca ne morete dodati v krog, ki je že zaključen
+          title: Dodaj tekmovalca
+          all_added: Vsi tekmovalci so že vključeni v krog
         first_timer: Novinec
+        double_check_description: Tukaj lahko pregledujete rezultate po času 
+          vnosa, od najnovejših do najstarejših. Pri ponovnem preverjanju lahko 
+          tekmovalni listek položite ob obrazec in hitro primerjate rezultate 
+          poskusov. Za lažje preverjanje vsak listek po vnosu ali popravku 
+          rezultatov položite na vrh kupa.
+        type_to_search: Vnesite iskalni niz
+        no_cutoff: Brez
+        exit_batch_mode_confirm: Ali ste prepričani, da želite zapustiti način 
+          paketnega vnosa? Vsi neoddani rezultati bodo izgubljeni.
+        scoretakers:
+          title: Zapisnikarji
+          manage: Upravljaj zapisnikarje
+          add: Dodaj med zapisnikarje
+          remove: Odstrani
+          no_registrations: Ni najdenih prijav.
       results:
         competitor: Tekmovalec
         mean: Povprečje
+        attempts: Poskusi
+        all_results: Vsi rezultati
+        show_combined: Prikaži združene rezultate
+        forecast_view: Prikaz napovedi
+        processing: Shranjevanje
       errors:
         round_closed: Krog še ni odprt
       combined_title: Dvojna kroga
@@ -1981,6 +2051,9 @@ sl:
         past_month: Zadnji mesec
         no_upcoming: Ni prihodnjih tekmovanj z rezultati v živo.
         search: Išči po tekmovanjih
+      projector:
+        play: Predvajaj
+        pause: Pavza
     my_competitions:
       title: Moja tekmovanja
       disclaimer: >-
@@ -2000,6 +2073,8 @@ sl:
         cutoff: 'Odrez: %{short_cutoff}'
         download_html: 'Vse informacije o tekmovanju v formatu PDF lahko prenesete
           %{here}.'
+        download_pdf: Prenesite urnik v obliki PDF
+        download: Prenesi
       date: Datum
       add_to_calendar: Dodaj v koledar
       name: Ime
@@ -2158,6 +2233,9 @@ sl:
       is_bookmarked: To tekmovanje ste si označili
       number_of_bookmarks: Število označb
       waiting_list_size: Velikost čakalnega seznama
+      view_more_members: Prikaži več članov ekipe (%{count})
+      see_more: + še %{count}
+      refund_policy: Pravila za vračilo prijavnine
     index:
       title: Tekmovanja
       all_events: Vse
@@ -2202,6 +2280,10 @@ sl:
         ongoing_and_upcoming: Tekmovanja v teku in prihajajoča tekmovanja
         custom: Tekmovanja v izbranem časovnem obdobju
         by_announcement: 'Tekmovanja, urejena po datumu najave (najnovejše na vrhu)'
+        in_progress_count: Tekmovanja v teku (%{count})
+        past_count: Pretekla tekmovanja iz leta %{year} (%{count})
+        past_all_count: Pretekla tekmovanja iz vseh let (%{count})
+        upcoming_count: Prihajajoča tekmovanja (%{count})
       tooltips:
         hourglass:
           ended: 'Končano pred %{days} dnevi'
@@ -2239,12 +2321,26 @@ sl:
         open: Odprte
         not_open: Še niso odprte
         closed: Zaprte
+        all: Vse
       register_now: Prijavi se zdaj
       view_competition: Ogled tekmovanja
       why_compete_description_html: |-
         <p>Ne gre le za to, kdo je najhitrejši – tekmovanja so predvsem družabni dogodki! Vsakdo, ki zna sestaviti kocko, je dobrodošel, da se udeleži tekmovanja in postavi nov osebni rekord. Sklepanje prijateljstev je preprosto, saj vsi skupaj sodelujemo, da tekmovanje poteka gladko.</p>
         <p>Spodaj poišči tekmovanje v bližini in začni svojo pot v svetu kockanja!</p>
       championship_only: Prikaži le prvenstva
+      sort:
+        order: Vrstni red
+        start_date_asc: 'Datum začetka: naraščajoče'
+        start_date_desc: 'Datum začetka: padajoče'
+        end_date_asc: 'Datum konca: naraščajoče'
+        end_date_desc: 'Datum konca: padajoče'
+        announced_at_asc: 'Datum najave: naraščajoče'
+        announced_at_desc: 'Datum najave: padajoče'
+        name_asc: 'Ime: A–Ž'
+        name_desc: 'Ime: Ž–A'
+      date_and_city: '%{date} – %{city}'
+      why_compete_title: Zakaj se udeležiti tekmovanja?
+      why_compete_image_alt: Tekmovalec rešuje uganko na tekmovanju WCA
     my_competitions_table:
       edit: Uredi
       registrations: Prijave
@@ -2646,6 +2742,10 @@ sl:
           Ne rezervirajte potovanja, a ne izgubite upanja. Tekmovanje je polno,
           vendar ste bili uvrščeni na čakalni seznam. Če se bo sprostilo dovolj
           mest, da se boste lahko udeležili, boste prejeli e-poštno sporočilo.
+        additional: Preverite, ali ste upoštevali vsa zgornja dodatna navodila 
+          glede plačila in drugih pogojev za prijavo.
+        email: Ko se stanje vaše prijave spremeni, boste prejeli e-poštno 
+          sporočilo.
       list:
         empty: Prazno
         spots_remaining_plural:
@@ -2776,6 +2876,7 @@ sl:
           competing:
             title: Prijava
             description: Izberi discipline
+            summary_title: Prijava
           requirements:
             title: Pogoji za prijavo
             description: Sprejmi pogoje za prijavo
@@ -2867,6 +2968,10 @@ sl:
           prijavo na čakalnem seznamu
         '-7004': Tekmovanje je doseglo auto_accept_disable_threshold
         '-7005': 'Samodejno sprejemanje prijav ni možno, ko prijave niso odprte'
+      preview:
+        notice: To je predogled. Priporočamo, da se prijavite prek običajne 
+          strani za prijavo.
+        link: Na trenutno stran za prijavo
     errors:
       must_use_wca_registration: >-
         Samodejno sprejemanje prijav je možno le, če za prijave uporabljate WCA
@@ -2961,8 +3066,6 @@ sl:
         prihodnosti.
       fto_not_yet_allowed: Discipline oktaeder ni možno izvesti na tekmovanjih, 
         ki se začnejo pred %{date}.
-      fto_requires_internal_scoretaking: mora biti nastavljeno na interne 
-        rezultate v živo, če tekmovanje vključuje disciplino Oktaeder.
     new:
       create_competition: Ustvari tekmovanje
       note_clone: >-
@@ -3121,6 +3224,8 @@ sl:
         Urniki se lahko spreminjajo, predvsem, ko je znano končno število
         tekmovalcev. Prijavljeni tekmovalci bodo glede večjih sprememb v urniku
         obveščeni preko e-pošte.
+      no_schedule: To tekmovanje nima urnika.
+      no_timezone_selected: Nič ni izbrano
     nav:
       menu:
         results: Rezultati
@@ -3145,6 +3250,14 @@ sl:
         register: Prijavi se
         competitors: Tekmovalci
         scrambles: Mešalni algoritmi
+        upload_and_check_results: Naloži in preveri rezultate
+        check_existing_results: Preveri obstoječe rezultate
+        competitor_results: Rezultati tekmovalcev
+      general: Splošno
+      more: Več
+      admin: Upravljanje
+      results: Rezultati
+      events: Discipline
     results_table:
       wca_profile: WCA profil
       event: Disciplina
@@ -3158,12 +3271,34 @@ sl:
       linked_results_disclaimer_html: Ta krog je del dvojnega kroga. Rezultati 
         so prikazani za vsak krog posebej; združeni rezultati so vidni na <a 
         href="%{results_url}">novi strani z rezultati</a>.
+      h2h_results_disclaimer_html: Rezultati so bili določeni v finalu z 
+        neposrednimi dvoboji. Tukaj sta prikazana le vrstni red uvrstitev in 
+        najboljši poskus. Celoten razpored dvobojev je na voljo na <a 
+        href="%{results_url}">novi strani z rezultati</a>.
     scrambles_table:
       group: Skupina
       scramble: Mešalni algoritem
+      extra: Extra %{number}
     competition_series_fields:
       add_series: Dodaj v serijo
       remove_series: Odstrani iz serije
+    results:
+      query_search: Išči po imenu ali WCA ID-ju
+      country_search: Filtriraj po državi
+      no_results: Ni rezultatov
+      all_countries: Vse države
+    h2h:
+      match_number: Dvoboj %{number}
+      set_number: Niz %{number}
+      score:
+        win: Z %{own}–%{opponent}
+        loss: P %{own}–%{opponent}
+        tie: = %{own}–%{opponent}
+      stage_of: Faza za najboljših %{number}
+      quarterfinal_stage: Četrtfinale
+      semifinal_stage: Polfinale
+      final_stage: Finale
+      third_place: Tretje mesto
   competition_tabs:
     headers:
       tabs: Zavihki
@@ -3186,6 +3321,7 @@ sl:
         informacijami za to tekmovanje.
     edit:
       edit_tab_title: 'Uredi zavihek %{tab_name}'
+    not_found: Zavihek ne obstaja
   results:
     rankings:
       title: Lestvice
@@ -3194,6 +3330,7 @@ sl:
         regiji"'
     records:
       title: Rekordi
+      load_error: Napaka pri nalaganju rekordov
     last_updated_html: 'Zadnja posodobitev: %{timestamp}'
     filters_fixes_underway: >-
       Nekateri filtri (npr. pretekla leta) so začasno onemogočeni. Ekipa za
@@ -3366,6 +3503,33 @@ sl:
       continental_records: Zgodovina celinskih rekordov
       national_records: Zgodovina državnih rekordov
       dual: dvojni
+      not_found: Oseba ne obstaja
+      record_levels:
+        world: svetovni
+        continental: celinski
+        national: državni
+      achievements:
+        title: Dosežki
+        explanation_title: Kaj pomenijo dosežki na profilu
+        explanation: Tekmovalci si lahko prislužijo dosežke, ki se prikažejo na 
+          njihovem profilu. Večina dosežkov je povezanih s tekmovalnimi 
+          rezultati, nekateri pa se podeljujejo po drugih merilih.
+        badges_intro: 'Trenutno si lahko prislužite naslednje značke:'
+        career: Kariera
+        career_length: Dolžina kariere
+        medals: Medalje
+        medals_won: Osvojene medalje
+        years:
+          one: leto
+          two: leti
+          few: leta
+          other: let
+      round: Krog
+      h2h_summary:
+        one: '%{count} dvoboj · %{wins}Z %{losses}P'
+        two: '%{count} dvoboja · %{wins}Z %{losses}P'
+        few: '%{count} dvoboji · %{wins}Z %{losses}P'
+        other: '%{count} dvobojev · %{wins}Z %{losses}P'
   posts:
     confirm_delete_post: >-
       Ste prepričani, da želite izbrisati to objavo? Tega dejanja ni mogoče
@@ -3373,6 +3537,13 @@ sl:
     announcement_info_html: 'Objavil/a %{author_name}, dne %{date_time}'
     errors:
       unstick_at_future: mora biti v prihodnosti
+    search: Išči po obvestilih
+    no_announcements: Obvestil še ni.
+    no_search_results: Nobeno obvestilo ne ustreza iskanju.
+    read_more: Preberi več
+    share: Deli
+    previous_page: Prejšnja stran
+    next_page: Naslednja stran
   contacts:
     dob:
       title: Obrazec za prošnjo spremembe datuma rojstva
@@ -3831,6 +4002,8 @@ sl:
       groups:
         title: Competition groups
         description: Ogled tekmovalnih skupin za katero koli tekmovanje
+    guide: Vodič
+    sources: Izvorna koda
   logo:
     title: Logotip WCA
     intro: >-
@@ -4506,3 +4679,103 @@ sl:
       "yes": Da
       "no": Ne
       submit: Oddaj vlogo
+  regulations_viewer:
+    search: Išči po pravilniku…
+    no_matches: Nobeno pravilo ne ustreza iskanju.
+  regulations_history:
+    title: Pravilnik WCA
+    guidelines_merge: Od izdaje z dne 1. januarja 2013 do izdaje z dne 1. 
+      januarja 2025 so bili predpisi WCA razdeljeni na dva dokumenta, WCA 
+      pravilnik in WCA smernice. V izdaji z dne 17. julija 2025 je bila vsebina 
+      obeh dokumentov združena v WCA pravilnik.
+    maintainers_html: Do leta 2011 sta pravilnik vzdrževala Ron van Bruchem in 
+      upravni odbor WCA. Od takrat zanj skrbi <a 
+      href="mailto:wrc@worldcubeassociation.org">WCA odbor za pravilnik</a>.
+    changes_html: (<a href="%{changes_url}">Spremembe</a>)
+    changes_with_summary_html: (<a href="%{changes_url}">Spremembe</a>, <a 
+      href="%{summary_url}">Povzetek sprememb</a>)
+    current_updates_html: Najnovejše spremembe pravilnika so na voljo <a 
+      href="https://github.com/thewca/wca-regulations/">na GitHubu</a>
+  regulations_scrambles:
+    title: Mešalni algoritmi WCA
+    download: 'Prenesite uradni mešalni program:'
+    last_change: 'Zadnja uradna sprememba: 1. januar 2026'
+    delegates:
+      title: Pomembna navodila za delegate
+      no_public_server: Delegati naj prenesejo TNoodle in ga zaženejo na svojem 
+        računalniku. Zaradi varnosti naj ne uporabljajo programa TNoodle na 
+        javnem strežniku.
+      current_version_html: Na uradnih tekmovanjih je treba vedno uporabljati 
+        aktualno različico uradnega mešalnega programa (glejte <a 
+        href="/regulations#4b">pravilo 4b</a>).
+      save_scrambles_html: Delegati morajo shraniti vse mešalne algoritme, 
+        ustvarjene za uradno tekmovanje, in jih poslati skupaj z rezultati 
+        (glejte <a 
+        href="https://documents.worldcubeassociation.org/documents/policies/external/Competition%20Requirements.pdf">pravila
+        WCA o zahtevah za tekmovanja</a>).
+    secrecy:
+      title: Zaupnost mešalnih algoritmov
+      delegates_only: Poskrbite, da imajo dostop do vseh drugih datotek samo 
+        delegati.
+      guest_account: Če uporabljate računalnik delegata, v operacijskem sistemu 
+        ustvarite uporabniški račun za gosta in mu omogočite dostop samo do 
+        datotek PDF za prikaz na računalniku, ki so zaščitene z gesli.
+      passcode_delegation: Skrb za gesla prepustite drugi osebi samo, če je to 
+        nujno. Posredujte ji le tista gesla, ki jih potrebuje.
+      encrypt_html: Mešalne algoritme v programu TNoodle <b>vedno</b> šifrirajte
+        z geslom, ki ga ni mogoče uganiti. Geslo ne sme biti povezano s 
+        tekmovanjem ali osebnimi podatki katerega koli delegata (imenom ali 
+        datumom rojstva).
+      digital_display_html: Če mešalne algoritme prikazujete na digitalni 
+        napravi, delite samo datoteko <code>[Ime tekmovanja] - Computer Display 
+        PDFs.zip</code>.
+      passcode_timing_html: Mešalcem dajte gesla ob začetku ustreznih skupin, 
+        <b>nikakor prej</b>. (Zlasti jim ob začetku kroga ne dajte gesel za vse 
+        komplete mešalnih algoritmov v tem krogu.)
+      accountability_html: Dodatni previdnostni ukrepi so opisani v <a 
+        href="https://documents.worldcubeassociation.org/documents/policies/external/Scramble%20Accountability.pdf">pravilih
+        o odgovornem ravnanju z mešalnimi algoritmi</a>.
+    instructions:
+      title: Podrobna navodila za TNoodle
+      enter_details: Vnesite podatke o tekmovanju (ime tekmovanja, število 
+        krogov v vsaki disciplini in podrobnosti za posamezne kroge).
+      password: Če želite datoteko zaščititi z geslom, ga vnesite.
+      wait: Počakajte, da se vrstica napredka zapolni, nato kliknite gumb 
+        »Scramble!«, ki se prikaže.
+      java_html: Za uporabo programa TNoodle morate imeti na računalniku 
+        nameščen program <a href="https://www.java.com/en/">Java</a>.
+      run_html: Na računalniku zaženite datoteko <code>%{jarfile}</code>.
+      open_page_html: V brskalniku se bo odprla stran <a 
+        href="http://localhost:2014/scramble">http://localhost:2014/scramble</a>.
+      zip_html: Brskalnik bo prenesel datoteko <code>.zip</code>.
+    notes:
+      title: Opombe
+      resources_keep: Mapo obdržite, če želite v prihodnje hitreje ustvarjati 
+        mešalne algoritme za 4x4x4. Če potrebujete prostor na disku, jo lahko 
+        izbrišete.
+      four_by_four_html: Priprava in ustvarjanje mešalnih algoritmov za 4x4x4 
+        kocko <strong>lahko trajata nekaj minut</strong>. Pri ustvarjanju teh 
+        algoritmov počakajte, tudi če se zdi, da je vrstica napredka obstala.
+      resources_html: TNoodle v mapi, iz katere ga zaženete, ustvari mapo 
+        <code>tnoodle_resources</code> z nekaj MB datotek (večinoma so to 
+        predpomnjene tabele).
+      filtering_html: TNoodle filtrira mešalne algoritme v skladu s <a 
+        href="https://www.worldcubeassociation.org/regulations/#4b3">pravilom 
+        4b3</a>.
+    about:
+      title: O programu TNoodle
+      description_html: TNoodle uporablja kodo, ki so jo razvili ali priredili 
+        Jeremy Fleischman, Ryan Zheng, Clément Gallet, Shuang Chen, Bruce 
+        Norskog in Lucas Garron. V <a 
+        href="https://github.com/thewca/tnoodle">projektu TNoodle na GitHubu</a>
+        si lahko ogledate izvorno kodo, prijavite težavo ali prispevate k 
+        razvoju.
+    history:
+      title: Zgodovina uradnih izdaj
+      description: Uporaba starejših različic ni dovoljena. Na voljo so za 
+        preverjanje delovanja posamezne starejše različice.
+    current_program_html: Trenutni uradni mešalni program je <i>%{version}</i>. 
+      Naenkrat ustvari kakovostne mešalne algoritme za vse discipline na 
+      tekmovanju.
+  privacy:
+    title: Izjava WCA o zasebnosti

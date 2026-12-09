@@ -177,6 +177,15 @@ zh-CN:
     deadline:
       description: 资格截止日期
       by_date: '在%{date}之前'
+    preview: 资格预览
+    earliest_date:
+      description: 资格获取期起始日期
+      from_date: '%{date} 及之后'
+      window_too_short: 窗口起始日期必须至少比窗口截止日期提前 %{days} 天。
+      explanation:
+        '1': “资格认定期间起始日期”为选填项。若留空，则截止日期前取得的任何成绩均计入有效范围。
+        '2': 如果输入了“窗口起始日期”，则仅在该日期当天或之后取得的成果才计入资格认定。
+        '3': 窗口起始日期必须至少比窗口截止日期提前 %{days} 天。
   activity:
     registration: 现场报名
     checkin: 签到
@@ -204,6 +213,7 @@ zh-CN:
     user:
       wca_id: WCA ID
       representing: 国家/地区
+      profile_picture: 头像
     all_regions: 所有国家/地区
     errors:
       invalid: 不正确
@@ -220,6 +230,17 @@ zh-CN:
       unit_moves: 步
     back_to_top: 回到顶部
     back: 返回
+    ranking_abbreviations:
+      position: 排名
+      world: 世界纪录
+      continental: 洲记录
+      national: 地区记录
+    more_information: 更多信息
+    confirm_dialog:
+      title: 确认操作
+      message: 确定吗？此操作无法撤销。
+      type_to_confirm_html: 输入 <code>%{input}</code> 以确认
+      input_mismatch: 输入不匹配。请重试。
   oauth:
     applications:
       your_apps: 你的 OAuth 应用
@@ -1522,7 +1543,7 @@ zh-CN:
       waiting_list_size: 候补名单人数
     index:
       title: 比赛
-      all_competitions: 全部参赛者
+      all_competitions: 比赛
       all_events: 所有
       all_years: 所有
       clear: 清除
@@ -2542,10 +2563,12 @@ zh-CN:
       operations_html: 'WCA的日常事务由 %{committees_and_teams}来处理。'
       teams_committees: 团队与委员会
       delegates_html: >-
-        <p><strong>WCA 代表</strong>是《WCA 决议》中规定、并在《WCA 规则》中有所体现的职务。WCA 代表的主要职责是代表 WCA
-        监督比赛，确保所有 WCA 比赛均符合 WCA 的宗旨、价值观及规则。WCA 代表分为<strong>高级代表</strong>、<strong>区域代表</strong>、<strong>正式代表</strong>、<strong>初级代表</strong>和<strong>实习代表</strong>%{see_link}。</p><p>除履行
-        WCA 代表的基本职责外，高级代表和区域代表还负责管理其辖区内的 WCA 代表，并作为所在地区魔方社群处理地区事务的联系人。</p><p>新任代表最初担任初级代表，在证明其具备独立管理
-        WCA 比赛的能力后，方可晋升为正式代表。</p><p>实习代表正在接受成为 WCA 代表所需的培训，因此只能在有其他 WCA 代表在场的情况下监督比赛。</p>
+        <p><strong>WCA代表（WCA Delegate）</strong>是WCA相关决议中所定义、并在WCA竞赛规则中明确说明的一项角色。WCA代表的主要职责是代表WCA监督各项赛事。WCA代表负责确保所有WCA赛事均遵循WCA的宗旨、价值观及竞赛规则进行。WCA将代表分为<strong>资深代表（Senior
+        Delegate）</strong>、<strong>区域代表（Regional Delegate）</strong>、<strong>正式代表（Full
+        Delegate）</strong>、<strong>初级代表（Junior Delegate）</strong>和<strong>实习代表（Trainee
+        Delegate）</strong>等不同级别%{see_link}。</p> <p>除了担任WCA代表的常规职责外，资深代表或区域代表还负责管理其所在区域内的其他WCA代表；社区成员若有区域性相关事宜，也可与他们联系。</p>
+        <p>新任代表最初会被列为“初级代表”；此后，他们需展现出管理WCA赛事的能力，方可晋升为“WCA代表”。</p> <p>“实习代表”正处于WCA代表职位的培训阶段，仅可在有其他WCA代表在场的情况下监督赛事。</p>
+        <p>如果您有兴趣成为一名实习代表，请联系您所在区域的区域代表，以确认您是否符合相关资格要求。</p>
       see_link_html: ' （查看%{link}）'
       members_html: 所有选手在参加完第一场WCA比赛之后自动成为WCA<strong>成员</strong>。
   speedcubing_history:

@@ -804,12 +804,10 @@ en:
       switch_to_light_mode: "Switch to Light Mode"
       #context: label of the button that opens and closes the navigation menu on small screens
       toggle_navigation: "Toggle navigation"
-  #context: Dialog that is shown to first-time visitors of the redesigned website
-  beta_disclaimer:
-    title: "WCA Website Redesign Beta Disclaimer"
-    #context: the link in <a> leads to the feedback form
-    description_html: "You are viewing the English-only beta version of the redesigned WCA Website. This is intended to give the community a sneak peek at the website, for feedback and discussion. <br /> You should expect to find glitches and issues when browsing the website - when you do, please report them via <a>the feedback form</a>."
-    accept: "I understand, let me in!"
+  translation_disclaimer:
+    title: "Translation Disclaimer"
+    description_html: "Translations are provided by <a href='/translators'>volunteers from within the speedcubing community</a>. This means that sometimes translations will be incomplete. If you would like to help with translating for your language, please contact your <a href='/delegates'>local delegate</a>."
+    accept: "I understand"
   page:
     translators:
       title: "Translators"
@@ -817,6 +815,7 @@ en:
       title: "Executives"
       joined_wca: "Joined WCA"
       joined_executives: "Joined Executives Team"
+      board: "Board"
       more_information: "More Information"
       close: "Close"
       person_not_found: "No person found with WCA ID %{wca_id}"
@@ -1855,13 +1854,17 @@ en:
       #context: titles for the competitions list
       titles:
         in_progress: "Competitions in progress"
-        #context: in_progress is still used in legacy, so we keep them separated for now
+        #context: the titles without a count are still used in legacy, so we keep them separated for now
         in_progress_count: "Competitions in progress (%{count})"
         #context: when selecting a specific year ('year' is a number)
-        past: "Past competitions from %{year} (%{count})"
-        past_all: "Past competitions from all years (%{count})"
+        past: "Past competitions from %{year}"
+        #context: when selecting a specific year ('year' is a number)
+        past_count: "Past competitions from %{year} (%{count})"
+        past_all: "Past competitions from all years"
+        past_all_count: "Past competitions from all years (%{count})"
         recent: "Recent competitions (last %{count} days)"
-        upcoming: "Upcoming competitions (%{count})"
+        upcoming: "Upcoming competitions"
+        upcoming_count: "Upcoming competitions (%{count})"
         ongoing_and_upcoming: "Ongoing and upcoming competitions"
         custom: "Competitions in the selected period of time"
         by_announcement: "Competitions sorted by announcement date, newest on top"
@@ -1897,7 +1900,10 @@ en:
       view_competition: "View Competition"
       no_more_comps: "No more competitions."
       no_comp_found: "No competitions found."
+      #context: heading of the introductory banner for logged-out visitors
       why_compete_title: "Why compete?"
+      #context: screen reader description of the photo in the Why Compete banner
+      why_compete_image_alt: "A competitor solving a puzzle at a WCA competition"
       #context: introduction shown to logged-out visitors on the competitions page
       why_compete_description_html: >-
         <p>Competitions are not just about finding out who is the fastest - they're social events! Anyone who can solve a cube is welcome to come and set a new personal record for themselves. Making friends is easy because everyone works together to make the competition run.</p>
@@ -2324,7 +2330,6 @@ en:
       cannot_delete_confirmed: "Cannot delete a confirmed competition."
       must_contain_event: "must contain at least one event for this competition"
       fto_not_yet_allowed: "Face Turning Octahedron cannot be held at competitions starting before %{date}."
-      fto_requires_internal_scoretaking: "must be set to Integrated Live Results when holding Face Turning Octahedron."
       schedule_must_match_rounds: "must have at least one round, and all rounds must be included in the schedule."
       must_contain_delegate: "must contain at least one WCA Delegate"
       must_contain_organizer: "must contain at least one organizer"
@@ -2434,6 +2439,8 @@ en:
       proceed: "Proceed"
       qualification: "Qualification"
       advancement_condition: "Advancement Condition"
+      #context: shown in the Manage events tab of a championship when an event has only two rounds
+      dual_round_championship_final_html: "This competition is a championship, so round %{round_number} (the final) cannot be part of a Dual Round as per <a href=\"%{regulation_url}\" target=\"_blank\" rel=\"noreferrer\">Regulation 9v2</a>. Add another round after it if you want to use a Dual Round."
     #context: competition's schedule tab
     schedule:
       #context: when selecting the kind of schedule to display
@@ -2450,6 +2457,7 @@ en:
       end: "End"
       activity: "Activity"
       no_activities: "No activities for the selected rooms/events."
+      no_schedule: "This competition has no schedule."
       all_venues: "All Venues"
       room_or_stage: "Room or Stage"
       more_details: "Show Round Details"
@@ -2510,6 +2518,8 @@ en:
         register: "Register"
         competitors: "Competitors"
         scrambles: "Scrambles"
+        upload_and_check_results: "Upload and check results"
+        check_existing_results: "Check existing results"
         competitor_results: "Competitor results"
       general: "General"
       more: "More"
@@ -2517,7 +2527,13 @@ en:
       results: "Results"
       events: "Events"
     h2h:
+      match_number: "Match %{number}"
       set_number: "Set %{number}"
+      #context: score of a head-to-head match or set, with W/L short for won/lost
+      score:
+        win: "W %{own}–%{opponent}"
+        loss: "L %{own}–%{opponent}"
+        tie: "= %{own}–%{opponent}"
       stage_of: "Stage of %{number}"
       quarterfinal_stage: "Quarterfinal Stage"
       semifinal_stage: "Semifinal Stage"
@@ -2729,6 +2745,11 @@ en:
       world_records: "History of World Records"
       continental_records: "History of Continental Records"
       national_records: "History of National Records"
+      copy_profile_link: "Copy link to profile"
+      #context: number of head-to-head matches and the result, with W/L short for won/lost
+      h2h_summary:
+        one: "%{count} Match · %{wins}W %{losses}L"
+        other: "%{count} Matches · %{wins}W %{losses}L"
   posts:
     confirm_delete_post: "Are you sure you want to delete this post? This action is not reversible."
     announcement_info_html: "Announced by %{author_name} on %{date_time}"
@@ -3149,8 +3170,7 @@ en:
     no_matches: "No matching Regulations."
   #context: Older versions of the regulations
   regulations_history:
-    title: "WCA Regulations"
-    older_versions: "Older versions of the Regulations"
+    title: "WCA Regulations History"
     maintainers_html: 'Until 2011, the Regulations were maintained by Ron van Bruchem and the WCA Board. Since then, the <a href="mailto:wrc@worldcubeassociation.org">WCA Regulations Committee</a> is in charge of them.'
     guidelines_merge: "Previously, from the January 1st, 2013 release until the January 1st, 2025 release, the WCA Regulations were split into the WCA Regulations and the WCA Guidelines. The former contents of both documents were combined into the WCA Regulations for the July 17th, 2025 release."
     #context: shown after the version, links to the list of changes of that version
@@ -3345,6 +3365,7 @@ en:
       regulation_9m2_error: "Round %{round_id} has 15 or fewer competitors but has more than one subsequent round, which is not permitted as per Regulation 9m2."
       regulation_9m3_error: "Round %{round_id} has 7 or fewer competitors but has at least one subsequent round, which is not permitted as per Regulation 9m3."
       regulation_9p1_error: "Round %{round_id}: Fewer than 25% of competitors were eliminated, which is not permitted as per Regulation 9p1."
+      regulation_9v2_warning: "Round %{round_id} is the final round of a championship, but it was run as part of a Dual Round. This is not permitted as per Regulation 9v2. Please explain to WRT what happened."
       no_competitor_eliminated_error: "Round %{round_id}: There must be at least one competitor eliminated, which is required as per Regulation 9p (competitions before April 2010)."
       less_than_twenty_five_percent_eliminated_error: "Round %{round_id}: according to the advancement condition (%{condition}), fewer than 25%% of competitors would be eliminated, which is not permitted as per Regulation 9p1. Please update the round information in the manage events page."
       not_enough_qualified_warning: "Round %{round_id}: according to the events data, at most %{expected} could have proceed, but only %{actual} competed in the round. Please leave a comment about that (or fix the events data if you applied a different advancement condition)."

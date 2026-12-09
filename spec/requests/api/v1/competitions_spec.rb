@@ -267,6 +267,14 @@ RSpec.describe "API v1 Competitions" do
       end
     end
 
+    it "returns its guest entry status" do
+      restricted_competition = create(:competition, :visible, guest_entry_status: :restricted)
+
+      get api_v1_competition_path(restricted_competition)
+
+      expect(response.parsed_body.dig("registration_info", "guest_entry_status")).to eq "restricted"
+    end
+
     it "serializes its organization team without their deprecated team data" do
       get api_v1_competition_path(competition)
 

@@ -369,14 +369,6 @@ class Competition < ApplicationRecord
     errors.add(:competition_events, I18n.t('competitions.errors.fto_not_yet_allowed', date: I18n.l(FTO_INTRODUCTION_DATE, format: :long)))
   end
 
-  validate :fto_requires_internal_scoretaking
-  private def fto_requires_internal_scoretaking
-    return unless self.event_ids.include?("fto")
-    return if scoretaking_software_internal?
-
-    errors.add(:scoretaking_software, I18n.t('competitions.errors.fto_requires_internal_scoretaking'))
-  end
-
   # We check for `present?` specifically so that a value of 0 will return true, and trigger the validation
   validate :auto_close_threshold_validations, if: -> { auto_close_threshold.present? }
   private def auto_close_threshold_validations
@@ -1855,6 +1847,7 @@ class Competition < ApplicationRecord
     {
       stripePublishableKey: AppSecrets.STRIPE_PUBLISHABLE_KEY,
       connectedAccountId: payment_account_for(:stripe)&.account_id,
+      donationsEnabled: enable_donations?,
     }
   end
 
@@ -2385,6 +2378,7 @@ class Competition < ApplicationRecord
         "external_registration_page" => external_registration_page,
         "event_change_deadline" => event_change_deadline_date,
         "waiting_list_deadline" => waiting_list_deadline_date,
+        "guest_entry_status" => guest_entry_status,
         "competitor_can_cancel" => competitor_can_cancel,
         "fees" => {
           "currency_code" => currency_code,

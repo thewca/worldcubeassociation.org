@@ -3,7 +3,7 @@ import type { ConditionalValue } from "../css.types"
 
 export interface BadgeVariant {
   /** @default "subtle" */
-  variant?: "solid" | "subtle" | "outline" | "surface" | "plain" | "achievement" | undefined
+  variant?: "solid" | "subtle" | "outline" | "surface" | "plain" | undefined
   /** @default "sm" */
   size?: "xs" | "sm" | "md" | "lg" | undefined
 }
@@ -272,6 +272,18 @@ export type ColorSwatchVariantMap = {
   [K in keyof ColorSwatchVariant]: Array<ColorSwatchVariant[K]>
 }
 
+export interface H2hSolveVariant {
+  outcome?: "win" | "loss" | "tie" | undefined
+}
+
+export type H2hSolveVariantProps = {
+  [K in keyof H2hSolveVariant]?: ConditionalValue<H2hSolveVariant[K]> | undefined
+}
+
+export type H2hSolveVariantMap = {
+  [K in keyof H2hSolveVariant]: Array<H2hSolveVariant[K]>
+}
+
 export interface TextVariant {}
 
 export type TextVariantProps = {
@@ -302,6 +314,7 @@ export interface ConfigRecipes {
   checkmark: SystemRecipeFn<CheckmarkVariantProps, CheckmarkVariantMap>
   radiomark: SystemRecipeFn<RadiomarkVariantProps, RadiomarkVariantMap>
   colorSwatch: SystemRecipeFn<ColorSwatchVariantProps, ColorSwatchVariantMap>
+  h2hSolve: SystemRecipeFn<H2hSolveVariantProps, H2hSolveVariantMap>
   text: SystemRecipeFn<TextVariantProps, TextVariantMap>
 }
 
@@ -1302,7 +1315,7 @@ export type StatSlot = "root" | "label" | "helpText" | "valueText" | "valueUnit"
 export interface StatVariant {
   /** @default "md" */
   size?: "sm" | "md" | "lg" | undefined
-  variant?: "competition" | undefined
+  variant?: "achievement" | "competition" | undefined
 }
 
 export type StatVariantProps = {
