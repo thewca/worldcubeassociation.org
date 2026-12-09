@@ -524,7 +524,7 @@ locals {
     {
       name                 = "competitions"
       forwards_all_methods = false
-      patterns             = ["^/competitions(/mine)?/?$", "^/competitions/[A-Za-z0-9]+[0-9]{4}/?$"]
+      patterns             = ["^/competitions(/mine|/live)?/?$", "^/competitions/[A-Za-z0-9]+[0-9]{4}/?$"]
     },
     {
       name                 = "competition_tabs"
