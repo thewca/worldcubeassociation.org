@@ -37,5 +37,18 @@ RSpec.describe "WCA Live API" do
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body["state_hash"]).not_to eq(previous_state_hash)
     end
+
+    it "returns the same state hash that gets broadcast to subscribers" do
+      registrations.reverse.each_with_index do |registration, i|
+        result = round.live_results.find_by!(registration_id: registration)
+        attempts = Array.new(5) { |n| { value: 300 + (i * 100), attempt_number: n + 1 } }
+        UpdateLiveResultJob.perform_now(result, attempts, User.first.id)
+      end
+
+      get api_v1_competition_live_live_round_results_path(competition.id, round.wcif_id)
+
+      broadcast_hash = Live::DiffHelper.state_hash(Round.find(round.id).to_live_state)
+      expect(response.parsed_body["state_hash"]).to eq(broadcast_hash)
+    end
   end
 end
