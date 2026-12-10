@@ -69,7 +69,7 @@ class Api::V1::Live::LiveController < Api::V1::ApiController
     # which lets us answer those polls with an empty 304.
     # Competitor names and the WCIF part of the payload are not covered by the hash and
     # would be served stale until the next result comes in, which we can live with.
-    state_hash = Live::DiffHelper.state_hash(round.to_live_state(reload: false))
+    state_hash = round.current_state_hash(reload: false)
 
     return unless stale?(etag: state_hash, public: true)
 
