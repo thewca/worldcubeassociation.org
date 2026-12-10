@@ -3200,6 +3200,7 @@ en:
       wrong_number_of_scramble_sets_error: "[%{round_id}] This round has a different number of scramble sets (%{actual}) than specified on the Manage Events tab (%{expected}). Please adjust the number of scramble sets in the Manage Events tab to the number of sets that were used."
     schedule:
       activity_outside_competition_dates_warning: "The activity '%{activity_name}' (code: %{activity_code}) is scheduled outside the competition's date range in the venue's local timezone. Please update the competition schedule to reflect the actual competition dates."
+      regulation_9l_round_overlap_warning: "According to the competition schedule, round %{round_id} starts before round %{previous_round_id} ends. As per Regulation 9l, each round must be completed before the next round of the same event can start. If round %{previous_round_id} actually ended before round %{round_id} started, please update the schedule to show the real times. Otherwise, please explain what happened in your comment to WRT."
   tickets:
     type:
       edit_person: "Edit Person"

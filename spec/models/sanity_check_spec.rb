@@ -398,6 +398,86 @@ RSpec.describe SanityCheck do
         expect(result_ids).to contain_exactly("666-r2")
       end
     end
+
+    context "Next round scheduled before the previous round ends" do
+      let(:sanity_check) { SanityCheck.find(75) }
+      let!(:competition) { create(:competition, :past, :announced, :with_valid_schedule, event_ids: %w[333], rounds_per_event: 2) }
+      let(:first_round) { competition.rounds.find_by!(number: 1) }
+      let(:second_round) { competition.rounds.find_by!(number: 2) }
+      let(:first_round_end) { first_round.schedule_activities.first.end_time }
+
+      it "doesn't flag rounds scheduled one after another" do
+        flagged_competition_ids = sanity_check.run_query.pluck("competition_id")
+
+        expect(flagged_competition_ids).not_to include(competition.id)
+      end
+
+      it "flags a round starting before the previous round ends" do
+        second_round.schedule_activities.first.update!(start_time: first_round_end - 30.minutes)
+
+        flagged_rounds = sanity_check.run_query.pluck("competition_id", "event_id", "round_number", "next_round_number")
+
+        expect(flagged_rounds).to contain_exactly([competition.id, "333", 1, 2])
+      end
+
+      it "doesn't flag a competition that isn't announced" do
+        competition.update!(announced_at: nil)
+        second_round.schedule_activities.first.update!(start_time: first_round_end - 30.minutes)
+
+        flagged_competition_ids = sanity_check.run_query.pluck("competition_id")
+
+        expect(flagged_competition_ids).not_to include(competition.id)
+      end
+
+      it "doesn't flag a round starting exactly when the previous round ends" do
+        second_round.schedule_activities.first.update!(start_time: first_round_end)
+
+        flagged_competition_ids = sanity_check.run_query.pluck("competition_id")
+
+        expect(flagged_competition_ids).not_to include(competition.id)
+      end
+
+      it "doesn't flag overlapping rounds of a Dual Round" do
+        linked_round = create(:linked_round)
+        first_round.update!(linked_round: linked_round)
+        second_round.update!(linked_round: linked_round, participation_source: first_round.competition_event)
+        second_round.schedule_activities.first.update!(start_time: first_round_end - 30.minutes)
+
+        flagged_competition_ids = sanity_check.run_query.pluck("competition_id")
+
+        expect(flagged_competition_ids).not_to include(competition.id)
+      end
+    end
+
+    context "Round after a Dual Round scheduled before the Dual Round ends" do
+      let(:sanity_check) { SanityCheck.find(75) }
+      let!(:competition) { create(:competition, :past, :announced, :with_valid_schedule, event_ids: %w[333], rounds_per_event: 3) }
+      let(:first_round) { competition.rounds.find_by!(number: 1) }
+      let(:second_round) { competition.rounds.find_by!(number: 2) }
+      let(:third_round) { competition.rounds.find_by!(number: 3) }
+
+      before do
+        linked_round = create(:linked_round)
+        first_round.update!(linked_round: linked_round)
+        second_round.update!(linked_round: linked_round, participation_source: first_round.competition_event)
+        third_round.update!(participation_source: linked_round)
+      end
+
+      it "doesn't flag a round starting after both rounds of the Dual Round end" do
+        flagged_competition_ids = sanity_check.run_query.pluck("competition_id")
+
+        expect(flagged_competition_ids).not_to include(competition.id)
+      end
+
+      it "flags a round starting before the first round of the Dual Round ends" do
+        third_round_start = third_round.schedule_activities.first.start_time
+        first_round.schedule_activities.first.update!(end_time: third_round_start + 30.minutes)
+
+        flagged_rounds = sanity_check.run_query.pluck("competition_id", "event_id", "round_number", "next_round_number")
+
+        expect(flagged_rounds).to contain_exactly([competition.id, "333", 1, 3])
+      end
+    end
   end
 
   context "Person Data Irregularities" do

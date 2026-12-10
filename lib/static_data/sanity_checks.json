@@ -495,5 +495,12 @@
     "topic": "Competitors advancing without a valid result in the source round",
     "comments": null,
     "query_file": "advanced_without_valid_source_result.sql"
+  },
+  {
+    "id": "75",
+    "sanity_check_category_id": "9",
+    "topic": "Next round of an event scheduled to start before the previous round ends (Regulation 9l)",
+    "comments": null,
+    "query_file": "next_round_scheduled_before_previous_round_ends.sql"
   }
 ]
