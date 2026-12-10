@@ -1,9 +1,9 @@
 import { useEffect, useEffectEvent, useState } from "react";
-import { createConsumer } from "@rails/actioncable";
 import _ from "lodash";
 import type { PartialExcept } from "@/lib/types/objects";
 import { LiveCompetitor, LiveResult } from "@/types/live";
 import { anycableConnection } from "@/lib/websocket/anycable";
+import { useLiveCable } from "@/providers/LiveCableProvider";
 
 export const CONNECTION_STATE_INITIALIZED = 1;
 export const CONNECTION_STATE_CONNECTED = 2;
@@ -71,6 +71,8 @@ export default function useResultsSubscriptions(
   onReceived: (roundId: string, data: DiffProtocolResponse) => void,
   onReconnect: (roundId: string) => void,
 ) {
+  const cable = useLiveCable();
+
   const [connectionStates, setConnectionStates] = useState<
     Record<string, ConnectionState>
   >(() =>
@@ -94,8 +96,6 @@ export default function useResultsSubscriptions(
   );
 
   useEffect(() => {
-    const cable = createConsumer(process.env.NEXT_PUBLIC_WEBSOCKET_URL);
-
     const subscriptions = roundIds.map((roundId) =>
       cable.subscriptions.create(anycableConnection(competitionId, roundId), {
         received: (data: DiffProtocolResponse) =>
@@ -110,7 +110,7 @@ export default function useResultsSubscriptions(
     );
 
     return () => subscriptions.forEach((s) => s.unsubscribe());
-  }, [competitionId, roundIds]);
+  }, [cable, competitionId, roundIds]);
 
   // Aggregate: worst state wins
   const values = Object.values(connectionStates);
