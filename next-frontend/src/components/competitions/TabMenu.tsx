@@ -4,10 +4,7 @@ import Link from "next/link";
 import {
   Badge,
   Box,
-  CloseButton,
   Collapsible,
-  Drawer,
-  IconButton,
   Link as ChakraLink,
   Separator,
   Tabs,
@@ -20,19 +17,21 @@ import { components } from "@/types/openapi";
 import { useT } from "@/lib/i18n/useI18n";
 import {
   CompetitionNavTab,
+  isTabDisabled,
   TabWithChildren,
+  TabWithExternalLink,
   TabWithLink,
 } from "@/lib/wca/competitions/tabs";
 import { useState } from "react";
 import { TFunction } from "i18next";
-import { LuAlignJustify, LuArrowLeft } from "react-icons/lu";
+import { LuArrowLeft } from "react-icons/lu";
 import type { RouteLiteral } from "nextjs-routes";
 import IconDisplay from "@/components/IconDisplay";
 import TabTarget from "@/components/ui/tabTarget";
 import { route } from "nextjs-routes";
 import { Tooltip } from "@/components/ui/tooltip";
 
-function activityCodeFromPath(path: string) {
+export function activityCodeFromPath(path: string) {
   // Matches the eventId out of the path
   return path.match(/^([a-z0-9_]+)(?:-|$)/)?.[1] ?? null;
 }
@@ -43,7 +42,7 @@ export default function TabMenu({
   backHref,
   customTabs = [],
 }: {
-  competitionInfo: components["schemas"]["CompetitionInfo"];
+  competitionInfo: components["schemas"]["V1CompetitionInfo"];
   tabs: CompetitionNavTab[];
   backHref?: RouteLiteral;
   customTabs?: string[];
@@ -58,12 +57,6 @@ export default function TabMenu({
   const eventId = activityCodeFromPath(currentPath!);
 
   const [openGroup, setOpenGroup] = useState<string | null>(eventId);
-  // The drawer stays open only while the route it was opened on is still current, so any
-  //   navigation closes it. Until tab navigation became client-side the page reload did that
-  //   for us; hanging an onClick on the links instead would mean threading a callback three
-  //   components down, past two `asChild` merges that are known to drop handlers.
-  const [drawerOpenedAt, setDrawerOpenedAt] = useState<string | null>(null);
-  const drawerOpen = drawerOpenedAt === pathName;
 
   return (
     <>
@@ -95,76 +88,6 @@ export default function TabMenu({
           currentPath={currentPath}
         />
       </Tabs.List>
-      <Box hideFrom="md">
-        <Drawer.Root
-          open={drawerOpen}
-          onOpenChange={(e) => setDrawerOpenedAt(e.open ? pathName : null)}
-          placement="start"
-        >
-          <Drawer.Trigger asChild>
-            <IconButton
-              aria-label="Open menu"
-              colorPalette="blue"
-              size="xl"
-              position="fixed"
-              insetEnd="4"
-              bottom="4"
-              zIndex="docked"
-              rounded="full"
-              shadow="lg"
-            >
-              <LuAlignJustify />
-            </IconButton>
-          </Drawer.Trigger>
-
-          <Drawer.Backdrop />
-          <Drawer.Positioner>
-            <Drawer.Content>
-              <Drawer.Header>
-                <Drawer.Title>
-                  {backHref ? (
-                    <BackLink
-                      href={backHref}
-                      label={competitionInfo.name}
-                      onClick={() => setDrawerOpenedAt(null)}
-                    />
-                  ) : (
-                    competitionInfo.name
-                  )}
-                </Drawer.Title>
-                <Drawer.CloseTrigger asChild>
-                  <CloseButton />
-                </Drawer.CloseTrigger>
-              </Drawer.Header>
-
-              <Drawer.Body>
-                <Tabs.List
-                  flexDirection="column"
-                  gap="1"
-                  borderInlineEnd="none"
-                  w="100%"
-                  bg="none"
-                >
-                  <TabList
-                    tabs={tabs}
-                    t={t}
-                    isAdminRoute={isAdminRoute}
-                    openGroup={openGroup}
-                    onToggle={(tab: CompetitionNavTab) =>
-                      setOpenGroup((prev) =>
-                        prev === tab.menuKey ? null : tab.menuKey,
-                      )
-                    }
-                    customTabs={customTabs}
-                    competitionId={competitionInfo.id}
-                    currentPath={currentPath}
-                  />
-                </Tabs.List>
-              </Drawer.Body>
-            </Drawer.Content>
-          </Drawer.Positioner>
-        </Drawer.Root>
-      </Box>
     </>
   );
 }
@@ -191,7 +114,7 @@ function TabList({
   return (
     <>
       {tabs.map((tab) =>
-        "href" in tab ? (
+        tab.type !== "tab-with-children" ? (
           <TabLink
             key={tab.menuKey}
             tab={tab}
@@ -270,33 +193,42 @@ function BackLink({
   );
 }
 
+export const renderLabel = (
+  renderTab: CompetitionNavTab,
+  t: TFunction,
+  isAdminRoute: boolean,
+) =>
+  // i18n-tasks-use t('competitions.nav.general')
+  // i18n-tasks-use t('competitions.nav.more')
+  // i18n-tasks-use t('competitions.nav.admin')
+  // i18n-tasks-use t('competitions.nav.results')
+  // i18n-tasks-use t('competitions.nav.events')
+  t(
+    isAdminRoute && renderTab.i18nKeyAdmin
+      ? renderTab.i18nKeyAdmin
+      : renderTab.i18nKey,
+  );
+
 function TabLink({
   tab,
   t,
   isAdminRoute,
   currentPath,
 }: {
-  tab: TabWithLink;
+  tab: TabWithLink | TabWithExternalLink;
   t: TFunction;
   isAdminRoute: boolean;
   currentPath?: string;
 }) {
-  const renderLabel = (renderTab: TabWithLink) =>
-    t(
-      isAdminRoute && renderTab.i18nKeyAdmin
-        ? renderTab.i18nKeyAdmin
-        : renderTab.i18nKey,
-    );
-
   const trigger = (
     <Tabs.Trigger
       value={tab.menuKey}
       asChild
-      disabled={tab.disabled}
+      disabled={isTabDisabled(tab)}
       minHeight="fit-content"
       justifyContent="left"
     >
-      {tab.externalHref && !tab.disabled ? (
+      {tab.type === "tab-with-external-link" ? (
         <ChakraLink
           href={tab.externalHref}
           target="_blank"
@@ -305,7 +237,7 @@ function TabLink({
           textStyle="bodyEmphasis"
         >
           {tab.icon !== undefined && <IconDisplay name={tab.icon} />}
-          {renderLabel(tab)}
+          {renderLabel(tab, t, isAdminRoute)}
         </ChakraLink>
       ) : (
         <TabTarget
@@ -316,7 +248,7 @@ function TabLink({
           textStyle="bodyEmphasis"
         >
           {tab.icon !== undefined && <IconDisplay name={tab.icon} />}
-          {renderLabel(tab)}
+          {renderLabel(tab, t, isAdminRoute)}
         </TabTarget>
       )}
     </Tabs.Trigger>
@@ -369,30 +301,61 @@ function CollapsibleTabGroup({
 
       <Collapsible.Content>
         <Box ps="3" display="flex" flexDirection="column" gap="1" pt="1">
-          {children.map(
-            ({ menuKey, disabled, i18nKey, href, hrefAdmin, badgeI18nKey }) => (
-              <Tabs.Trigger
-                value={menuKey}
-                asChild
-                key={menuKey}
-                disabled={disabled}
-              >
-                <TabTarget
-                  tabKey={menuKey}
-                  currentPath={currentPath}
-                  href={isAdminRoute && hrefAdmin ? hrefAdmin : href}
-                  disabled={disabled}
-                  display="flex"
-                  justifyContent="space-between"
-                >
-                  {t(i18nKey)}
-                  {badgeI18nKey && <Badge>{t(badgeI18nKey)}</Badge>}
-                </TabTarget>
-              </Tabs.Trigger>
-            ),
-          )}
+          {children.map((child) => (
+            <CollapsibleTabChild
+              key={child.menuKey}
+              tab={child}
+              t={t}
+              isAdminRoute={isAdminRoute}
+              currentPath={currentPath}
+            />
+          ))}
         </Box>
       </Collapsible.Content>
     </Collapsible.Root>
+  );
+}
+
+function CollapsibleTabChild({
+  tab,
+  t,
+  isAdminRoute,
+  currentPath,
+}: {
+  tab: TabWithLink | TabWithExternalLink;
+  t: TFunction;
+  isAdminRoute: boolean;
+  currentPath?: string;
+}) {
+  const link =
+    tab.type === "tab-with-external-link" ? (
+      <ChakraLink
+        href={tab.externalHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        color="currentColor"
+        justifyContent="start"
+      >
+        {tab.icon !== undefined && <IconDisplay name={tab.icon} />}
+        {t(tab.i18nKey)}
+      </ChakraLink>
+    ) : (
+      <TabTarget
+        tabKey={tab.menuKey}
+        currentPath={currentPath}
+        href={isAdminRoute && tab.hrefAdmin ? tab.hrefAdmin : tab.href}
+        disabled={tab.disabled}
+        display="flex"
+        justifyContent="space-between"
+      >
+        {t(tab.i18nKey)}
+        {tab.badgeI18nKey && <Badge>{t(tab.badgeI18nKey)}</Badge>}
+      </TabTarget>
+    );
+
+  return (
+    <Tabs.Trigger value={tab.menuKey} asChild disabled={isTabDisabled(tab)}>
+      {link}
+    </Tabs.Trigger>
   );
 }

@@ -3,6 +3,11 @@ import { existsSync, readFileSync } from "fs";
 import type { NextConfig } from "next";
 import nextRoutes from "nextjs-routes/config";
 import path from "path";
+import { localizedPagePatternsPlugin } from "./scripts/localizedPagePatterns";
+import {
+  generatedRouteTypesDir,
+  publicRouteTypesPlugin,
+} from "./scripts/publicRouteTypes";
 
 // New Relic is CommonJS
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -41,15 +46,24 @@ function getTransitiveDeps(
   }
 }
 
-const newrelicDeps = getTransitiveDeps("newrelic");
+const newrelicDeps = [
+  ...getTransitiveDeps("newrelic"),
+  ...getTransitiveDeps("@newrelic/native-metrics"),
+];
 
-const withRoutes = nextRoutes({ outDir: "src/types" });
+const withRoutes = nextRoutes({ outDir: generatedRouteTypesDir });
 
 const shouldUseProprietaryFont = process.env.PROPRIETARY_FONT === "TTNormsPro";
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ["newrelic"],
-  webpack: (config, { isServer, webpack }) => {
+  webpack: (config, { dev, isServer, webpack }) => {
+    if (isServer) {
+      config.plugins.push(localizedPagePatternsPlugin(dev));
+    } else {
+      config.plugins.push(publicRouteTypesPlugin(dev));
+    }
+
     if (!shouldUseProprietaryFont) {
       config.plugins = [
         ...config.plugins,
@@ -66,6 +80,15 @@ const nextConfig: NextConfig = {
     return config;
   },
   cacheComponents: true,
+  cacheHandler:
+    process.env.NODE_ENV === "production"
+      ? require.resolve("./src/lib/cache/cacheHandler.js")
+      : undefined,
+  // Has to be set to 0 so all cache reads go to redis and not stay local
+  cacheMaxMemorySize: 0,
+  cacheHandlers: {
+    remote: require.resolve("./src/lib/cache/cacheComponentsHandler.js"),
+  },
   partialPrefetching: true,
   experimental: {
     optimizePackageImports: ["@chakra-ui/react"],

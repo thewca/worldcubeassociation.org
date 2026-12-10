@@ -54,7 +54,7 @@ fr-CA:
     333oh: 3x3x3 à une main
     333ft: 3x3x3 avec les pieds
     clock: Clock
-    minx: Megaminx
+    minx: Mégaminx
     pyram: Pyraminx
     skewb: Skewb
     sq1: Square-1
@@ -121,7 +121,7 @@ fr-CA:
     name: '%{event_name} %{round_name}'
     round_number: 'Tour %{round_number}'
   scramble_set:
-    name: 'Ensemble de mélanges %{letter_code}'
+    name: 'Série de mélanges %{letter_code}'
     group: 'Groupe %{number}'
     attempt: 'Tentative %{number}'
   advancement_condition:
@@ -181,8 +181,23 @@ fr-CA:
       ranking: 'Top %{ranking} classé par moyenne'
       any_result: N'importe quelle moyenne
     deadline:
-      description: Date limite de qualification
+      description: Date limite de la période de qualification
       by_date: 'jusqu''au %{date}'
+    preview: Aperçu de la qualification
+    earliest_date:
+      description: Date de début de la période de qualification
+      from_date: le %{date} ou après
+      window_too_short: La date de début de la période doit être au moins 
+        %{days} jours avant la date limite de la période.
+      explanation:
+        '1': La date de début de la période de qualification est facultative. Si
+          elle est laissée vide, tout résultat obtenu avant la date limite est 
+          pris en compte.
+        '2': Si une date de début de la période est saisie, seuls les résultats 
+          obtenus à cette date ou après sont pris en compte pour la 
+          qualification.
+        '3': La date de début de la période doit être au moins %{days} jours 
+          avant la date limite de la période.
   activity:
     registration: Inscription sur place
     checkin: Enregistrement
@@ -210,6 +225,7 @@ fr-CA:
     user:
       wca_id: ID WCA
       representing: Représentant
+      profile_picture: Photo de profil
     all_regions: Toutes les régions
     errors:
       invalid: invalide
@@ -228,6 +244,17 @@ fr-CA:
       unit_moves: mouvements
     back_to_top: Retour en haut de la page
     back: Retour
+    ranking_abbreviations:
+      position: Pos
+      world: WR
+      continental: CR
+      national: NR
+    more_information: Plus d'informations
+    confirm_dialog:
+      title: Confirmer l'action
+      message: Êtes-vous sûr·e ? Cette action est irréversible.
+      type_to_confirm_html: Saisissez <code>%{input}</code> pour confirmer
+      input_mismatch: La saisie ne correspond pas. Veuillez réessayer.
   oauth:
     applications:
       your_apps: Vos applications OAuth
@@ -240,6 +267,10 @@ fr-CA:
       secret: Secret
       scopes: Portées
       callback_urls: URL des callbacks
+      confidential: Confidentielle ?
+      confidentiality:
+        'yes': Oui
+        'no': Non
   helpers:
     submit:
       competition_medium:
@@ -272,8 +303,8 @@ fr-CA:
         region: Région
         subRegion: Sous-région
         receive_developer_mails: >-
-          Je souhaite recevoir des notifications concernant les modifications
-          apportées aux ressources logicielles de la WCA.
+          Je souhaite recevoir des notifications concernant les modifications apportées
+          aux ressources logicielles de la WCA
         receive_delegate_reports: Je souhaite recevoir les rapports des 
           compétitions WCA par courriel
         delegate_reports_region: >-
@@ -390,11 +421,11 @@ fr-CA:
         teams_committees:
           member: Membre
           senior_member: Membre expérimenté
-          leader: Leader
+          leader: Responsable
         councils:
           member: Membre
           senior_member: Membre expérimenté
-          leader: Leader
+          leader: Responsable
         officers:
           chair: Président·e de la WCA
           executive_director: Directeur·rice Exécutif·ve de la WCA
@@ -583,7 +614,7 @@ fr-CA:
       contact_wrt:
         wca_id: ID WCA
     competition_link_html: 'Cliquez <a href=''%{url}''>ici</a> pour accéder à la page
-      de la compétition.'
+      de la compétition'
     errors:
       dob_contact:
         dob_invalid: est mal formatée
@@ -591,9 +622,18 @@ fr-CA:
     next_frontend:
       title: Une erreur s'est produite lors du rendu de la page
       description: >-
-        Si cette erreur persiste, signalez-la à WST en fournissant les
-        informations détaillées ci-dessous.
+        Si cette erreur persiste, signalez-la au WST en fournissant les informations
+        détaillées ci-dessous
       details: Détails de l'erreur
+      session_outdated: Votre session n'est plus à jour. Veuillez vous 
+        déconnecter puis vous reconnecter.
+      load_error:
+        podiums: Erreur lors du chargement des podiums
+        results: Erreur lors du chargement des résultats
+        schedule: Erreur lors du chargement de l'horaire de la compétition
+        person: Erreur lors du chargement de la personne
+        competitions: Une erreur s'est produite lors du chargement de vos 
+          compétitions
     messages:
       wrong_size: 'n''est pas de la bonne taille (il devrait faire %{file_size})'
       size_too_small: 'est trop petit (il devrait faire au moins %{file_size})'
@@ -782,6 +822,10 @@ fr-CA:
             scope(s) par défaut. Voir <a
             href="https://github.com/thewca/worldcubeassociation.org/blob/main/config/initializers/doorkeeper.rb#L4-L10"
             target="_blank">ici</a> pour une liste des scopes supportés.
+          confidential: L'application sera utilisée dans un contexte où le 
+            secret client peut rester confidentiel. Les applications mobiles 
+            natives et les applications monopages (Single Page Apps) sont 
+            considérées comme non confidentielles.
       scopes:
         public: >-
           Accéder à vos données publiques (nom, ID WCA, genre, nationalité et
@@ -887,6 +931,9 @@ fr-CA:
         wic: Panneau WIC
         weat: Panneau WEAT
         wqac: Panneau WQAC
+      switch_to_dark_mode: Passer en mode sombre
+      switch_to_light_mode: Passer en mode clair
+      toggle_navigation: Afficher/masquer la navigation
   page:
     translators:
       title: Traducteur·rice·s
@@ -900,9 +947,9 @@ fr-CA:
         le Secrétaire assure le maintien des documents de l'association et le
         Trésorier gère les affaires financières de la WCA.
       board_description: >-
-        Le Conseil d'administration de la WCA est chargé de diriger
-        l'organisation dans son ensemble et de remplir toutes les fonctions qui
-        ne sont pas remplies par d'autres équipes et comités.
+        Le Conseil d'administration de la WCA est chargé de diriger l'organisation
+        dans son ensemble et de remplir toutes les fonctions qui ne sont pas remplies
+        par d'autres équipes et comités
     teams_committees_councils:
       title: Équipes et Comités
       description: >-
@@ -1159,6 +1206,7 @@ fr-CA:
       more_information: Plus d'informations
       close: Fermer
       person_not_found: Aucune personne trouvée avec l'ID WCA %{wca_id}
+      board: Conseil d'administration
   homepage:
     learn_more: En savoir plus
     title: Bienvenue à la World Cube Association
@@ -1180,8 +1228,8 @@ fr-CA:
       title: Produits Dérivés
       ad_new: Nouveau
       text_html: >-
-        Allez jeter un œil à nos nouveaux produits dérivés incluant une
-        sélection de vêtements (t-shirts, chandails à capuchon...)
+        Allez jeter un œil à nos nouveaux produits dérivés incluant une sélection
+        de vêtements (t-shirts, chandails à capuchon...).
       link_title: Lien vers la boutique
     records:
       title: Records
@@ -1503,9 +1551,9 @@ fr-CA:
         <a href='%{wrt_contact_path}' target='_blank'>l'équipe de résultats de
         la WCA (WRT)</a> (en Anglais) pour résoudre ce problème.
       wca_id_no_citizenship_html: >-
-        Nous n'avons pas de nationalité enregistrée pour cet ID WCA. Merci de
-        contacter <a href=='%{wrt_contact_path}' target='_blank'>l'équipe de
-        résultats de la WCA (WRT)</a> (en Anglais) pour résoudre ce problème.
+        Nous n'avons pas de nationalité enregistrée pour cet ID WCA. Merci de contacter
+        <a href='%{wrt_contact_path}' target='_blank'>l'équipe de résultats de la
+        WCA (WRT)</a> (en Anglais) pour résoudre ce problème.
       wca_id_no_name_html: >-
         Nous n'avons pas de nom enregistré pour cet ID WCA. Merci de contacter
         <a href='%{wrt_contact_path}' target='_blank'>l'équipe de résultats de
@@ -1610,7 +1658,7 @@ fr-CA:
         many: personnes
         other: personnes
     flash:
-      not_using_wca: Cette compétition n'utilise pas les inscriptions WCA.
+      not_using_wca: Cette compétition n'utilise pas les inscriptions WCA
       updated: Inscription mise à jour
       registered: >-
         Formulaire d’inscription envoyé - vérifiez que vous avez suivi toutes
@@ -1751,8 +1799,8 @@ fr-CA:
     entry_fees_pay_again: Je veux payer à nouveau
     will_pay_here: Vous les paierez ici après avoir soumis votre inscription
     wont_pay_here: >-
-      Veuillez consulter les informations relatives à la compétition pour
-      connaître les modalités de paiement.
+      Veuillez consulter les informations relatives à la compétition pour connaître
+      les modalités de paiement
     refund_form:
       labels:
         refund_amount: Montant à rembourser
@@ -1887,8 +1935,8 @@ fr-CA:
         ajouter les inscriptions ayant lieu sur place.
       add: Ajouter l'inscription
       ots_not_enabled: >-
-        Les inscriptions sont terminées et l'inscription sur place n'est pas
-        activée - vous devez d'abord modifier la compétition pour l'activer.
+        Les inscriptions sont terminées et l'inscription sur place n'est pas activée
+        - vous devez d'abord modifier la compétition pour l'activer
       ots_before_registration_open: >-
         L'inscription sur place ne sera possible qu'une fois que les
         inscriptions auront été ouvertes.
@@ -1897,6 +1945,7 @@ fr-CA:
         de la compétition.
       errors:
         already_registered: Cette personne a déjà une inscription.
+      add_on_the_spot: Ajouter une inscription sur place
   competitions:
     messages:
       not_visible: Cette compétition n'est pas visible pour le public.
@@ -2012,6 +2061,8 @@ fr-CA:
       no_spots_left: Compétition pleine
       provisional_live_results: 'En attendant, vous pouvez consulter les résultats
         provisoires ici :'
+      administering: Vous administrez cette compétition
+      back_to_public_page: Retourner à la page publique
     live:
       title: Résultats en direct
       manage_rounds: Gérer les tours
@@ -2065,11 +2116,10 @@ fr-CA:
             Il y a au moins un DNS suivi d'un résultat valide. Assurez-vous
             qu'il s'agit bien d'un DNS et non d'un DNF.
           impossible: >-
-            Le résultat que vous essayez de soumettre semble impossible : la
-            %{attempt_number}e tentative a été effectuée en moins de 30 secondes
-            par cube. Si vous souhaitez saisir un temps en minutes, n'oubliez
-            pas d'ajouter deux zéros à la fin du score pour indiquer les
-            centièmes de secondes.
+            Le résultat que vous essayez de soumettre semble impossible : la %{attempt_number}e
+            tentative a été effectuée en moins de 30 secondes par cube. Si vous souhaitez
+            saisir un temps en minutes, n'oubliez pas d'ajouter deux zéros à la fin
+            du score pour indiquer les centièmes de secondes
           inconsistent: >-
             Les résultats que vous essayez de soumettre semblent incohérents. Il
             y a un écart important entre le meilleur (%{best_single}) et le pire
@@ -2100,8 +2150,9 @@ fr-CA:
             menu: Suppression groupée
             id: ID
             name: Nom
+            select_all: Tout sélectionner
           quit_menu: Supprimer
-          no_next: Aucun autre compétiteur ne se qualifie
+          no_next: Aucun autre compétiteur ne se qualifie.
           cancel: Annuler
           failed_to_fetch: Impossible de récupérer le compétiteur qualifié 
             suivant
@@ -2132,9 +2183,32 @@ fr-CA:
             ce que vous souhaitez faire.
           round_closed: Vous ne pouvez pas ajouter un compétiteur à un tour déjà
             terminé
+          title: Ajouter un compétiteur
+          all_added: Tous les compétiteurs font déjà partie du tour
+        double_check_description: Ici, vous pouvez parcourir les résultats par 
+          ordre de saisie (les plus récents en premier). Lors de la double 
+          vérification, vous pouvez placer une feuille de temps à côté du 
+          formulaire pour comparer rapidement les résultats des essais. Pour une
+          utilisation optimale, veillez à toujours placer la feuille de temps 
+          saisie ou mise à jour en haut de la pile.
+        type_to_search: Tapez pour rechercher
+        no_cutoff: Aucun
+        exit_batch_mode_confirm: Êtes-vous sûr·e de vouloir quitter le mode par 
+          lots ? Tous les résultats non soumis seront perdus.
+        scoretakers:
+          title: Saisisseurs de résultats
+          manage: Gérer les saisisseurs de résultats
+          add: Ajouter en tant que saisisseur de résultats
+          remove: Retirer
+          no_registrations: Aucune inscription trouvée.
       results:
         competitor: Compétiteur
         mean: Moyenne
+        attempts: Essais
+        all_results: Tous les résultats
+        show_combined: Afficher les résultats combinés
+        forecast_view: Vue prévisionnelle
+        processing: En cours de traitement
       errors:
         round_closed: Le tour n'est pas encore ouvert
       combined_title: Doubles confrontations combinées
@@ -2145,6 +2219,9 @@ fr-CA:
         no_upcoming: Il n'y a aucune compétition à venir avec des résultats en 
           direct.
         search: Rechercher des compétitions
+      projector:
+        play: Lecture
+        pause: Pause
     my_competitions:
       title: Mes Compétitions
       disclaimer: >-
@@ -2164,6 +2241,8 @@ fr-CA:
         abbr_description: '%{short_name} : %{long_name}'
         cutoff: 'Seuil : %{short_cutoff}'
         download_html: 'Télécharger les détails de la compétition au format PDF %{here}.'
+        download_pdf: Télécharger le PDF de l'horaire ici
+        download: Télécharger
       date: Date
       add_to_calendar: Ajouter à l'horaire
       name: Nom
@@ -2242,9 +2321,9 @@ fr-CA:
         pouvez changer les épreuves auxquelles vous êtes inscrit·e jusqu'au
         %{event_change_deadline} en contactant l'équipe organisatrice.
       event_change_deadline_edits_allowed_html: >-
-        Si vous êtes un compétiteur inscrit/une compétitrice inscrite, vous
-        pouvez changer les épreuves auxquelles vous êtes inscrit·e jusqu'au
-        %{event_change_deadline} sur l'onglet %{register}
+        Si vous êtes un compétiteur inscrit/une compétitrice inscrite, vous pouvez
+        changer les épreuves auxquelles vous êtes inscrit·e jusqu'au %{event_change_deadline}
+        sur l'onglet %{register}.
       event_change_deadline_default_html: >-
         Nous vous encourageons à vous inscrire aux épreuves auxquelles vous
         voulez participer lors de votre inscription en ligne, cependant vous
@@ -2325,11 +2404,14 @@ fr-CA:
         nar: Records d'Amérique du Nord
         sar: Records d'Amérique du Sud
       regional_single_record: '%{event_name} %{result} (single)'
-      regional_average_record: '%{event_name} %{result} (average)'
+      regional_average_record: '%{event_name} %{result} (moyenne)'
       bookmark: Ajouter cette compétition aux favoris
       is_bookmarked: Vous avez ajouté cette compétition aux favoris
       number_of_bookmarks: Nombre de personne ayant cette compétition en favoris
       waiting_list_size: Nombre de personnes sur la liste d'attente
+      view_more_members: Voir %{count} autres membres de l'équipe
+      see_more: + %{count} de plus
+      refund_policy: Politique de remboursement
     index:
       title: Compétitions
       all_competitions: Toutes les compétitions
@@ -2387,6 +2469,10 @@ fr-CA:
         by_announcement: >-
           Compétitions triées par date d'annonce, en commençant par la plus
           récente
+        in_progress_count: Compétitions en cours (%{count})
+        past_count: Compétitions passées de %{year} (%{count})
+        past_all_count: Compétitions passées de toutes les années (%{count})
+        upcoming_count: Compétitions à venir (%{count})
       tooltips:
         hourglass:
           ended: 'Terminée il y a %{days}'
@@ -2410,10 +2496,7 @@ fr-CA:
         open: Ouvert
         not_open: Non ouvert
         closed: Fermé
-      currently_displaying:
-        one: 'Affichage actuel : %{count} compétition'
-        many: 'Affichage actuel : %{count} compétitions'
-        other: 'Affichage actuel : %{count} compétitions'
+        all: Toutes
       register_now: Inscrivez-vous dès maintenant
       view_competition: Voir la compétition
       no_more_comps: Plus aucune compétition.
@@ -2436,6 +2519,10 @@ fr-CA:
         announced_at_desc: "Date d'annonce : décroissante"
         name_asc: 'Nom : A-Z'
         name_desc: 'Nom : Z-A'
+      date_and_city: '%{date} – %{city}'
+      why_compete_title: Pourquoi participer à une compétition ?
+      why_compete_image_alt: Un compétiteur résolvant un casse-tête lors d'une 
+        compétition WCA
     my_competitions_table:
       edit: Éditer
       registrations: Inscriptions
@@ -2820,7 +2907,7 @@ fr-CA:
         competitor_limit:
           enabled:
             'true': Je veux spécifier une limite au nombre de compétiteurs
-            'false': Je ne veux PAS spécifier de limite pour les compétiteurs.
+            'false': Je ne veux PAS spécifier de limite pour les compétiteurs
           auto_accept_preference:
             disabled: Désactiver le bouton « Acceptation automatique groupée »
             bulk: >-
@@ -2870,8 +2957,8 @@ fr-CA:
       auto_accept:
         bulk_auto_accept: Approuver automatiquement les compétiteurs
         cant_bulk_auto_accept: >-
-          Une erreur s'est produite lors de la tentative d'acceptation
-          automatique - contactez le WST pour obtenir de l'aide si nécessaire.
+          Une erreur s'est produite lors de la tentative d'acceptation automatique
+          - contactez le WST pour obtenir de l'aide si nécessaire
         bulk_auto_accepted: Acceptation automatique réussie
         nothing_to_accept: Aucune inscription n'est éligible à l'acceptation 
           automatique
@@ -2902,6 +2989,11 @@ fr-CA:
           compétition est complète, mais vous avez été mis sur une liste
           d’attente et vous recevrez un courriel si suffisamment de places sont
           disponibles pour que vous puissiez y assister.
+        additional: Veuillez vous assurer que vous avez suivi toutes les 
+          instructions supplémentaires ci-dessus concernant le paiement ou les 
+          autres conditions d'inscription.
+        email: Vous recevrez un courriel lorsque l'état de votre inscription 
+          sera mis à jour.
       list:
         empty: Aucun
         spots_remaining_plural:
@@ -2947,7 +3039,7 @@ fr-CA:
             inscrits.
         cancelled:
           title: Inscriptions annulées
-          information: Les compétiteurs ayant annulé peuvent se réinscrire
+          information: Les compétiteurs ayant annulé peuvent se réinscrire.
         rejected:
           title: Inscriptions rejetées
           information: Les compétiteurs rejetés ne peuvent pas se réinscrire.
@@ -3043,6 +3135,7 @@ fr-CA:
           competing:
             title: S'inscrire
             description: Sélectionnez vos épreuves
+            summary_title: Inscription
           requirements:
             title: Pré-requis
             description: Accepter les conditions d'inscription
@@ -3129,8 +3222,8 @@ fr-CA:
         '-4012': Vous n’êtes pas qualifié pour participer aux épreuves 
           sélectionnées
         '-4013': >-
-          Ne peut accepter un non-nouveau venu lorsqu'il ne reste que des places
-          réservées aux nouveaux venus.
+          Ne peut accepter un non-nouveau venu lorsqu'il ne reste que des places réservées
+          aux nouveaux venus
         '-4014': Vous êtes déjà inscrit à cette compétition.
         '-4015': >-
           Veuillez indiquer un nombre raisonnable d'invités, ou contactez les
@@ -3151,29 +3244,32 @@ fr-CA:
         '-7005': >-
           Impossible de procéder à une acceptation automatique lorsque les
           inscriptions ne sont pas ouvertes
+      preview:
+        notice: Ceci est un aperçu. Nous vous recommandons de vous inscrire via 
+          le panneau habituel.
+        link: Aller à la page d'inscription actuelle
     errors:
       must_use_wca_registration: >-
-        L'acceptation automatique ne peut être utilisée que si vous utilisez le
-        site web de la WCA pour les inscriptions.
+        L'acceptation automatique ne peut être utilisée que si vous utilisez le site
+        web de la WCA pour les inscriptions
       must_use_payment_integration: >-
-        Vous devez activer une intégration de paiement (par exemple, Stripe)
-        afin d'utiliser l'acceptation automatique.
+        Vous devez activer une intégration de paiement (par exemple, Stripe) afin
+        d'utiliser l'acceptation automatique
       auto_accept_limit: >-
-        La limite d'inscriptions acceptées automatiquement doit être inférieure
-        à la limite de compétiteurs.
+        La limite d'inscriptions acceptées automatiquement doit être inférieure à
+        la limite de compétiteurs
       auto_accept_not_negative: >-
         La limite d'inscriptions acceptées automatiquement ne peut être
         inférieure à 0.
       auto_accept_accept_paid_pending: >-
-        Impossible d'activer l'acceptation automatique s'il y a des inscriptions
-        payées en suspens - il faut soit les accepter, soit les placer sur la
-        liste d'attente.
+        Impossible d'activer l'acceptation automatique s'il y a des inscriptions payées
+        en suspens - il faut soit les accepter, soit les placer sur la liste d'attente
       auto_accept_accept_waitlisted: >-
         Impossible d'activer l'acceptation automatique - veuillez accepter
         autant d'utilisateurs de la liste d'attente que possible.
       auto_close_exceed_paid: >-
-        Le seuil de fermeture automatique doit être supérieur au nombre
-        d'inscriptions actuellement payées.
+        Le seuil de fermeture automatique doit être supérieur au nombre d'inscriptions
+        actuellement payées
       auto_close_positive_nonzero: Le seuil de fermeture automatique doit être 
         supérieur à 0
       must_exceed_competitor_limit: >-
@@ -3184,12 +3280,12 @@ fr-CA:
       newcomer_month_reservations_percentage: ne pas réserver plus de 50 % des 
         places aux nouveaux venus
       newcomer_month_reservations_available: >-
-        Le nombre de places réservées pour le mois des nouveaux venus souhaité
-        dépasse le nombre de places réservables.
+        Le nombre de places réservées pour le mois des nouveaux venus souhaité dépasse
+        le nombre de places réservables
       invalid_name_message: >-
-        doit se terminer par une année et doit contenir uniquement des
-        caractères alphanumériques, ainsi que des tirets(-), esperluettes(&),
-        points(.), deux-points(:), apostrophes(') et espaces( ).
+        doit se terminer par une année et doit contenir uniquement des caractères
+        alphanumériques, ainsi que des tirets(-), esperluettes(&), points(.), deux-points(:),
+        apostrophes(') et espaces( )
       cannot_manage: Ne peut pas gérer la compétition.
       cannot_delete_public: Impossible de supprimer une compétition visible 
         publiquement.
@@ -3263,8 +3359,6 @@ fr-CA:
       edited_deadline_not_in_future: >-
         Vous ne pouvez introduire que des dates limites futures, mais
         %{new_timestamp} n'est pas dans le futur.
-      fto_requires_internal_scoretaking: doit être défini sur Résultats en 
-        direct internes lorsque l'Octaminx (FTO) est présent.
     new:
       create_competition: Créer une compétition
       note_clone: >-
@@ -3435,6 +3529,8 @@ fr-CA:
         Les horaires sont sujets à des ajustements, surtout une fois que le
         nombre d'inscriptions est connu. Les compétiteurs inscrits seront avisés
         par courriel de tout changement majeur.
+      no_schedule: Cette compétition n'a pas d'horaire.
+      no_timezone_selected: Aucune sélection
     nav:
       menu:
         results: Résultats
@@ -3459,11 +3555,15 @@ fr-CA:
         register: S'inscrire
         competitors: Compétiteurs
         scrambles: Mélanges
+        upload_and_check_results: Mettre en ligne et vérifier les résultats
+        check_existing_results: Vérifier les résultats existants
+        competitor_results: Résultats des compétiteurs
+      general: Général
+      more: Plus
+      admin: Admin
+      results: Résultats
+      events: Épreuves
     results_table:
-      h2h_results_disclaimer: >-
-        Résultats déterminés par une finale en face à face. Seuls le classement
-        et la meilleure résolution sont affichés, car l'affichage complet des
-        résultats en face à face est encore en cours de développement.
       wca_profile: Profil WCA
       event: Épreuve
       round: Tour
@@ -3477,12 +3577,34 @@ fr-CA:
         confrontation. Les résultats ci-dessous sont affichés par tour ; les 
         résultats combinés des deux tours sont disponibles sur la <a 
         href="%{results_url}">nouvelle page des résultats</a>.
+      h2h_results_disclaimer_html: Résultats déterminés par une finale en 
+        face-à-face. Seuls l'ordre de classement et la meilleure résolution sont
+        affichés ici ; le tableau complet du face-à-face est disponible sur la 
+        <a href="%{results_url}">nouvelle page des résultats</a>.
     scrambles_table:
       group: Groupe
       scramble: Mélange
+      extra: Extra %{number}
     competition_series_fields:
       add_series: Ajouter à une Série
       remove_series: Retirer de la Série
+    h2h:
+      set_number: Série %{number}
+      stage_of: '%{number} ème de finale'
+      quarterfinal_stage: Quart de finale
+      semifinal_stage: Demi-finale
+      final_stage: Finale
+      third_place: Troisième place
+      match_number: Match %{number}
+      score:
+        win: V %{own}–%{opponent}
+        loss: D %{own}–%{opponent}
+        tie: = %{own}–%{opponent}
+    results:
+      query_search: Rechercher par nom ou ID WCA
+      country_search: Filtrer par pays
+      no_results: Aucun résultat trouvé
+      all_countries: Tous les pays
   competition_tabs:
     headers:
       tabs: Onglets
@@ -3506,6 +3628,7 @@ fr-CA:
         page de la compétition.
     edit:
       edit_tab_title: 'Éditer l''onglet %{tab_name}'
+    not_found: Cet onglet n'existe pas
   results:
     rankings:
       title: Classements
@@ -3701,6 +3824,33 @@ fr-CA:
       world_records: Historique des Records Mondiaux
       continental_records: Historique des Records Continentaux
       national_records: Historique des Records Nationaux
+      not_found: Cette personne n'existe pas
+      record_levels:
+        world: Mondial
+        continental: Continental
+        national: National
+      achievements:
+        title: Accomplissements
+        explanation_title: Explication des accomplissements du profil
+        explanation: Les compétiteurs peuvent débloquer des « Accomplissements »
+          qui sont affichés sur leur profil. Ceux-ci concernent principalement 
+          des accomplissements basés sur les résultats, mais pas exclusivement.
+        badges_intro: 'Les badges qui peuvent être obtenus ou affichés (actuellement)
+          sont :'
+        career: Carrière
+        career_length: Durée de carrière
+        years:
+          one: Année
+          many: Années
+          other: Années
+        medals: Médailles
+        medals_won: Médailles remportées
+      round: Tour
+      h2h_summary:
+        one: '%{count} match · %{wins}V %{losses}D'
+        many: '%{count} de matchs · %{wins}V %{losses}D'
+        other: '%{count} matchs · %{wins}V %{losses}D'
+      copy_profile_link: Copier le lien vers le profil
   posts:
     confirm_delete_post: >-
       Êtes-vous sûr·e de vouloir supprimer ce post ? Cette action n'est pas
@@ -3708,6 +3858,13 @@ fr-CA:
     announcement_info_html: 'Annoncé par %{author_name} le %{date_time}'
     errors:
       unstick_at_future: doit être dans le futur
+    search: Rechercher des annonces
+    no_announcements: Il n'y a pas encore d'annonces.
+    no_search_results: Aucune annonce ne correspond à votre recherche.
+    read_more: Lire la suite
+    share: Partager
+    previous_page: Page précédente
+    next_page: Page suivante
   contacts:
     dob:
       title: Formulaire pour demander une correction de date de naissance
@@ -3753,7 +3910,7 @@ fr-CA:
       '2':
         title: Comment puis-je trouver une compétition WCA ?
         content:
-          '1': Allez voir la liste des <a href='/competitions'>compétitions</a>.
+          '1': Allez voir la liste des <a href='/competitions'>compétitions</a>
       '3':
         title: >-
           Comment puis-je m'inscrire à une compétition ? À qui puis-je
@@ -3852,13 +4009,13 @@ fr-CA:
           sur le site de la WCA ?
         content:
           '1': >-
-            Après qu'une compétition soit terminée, le Délégué WCA doit vérifier
-            la saisie de toutes les feuilles de temps ainsi que les informations
-            des participants, afin d'éliminer d'éventuelles erreurs. Une fois
-            cela fait, les résultats sont envoyés à l'équipe de résultats de la
-            WCA (WRT), qui est en charge de mettre en ligne les résultats et de
-            maintenir la base de données de la WCA. Enfin la WRT rentre les
-            résultats dans la base de données de la WCA dès que possible.
+            Après qu'une compétition soit terminée, le Délégué WCA doit vérifier la
+            saisie de toutes les feuilles de temps ainsi que les informations des
+            participants, afin d'éliminer d'éventuelles erreurs. Une fois cela fait,
+            les résultats sont envoyés à l'équipe de résultats de la WCA (WRT), qui
+            est en charge de mettre en ligne les résultats et de maintenir la base
+            de données de la WCA. Enfin le WRT rentre les résultats dans la base de
+            données de la WCA dès que possible.
           '2': >-
             En fonction de la taille de la compétition et de la disponibilité du
             Délégué, tout cela peut prendre entre un jour et une semaine. Merci
@@ -3990,9 +4147,9 @@ fr-CA:
       title: Structure
       board:
         description: >-
-          Le Conseil d'administration de la WCA est chargé de diriger
-          l'organisation dans son ensemble et de remplir toutes les fonctions
-          qui ne sont pas remplies par d'autres équipes et comités.
+          Le Conseil d'administration de la WCA est chargé de diriger l'organisation
+          dans son ensemble et de remplir toutes les fonctions qui ne sont pas remplies
+          par d'autres équipes et comités
       users:
         profile: 'Profil de %{user_name}'
       operations_html: >-
@@ -4095,8 +4252,8 @@ fr-CA:
         '4': Respecter l'ensemble des règles WCA applicables
         '5': Accepter et respecter les décisions des bénévoles de la WCA
         '6': >-
-          Garder et fournir à la WCA une copie électronique de ses statuts et,
-          si applicable, règlements.
+          Garder et fournir à la WCA une copie électronique de ses statuts et, si
+          applicable, règlements
     application_instructions:
       title: Instructions pour la candidature
       description_html: >-
@@ -4122,15 +4279,15 @@ fr-CA:
         d'organisation régionale ?
   score_tools:
     title: Outils logiciels pour les compétitions WCA
-    wca_icon_text: Développés et maintenus par la WST
+    wca_icon_text: Développés et maintenus par le WST
     intro:
       desc: >-
         Cette page est une liste non exhaustive des outils connus et utilisés
         lors de l'organisation de compétitions WCA.
       disclaimer: >-
-        Tous les outils sur cette page ne sont pas maintenus par la WST : c'est
-        tout à fait normal ! Nous n'avons pas les moyens humains de gérer et
-        maintenir tous les logiciels existants liés à la WCA :)
+        Tous les outils sur cette page ne sont pas maintenus par le WST : c'est tout
+        à fait normal ! Nous n'avons pas les moyens humains de gérer et maintenir
+        tous les logiciels existants liés à la WCA :)
       used: >-
         Tous les logiciels sur cette liste ont été utilisés lors de compétitions
         WCA et s'intègre avec le site internet de la WCA : ils peuvent vous
@@ -4212,6 +4369,8 @@ fr-CA:
         title: Competition groups
         description: Visualiser les groupes de compétition de toute compétition 
           en cours
+    guide: Guide
+    sources: Sources
   logo:
     title: Logo de la WCA
     intro: "Le logo de la WCA a été conçu par Justin Eastman, dans un concours de
@@ -4837,10 +4996,10 @@ fr-CA:
         décocher les mélanges inutilisés. Sinon, veuillez inclure un commentaire
         au WRT expliquant pourquoi plusieurs groupes de FMC ont été utilisés.
       wrong_number_of_scramble_sets_error: >-
-        [%{round_id}] Ce tour a un nombre d'ensembles de mélanges différent
-        (%{actual}) de celui indiqué dans l'onglet Gérer les événements
-        (%{expected}). Veuillez ajuster le nombre d'ensembles de mélanges dans
-        l'onglet Gérer les événements en fonction du nombre ayant étés utilisés.
+        [%{round_id}] Ce tour a un nombre de série de mélanges différent (%{actual})
+        de celui indiqué dans l'onglet Gérer les événements (%{expected}). Veuillez
+        ajuster le nombre de série de mélanges dans l'onglet Gérer les événements
+        en fonction du nombre ayant étés utilisés.
     schedule:
       activity_outside_competition_dates_warning: >-
         L'activité « %{activity_name} » (code : %{activity_code}) est programmée
@@ -4945,3 +5104,126 @@ fr-CA:
         entreprise liée au monde du cube.
       business_involvement_explanation_required: Expliquez-nous en quoi consiste
         votre implication dans une entreprise liée au monde du cube.
+  regulations_viewer:
+    search: Rechercher dans le Règlement…
+    no_matches: Aucune règle correspondante.
+  regulations_history:
+    title: Historique du Règlement de la WCA
+    maintainers_html: Jusqu'en 2011, le Règlement était maintenu par Ron van 
+      Bruchem et le Conseil d'administration de la WCA. Depuis, c'est le <a 
+      href="mailto:wrc@worldcubeassociation.org">Comité réglementaire de la 
+      WCA</a> qui en est responsable.
+    guidelines_merge: "Auparavant, de la version du 1er janvier 2013 jusqu'à celle
+      du 1er janvier 2025, le Règlement de la WCA était divisé en deux documents :
+      le Règlement de la WCA et les Directives de la WCA. Le contenu de ces deux documents
+      a été regroupé dans le Règlement de la WCA pour la version du 17 juillet 2025."
+    changes_html: (<a href="%{changes_url}">Modifications</a>)
+    changes_with_summary_html: (<a href="%{changes_url}">Modifications</a>, <a 
+      href="%{summary_url}">Résumé des modifications</a>)
+    current_updates_html: Les mises à jour actuelles du Règlement sont 
+      disponibles <a href="https://github.com/thewca/wca-regulations/">sur 
+      GitHub</a>
+  regulations_scrambles:
+    title: Mélanges WCA
+    current_program_html: Le générateur de mélanges officiel actuel est 
+      <i>%{version}</i>. Il génère des séquences de mélange de haute qualité 
+      pour toutes les épreuves d'une compétition en une seule fois.
+    download: 'Télécharger le générateur de mélanges officiel :'
+    last_change: 'Dernière modification officielle : 1er janvier 2026'
+    delegates:
+      title: Remarques importantes pour les Délégués
+      current_version_html: Les compétitions officielles doivent toujours 
+        utiliser une version à jour du programme officiel de mélange (voir la <a
+        href="/regulations#4b">Règle 4b</a>).
+      no_public_server: Les Délégués doivent télécharger TNoodle pour l'exécuter
+        sur un ordinateur. Ils ne doivent pas utiliser TNoodle exécuté sur un 
+        serveur public (pour des raisons de sécurité).
+      save_scrambles_html: Les Délégués doivent sauvegarder toutes les séquences
+        de mélange générées pour une compétition officielle et les envoyer avec 
+        les résultats (voir la <a 
+        href="https://documents.worldcubeassociation.org/documents/policies/external/Competition%20Requirements.pdf">WCA
+        Competition Requirements Policy</a>).
+    secrecy:
+      title: Confidentialité des mélanges
+      encrypt_html: Chiffrez <b>toujours</b> vos mélanges dans TNoodle avec un 
+        mot de passe impossible à deviner. Le mot de passe ne doit avoir aucun 
+        rapport avec la compétition ni avec les données personnelles (nom, date 
+        de naissance) d'aucun des Délégués.
+      digital_display_html: Si vous affichez les mélanges sur un appareil 
+        numérique, partagez uniquement <code>[Nom de la compétition] - Computer 
+        Display PDFs.zip</code>.
+      delegates_only: Assurez-vous que seuls les Délégués ont accès à tous les 
+        autres fichiers.
+      guest_account: Si vous utilisez l'ordinateur d'un Délégué, utilisez le 
+        système d'exploitation pour créer un compte utilisateur invité et 
+        partagez avec celui-ci uniquement les PDF d'affichage sur ordinateur 
+        protégés par code d'accès.
+      passcode_timing_html: Donnez les codes d'accès aux mélangeurs au début des
+        groupes correspondants, mais <b>pas avant</b>. (En particulier, ne 
+        donnez pas aux mélangeurs les codes d'accès de tous les ensembles de 
+        mélanges d'un tour au début de ce tour.)
+      passcode_delegation: Ne confiez pas la gestion des codes d'accès à 
+        quelqu'un d'autre, sauf en cas d'absolue nécessité, et ne lui donnez que
+        le nombre minimum de codes d'accès nécessaires.
+      accountability_html: Des précautions supplémentaires sont décrites dans la
+        <a 
+        href="https://documents.worldcubeassociation.org/documents/policies/external/Scramble%20Accountability.pdf">Scramble
+        Accountability Policy</a>.
+    instructions:
+      title: Instructions détaillées pour TNoodle
+      java_html: TNoodle nécessite que <a 
+        href="https://www.java.com/en/">Java</a> soit installé sur votre 
+        ordinateur.
+      run_html: Exécutez le fichier <code>%{jarfile}</code> sur votre 
+        ordinateur.
+      open_page_html: La page <a 
+        href="http://localhost:2014/scramble">http://localhost:2014/scramble</a>
+        s'ouvrira dans votre navigateur.
+      enter_details: Saisissez les détails de votre compétition (nom de la 
+        compétition, nombre de tours pour chaque épreuve, détails de chaque 
+        tour).
+      password: Si vous souhaitez protéger le fichier par un mot de passe, 
+        saisissez un mot de passe.
+      wait: Attendez la fin de la barre de chargement et cliquez sur le bouton «
+        Scramble! » qui apparaît.
+      zip_html: Un fichier <code>.zip</code> sera téléchargé dans votre 
+        navigateur.
+    notes:
+      title: Remarques
+      four_by_four_html: L'initialisation et la génération des séquences de 
+        mélange 4x4x4 <strong>peuvent prendre quelques minutes</strong>. Si vous
+        générez des séquences de mélange 4x4x4, soyez patient, même si la barre 
+        de chargement semble bloquée.
+      resources_html: TNoodle crée un dossier <code>tnoodle_resources</code> 
+        contenant quelques Mo de fichiers (principalement des tables en cache) 
+        dans le dossier depuis lequel il est exécuté.
+      resources_keep: Conservez ce dossier si vous souhaitez générer plus 
+        rapidement d'autres séquences de mélange 4x4x4 à l'avenir, mais 
+        n'hésitez pas à le supprimer si vous avez besoin de libérer de l'espace 
+        disque.
+      filtering_html: TNoodle filtre les mélanges conformément à l'<a 
+        href="https://www.worldcubeassociation.org/regulations/#4b3">Article 
+        4b3</a>.
+    about:
+      title: À propos de TNoodle
+      description_html: TNoodle utilise du code développé ou adapté par Jeremy 
+        Fleischman, Ryan Zheng, Clément Gallet, Shuang Chen, Bruce Norskog et 
+        Lucas Garron. Consultez le <a 
+        href="https://github.com/thewca/tnoodle">projet TNoodle sur GitHub</a> 
+        pour voir le code source, signaler un problème ou contribuer à son 
+        développement.
+    history:
+      title: Historique des versions officielles
+      description: Les anciennes versions ne doivent pas être utilisées. Elles 
+        sont fournies au cas où vous souhaiteriez vérifier le comportement d'une
+        version antérieure.
+  privacy:
+    title: Déclaration de confidentialité de la WCA
+  translation_disclaimer:
+    title: Avertissement concernant les traductions
+    description_html: Les traductions sont fournies par des <a 
+      href='/translators'>bénévoles issus de la communauté du speedcubing</a>. 
+      Cela signifie que les traductions peuvent parfois être incomplètes. Si 
+      vous souhaitez aider à la traduction dans votre langue, merci de contacter
+      votre <a href='/delegates'>Délégué local</a>.
+    accept: J'ai compris

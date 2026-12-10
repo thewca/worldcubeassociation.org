@@ -18,6 +18,7 @@ import {
   getActivityEventId,
   getActivityRoundId,
   groupActivities,
+  isOrphanedActivity,
   localizeActivityName,
   toDegrees,
   type WcifActivity,
@@ -75,9 +76,11 @@ export default function TableView({
     .flatMap((room) => room.activities)
     .toSorted(earliestWithLongestTieBreaker);
 
-  const visibleActivities = sortedActivities.filter((activity) =>
-    ["other", ...activeEventIds].includes(getActivityEventId(activity)),
-  );
+  const visibleActivities = sortedActivities
+    .filter((activity) =>
+      ["other", ...activeEventIds].includes(getActivityEventId(activity)),
+    )
+    .filter((activity) => !isOrphanedActivity(activity, wcifEvents));
 
   const { t } = useT();
 
@@ -350,7 +353,7 @@ function ActivityRow({
           <b>{getSimpleTimeString(startTime, lng, timeZone)}</b>
         </GridItem>
         <GridItem textAlign="center" colSpan={[4, 8]}>
-          <LabelledEventIcon eventId={eventId} size="2xl" />
+          <LabelledEventIcon eventId={eventId} size="2xl" t={t} />
         </GridItem>
         <GridItem textAlign="end" colSpan={[6, 4]}>
           {t("competitions.schedule.range.to")}

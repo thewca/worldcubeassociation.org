@@ -13,13 +13,6 @@ declare module "nextjs-routes" {
   export type Route =
     | StaticRoute<"/">
     | StaticRoute<"/about">
-    | DynamicRoute<"/api/auth/[...all]", { "all": string[] }>
-    | StaticRoute<"/api/health">
-    | DynamicRoute<"/api/payload/[...slug]", { "slug": string[] }>
-    | StaticRoute<"/api/payload/draft">
-    | StaticRoute<"/api/payload/graphql">
-    | StaticRoute<"/api/payload/graphql-playground">
-    | StaticRoute<"/api/payload/schema-manifest">
     | StaticRoute<"/competitions">
     | DynamicRoute<"/competitions/[competitionId]", { "competitionId": string }>
     | DynamicRoute<"/competitions/[competitionId]/admin", { "competitionId": string }>
@@ -55,7 +48,6 @@ declare module "nextjs-routes" {
     | StaticRoute<"/logo">
     | StaticRoute<"/officers-and-board">
     | StaticRoute<"/organizations">
-    | DynamicRoute<"/payload/[[...segments]]", { "segments"?: string[] | undefined }>
     | DynamicRoute<"/persons/[wcaId]", { "wcaId": string }>
     | StaticRoute<"/posts">
     | DynamicRoute<"/posts/[announcementId]", { "announcementId": string }>
@@ -73,7 +65,15 @@ declare module "nextjs-routes" {
     | StaticRoute<"/search">
     | StaticRoute<"/speedcubing-history">
     | StaticRoute<"/teams-committees">
-    | StaticRoute<"/translators">;
+    | StaticRoute<"/translators">
+    | DynamicRoute<"/api/auth/[...all]", { "all": string[] }>
+    | StaticRoute<"/api/health">
+    | DynamicRoute<"/api/payload/[...slug]", { "slug": string[] }>
+    | StaticRoute<"/api/payload/draft">
+    | StaticRoute<"/api/payload/graphql">
+    | StaticRoute<"/api/payload/graphql-playground">
+    | StaticRoute<"/api/payload/schema-manifest">
+    | DynamicRoute<"/payload/[[...segments]]", { "segments"?: string[] | undefined }>;
 
   interface StaticRoute<Pathname> {
     pathname: Pathname;
