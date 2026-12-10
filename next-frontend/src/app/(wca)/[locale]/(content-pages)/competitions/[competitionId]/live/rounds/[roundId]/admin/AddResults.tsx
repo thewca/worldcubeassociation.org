@@ -6,7 +6,7 @@ import RoundLockedAlert from "./RoundLockedAlert";
 import RoundLimits from "./RoundLimits";
 import InsufficientCompetitorAlert from "./InsufficientCompetitorAlert";
 
-export default async function AddResults({
+export default function AddResults({
   competitionId,
 }: {
   competitionId: string;

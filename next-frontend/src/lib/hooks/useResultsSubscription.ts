@@ -69,7 +69,7 @@ export default function useResultsSubscriptions(
   roundIds: string[],
   competitionId: string,
   onReceived: (roundId: string, data: DiffProtocolResponse) => void,
-  onReconnect: (roundId: string) => void,
+  onConnected: (roundId: string, isReconnect: boolean) => void,
 ) {
   const cable = useLiveCable();
 
@@ -85,11 +85,11 @@ export default function useResultsSubscriptions(
 
   const changeConnectionState = useEffectEvent(
     (roundId: string, newState: ConnectionState) => {
-      if (
-        connectionStates[roundId] === CONNECTION_STATE_DISCONNECTED &&
-        newState === CONNECTION_STATE_CONNECTED
-      ) {
-        onReconnect(roundId);
+      if (newState === CONNECTION_STATE_CONNECTED) {
+        onConnected(
+          roundId,
+          connectionStates[roundId] === CONNECTION_STATE_DISCONNECTED,
+        );
       }
       setConnectionStates((prev) => ({ ...prev, [roundId]: newState }));
     },
