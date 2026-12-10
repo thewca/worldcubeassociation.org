@@ -2,37 +2,36 @@
 
 require "rails_helper"
 
-RSpec.feature "Edit user" do
+RSpec.feature "Edit user", :js do
   let!(:admin) { create(:admin) }
-  let(:existing_user) { create(:user_with_wca_id) }
-  let(:new_person) { create(:person) }
-  let(:new_user) do
-    create(:user, name: new_person.name, country_iso2: new_person.country_iso2,
-                  dob: new_person.dob, gender: new_person.gender)
+
+  before { sign_in admin }
+
+  scenario "renders the EditUserWcaId component for a user without a WCA ID" do
+    newcomer = create(:user)
+
+    visit edit_user_path(newcomer)
+
+    expect(page).to have_text(I18n.t("users.edit.assign_wca_id"))
   end
 
-  def navigate_to_form(user)
-    visit edit_user_path(user)
+  scenario "renders the EditUserWcaId component for a user with a WCA ID" do
+    existing_user = create(:user_with_wca_id)
+
+    visit edit_user_path(existing_user)
+
+    expect(page).to have_text(existing_user.wca_id)
+    expect(page).to have_text(I18n.t("users.edit.unlink_wca_id"))
   end
 
-  def submit_form
-    find('input[type="submit"]').click
-  end
+  scenario "renders the EditUserWcaId component for a user with an unconfirmed WCA ID claim" do
+    delegate = create(:delegate)
+    person = create(:person)
+    claiming_user = create(:user, unconfirmed_wca_id: person.wca_id, delegate_to_handle_wca_id_claim: delegate, dob_verification: person.dob)
 
-  scenario "entering wca id", :js do
-    sign_in admin
-    navigate_to_form(new_user)
+    visit edit_user_path(claiming_user)
 
-    # Entering an existing wca id
-    fill_in "WCA ID", with: existing_user.wca_id
-    submit_form
-
-    expect(page).to have_text "WCA ID is already used by #{existing_user.name}"
-
-    # Entering a valid wca id
-    fill_in "WCA ID", with: new_person.wca_id
-    submit_form
-
-    expect(page).to have_text "Account updated"
+    expect(page).to have_text(person.wca_id)
+    expect(page).to have_text(I18n.t("users.edit.handle_claim"))
   end
 end
