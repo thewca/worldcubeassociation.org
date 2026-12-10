@@ -55,7 +55,7 @@ jobs:
       - name: Start Payload database # for Payload CMS in the frontend
         uses: ./.github/actions/payload-db
       - name: Populate backend database with seeds
-        run: bin/rails db:reset
+        run: bin/rails db:reset db:seed:development
       - name: Get runner image
         id: image
         run: echo "os=$ImageOS" >> "$GITHUB_OUTPUT"
