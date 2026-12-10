@@ -76,6 +76,7 @@ const UserBadge: React.FC<UserBadgeData> = ({
                       pathname: "/persons/[wcaId]",
                       query: { wcaId },
                     })}
+                    prefetch={false}
                   >
                     {name}
                   </Link>
