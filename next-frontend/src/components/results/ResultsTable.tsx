@@ -380,8 +380,14 @@ export function ByCompetitionTable({
   );
 
   return (
-    <Table.ScrollArea rounded="wca" width="full">
-      <Table.Root>
+    // A scroll container would pin the sticky header to itself instead of the page, so from md
+    //   up, where the table fits, the ScrollArea stops scrolling.
+    <Table.ScrollArea
+      rounded="wca"
+      width="full"
+      overflow={{ base: "auto", md: "visible" }}
+    >
+      <Table.Root size="2xs" stickyHeader>
         <Table.Header>
           <Table.Row>
             <Table.ColumnHeader whiteSpace="nowrap">

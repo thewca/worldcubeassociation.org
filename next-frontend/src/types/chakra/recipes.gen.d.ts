@@ -1390,7 +1390,7 @@ export interface TableVariant {
   /** @default "line" */
   variant?: "line" | "outline" | "competitions" | undefined
   /** @default "md" */
-  size?: "sm" | "md" | "lg" | "xs" | undefined
+  size?: "sm" | "md" | "lg" | "xs" | "2xs" | undefined
 }
 
 export type TableVariantProps = {
