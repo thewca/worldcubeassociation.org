@@ -58,7 +58,7 @@ function collectConsoleErrors(page: Page): string[] {
 }
 
 test.describe('console errors', () => {
-  test.skip(({ browserName }) => browserName !== 'chromium', 'React warnings are browser-independent');
+  test.describe.configure({ retries: 0 });
 
   test.beforeEach(async ({ context, baseURL }) => {
     await context.addCookies([{ name: 'beta_disclaimer_accepted', value: 'true', url: baseURL }]);
@@ -68,11 +68,13 @@ test.describe('console errors', () => {
     test(`${route} has no console errors`, async ({ page }) => {
       const errors = collectConsoleErrors(page);
 
-      await page.goto(route);
+      const response = await page.goto(route);
+      expect(response?.status()).toBeLessThan(400);
 
       const navbar = page.getByTestId('header-navbar');
       await expect(navbar.getByRole('link', { name: 'WCA Logo' })).toBeVisible();
 
+      await page.waitForLoadState('networkidle');
       expect(errors).toEqual([]);
     });
   }
