@@ -71,7 +71,7 @@ after "development:users", "development:user_roles" do
           time_limit: event.can_change_time_limit? ? TimeLimit.new : nil,
           cutoff: nil,
           participation_source: j.zero? ? competition_event : competition_event.rounds.last,
-          participation_condition: ResultConditions::Ranking.new(scope: round_format.sort_by, value: 16),
+          participation_condition: j.zero? ? nil : ResultConditions::Ranking.new(scope: round_format.sort_by, value: 16),
           scramble_set_count: rand(1..4),
         )
 
