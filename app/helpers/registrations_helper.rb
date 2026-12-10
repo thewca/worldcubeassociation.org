@@ -19,9 +19,9 @@ module RegistrationsHelper
       # preferred events feature.
       ""
     elsif registration.user.preferred_events.empty?
-      t('registrations.preferred_events_prompt_html', link: link_to(t('common.here'), profile_edit_path(section: :preferences)))
+      t('registrations.preferred_events_prompt_html', link: link_to(t('common.here'), account_path(section: :preferences)))
     else
-      t('registrations.preferred_events_populated_html', link: link_to(t('common.here'), profile_edit_path(section: :preferences)))
+      t('registrations.preferred_events_populated_html', link: link_to(t('common.here'), account_path(section: :preferences)))
     end
   end
 

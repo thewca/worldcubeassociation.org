@@ -10,7 +10,7 @@ RSpec.feature "Edit avatar page", :js do
   end
 
   scenario "renders the EditAvatar React on Rails component" do
-    visit "/profile/edit?section=avatar"
+    visit "/account?section=avatar"
 
     # The guidelines header is rendered by the EditAvatar component, so seeing it
     # proves the React on Rails component actually mounted in the avatar tab.

@@ -106,7 +106,7 @@ RSpec.describe NotificationsHelper do
           },
           {
             text: "Your profile is incomplete. You will not be able to register for competitions until you complete it!",
-            url: profile_edit_path,
+            url: account_path,
           },
         ]
       end
