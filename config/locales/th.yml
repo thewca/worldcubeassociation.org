@@ -1783,6 +1783,13 @@ th:
       provisional_live_results: 'ในระหว่างนี้ คุณสามารถดูผลเบื้องต้นได้ที่นี่:'
       administering: คุณเป็นผู้ดำเนินการจัดการแข่งขันนี้
       back_to_public_page: กลับไปยังหน้าสาธารณะ
+      name_must_end_with_start_year: ชื่อ, ID, และชื่อย่อ 
+        ทั้งหมดจะต้องลงท้ายด้วยปีของวันแรกของการแข่งขัน
+      id_should_be_short_name_without_spaces: ID 
+        การแข่งขันควรเป็นชื่อย่อที่ไม่มีเว้นวรรค
+      venue_coordinates_too_far_away: 
+        หมุดระบุสถานที่อยู่ห่างจากหมุดระบุตำแหน่งการแข่งขันมาก 
+        โปรดตรวจสอบให้แน่ใจว่านี่เป็นสิ่งที่คุณตั้งใจไว้
     live:
       title: ผลการแข่งขัน
       manage_rounds: จัดการรอบการแข่งขัน
@@ -2302,6 +2309,7 @@ th:
           organizer_ids: ผู้จัดการแข่งขัน
           contact: ติดต่อ
           lead_delegate_id: หัวหน้า Delegate
+          lead_organizer_id: หัวหน้าผู้จัดการแข่งขัน
         championships: Championships
         website:
           generate_website: ฉันต้องการใช้ WCA website 
@@ -2992,6 +3000,12 @@ th:
       proceed: เข้ารอบ
       qualification: การคัดเลือก
       advancement_condition: เงื่อนไขการผ่านเข้ารอบ
+      dual_round_championship_final_html: การแข่งขันนี้เป็นรายการชิงแชมป์ 
+        ดังนั้นรอบที่ %{round_number} (รอบชิงชนะเลิศ) 
+        จึงไม่สามารถเป็นส่วนหนึ่งของรอบ Dual ได้ ตามที่ระบุไว้ใน <a 
+        href="%{regulation_url}" target="_blank" rel="noreferrer">กติกาข้อ 
+        9v2</a> หากคุณต้องการจัดรอบ Dual 
+        โปรดเพิ่มรอบการแข่งขันอีกหนึ่งรอบต่อจากรอบดังกล่าว
     schedule:
       display_as:
         table: ตาราง
@@ -4298,6 +4312,10 @@ th:
       missing_round_results_error: >-
         ไม่มีผลการแข่งขันสำหรับรอบ %{round_id} แต่จะแสดงอยู่ในแท็บ event
         หากรอบนี้ไม่ได้จัดขึ้น โปรดลบรอบดังกล่าวในหน้าจัดการกิจกรรมของการแข่งขัน
+      regulation_9v2_warning: รอบที่ %{round_id} 
+        เป็นรอบชิงชนะเลิศของการแข่งขันชิงแชมป์ แต่กลับถูกจัดขึ้นในรูปแบบรอบคู่ 
+        Dual Round ซึ่งถือว่าไม่เป็นไปตามกติกาข้อ 9v2 
+        โปรดชี้แจงเหตุการณ์ที่เกิดขึ้นให้ทาง WRT ทราบ
     events:
       not_333_main_event_warning: >-
         ประเภทการแข่งขันหลักที่เลือกสำหรับการแข่งขันนี้คือ %{main_event_id}
