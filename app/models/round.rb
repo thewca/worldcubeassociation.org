@@ -4,6 +4,13 @@ class Round < ApplicationRecord
   belongs_to :competition_event
   belongs_to :linked_round, optional: true, validate: true, touch: true
 
+  # see https://www.worldcubeassociation.org/regulations/#9v2
+  #   Checked on the round rather than on its LinkedRound, because a link is saved together with its first round,
+  #   before the final round has joined it.
+  #   `linked_round?` in the `if:` only saves a DB query for rounds outside a Dual Round
+  #   (`final_round_of_championship?` looks up the championships). The validation means the same without it.
+  validates :linked_round, absence: { message: "cannot include the final round of any championship" }, if: %i[linked_round? final_round_of_championship?]
+
   has_one :competition, through: :competition_event
   delegate :competition_id, to: :competition_event
 
@@ -160,6 +167,10 @@ class Round < ApplicationRecord
 
   def final_round?
     number == total_number_of_rounds
+  end
+
+  def final_round_of_championship?
+    final_round? && competition.any_championship?
   end
 
   def linked_round?
@@ -1022,7 +1033,9 @@ class Round < ApplicationRecord
   private def compute_h2h_final_positions_by_user_id
     return live_results.to_h { |live_result| [live_result.registration.user_id, live_result.global_pos] } if results.none?
 
-    results.to_h { |result| [result.person.user.id, result.pos] }
+    # Anonymizing a competitor moves their results to a fresh Person with no user account (see
+    # `User#anonymize` and `Person#anonymize`), so there is no user ID to key their position by.
+    results.filter_map { |result| [result.person.user.id, result.pos] if result.person.user.present? }.to_h
   end
 
   def self.wcif_json_schema(version: Competition::WCIF_STABLE_VERSION)

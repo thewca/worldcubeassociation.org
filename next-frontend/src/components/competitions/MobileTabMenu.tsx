@@ -25,7 +25,9 @@ import {
 import IconDisplay from "../IconDisplay";
 import {
   CompetitionNavTab,
+  isTabDisabled,
   TabWithChildren,
+  TabWithExternalLink,
   TabWithLink,
 } from "@/lib/wca/competitions/tabs";
 import { TFunction } from "i18next";
@@ -40,14 +42,15 @@ const groupTabsMap = new Map([
   ["general", "general"],
   ["register", "register"],
   ["competitors", "general"],
-  ["events", "general"],
   ["schedule", "general"],
+  ["events", "general"],
   ["podiums", "results"],
   ["all", "results"],
   ["scrambles", "results"],
   ["by-person", "results"],
   ["live", "live"],
   ["live_events", "events"],
+  ["admin", "admin"],
 ]);
 
 const groupIcons: Record<string, React.ReactNode> = {
@@ -83,6 +86,27 @@ const itemStyle: SystemStyleObject = {
   _open: { bg: "colorPalette.subtle", color: "colorPalette.contrast" },
 };
 
+// Display order of tabs inside each mobile group.
+// Tabs not listed here (custom tabs, per-event tabs, …) keep their original relative order at the end.
+const TAB_ORDER = [
+  "general",
+  "schedule",
+  "competitors",
+  "events",
+  "register",
+  "podiums",
+  "all",
+  "scrambles",
+  "by-person",
+  "live",
+  "admin",
+];
+
+const tabOrderIndex = (menuKey: string): number => {
+  const index = TAB_ORDER.indexOf(menuKey);
+  return index === -1 ? Number.MAX_SAFE_INTEGER : index;
+};
+
 type GroupedTab = Record<string, CompetitionNavTab[]>;
 
 export default function MobileTabMenu({
@@ -108,6 +132,7 @@ export default function MobileTabMenu({
   const hasCustomTabs = !_.isEmpty(customTabs);
 
   const customNavTabs: CompetitionNavTab[] = _.map(customTabs, (tab) => ({
+    type: "tab-link",
     menuKey: tab,
     i18nKey: tab,
     href: route({
@@ -125,6 +150,14 @@ export default function MobileTabMenu({
     .concat(_.map(customNavTabs, (tab) => ({ group: "more", tab })))
     .groupBy("group")
     .mapValues((entries) => _.map(entries, "tab"))
+    .mapValues((groupTabs) =>
+      _.sortBy(groupTabs, (tab) => tabOrderIndex(tab.menuKey)),
+    )
+    .mapValues((groupTabs) =>
+      groupTabs.length === 1 && groupTabs[0].type === "tab-with-children"
+        ? groupTabs[0].children
+        : groupTabs,
+    )
     .value();
 
   const resolveActiveGroup = (key: string): string => {
@@ -173,7 +206,6 @@ export default function MobileTabMenu({
                 key={group}
                 group={group}
                 tabs={groupTabs}
-                selected={group === activeGroup}
                 activeMenuKey={activeMenuKey}
                 t={t}
                 isAdminRoute={isAdminRoute}
@@ -186,10 +218,13 @@ export default function MobileTabMenu({
   );
 }
 
-const getHref = (tab: TabWithLink, isAdminRoute: boolean): string => {
-  return isAdminRoute && tab.hrefAdmin
-    ? tab.hrefAdmin
-    : tab.externalHref || tab.href;
+const getHref = (
+  tab: TabWithLink | TabWithExternalLink,
+  isAdminRoute: boolean,
+): string => {
+  if (tab.type === "tab-with-external-link") return tab.externalHref;
+
+  return isAdminRoute && tab.hrefAdmin ? tab.hrefAdmin : tab.href;
 };
 
 interface ItemProps {
@@ -200,21 +235,23 @@ interface ItemProps {
 }
 
 function LinkItem({ tab, selected, t, isAdminRoute }: ItemProps) {
-  if (!("href" in tab)) return null;
+  if (tab.type === "tab-with-children") return null;
   const href = getHref(tab, isAdminRoute);
+  const isExternal = tab.type === "tab-with-external-link";
+  const isDisabled = isTabDisabled(tab);
   return (
     <ChakraLink
       unstyled
-      href={tab.disabled ? undefined : href}
-      aria-disabled={tab.disabled || undefined}
-      data-disabled={tab.disabled ? "" : undefined}
-      tabIndex={tab.disabled ? -1 : undefined}
-      target={tab.externalHref ? "_blank" : undefined}
-      rel={tab.externalHref ? "noopener noreferrer" : undefined}
+      href={isDisabled ? undefined : href}
+      aria-disabled={isDisabled || undefined}
+      data-disabled={isDisabled ? "" : undefined}
+      tabIndex={isDisabled ? -1 : undefined}
+      target={isExternal ? "_blank" : undefined}
+      rel={isExternal ? "noopener noreferrer" : undefined}
       css={itemStyle}
       data-selected={selected ? "" : undefined}
       aria-current={selected ? "page" : undefined}
-      onClick={tab.disabled ? (e) => e.preventDefault() : undefined}
+      onClick={isDisabled ? (e) => e.preventDefault() : undefined}
       _disabled={{ opacity: 0.5, cursor: "not-allowed", pointerEvents: "none" }}
     >
       <ItemLabel
@@ -228,7 +265,6 @@ function LinkItem({ tab, selected, t, isAdminRoute }: ItemProps) {
 interface GroupProps {
   group: string;
   tabs: CompetitionNavTab[];
-  selected: boolean;
   activeMenuKey: string;
   t: TFunction;
   isAdminRoute: boolean;
@@ -237,7 +273,6 @@ interface GroupProps {
 function GroupItem({
   group,
   tabs,
-  selected,
   activeMenuKey,
   t,
   isAdminRoute,
@@ -246,13 +281,7 @@ function GroupItem({
   return (
     <Menu.Root positioning={{ placement: "top", gutter: 12 }}>
       <Menu.Trigger asChild>
-        <Button
-          unstyled
-          type="button"
-          css={itemStyle}
-          data-selected={selected ? "" : undefined}
-          outline="none"
-        >
+        <Button unstyled type="button" css={itemStyle} outline="none">
           <ItemLabel
             text={t(`competitions.nav.${group}`)}
             icon={<Icon boxSize="1.5em">{groupIcon}</Icon>}
@@ -268,7 +297,7 @@ function GroupItem({
             maxW="min(20rem, calc(100vw - 2rem))"
           >
             {tabs.map((tab) => {
-              const isLink = "href" in tab;
+              const isLink = tab.type !== "tab-with-children";
               const isActive =
                 tab.menuKey === activeMenuKey ||
                 encodeURIComponent(tab.menuKey) === activeMenuKey ||
@@ -280,7 +309,7 @@ function GroupItem({
                   key={tab.menuKey}
                   value={tab.menuKey}
                   asChild={!isLink}
-                  disabled={tab.disabled}
+                  disabled={isTabDisabled(tab)}
                   bg={isActive ? "colorPalette.subtle" : undefined}
                   color={isActive ? "colorPalette.fg" : undefined}
                   fontWeight={isActive ? "bold" : undefined}
@@ -357,24 +386,26 @@ function SingleItem({
   isActive,
   isAdminRoute,
 }: {
-  tab: TabWithLink;
+  tab: TabWithLink | TabWithExternalLink;
   label: string;
   isActive: boolean;
   isAdminRoute: boolean;
 }) {
   const href = getHref(tab, isAdminRoute);
+  const isExternal = tab.type === "tab-with-external-link";
+  const isDisabled = isTabDisabled(tab);
   return (
     <ChakraLink
       unstyled
       w="full"
       minW={0}
-      href={tab.disabled ? undefined : href}
-      rel={tab.externalHref ? "noopener noreferrer" : undefined}
-      aria-disabled={tab.disabled || undefined}
-      data-disabled={tab.disabled ? "" : undefined}
-      tabIndex={tab.disabled ? -1 : undefined}
-      target={tab.externalHref ? "_blank" : undefined}
-      onClick={tab.disabled ? (e) => e.preventDefault() : undefined}
+      href={isDisabled ? undefined : href}
+      rel={isExternal ? "noopener noreferrer" : undefined}
+      aria-disabled={isDisabled || undefined}
+      data-disabled={isDisabled ? "" : undefined}
+      tabIndex={isDisabled ? -1 : undefined}
+      target={isExternal ? "_blank" : undefined}
+      onClick={isDisabled ? (e) => e.preventDefault() : undefined}
       _disabled={{ opacity: 0.5, cursor: "not-allowed", pointerEvents: "none" }}
       aria-current={isActive ? "page" : undefined}
       outline="none"
@@ -440,7 +471,7 @@ function ItemWithChildren({
                 <Menu.Item
                   key={tab.menuKey}
                   value={tab.menuKey}
-                  disabled={tab.disabled}
+                  disabled={isTabDisabled(tab)}
                   bg={isActive ? "colorPalette.subtle" : undefined}
                   color={isActive ? "colorPalette.fg" : undefined}
                   fontWeight={isActive ? "bold" : undefined}

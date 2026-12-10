@@ -448,10 +448,10 @@ const customConfig = defineConfig({
           fg: { value: "{colors.link}" },
         },
         recordMarkers: {
-          personal: { value: "{colors.orange.fg}" },
+          personal: { value: "{colors.blue.fg}" },
           national: { value: "{colors.green.fg}" },
-          continental: { value: "{colors.red.fg}" },
-          world: { value: "{colors.blue.fg}" },
+          continental: { value: "{colors.yellow.fg}" },
+          world: { value: "{colors.red.fg}" },
         },
         wcaWhite: {
           // values different from Chakra's `gray` scale: They use an "almost-white" palette in dark mode
@@ -608,6 +608,11 @@ const customConfig = defineConfig({
           fontWeight: "medium",
         },
       },
+      bestResult: {
+        value: {
+          fontWeight: "extrabold",
+        },
+      },
       annotation: {
         value: {
           fontSize: "0.6875rem",
@@ -677,6 +682,33 @@ const customConfig = defineConfig({
           },
         },
       },
+      h2hSolve: {
+        base: {
+          rounded: "md",
+          px: "2",
+          py: "0.5",
+          textAlign: "center",
+        },
+        variants: {
+          outcome: {
+            win: {
+              bg: "bg.success",
+              color: "fg.success",
+              textStyle: "bodyEmphasis",
+            },
+            loss: {
+              bg: "bg.error",
+              color: "fg.error",
+              textStyle: "body",
+            },
+            tie: {
+              bg: "bg.emphasized",
+              color: "fg.muted",
+              textStyle: "bodyEmphasis",
+            },
+          },
+        },
+      },
       container: {
         base: {
           px: { base: "3.5", md: "6", lg: "8" },
@@ -691,20 +723,6 @@ const customConfig = defineConfig({
       text: {
         base: {
           textStyle: "body",
-        },
-      },
-      badge: {
-        variants: {
-          variant: {
-            achievement: {
-              fontWeight: "inherit",
-              paddingX: 2.5,
-              gap: 3,
-              "& svg": {
-                fontSize: "4xl",
-              },
-            },
-          },
         },
       },
       button: {
@@ -864,12 +882,32 @@ const customConfig = defineConfig({
               },
             },
           },
+          textAutoContrast: {
+            true: {
+              itemValue: {
+                color: { _light: "colorPalette.contrast", _dark: "fg.muted" },
+              },
+            },
+          },
         },
       },
       stat: {
         slots: [],
         variants: {
           variant: {
+            achievement: {
+              root: {
+                justifyContent: "flex-end",
+              },
+              label: {
+                overflowWrap: "anywhere",
+              },
+              valueText: {
+                alignItems: "center",
+                gap: "2",
+                textStyle: "xl",
+              },
+            },
             competition: {
               label: {
                 alignItems: "center",

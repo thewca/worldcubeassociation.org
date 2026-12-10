@@ -171,6 +171,7 @@ class Person < ApplicationRecord
            .where("championships.championship_type = 'world'")
            .order("YEAR(start_date) DESC, events.rank")
            .includes(:competition, :format, :result_attempts, round: :linked_round)
+           .preload(competition: :championships)
   end
 
   def championship_podiums_with_condition(championship_type)
@@ -213,7 +214,7 @@ class Person < ApplicationRecord
       end
 
       # Preloaded here rather than above, so it only covers the person's own podiums and not every finalist.
-      ActiveRecord::Associations::Preloader.new(records: championship_podium_results, associations: [:result_attempts, { round: :linked_round }]).call
+      ActiveRecord::Associations::Preloader.new(records: championship_podium_results, associations: [:result_attempts, { round: :linked_round, competition: :championships }]).call
     end
   end
 
@@ -296,7 +297,7 @@ class Person < ApplicationRecord
         ranks.transform_values { it.serializable_hash(PersonalBest::V1_SERIALIZE_OPTIONS) }
       end,
       "championship_podium_results" => championship_podiums.transform_values do |podium|
-        podium.as_json(Result::V1_SERIALIZE_OPTIONS)
+        podium.as_json(Result::V1_STANDALONE_SERIALIZE_OPTIONS)
       end,
     )
   end
@@ -331,7 +332,7 @@ class Person < ApplicationRecord
   V1_SERIALIZE_OPTIONS = {
     skip_legacy_user_fields: true,
     only: %w[wca_id name gender],
-    methods: %w[url country_iso2 delegate_status teams competition_count event_ids_with_results medals records completed_solves_count],
+    methods: %w[url country_iso2 user_id delegate_status teams competition_count event_ids_with_results medals records completed_solves_count],
     include: {
       avatar: UserAvatar::V1_SERIALIZE_OPTIONS,
       previous_persons: { skip_legacy_user_fields: true, only: %w[name], methods: %w[country_iso2] },
