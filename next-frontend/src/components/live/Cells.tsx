@@ -8,6 +8,8 @@ import { WithRecordTag } from "@/components/results/TableCells";
 import { Tooltip } from "@/components/ui/tooltip";
 import { LiveAttempt, LiveCompetitor, LiveResult } from "@/types/live";
 import { TFunction } from "i18next";
+import NextLink from "next/link";
+import { route } from "nextjs-routes";
 import { LuPersonStanding } from "react-icons/lu";
 
 // Record badges hang past the end of their value (see `WithRecordTag`), so
@@ -147,11 +149,19 @@ export function LiveCompetitorCell({
     <Table.Cell rowSpan={rowSpan} maxWidth={{ base: "24", md: "none" }}>
       <HStack gap={1}>
         {link && (
-          <Link
-            href={`/competitions/${competitionId}/live/competitors/${competitor.id}`}
-            hideBelow="md"
-          >
-            {competitor.name}
+          <Link asChild hideBelow="md">
+            <NextLink
+              href={route({
+                pathname:
+                  "/competitions/[competitionId]/live/competitors/[registrationId]",
+                query: {
+                  competitionId,
+                  registrationId: competitor.id.toString(),
+                },
+              })}
+            >
+              {competitor.name}
+            </NextLink>
           </Link>
         )}
         <Box as="span" hideFrom={link ? "md" : undefined} truncate>

@@ -13,6 +13,7 @@ import {
 } from "@chakra-ui/react";
 import { useState } from "react";
 import { LiveCompetitor, LiveResult } from "@/types/live";
+import NextLink from "next/link";
 import { route } from "nextjs-routes";
 import { useResultsAdmin } from "@/providers/LiveResultAdminProvider";
 import useAPI from "@/lib/wca/useAPI";
@@ -115,18 +116,19 @@ export default function ResultMenu({
                     </RailsLink>
                   </Menu.Item>
                   <Menu.Item value="results" asChild disabled={isPending}>
-                    <Link
-                      href={route({
-                        pathname:
-                          "/competitions/[competitionId]/live/competitors/[registrationId]",
-                        query: {
-                          competitionId: competitionId,
-                          registrationId: competitor.id.toString(),
-                        },
-                      })}
-                      fontWeight="normal"
-                    >
-                      {t("competitions.live.admin.results")}
+                    <Link asChild fontWeight="normal">
+                      <NextLink
+                        href={route({
+                          pathname:
+                            "/competitions/[competitionId]/live/competitors/[registrationId]",
+                          query: {
+                            competitionId: competitionId,
+                            registrationId: competitor.id.toString(),
+                          },
+                        })}
+                      >
+                        {t("competitions.live.admin.results")}
+                      </NextLink>
                     </Link>
                   </Menu.Item>
                   {inBatch && (

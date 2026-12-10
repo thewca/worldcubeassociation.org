@@ -1,13 +1,7 @@
 "use client";
 
-import {
-  Button,
-  Card,
-  HStack,
-  Link,
-  SimpleGrid,
-  VStack,
-} from "@chakra-ui/react";
+import { Button, Card, HStack, SimpleGrid, VStack } from "@chakra-ui/react";
+import NextLink from "next/link";
 import { route } from "nextjs-routes";
 
 import EventIcon from "@/components/EventIcon";
@@ -31,14 +25,14 @@ export default function RoundAdmin({
   return (
     <>
       <Button asChild mb={4} variant="outline" size="sm">
-        <Link
+        <NextLink
           href={route({
             pathname: "/competitions/[competitionId]/live/scoretakers",
             query: { competitionId },
           })}
         >
           {t("competitions.live.admin.scoretakers.manage")}
-        </Link>
+        </NextLink>
       </Button>
       <SimpleGrid columns={3} gap={2}>
         {_.map(roundsById, (rounds, eventId) => {
