@@ -1,7 +1,7 @@
 "use client";
 
 import { Heading, Link, Table } from "@chakra-ui/react";
-import NextLink from "next/link";
+import RoundLink from "@/components/live/RoundLink";
 import { route } from "nextjs-routes";
 import {
   LiveAttemptsCells,
@@ -83,7 +83,8 @@ function ByPersonByRoundTable({
             <Table.Row key={wcifId}>
               <Table.Cell>
                 <Link asChild>
-                  <NextLink
+                  <RoundLink
+                    roundId={wcifId}
                     href={route({
                       pathname:
                         "/competitions/[competitionId]/live/rounds/[roundId]",
@@ -91,7 +92,7 @@ function ByPersonByRoundTable({
                     })}
                   >
                     {roundName}
-                  </NextLink>
+                  </RoundLink>
                 </Link>
               </Table.Cell>
               <LivePositionCell

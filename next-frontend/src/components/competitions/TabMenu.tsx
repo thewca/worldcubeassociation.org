@@ -344,6 +344,7 @@ function CollapsibleTabChild({
         tabKey={tab.menuKey}
         currentPath={currentPath}
         href={isAdminRoute && tab.hrefAdmin ? tab.hrefAdmin : tab.href}
+        roundId={tab.roundId}
         disabled={tab.disabled}
         display="flex"
         justifyContent="space-between"

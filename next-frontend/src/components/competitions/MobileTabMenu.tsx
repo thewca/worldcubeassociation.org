@@ -33,6 +33,7 @@ import {
 } from "@/lib/wca/competitions/tabs";
 import { TFunction } from "i18next";
 import NextLink from "next/link";
+import RoundLink from "@/components/live/RoundLink";
 import { route } from "nextjs-routes";
 import events from "@/lib/wca/data/events";
 import { usePathname } from "next/navigation";
@@ -262,11 +263,17 @@ function TabAnchor({
     );
   }
 
+  const href = isAdminRoute && tab.hrefAdmin ? tab.hrefAdmin : tab.href;
+
   return (
     <ChakraLink unstyled asChild {...linkProps}>
-      <NextLink href={isAdminRoute && tab.hrefAdmin ? tab.hrefAdmin : tab.href}>
-        {children}
-      </NextLink>
+      {tab.roundId ? (
+        <RoundLink href={href} roundId={tab.roundId}>
+          {children}
+        </RoundLink>
+      ) : (
+        <NextLink href={href}>{children}</NextLink>
+      )}
     </ChakraLink>
   );
 }

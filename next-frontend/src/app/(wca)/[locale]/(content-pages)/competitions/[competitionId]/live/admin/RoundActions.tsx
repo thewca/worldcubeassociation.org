@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, HStack, Link, Text } from "@chakra-ui/react";
-import NextLink from "next/link";
+import RoundLink from "@/components/live/RoundLink";
 import { route } from "nextjs-routes";
 import ActionButtons from "@/app/(wca)/[locale]/(content-pages)/competitions/[competitionId]/live/admin/ActionButtons";
 import { useT } from "@/lib/i18n/useI18n";
@@ -36,7 +36,8 @@ export default function RoundActions({
       >
         {isOpen ? (
           <Link asChild>
-            <NextLink
+            <RoundLink
+              roundId={round.id}
               href={route({
                 pathname:
                   "/competitions/[competitionId]/live/rounds/[roundId]/admin",
@@ -56,7 +57,7 @@ export default function RoundActions({
                 `(${t("competitions.live.admin.round_locked", {
                   total_competitors: round.total_competitors,
                 })})`}
-            </NextLink>
+            </RoundLink>
           </Link>
         ) : (
           <Text>{roundName}</Text>

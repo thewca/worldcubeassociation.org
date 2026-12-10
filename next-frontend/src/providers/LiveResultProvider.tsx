@@ -16,6 +16,7 @@ import {
   PendingLiveResult,
 } from "@/types/live";
 import useAPI from "@/lib/wca/useAPI";
+import { liveRoundQueryOptions } from "@/lib/wca/live/liveRoundQueryOptions";
 import useResultsSubscriptions, {
   ConnectionState,
   DiffedLiveResult,
@@ -103,15 +104,7 @@ export function LiveResultProvider({
   const { setCompletedCount, setTotalCompetitors } = useAllRoundsInfo();
 
   const roundQueryOptions = useCallback(
-    (roundId: string) => {
-      return api.queryOptions(
-        "get",
-        "/v1/competitions/{competitionId}/live/rounds/{roundId}",
-        {
-          params: { path: { roundId, competitionId } },
-        },
-      );
-    },
+    (roundId: string) => liveRoundQueryOptions(api, competitionId, roundId),
     [api, competitionId],
   );
 
