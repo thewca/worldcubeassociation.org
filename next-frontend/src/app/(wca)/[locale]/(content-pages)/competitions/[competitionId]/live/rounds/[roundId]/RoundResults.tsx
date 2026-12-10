@@ -3,7 +3,6 @@
 import LiveUpdatingResultsTable from "@/components/live/LiveUpdatingResultsTable";
 import { usePermissionsQuery } from "@/lib/hooks/usePermissionsQuery";
 import { useT } from "@/lib/i18n/useI18n";
-import events from "@/lib/wca/data/events";
 import { useRoundName } from "@/lib/wca/live/getRoundName";
 import { parseActivityCode } from "@/lib/wca/wcif/rounds";
 import { LiveResultProvider } from "@/providers/LiveResultProvider";
@@ -19,7 +18,7 @@ export default function RoundResults({
   const roundName = useRoundName();
   const { data: permissions } = usePermissionsQuery();
 
-  const eventName = events.byId[parseActivityCode(id).eventId].name;
+  const eventName = t(`events.${parseActivityCode(id).eventId}`);
   const otherRoundIds = linkedRounds?.filter((wcifId) => wcifId !== id) ?? [];
 
   return (

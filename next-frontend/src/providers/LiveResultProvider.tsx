@@ -22,7 +22,12 @@ import useResultsSubscriptions, {
   DiffProtocolResponse,
 } from "@/lib/hooks/useResultsSubscription";
 import { applyDiffToLiveResults } from "@/lib/live/applyDiffToLiveResults";
-import { useQueries, useQueryClient } from "@tanstack/react-query";
+import {
+  type QueryObserverResult,
+  useQueries,
+  useQueryClient,
+} from "@tanstack/react-query";
+import { DateTime } from "luxon";
 import _ from "lodash";
 import {
   decompressFullResult,
@@ -75,13 +80,13 @@ const compareAttempts = (
 export function LiveResultProvider({
   roundIds,
   competitionId,
-  requireFresh = false,
+  requiresFreshResults = false,
   children,
 }: {
   roundIds: string[];
   competitionId: string;
   // Scoretakers must not edit on top of outdated cached results
-  requireFresh?: boolean;
+  requiresFreshResults?: boolean;
   children: ReactNode;
 }) {
   const { t } = useT();
@@ -110,9 +115,11 @@ export function LiveResultProvider({
     [api, competitionId],
   );
 
-  const [mountedAt] = useState(() => Date.now());
-  const isMissing = ({ dataUpdatedAt }: { dataUpdatedAt: number }) =>
-    requireFresh ? dataUpdatedAt < mountedAt : dataUpdatedAt === 0;
+  const [mountedAt] = useState(() => DateTime.now().toMillis());
+  const isAwaitingResults = ({
+    dataUpdatedAt,
+  }: Pick<QueryObserverResult, "dataUpdatedAt">) =>
+    requiresFreshResults ? dataUpdatedAt < mountedAt : dataUpdatedAt === 0;
 
   const {
     liveResultsByRegistrationId,
@@ -137,8 +144,8 @@ export function LiveResultProvider({
         competitors: new Map(
           liveRounds.flatMap((r) => r.competitors.map((c) => [c.id, c])),
         ),
-        isLoading: queryResults.some(isMissing),
-        isError: queryResults.some((r) => isMissing(r) && r.isError),
+        isLoading: queryResults.some(isAwaitingResults),
+        isError: queryResults.some((r) => isAwaitingResults(r) && r.isError),
         refetchRound: async (roundId: string) =>
           queryResults[roundIds.indexOf(roundId)].refetch(),
       };

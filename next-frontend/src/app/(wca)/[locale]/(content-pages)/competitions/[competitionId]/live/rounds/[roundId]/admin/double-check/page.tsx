@@ -18,7 +18,7 @@ export default async function DoubleCheckPage({
           <LiveResultProvider
             roundIds={[roundId]}
             competitionId={competitionId}
-            requireFresh
+            requiresFreshResults
           >
             <RoundDoubleCheck competitionId={competitionId} />
           </LiveResultProvider>

@@ -15,13 +15,23 @@ export default function ScoretakerCheck({
 }) {
   const { t } = useT();
   const { isPending: isSessionPending } = useSession();
-  const { data: permissions, isLoading } = usePermissionsQuery();
+  const {
+    data: permissions,
+    isLoading,
+    isLoadingError,
+  } = usePermissionsQuery();
 
   if (isSessionPending || isLoading) {
     return <Loading />;
   }
 
-  if (!permissions?.canScoretakeCompetition(competitionId)) {
+  if (isLoadingError) {
+    return <p>{t("errors.next_frontend.title")}</p>;
+  }
+
+  const canScoretake = permissions?.canScoretakeCompetition(competitionId);
+
+  if (!canScoretake) {
     return <p>{t("errors.messages.no_permission")}</p>;
   }
 

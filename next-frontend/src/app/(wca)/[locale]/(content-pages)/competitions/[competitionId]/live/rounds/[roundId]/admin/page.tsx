@@ -21,7 +21,7 @@ export default async function ResultPage({
             <LiveResultProvider
               roundIds={[roundId]}
               competitionId={competitionId}
-              requireFresh
+              requiresFreshResults
             >
               <LiveResultAdminProvider competitionId={competitionId}>
                 <AddResults competitionId={competitionId} />
