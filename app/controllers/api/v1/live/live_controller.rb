@@ -1,13 +1,19 @@
 # frozen_string_literal: true
 
 class Api::V1::Live::LiveController < Api::V1::ApiController
-  # Everyone at a venue might share IP addresses
-  LIVE_REQUESTS_PER_MINUTE = 120
+  PUBLIC_ACTIONS = %i[round_results by_person podiums rounds].freeze
 
-  rate_limit to: LIVE_REQUESTS_PER_MINUTE, within: 1.minute, unless: -> { internal_ip?(request.remote_ip) } if Rails.env.production?
+  # Everyone at a venue might share IP addresses, so viewers must not use up the limit for score entry
+  LIVE_REQUESTS_PER_MINUTE = 120
+  LIVE_VIEWS_PER_MINUTE = 1000
+
+  if Rails.env.production?
+    rate_limit to: LIVE_REQUESTS_PER_MINUTE, within: 1.minute, name: "admin", except: PUBLIC_ACTIONS, unless: -> { internal_ip?(request.remote_ip) }
+    rate_limit to: LIVE_VIEWS_PER_MINUTE, within: 1.minute, name: "public", only: PUBLIC_ACTIONS, unless: -> { internal_ip?(request.remote_ip) }
+  end
 
   protect_from_forgery with: :null_session
-  skip_before_action :require_user!, only: %i[round_results by_person podiums rounds]
+  skip_before_action :require_user!, only: PUBLIC_ACTIONS
   before_action :competition_from_params
   before_action :require_scoretaking_internal, except: :round_results
 

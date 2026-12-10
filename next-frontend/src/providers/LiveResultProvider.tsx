@@ -16,7 +16,10 @@ import {
   PendingLiveResult,
 } from "@/types/live";
 import useAPI from "@/lib/wca/useAPI";
-import { liveRoundQueryOptions } from "@/lib/wca/live/liveRoundQueryOptions";
+import {
+  LIVE_ROUND_STALE_TIME,
+  liveRoundQueryOptions,
+} from "@/lib/wca/live/liveRoundQueryOptions";
 import useResultsSubscriptions, {
   ConnectionState,
   DiffedLiveResult,
@@ -122,7 +125,11 @@ export function LiveResultProvider({
     isError,
     refetchRound,
   } = useQueries({
-    queries: roundIds.map(roundQueryOptions),
+    queries: roundIds.map((roundId) => ({
+      ...roundQueryOptions(roundId),
+      refetchOnMount: requiresFreshResults ? ("always" as const) : true,
+      staleTime: LIVE_ROUND_STALE_TIME,
+    })),
     combine: (queryResults) => {
       const liveRounds = queryResults.flatMap((r) => r.data ?? []);
 
@@ -283,11 +290,13 @@ export function LiveResultProvider({
 
   const onConnected = (roundId: string, isReconnect: boolean) => {
     const { queryKey } = roundQueryOptions(roundId);
-    const isFetching =
-      queryClient.getQueryState(queryKey)?.fetchStatus === "fetching";
+    const query = queryClient.getQueryCache().find({ queryKey });
+    const isFetching = query?.state.fetchStatus === "fetching";
+    const hasRecentResults =
+      !requiresFreshResults && !query?.isStaleByTime(LIVE_ROUND_STALE_TIME);
 
-    // Diffs sent before we subscribed are lost, so results that were already there are suspect
-    if (isReconnect || !isFetching) {
+    // Diffs sent before we subscribed are lost, so older results are suspect
+    if (isReconnect || !(isFetching || hasRecentResults)) {
       refetchAndClearPending(roundId);
     }
   };
