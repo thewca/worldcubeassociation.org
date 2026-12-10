@@ -321,6 +321,7 @@ class Competition < ApplicationRecord
   NEARBY_DISTANCE_KM_WARNING = 250
   NEARBY_DISTANCE_KM_DANGER = 30
   NEARBY_DISTANCE_KM_INFO = 100
+  VENUE_DISTANCE_KM_WARNING = 0.1
   NEARBY_DAYS_WARNING = 180
   NEARBY_DAYS_DANGER = 5
   NEARBY_DAYS_INFO = 365
@@ -391,9 +392,9 @@ class Competition < ApplicationRecord
     errors.add(:competition_events, I18n.t('competitions.errors.schedule_must_match_rounds')) if start_date.present? && start_date > Date.new(2018, 12, 31) && !(no_event_without_rounds? && schedule_includes_rounds?)
   end
 
-  validate :advancement_condition_must_be_present_for_all_non_final_rounds, if: :confirmed_at_changed?, on: :update
-  def advancement_condition_must_be_present_for_all_non_final_rounds
-    errors.add(:competition_events, I18n.t('competitions.errors.advancement_condition_must_be_present_for_all_non_final_rounds')) unless rounds.all?(&:advancement_condition_is_valid?)
+  validate :participation_condition_must_be_present_for_all_non_initial_rounds, if: :confirmed_at_changed?, on: :update
+  def participation_condition_must_be_present_for_all_non_initial_rounds
+    errors.add(:competition_events, I18n.t('competitions.errors.advancement_condition_must_be_present_for_all_non_final_rounds')) unless rounds.all?(&:participation_condition_is_valid?)
   end
   private def should_validate_registration_closing?
     confirmed_or_visible? && (will_save_change_to_registration_close? || will_save_change_to_confirmed_at?) && !closing_full_registration
@@ -522,6 +523,10 @@ class Competition < ApplicationRecord
     competitor_limit - registrations.accepted_and_paid_pending_count
   end
 
+  def waiting_list_count
+    registrations.waitlisted.count
+  end
+
   def auto_accept_threshold_reached?
     return false if auto_accept_disable_threshold.blank?
 
@@ -581,9 +586,25 @@ class Competition < ApplicationRecord
     else
       warnings[:invisible] = I18n.t('competitions.messages.not_visible')
 
+      if self.start_date.present?
+        year = self.start_date.year.to_s
+        unless self.name.to_s.end_with?(year) &&
+               self.id.to_s.end_with?(year) &&
+               self.cell_name.to_s.end_with?(year)
+          warnings[:year] = I18n.t('competitions.messages.name_must_end_with_start_year')
+        end
+      end
+
       warnings[:name] = I18n.t('competitions.messages.name_too_long') if self.name.length > 32
 
-      warnings[:id] = I18n.t('competitions.messages.id_starts_with_lowercase') unless /^[[:upper:]]|^\d/.match?(self.id)
+      warnings[:id] = I18n.t('competitions.messages.id_should_be_short_name_without_spaces') unless self.id == id_from_cell_name
+
+      warnings[:id_casing] = I18n.t('competitions.messages.id_starts_with_lowercase') unless /^[[:upper:]]|^\d/.match?(self.id)
+
+      if self.latitude.present? && self.longitude.present? &&
+         competition_venues.any? { |venue| venue.kilometers_to(self) > VENUE_DISTANCE_KM_WARNING }
+        warnings[:venue_coordinates] = I18n.t('competitions.messages.venue_coordinates_too_far_away')
+      end
 
       warnings[:events] = I18n.t('competitions.messages.must_have_events') if no_events?
 
@@ -594,7 +615,7 @@ class Competition < ApplicationRecord
       # message on the edit schedule page?
       warnings[:schedule] = I18n.t('competitions.messages.schedule_must_match_rounds') unless no_event_without_rounds? && schedule_includes_rounds?
 
-      warnings[:advancement_conditions] = I18n.t('competitions.messages.advancement_condition_must_be_present_for_all_non_final_rounds') unless rounds.all?(&:advancement_condition_is_valid?)
+      warnings[:participation_conditions] = I18n.t('competitions.messages.advancement_condition_must_be_present_for_all_non_final_rounds') unless rounds.all?(&:participation_condition_is_valid?)
 
       rounds.select(&:cutoff_is_greater_than_time_limit?).each do |round|
         warnings["cutoff_is_greater_than_time_limit#{round.id}"] = I18n.t('competitions.messages.cutoff_is_greater_than_time_limit', round_number: round.number, event: I18n.t("events.#{round.event.id}"))
@@ -781,23 +802,39 @@ class Competition < ApplicationRecord
   alias_attribute :latitude_microdegrees, :latitude
   alias_attribute :longitude_microdegrees, :longitude
 
+  private def split_name_and_year(name)
+    VALID_NAME_RE.match(name)&.captures
+  end
+
+  # Generate competition id from name
+  # By replacing accented chars with their ascii equivalents, and then
+  # removing everything that isn't a digit or a character.
+  private def id_from_name_and_year(name_without_year, year)
+    safe_name = ActiveSupport::Inflector.transliterate(name_without_year, locale: :en).gsub(/[^a-z0-9]+/i, '')
+    safe_name[0...(MAX_ID_LENGTH - year.length)] + year
+  end
+
+  private def id_from_cell_name
+    cell_name_without_year, year = split_name_and_year(cell_name)
+    return if year.blank?
+
+    id_from_name_and_year(cell_name_without_year, year)
+  end
+
   def create_id_and_cell_name(force_override: false)
-    m = VALID_NAME_RE.match(name)
-    return unless m
+    name_without_year, year = split_name_and_year(name)
+    return if year.blank?
 
-    name_without_year = m[1]
-    year = m[2]
-    if id.blank? || force_override
-      # Generate competition id from name
-      # By replacing accented chars with their ascii equivalents, and then
-      # removing everything that isn't a digit or a character.
-      safe_name_without_year = ActiveSupport::Inflector.transliterate(name_without_year, locale: :en).gsub(/[^a-z0-9]+/i, '')
-      self.id = safe_name_without_year[0...(MAX_ID_LENGTH - year.length)] + year
+    # The cell_name must be set first, because the id is derived from it.
+    # WCRP 1.13.2: The competition ID should be the same as the short name without spaces.
+    if cell_name.blank? || force_override
+      max_length = MAX_CELL_NAME_LENGTH - (year.length + 1)
+      self.cell_name = "#{name_without_year.truncate(max_length)} #{year}"
     end
-    return unless cell_name.blank? || force_override
+    return unless id.blank? || force_override
 
-    year = " #{year}"
-    self.cell_name = name_without_year.truncate(MAX_CELL_NAME_LENGTH - year.length) + year
+    # Fall back to the name if a user-provided cell_name does not have a valid format.
+    self.id = id_from_cell_name || id_from_name_and_year(name_without_year, year)
   end
 
   attr_writer :staff_delegate_ids, :trainee_delegate_ids
@@ -1045,7 +1082,7 @@ class Competition < ApplicationRecord
   end
 
   def longitude_radians
-    to_radians longitude_degrees
+    GeoCalculation.to_radians longitude_degrees
   end
 
   def latitude_degrees
@@ -1057,7 +1094,7 @@ class Competition < ApplicationRecord
   end
 
   def latitude_radians
-    to_radians latitude_degrees
+    GeoCalculation.to_radians latitude_degrees
   end
 
   def country_zones
@@ -1132,7 +1169,8 @@ class Competition < ApplicationRecord
   end
 
   def guests_entry_fee_required?
-    confirmed? && created_at.present? && created_at > Date.new(2018, 8, 22) &&
+    guests_enabled? &&
+      confirmed? && created_at.present? && created_at > Date.new(2018, 8, 22) &&
 
       # The different venues may have different entry fees. It's better for
       # people to leave this blank than to set an incorrect value here.
@@ -1273,17 +1311,13 @@ class Competition < ApplicationRecord
                .order(:registration_open)
   end
 
-  private def to_radians(degrees)
-    degrees * Math::PI / 180
-  end
-
-  # Source http://www.movable-type.co.uk/scripts/latlong.html
   def kilometers_to(competition)
-    6371 *
-      Math.sqrt(
-        (((competition.longitude_radians - longitude_radians) * Math.cos((competition.latitude_radians + latitude_radians) / 2))**2) +
-        ((competition.latitude_radians - latitude_radians)**2),
-      )
+    GeoCalculation.haversine_distance_km(
+      self.latitude_radians,
+      self.longitude_radians,
+      competition.latitude_radians,
+      competition.longitude_radians,
+    )
   end
 
   def registration_start_date_present?
@@ -1435,8 +1469,8 @@ class Competition < ApplicationRecord
     competition_events.any? { |ce| ce.rounds.any?(&:cutoff) }
   end
 
-  def uses_advancement_condition?
-    competition_events.any? { |ce| ce.rounds.any?(&:advancement_condition) }
+  def uses_participation_condition?
+    competition_events.any? { |ce| ce.rounds.any?(&:participation_condition?) }
   end
 
   def uses_cumulative?
@@ -1457,11 +1491,12 @@ class Competition < ApplicationRecord
     # We want to trigger the checks for qualification details even when
     # the actual qualification requirements have not been filled out yet for a newly created competition.
     # In other words, checking the `qualification_results` checkbox should be enough to trigger validations.
-    self.qualification_results? || competition_events.any?(&:qualification)
+    self.qualification_results? || competition_events.any?(&:qualification_condition?)
   end
 
   def qualification_date_to_events
-    competition_events.select(&:qualification).group_by { |e| e.qualification.when_date }
+    competition_events.filter(&:qualification_condition?)
+                      .group_by(&:qualification_latest_date)
   end
 
   # The name `is_probably_over` is meant to be surprising.
@@ -1481,7 +1516,7 @@ class Competition < ApplicationRecord
   end
 
   def events_with_podium_results
-    results.includes(:result_attempts).podium.order(:global_pos).group_by(&:event)
+    results.includes(:result_attempts, :round).podium.order(:global_pos).group_by(&:event)
            .sort_by { |event, _results| event.rank }
   end
 
@@ -1489,8 +1524,25 @@ class Competition < ApplicationRecord
     results.includes(:result_attempts).winners
   end
 
+  # A Dual Round podium merges both linked rounds, so the podium is grouped by event rather than
+  # by round. Every round of a link shares an event and a format, which lets those sit here.
+  def to_v1_podiums_json
+    final_rounds_by_event = rounds.final.includes(competition_event: :event).index_by(&:event)
+
+    events_with_podium_results.map do |event, podium_results|
+      podium_round = final_rounds_by_event[event]
+
+      {
+        "event_id" => event.id,
+        "format_id" => podium_round.format_id,
+        "ranking_mode" => podium_round.ranking_mode,
+        "results" => podium_results.as_json(Result::V1_ROUND_SERIALIZE_OPTIONS),
+      }
+    end
+  end
+
   def person_ids_with_results
-    results.includes(:result_attempts).group_by(&:person_id)
+    results.includes(:result_attempts, :round).group_by(&:person_id)
            .sort_by { |_person_id, results| results.first.person_name }
            .map do |person_id, results|
              results.sort_by! { |r| [r.event.rank, -r.round_type.rank] }
@@ -1702,6 +1754,9 @@ class Competition < ApplicationRecord
       event_ids = params[:event_ids].presence
       raise WcaExceptions::BadApiParameter.new("Invalid event IDs: '#{params[:event_ids]}'") unless event_ids.is_a?(Array)
 
+      unknown_event_ids = event_ids - Event.c_all_by_id.keys
+      raise WcaExceptions::BadApiParameter.new("Invalid event IDs: '#{unknown_event_ids.join(', ')}'") if unknown_event_ids.any?
+
       event_ids.each do |event_id|
         # This looks completely crazy (why not just pass the array as a whole, to build a `WHERE event_id IN (...)`??)
         #   but is actually necessary to make sure that the competition holds ALL of the required events
@@ -1731,6 +1786,13 @@ class Competition < ApplicationRecord
       competitions = competitions.where(end_date: target_date..)
     end
 
+    if params[:scoretaking_software].present?
+      scoretaking_software = params[:scoretaking_software].to_s
+      raise WcaExceptions::BadApiParameter.new("Invalid scoretaking_software: '#{scoretaking_software}'") unless Competition.scoretaking_softwares.key?(scoretaking_software)
+
+      competitions = competitions.where(scoretaking_software: scoretaking_software)
+    end
+
     if params[:announced_after].present?
       announced_date = Date.safe_parse(params[:announced_after])
       raise WcaExceptions::BadApiParameter.new("Invalid announced date: '#{params[:announced_after]}'") unless announced_date
@@ -1749,6 +1811,11 @@ class Competition < ApplicationRecord
       }[admin_status.to_sym]
 
       competitions = competitions.end_date_passed_since(num_days).pending_report_or_results_posting
+    end
+
+    if params[:championship_only].present?
+      championship_only = ActiveRecord::Type::Boolean.new.cast(params[:championship_only])
+      competitions = competitions.where(id: Championship.select(:competition_id)) if championship_only
     end
 
     query&.split&.each do |part|
@@ -1789,10 +1856,9 @@ class Competition < ApplicationRecord
                                                     guest_entry_status
                                                     guests_per_registration_limit
                                                     guests_enabled
-                                                    uses_qualification?
                                                     allow_registration_without_qualification
                                                     force_comment_in_registration],
-                                           methods: %i[event_ids],
+                                           methods: %i[event_ids uses_qualification?],
                                            include: [])
     user_params = {
       preferredEvents: current_user.preferred_events.pluck(:id),
@@ -1810,6 +1876,7 @@ class Competition < ApplicationRecord
     {
       stripePublishableKey: AppSecrets.STRIPE_PUBLISHABLE_KEY,
       connectedAccountId: payment_account_for(:stripe)&.account_id,
+      donationsEnabled: enable_donations?,
     }
   end
 
@@ -1820,17 +1887,13 @@ class Competition < ApplicationRecord
     }
   end
 
-  def tab_names
-    tabs.pluck(:name)
-  end
-
   def available_registration_lanes(current_user)
     # There is currently only one lane, so this always returns the competitor lane
     steps = []
-    steps << { key: 'requirements', isEditable: false }
-    steps << { key: 'competing', parameters: competing_step_parameters(current_user), isEditable: true }
-    steps << { key: 'payment', parameters: payment_step_parameters, isEditable: true, deadline: self.registration_close } if using_payment_integrations?
-    steps << { key: 'approval', parameters: approval_step_parameters, isEditable: false }
+    steps << { key: 'requirements', is_editable: false, is_post_step: false, summary_status: 'hide' }
+    steps << { key: 'competing', parameters: competing_step_parameters(current_user), is_editable: true, is_post_step: false, summary_status: 'show' }
+    steps << { key: 'payment', parameters: payment_step_parameters, is_editable: true, is_post_step: true, deadline: self.registration_close, summary_status: 'show' } if using_payment_integrations?
+    steps << { key: 'approval', parameters: approval_step_parameters, is_editable: false, is_post_step: true, summary_status: 'hide' }
 
     steps
   end
@@ -1854,7 +1917,7 @@ class Competition < ApplicationRecord
   WCIF_STABLE_VERSION = '1.1'
 
   WCIF_VERSION_CATALOGUE = {
-    latest: '2.1.1',
+    latest: '2.2',
     stable: WCIF_STABLE_VERSION,
   }.freeze
 
@@ -1895,7 +1958,7 @@ class Competition < ApplicationRecord
 
   def to_competition_info
     options = {
-      only: %w[id name website start_date registration_open registration_close announced_at cancelled_at end_date competitor_limit
+      only: %w[id name website start_date registration_open registration_close announced_at cancelled_at results_posted_at end_date competitor_limit
                extra_registration_requirements enable_donations refund_policy_limit_date event_change_deadline_date waiting_list_deadline_date
                on_the_spot_registration on_the_spot_entry_fee_lowest_denomination qualification_results event_restrictions
                base_entry_fee_lowest_denomination currency_code allow_registration_edits competitor_can_cancel scoretaking_software
@@ -1905,8 +1968,8 @@ class Competition < ApplicationRecord
       # TODO: h2h_rounds is a temporary method, which should be removed when full-fledged H2H backend support is added - expected in Q1 2026
       methods: %w[url website short_name city venue_address venue_details latitude_degrees longitude_degrees country_iso2 event_ids
                   main_event_id number_of_bookmarks using_payment_integrations? uses_qualification? uses_cutoff? competition_series_ids registration_full?
-                  part_of_competition_series? registration_full_and_accepted? spots_left h2h_rounds tab_names],
-      include: %w[delegates organizers],
+                  part_of_competition_series? registration_full_and_accepted? spots_left waiting_list_count h2h_rounds],
+      include: %w[delegates organizers tabs],
     }
     self.as_json(options)
   end
@@ -1927,19 +1990,12 @@ class Competition < ApplicationRecord
     return {} unless uses_qualification?
 
     at_least_v2 = Gem::Version.new(version) >= Gem::Version.new("2.0.0")
+    serialization_method = at_least_v2 ? :v2_qualification_wcif : :v1_qualification_wcif
 
-    if at_least_v2
-      competition_events
-        .where.not(qualification_condition: nil)
-        .index_by(&:event_id)
-        .transform_values(&:v2_qualification_wcif)
-    else
-      competition_events
-        .where.not(qualification: nil)
-        .index_by(&:event_id)
-        .transform_values(&:qualification)
-        .transform_values(&:to_wcif)
-    end
+    competition_events
+      .where.not(qualification_condition: nil)
+      .index_by(&:event_id)
+      .transform_values(&serialization_method)
   end
 
   def persons_wcif(authorized: false, version: WCIF_STABLE_VERSION)
@@ -1975,7 +2031,7 @@ class Competition < ApplicationRecord
         :competition_event,
         :wcif_extensions,
         { participation_source: [:competition_event, { rounds: :competition_event }] },
-        include_results ? { live_results: [:live_attempts] } : {},
+        include_results ? { live_results: %i[live_attempts registration] } : {},
       ] },
       :wcif_extensions,
     ]
@@ -2197,6 +2253,10 @@ class Competition < ApplicationRecord
   end
 
   def self.wcif_json_schema(version: WCIF_STABLE_VERSION, required_props: false)
+    # WCIF v2.2 properly documents the `id` and `version` props as required,
+    #   so enforce this requirement regardless of the additional option param
+    required_props ||= Gem::Version.new(version) >= Gem::Version.new("2.2")
+
     {
       # This $id property is the actual JsonSchema URI
       "$id" => Rails.application.routes.url_helpers.wcif_json_schema_api_v0_competitions_url(version, host: EnvConfig.ROOT_URL),
@@ -2250,7 +2310,7 @@ class Competition < ApplicationRecord
   end
 
   DEFAULT_SERIALIZE_OPTIONS = {
-    only: %w[id name website start_date end_date
+    only: %w[id name website start_date end_date scoretaking_software
              registration_open registration_close announced_at
              cancelled_at results_posted_at competitor_limit venue],
     methods: %w[url website short_name short_display_name city
@@ -2258,6 +2318,139 @@ class Competition < ApplicationRecord
                 country_iso2 event_ids time_until_registration date_range],
     include: %w[delegates organizers],
   }.freeze
+
+  INDEX_SERIALIZE_OPTIONS = {
+    only: %w[id name start_date end_date registration_open registration_close venue venue_address competitor_limit main_event_id base_entry_fee_lowest_denomination currency_code],
+    methods: %w[short_display_name city country_iso2 event_ids latitude_degrees longitude_degrees announced_at championship_types],
+    include: {},
+  }.freeze
+
+  V1_INFO_TEAM_MEMBER_SERIALIZE_OPTIONS = {
+    only: %w[id name],
+    methods: %w[url],
+    include: %w[avatar],
+    exclude_deprecated: true,
+  }.freeze
+
+  V1_INFO_VENUE_SERIALIZE_OPTIONS = {
+    only: %w[wcif_id name country_iso2 timezone_id],
+    methods: %w[latitude_degrees longitude_degrees],
+  }.freeze
+
+  V1_INFO_TEAM_MEMBER_INCLUDES = %i[current_avatar delegate_role_metadata].freeze
+
+  V1_INFO_INCLUDES = [
+    :events,
+    :competition_events,
+    :tabs,
+    :championships,
+    :competition_venues,
+    { delegates: [*V1_INFO_TEAM_MEMBER_INCLUDES, { roles: %i[metadata group] }], organizers: V1_INFO_TEAM_MEMBER_INCLUDES },
+  ].freeze
+
+  def status
+    if cancelled?
+      "cancelled"
+    elsif announced? && !show_at_all?
+      "hidden"
+    elsif results_posted?
+      "results_posted"
+    elsif announced? && probably_over?
+      "results_pending"
+    elsif announced?
+      "announced"
+    elsif confirmed?
+      "confirmed"
+    else
+      "unconfirmed"
+    end
+  end
+
+  def to_v1_info_json
+    {
+      "id" => id,
+      "name" => name,
+      "short_name" => short_name,
+      "status" => status,
+      "information" => information,
+      "website" => website,
+      "contact" => contact.presence,
+      "start_date" => start_date,
+      "end_date" => end_date,
+      "scoretaking_software" => scoretaking_software,
+      "number_of_bookmarks" => number_of_bookmarks,
+      "competition_series_ids" => part_of_competition_series? ? series_competitions.visible.ids : [],
+      "championship_types" => championships.map(&:championship_type),
+      "tabs" => tabs.as_json(only: %w[id name]),
+      "events" => {
+        "event_ids" => event_ids,
+        "main_event_id" => main_event_id,
+      },
+      "venues" => competition_venues.as_json(V1_INFO_VENUE_SERIALIZE_OPTIONS),
+      "location" => {
+        "name" => venue,
+        "address" => venue_address,
+        "details" => venue_details,
+        "city" => city,
+        "country_iso2" => country_iso2,
+        "latitude_degrees" => latitude_degrees,
+        "longitude_degrees" => longitude_degrees,
+      },
+      "registration_info" => {
+        "opens_at" => registration_open,
+        "closes_at" => registration_close,
+        "competitor_limit" => (competitor_limit if competitor_limit_enabled?),
+        "spots_left" => spots_left,
+        "waiting_list_count" => waiting_list_count,
+        "on_the_spot_registration" => on_the_spot_registration,
+        "extra_requirements" => extra_registration_requirements,
+        "external_registration_page" => external_registration_page,
+        "event_change_deadline" => event_change_deadline_date,
+        "waiting_list_deadline" => waiting_list_deadline_date,
+        "guest_entry_status" => guest_entry_status,
+        "competitor_can_cancel" => competitor_can_cancel,
+        "fees" => {
+          "currency_code" => currency_code,
+          "base_entry_lowest_denomination" => base_entry_fee_lowest_denomination,
+          "guests_entry_lowest_denomination" => guests_entry_fee_lowest_denomination,
+          "on_the_spot_entry_lowest_denomination" => on_the_spot_entry_fee_lowest_denomination,
+        },
+        "refund_policy" => {
+          "percent" => refund_policy_percent,
+          "limit_date" => refund_policy_limit_date,
+        },
+      },
+      "organization_team" => to_v1_organization_team_json,
+    }
+  end
+
+  def to_v1_organization_team_json
+    (delegates | organizers).sort_by(&:name).map do |member|
+      member.as_json(V1_INFO_TEAM_MEMBER_SERIALIZE_OPTIONS)
+            .except("class")
+            .merge("url" => member.url.presence, "roles" => v1_team_roles(member))
+    end
+  end
+
+  # Senior and Regional Delegate are administrative ranks; at a competition they act as full Delegates.
+  V1_DISTINCT_DELEGATE_STATUSES = RolesMetadataDelegateRegions.statuses.values_at(:trainee_delegate, :junior_delegate).freeze
+
+  # Delegates who retired before role history was recorded have no role at all; like `staff_delegates`, count them as full Delegates.
+  private def v1_delegate_role(member)
+    return unless delegates.include?(member)
+
+    status = member.delegate_status_on(start_date || Date.today)
+    V1_DISTINCT_DELEGATE_STATUSES.include?(status) ? status : RolesMetadataDelegateRegions.statuses[:delegate]
+  end
+
+  # TODO: add `lead_organizer` once lead organizers are stored
+  private def v1_team_roles(member)
+    [
+      ("organizer" if organizers.include?(member)),
+      v1_delegate_role(member),
+      ("lead_delegate" if member.id == lead_delegate_id),
+    ].compact
+  end
 
   def serializable_hash(options = nil)
     # The intent behind this is to have a "good" default setup for serialization.
@@ -2283,8 +2476,11 @@ class Competition < ApplicationRecord
     cal = Icalendar::Calendar.new
     all_activities.each do |activity|
       event = Icalendar::Event.new
-      event.dtstart = Icalendar::Values::DateTime.new(activity.start_time, "TZID" => "Etc/UTC")
-      event.dtend = Icalendar::Values::DateTime.new(activity.end_time, "TZID" => "Etc/UTC")
+      # TZID=UTC makes icalendar emit the RFC 5545 UTC form (DTSTART:20261003T151500Z)
+      # with no TZID parameter. Google Calendar and other clients often mishandle
+      # TZID=Etc/UTC when no VTIMEZONE is present; see #7587 / #7590.
+      event.dtstart = Icalendar::Values::DateTime.new(activity.start_time.utc, "TZID" => "UTC")
+      event.dtend = Icalendar::Values::DateTime.new(activity.end_time.utc, "TZID" => "UTC")
       event.summary = activity.localized_name
       cal.add_event(event)
     end

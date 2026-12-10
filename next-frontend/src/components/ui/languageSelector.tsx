@@ -11,13 +11,11 @@ import {
 } from "@chakra-ui/react";
 import React from "react";
 import { LuChevronDown } from "react-icons/lu";
-import {
-  coerceLanguageCode,
-  fallbackLng,
-  storageKey,
-} from "@/lib/i18n/settings";
+import { coerceLanguageCode, storageKey } from "@/lib/i18n/settings";
 import { availableLocales } from "@/lib/i18n/settings";
 import Cookies from "js-cookie";
+import { MobileNavButton } from "@/components/MobileNav";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 
 export default function Wrapper() {
   return (
@@ -28,8 +26,7 @@ export default function Wrapper() {
 }
 
 const LanguageSelector = () => {
-  const currentLocaleRaw = Cookies.get(storageKey) ?? fallbackLng;
-  const currentLocale = coerceLanguageCode(currentLocaleRaw);
+  const currentLocale = coerceLanguageCode(useLocale());
 
   const handleChangeLocale = (code: string) => {
     Cookies.set(storageKey, code, { expires: 365, path: "/" });
@@ -47,7 +44,7 @@ const LanguageSelector = () => {
       <Box hideBelow="md">
         <Menu.Root>
           <Menu.Trigger asChild>
-            <Button variant="ghost" size="sm">
+            <Button variant="ghost" size="sm" px={2}>
               {currentLanguageLabel}
               <LuChevronDown />
             </Button>
@@ -72,32 +69,26 @@ const LanguageSelector = () => {
 
       {/* Mobile: inline collapsible */}
       <Box hideFrom="md" width="full">
-        <Collapsible.Root>
+        <Collapsible.Root overflowPadding display="flex" flexDirection="column">
           <Collapsible.Trigger asChild>
-            <Button
-              variant="ghost"
-              size="sm"
-              justifyContent="flex-start"
-              width="full"
-            >
+            <MobileNavButton>
               {currentLanguageLabel}
-              <Collapsible.Indicator ml="auto">
+              <Collapsible.Indicator ms="auto">
                 <LuChevronDown />
               </Collapsible.Indicator>
-            </Button>
+            </MobileNavButton>
           </Collapsible.Trigger>
           <Collapsible.Content>
-            <VStack align="stretch" pl={4} gap={1} py={1}>
+            <VStack align="stretch" ps={2} gap={1} py={1}>
               {localeEntries.map(([lang, cfg]) => (
-                <Button
+                <MobileNavButton
                   key={lang}
+                  aria-current={lang === currentLocale ? true : undefined}
                   variant={lang === currentLocale ? "subtle" : "ghost"}
-                  size="sm"
-                  justifyContent="flex-start"
                   onClick={() => handleChangeLocale(lang)}
                 >
                   {cfg.name}
-                </Button>
+                </MobileNavButton>
               ))}
             </VStack>
           </Collapsible.Content>

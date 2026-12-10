@@ -8,6 +8,7 @@ import {
   ReportTableCell,
 } from "./TableCells";
 import { toRelativeOptions } from "@/lib/wca/dates";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { TFunction } from "i18next";
 import { SiCheckmarx, SiClockify } from "react-icons/si";
 import UserIcon from "@/components/icons/UserIcon";
@@ -20,6 +21,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { components } from "@/types/openapi";
 import Loading from "@/components/ui/loading";
 import { usePermissionsQuery } from "@/lib/hooks/usePermissionsQuery";
+import RailsLink from "@/components/RailsLink";
 
 const competingStatusIcon = (competingStatus: string) => {
   switch (competingStatus) {
@@ -133,10 +135,8 @@ export default function UpcomingCompetitionTable({
   registrationStatusByCompetition,
   fallbackMessage = undefined,
 }: UpcomingCompetitionTableProps) {
-  const {
-    t,
-    i18n: { language: lng },
-  } = useT();
+  const { t } = useT();
+  const lng = useLocale();
 
   const { data: permissions, isLoading } = usePermissionsQuery();
 
@@ -216,8 +216,8 @@ export default function UpcomingCompetitionTable({
                 <Table.Row
                   color={
                     competition["confirmed?"] && !competition["cancelled?"]
-                      ? "green"
-                      : "red"
+                      ? undefined
+                      : "fg.error"
                   }
                 >
                   <Tooltip
@@ -243,16 +243,18 @@ export default function UpcomingCompetitionTable({
                   </Table.Cell>
                   {canAdminThisComp && (
                     <Table.Cell>
-                      <a href={`/competitions/${competition.id}/edit`}>
+                      <RailsLink href={`/competitions/${competition.id}/edit`}>
                         {t("competitions.my_competitions_table.edit")}
-                      </a>
+                      </RailsLink>
                     </Table.Cell>
                   )}
                   {canAdminThisComp ? (
                     <Table.Cell>
-                      <a href={`/competitions/${competition.id}/registrations`}>
+                      <RailsLink
+                        href={`/competitions/${competition.id}/registrations`}
+                      >
                         {t("competitions.my_competitions_table.registrations")}
-                      </a>
+                      </RailsLink>
                     </Table.Cell>
                   ) : (
                     canAdminAVisibleComp && (

@@ -1,8 +1,34 @@
-import { serverClient } from "@/lib/wca/wcaAPI";
+import {
+  serializableServerClientWithToken,
+  serverClient,
+} from "@/lib/wca/wcaAPI";
+import { fetchWithManagerFallback } from "@/lib/wca/competitions/fetchWithManagerFallback";
+
+import { cacheLife } from "next/cache";
 import { cache } from "react";
 
-export const getEvents = cache(async (competitionId: string) => {
-  return await serverClient.GET("/v0/competitions/{competitionId}/events", {
+async function getPublicEvents(competitionId: string) {
+  "use cache: remote";
+  cacheLife("minutes");
+
+  return serverClient.GET("/v0/competitions/{competitionId}/events", {
     params: { path: { competitionId }, query: { wcif_version: "latest" } },
   });
-});
+}
+
+const getManagedEvents = cache(
+  async (competitionId: string, authToken: string) =>
+    serializableServerClientWithToken(authToken).GET(
+      "/v0/competitions/{competitionId}/events",
+      {
+        params: { path: { competitionId }, query: { wcif_version: "latest" } },
+      },
+    ),
+);
+
+export async function getEvents(competitionId: string) {
+  return fetchWithManagerFallback(
+    () => getPublicEvents(competitionId),
+    (authToken) => getManagedEvents(competitionId, authToken),
+  );
+}

@@ -9,6 +9,7 @@ import _555Icon from "@/components/icons/events/_555Icon";
 import _666Icon from "@/components/icons/events/_666Icon";
 import _777Icon from "@/components/icons/events/_777Icon";
 import _ClockIcon from "@/components/icons/events/_ClockIcon";
+import _FtoIcon from "@/components/icons/events/_FtoIcon";
 import _MagicIcon from "@/components/icons/events/_MagicIcon";
 import _MmagicIcon from "@/components/icons/events/_MmagicIcon";
 import _MinxIcon from "@/components/icons/events/_MinxIcon";
@@ -21,6 +22,9 @@ import _444bfIcon from "@/components/icons/events/_444bfIcon";
 import _555bfIcon from "@/components/icons/events/_555bfIcon";
 
 import type { ComponentPropsWithoutRef } from "react";
+import { Tooltip } from "./ui/tooltip";
+import { Center } from "@chakra-ui/react";
+import { TFunction } from "i18next";
 
 const eventIconMap = {
   "333": _333Icon,
@@ -34,6 +38,7 @@ const eventIconMap = {
   "666": _666Icon,
   "777": _777Icon,
   clock: _ClockIcon,
+  fto: _FtoIcon,
   magic: _MagicIcon,
   mmagic: _MmagicIcon,
   minx: _MinxIcon,
@@ -53,13 +58,81 @@ type EventIconIntrinsicProps = ComponentPropsWithoutRef<EventIconIntrinsic>;
 
 type EventIconProps = {
   eventId: string;
+  disabledLabel?: string;
+  fullWidth?: boolean;
+  t: TFunction;
 } & EventIconIntrinsicProps;
 
-const EventIcon = ({ eventId, ...iconIntrinsicProps }: EventIconProps) => {
+const EventIcon = ({
+  eventId,
+  disabledLabel,
+  fullWidth,
+  t,
+  ...iconIntrinsicProps
+}: EventIconProps) => {
   const IconComponent = eventIconMap[eventId as EventIconId];
   if (!IconComponent) return null;
+  const eventName = t(`events.${eventId}`);
 
-  return <IconComponent {...iconIntrinsicProps} />;
+  return (
+    <EventTooltip
+      eventName={eventName}
+      disabledLabel={disabledLabel}
+      fullWidth={fullWidth}
+    >
+      <IconComponent {...iconIntrinsicProps} />
+    </EventTooltip>
+  );
 };
+
+// Chakra hides icons from assistive tech by default, which is right for most of our call sites:
+//   they put the event's name next to the icon, and a label here would announce it twice.
+//   This is for the icons that stand alone and have to carry the name themselves.
+export const LabelledEventIcon = ({
+  eventId,
+  disabledLabel,
+  fullWidth,
+  t,
+  ...iconIntrinsicProps
+}: EventIconProps) => {
+  const eventName = t(`events.${eventId}`);
+  return (
+    <EventIcon
+      eventId={eventId}
+      role="img"
+      aria-hidden={false}
+      aria-label={eventName}
+      t={t}
+      fullWidth={fullWidth}
+      disabledLabel={disabledLabel}
+      {...iconIntrinsicProps}
+    />
+  );
+};
+
+function EventTooltip({
+  eventName,
+  disabledLabel,
+  fullWidth,
+  children,
+}: {
+  eventName: string;
+  disabledLabel?: string;
+  fullWidth?: boolean;
+  children: React.ReactNode;
+}) {
+  const dimension = fullWidth ? "full" : undefined;
+  return (
+    <Tooltip
+      content={disabledLabel ?? eventName}
+      closeDelay={20}
+      openDelay={20}
+    >
+      <Center w={dimension} h={dimension}>
+        {children}
+      </Center>
+    </Tooltip>
+  );
+}
 
 export default EventIcon;

@@ -1,155 +1,219 @@
 import React from "react";
-import { Card, Table, Text, IconButton, HStack } from "@chakra-ui/react";
+import { Card, Table, Text, HStack, Link } from "@chakra-ui/react";
+import NextLink from "next/link";
+import { route } from "nextjs-routes";
 import { Tooltip } from "@/components/ui/tooltip";
 import SpeedcubingHistoryIcon from "@/components/icons/SpeedcubingHistoryIcon";
-import { LuShare2 } from "react-icons/lu";
 import { components } from "@/types/openapi";
 import events from "@/lib/wca/data/events";
+import countries from "@/lib/wca/data/countries";
 import { formatAttemptResult } from "@/lib/wca/wcif/attempts";
 import EventIcon from "@/components/EventIcon";
+import { getT } from "@/lib/i18n/get18n";
+import ShareProfileButton from "@/components/persons/ShareProfileButton";
+
+const REGION_WORLD = "world";
 
 interface RecordsProps {
-  records: components["schemas"]["PersonInfo"]["personal_records"];
+  records: components["schemas"]["V1PersonInfo"]["ranks_by_event"];
+  countryIso2: string;
+  wcaId: string;
 }
 
-const PersonalRecordsTable: React.FC<RecordsProps> = ({ records }) => {
-  const getColor = (pr: number) => {
-    if (pr === 0) return undefined;
-    if (pr === 1) return "recordMarkers.personal";
-    if (pr < 11) return "recordMarkers.national";
-    return undefined;
-  };
+type RankingType = "single" | "average";
+
+const getColor = (rank: number) => {
+  if (rank === 1) return "recordMarkers.personal";
+  if (rank < 11) return "recordMarkers.national";
+  return "fg";
+};
+
+function RankHeader({
+  label,
+  description,
+  textAlign,
+}: {
+  label: string;
+  description: string;
+  textAlign?: Table.ColumnHeaderProps["textAlign"];
+}) {
+  return (
+    <Table.ColumnHeader textAlign={textAlign}>
+      <Tooltip content={description} showArrow openDelay={100}>
+        <Text as="span">{label}</Text>
+      </Tooltip>
+    </Table.ColumnHeader>
+  );
+}
+
+function RankCell({
+  rank,
+  eventId,
+  rankingType,
+  region,
+  textAlign,
+}: {
+  rank?: number;
+  eventId: string;
+  rankingType: RankingType;
+  region: string;
+  textAlign?: Table.CellProps["textAlign"];
+}) {
+  return (
+    <Table.Cell textAlign={textAlign}>
+      {!!rank && (
+        <Link
+          asChild
+          color={getColor(rank)}
+          fontWeight={rank <= 10 ? "bold" : "light"}
+        >
+          <NextLink
+            href={route({
+              pathname: "/results/rankings",
+              query: { event_id: eventId, region, type: rankingType },
+            })}
+            prefetch={false}
+          >
+            {rank}
+          </NextLink>
+        </Link>
+      )}
+    </Table.Cell>
+  );
+}
+
+const PersonalRecordsTable: React.FC<RecordsProps> = async ({
+  records,
+  countryIso2,
+  wcaId,
+}) => {
+  const { t } = await getT();
+
+  const continentId = countries.byIso2[countryIso2].continent_id;
 
   return (
     <Card.Root overflow="hidden" width="full">
       <Card.Header>
         <HStack justify="space-between">
-          <Card.Title textStyle="s4">Current Personal Records</Card.Title>
-          <IconButton variant="ghost">
-            <LuShare2 /> {/* TODO SLATE - implement share functionality */}
-          </IconButton>
+          <Card.Title textStyle="s4">
+            {t("persons.show.personal_records")}
+          </Card.Title>
+          <ShareProfileButton wcaId={wcaId} />
         </HStack>
       </Card.Header>
       <Card.Body paddingX={0} paddingBottom={0}>
-        <Table.Root size="xs" striped>
-          <Table.Header>
-            <Table.Row>
-              <Table.ColumnHeader paddingStart={4}>
-                <HStack>
-                  <SpeedcubingHistoryIcon fontSize="md" />
-                  <Text fontWeight="medium">Event</Text>
-                </HStack>
-              </Table.ColumnHeader>
-              <Tooltip content="National Ranking" showArrow openDelay={100}>
-                <Table.ColumnHeader textAlign="right">NR</Table.ColumnHeader>
-              </Tooltip>
-              <Tooltip content="Continental Ranking" showArrow openDelay={100}>
-                <Table.ColumnHeader textAlign="right">CR</Table.ColumnHeader>
-              </Tooltip>
-              <Tooltip content="World Ranking" showArrow openDelay={100}>
-                <Table.ColumnHeader textAlign="right">WR</Table.ColumnHeader>
-              </Tooltip>
-              <Table.ColumnHeader textAlign="right">Single</Table.ColumnHeader>
-              <Table.ColumnHeader>Average</Table.ColumnHeader>
-              <Tooltip content="World Ranking" showArrow openDelay={100}>
-                <Table.ColumnHeader>WR</Table.ColumnHeader>
-              </Tooltip>
-              <Tooltip content="Continental Ranking" showArrow openDelay={100}>
-                <Table.ColumnHeader>CR</Table.ColumnHeader>
-              </Tooltip>
-              <Tooltip content="National Ranking" showArrow openDelay={100}>
-                <Table.ColumnHeader>NR</Table.ColumnHeader>
-              </Tooltip>
-            </Table.Row>
-          </Table.Header>
-          <Table.Body>
-            {events.official.map((eventObject) => {
-              const event = eventObject.id;
-              const record = records[event];
-              if (!record) return null;
-              return (
-                <Table.Row key={event}>
-                  <Table.Cell paddingStart={4}>
-                    <HStack>
-                      <EventIcon eventId={event} fontSize="2xl" />
-                      <Text fontWeight="medium">{eventObject.name}</Text>
-                    </HStack>
-                  </Table.Cell>
-                  <Table.Cell
-                    color={getColor(record.single.country_rank)}
-                    fontWeight={
-                      record.single.country_rank <= 10 ? "bold" : "light"
-                    }
-                    textAlign="right"
-                  >
-                    {record.single.country_rank}
-                  </Table.Cell>
-                  <Table.Cell
-                    color={getColor(record.single.continent_rank)}
-                    fontWeight={
-                      record.single.continent_rank <= 10 ? "bold" : "light"
-                    }
-                    textAlign="right"
-                  >
-                    {record.single.continent_rank}
-                  </Table.Cell>
-                  <Table.Cell
-                    color={getColor(record.single.world_rank)}
-                    fontWeight={
-                      record.single.world_rank <= 10 ? "bold" : "light"
-                    }
-                    textAlign="right"
-                  >
-                    {record.single.world_rank}
-                  </Table.Cell>
-                  <Table.Cell fontWeight="medium" textAlign="right">
-                    {formatAttemptResult(record.single.best, event)}
-                  </Table.Cell>
-                  <Table.Cell fontWeight="medium">
-                    {record.average &&
-                      formatAttemptResult(record.average.best, event)}
-                  </Table.Cell>
-                  <Table.Cell
-                    color={getColor(record.average?.world_rank)}
-                    fontWeight={
-                      record.average?.world_rank &&
-                      record.average?.world_rank <= 10
-                        ? "bold"
-                        : "light"
-                    }
-                  >
-                    {record.average?.world_rank !== 0 &&
-                      record.average?.world_rank}
-                  </Table.Cell>
-                  <Table.Cell
-                    color={getColor(record.average?.continent_rank)}
-                    fontWeight={
-                      record.average?.continent_rank &&
-                      record.average?.continent_rank <= 10
-                        ? "bold"
-                        : "light"
-                    }
-                  >
-                    {record.average?.continent_rank !== 0 &&
-                      record.average?.continent_rank}
-                  </Table.Cell>
-                  <Table.Cell
-                    color={getColor(record.average?.country_rank)}
-                    fontWeight={
-                      record.average?.country_rank &&
-                      record.average?.country_rank <= 10
-                        ? "bold"
-                        : "light"
-                    }
-                  >
-                    {record.average?.country_rank !== 0 &&
-                      record.average?.country_rank}
-                  </Table.Cell>
-                </Table.Row>
-              );
-            })}
-          </Table.Body>
-        </Table.Root>
+        <Table.ScrollArea maxW="full">
+          <Table.Root size="xs" striped>
+            <Table.Header>
+              <Table.Row>
+                <Table.ColumnHeader paddingStart={4}>
+                  <HStack>
+                    <SpeedcubingHistoryIcon fontSize="md" />
+                    <Text fontWeight="medium">
+                      {t("results.table_elements.event")}
+                    </Text>
+                  </HStack>
+                </Table.ColumnHeader>
+                <RankHeader
+                  label={t("common.ranking_abbreviations.national")}
+                  description={t("competitions.results_table.rank.national")}
+                  textAlign="end"
+                />
+                <RankHeader
+                  label={t("common.ranking_abbreviations.continental")}
+                  description={t("competitions.results_table.rank.continent")}
+                  textAlign="end"
+                />
+                <RankHeader
+                  label={t("common.ranking_abbreviations.world")}
+                  description={t("competitions.results_table.rank.world")}
+                  textAlign="end"
+                />
+                <Table.ColumnHeader textAlign="end">
+                  {t("common.single")}
+                </Table.ColumnHeader>
+                <Table.ColumnHeader paddingStart={3}>
+                  {t("common.average")}
+                </Table.ColumnHeader>
+                <RankHeader
+                  label={t("common.ranking_abbreviations.world")}
+                  description={t("competitions.results_table.rank.world")}
+                />
+                <RankHeader
+                  label={t("common.ranking_abbreviations.continental")}
+                  description={t("competitions.results_table.rank.continent")}
+                />
+                <RankHeader
+                  label={t("common.ranking_abbreviations.national")}
+                  description={t("competitions.results_table.rank.national")}
+                />
+              </Table.Row>
+            </Table.Header>
+            <Table.Body>
+              {events.official.map((eventObject) => {
+                const event = eventObject.id;
+                const record = records[event];
+                if (!record) return null;
+                return (
+                  <Table.Row key={event}>
+                    <Table.Cell paddingStart={4}>
+                      <HStack>
+                        <EventIcon eventId={event} fontSize="2xl" t={t} />
+                        <Text fontWeight="medium">{eventObject.name}</Text>
+                      </HStack>
+                    </Table.Cell>
+                    <RankCell
+                      rank={record.single.country_rank}
+                      eventId={event}
+                      rankingType="single"
+                      region={countryIso2}
+                      textAlign="end"
+                    />
+                    <RankCell
+                      rank={record.single.continent_rank}
+                      eventId={event}
+                      rankingType="single"
+                      region={continentId}
+                      textAlign="end"
+                    />
+                    <RankCell
+                      rank={record.single.world_rank}
+                      eventId={event}
+                      rankingType="single"
+                      region={REGION_WORLD}
+                      textAlign="end"
+                    />
+                    <Table.Cell fontWeight="bold" textAlign="end">
+                      {formatAttemptResult(record.single.best, event)}
+                    </Table.Cell>
+                    <Table.Cell fontWeight="bold" paddingStart={3}>
+                      {record.average &&
+                        formatAttemptResult(record.average.best, event)}
+                    </Table.Cell>
+                    <RankCell
+                      rank={record.average?.world_rank}
+                      eventId={event}
+                      rankingType="average"
+                      region={REGION_WORLD}
+                    />
+                    <RankCell
+                      rank={record.average?.continent_rank}
+                      eventId={event}
+                      rankingType="average"
+                      region={continentId}
+                    />
+                    <RankCell
+                      rank={record.average?.country_rank}
+                      eventId={event}
+                      rankingType="average"
+                      region={countryIso2}
+                    />
+                  </Table.Row>
+                );
+              })}
+            </Table.Body>
+          </Table.Root>
+        </Table.ScrollArea>
       </Card.Body>
     </Card.Root>
   );

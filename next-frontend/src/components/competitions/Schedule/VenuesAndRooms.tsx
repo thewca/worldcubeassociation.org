@@ -6,18 +6,22 @@ import {
   Heading,
   Alert,
   Box,
+  HStack,
+  Link,
   Tabs,
   CheckboxGroup,
   CheckboxCard,
 } from "@chakra-ui/react";
 import { getTextColor } from "@/lib/wca/calendar";
 import { useT } from "@/lib/i18n/useI18n";
+import { Trans } from "react-i18next";
 
 import {
   toDegrees,
   type WcifRoom,
   type WcifVenue,
 } from "@/lib/wca/wcif/activities";
+import { googleMapsPlaceUrl } from "@/lib/wca/maps";
 import { LuGlobe } from "react-icons/lu";
 
 interface VenuesAndRoomsProps {
@@ -99,8 +103,10 @@ export default function VenuesAndRooms({
 
       {rooms.length > 1 && (
         <Box>
-          <Heading size="sm">
-            {t("competitions.schedule.rooms_panel.title")}{" "}
+          <HStack gap="2" marginBottom="2" wrap="wrap">
+            <Heading size="sm">
+              {t("competitions.schedule.rooms_panel.title")}
+            </Heading>
             <Button onClick={() => updateRooms(rooms.map((room) => room.id))}>
               {t("competitions.schedule.rooms_panel.all")}
             </Button>
@@ -114,7 +120,7 @@ export default function VenuesAndRooms({
             >
               {t("competitions.schedule.rooms_panel.show_buttons")}
             </Button>
-          </Heading>
+          </HStack>
           <RoomSelector
             rooms={rooms}
             activeRoomIds={activeRoomIds}
@@ -205,21 +211,31 @@ function VenueInfo({ activeVenue, venueCount }: VenueInfoProps) {
   const latitude = toDegrees(activeVenue?.latitudeMicrodegrees);
   const longitude = toDegrees(activeVenue?.longitudeMicrodegrees);
 
-  const mapLink = `https://google.com/maps/place/${latitude},${longitude}`;
+  const mapLink = googleMapsPlaceUrl(latitude, longitude);
 
   return (
     <Alert.Root status="info" colorPalette="gray">
       <Alert.Content>
         <Alert.Title>
-          <p
-            dangerouslySetInnerHTML={{
-              __html: t("competitions.schedule.venue_selection_html", {
-                venue_name: `<a target="_blank" href=${mapLink} rel="noreferrer">
-                  ${name}
-                </a>`,
-                count: venueCount,
-                interpolation: { escapeValue: false },
-              }),
+          {/* `Trans` parses the interpolated string as markup, so the venue name (user input)
+              stays in its own variable and only gets filled into the link text afterwards. */}
+          <Trans
+            t={t}
+            i18nKey="competitions.schedule.venue_selection_html"
+            count={venueCount}
+            values={{
+              venue_name: "<venueLink>%{venueLinkText}</venueLink>",
+              venueLinkText: name,
+            }}
+            components={{
+              venueLink: (
+                <Link
+                  href={mapLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  display="inline"
+                />
+              ),
             }}
           />
         </Alert.Title>

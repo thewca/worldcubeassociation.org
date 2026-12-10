@@ -1,4 +1,4 @@
-FROM phpmyadmin/phpmyadmin:5.2
+FROM phpmyadmin:5.2
 
 # Add custom entrypoint script to the image
 COPY load-ca-and-start.sh /custom-entrypoint.sh
@@ -6,6 +6,10 @@ RUN cp -r /var/www/html /var/www/phpmyadmin && mkdir -p /var/www/html/results &&
 
 # Make the custom entrypoint script executable
 RUN chmod +x /custom-entrypoint.sh
+
+# Because we now have cookies from Rails, Nextjs and WAF we go over the default 8190 byte header limit
+# 16384 is the max for the ELB
+RUN echo "LimitRequestFieldSize 16384" > /etc/apache2/conf-available/request-limits.conf && a2enconf request-limits
 
 # Set custom entrypoint script as the entrypoint
 ENTRYPOINT ["/custom-entrypoint.sh"]

@@ -7,12 +7,16 @@ import { fetchJsonOrError } from '../../lib/requests/fetchWithAuthenticityToken'
 import { scrambleFileUrl } from '../../lib/requests/routes.js.erb';
 import Loading from '../Requests/Loading';
 import {
-  ATTEMPTS_UNPACKING_MARKER,
-  autoMatchSearch, calculateBestInsertIndex, filterUnusedScrambles,
+  autoMatchSearch,
+  calculateBestInsertIndex,
+  filterUnusedScrambles,
   getAttemptsMultiplier,
+  INNER_SET_MARKER,
   prefixForIndex,
   roundToRoundTypeName,
-  searchRecursive, sortSetsForAutoMatch, unpackMatchingState,
+  searchRecursive,
+  sortSetsForAutoMatch,
+  unpackMatchingState,
   unpackScrambleSets,
 } from './util';
 import { events } from '../../lib/wca-data.js.erb';
@@ -263,7 +267,11 @@ function ScrambleFileBody({
         (prev) => prev.filter((scrFile) => scrFile.id !== data.id),
       );
 
-      dispatchMatchState({ type: 'removeScrambleFile', scrambleFile: data });
+      dispatchMatchState({
+        type: 'removeScrambleFile',
+        scrambleFile: data,
+        settings: autoMatchSettings,
+      });
     },
   });
 
@@ -276,8 +284,9 @@ function ScrambleFileBody({
     () => dispatchMatchState({
       type: 'resetScrambleFile',
       scrambleFile,
+      settings: autoMatchSettings,
     }),
-    [dispatchMatchState, scrambleFile],
+    [dispatchMatchState, scrambleFile, autoMatchSettings],
   );
 
   const currentFileSets = unpackScrambleSets(
@@ -316,7 +325,7 @@ function ScrambleFileBody({
         </Table.Header>
         <Table.Body>
           {orderedScrambleSets.map((scrSet, idx, allSets) => {
-            const isAttemptMappedScramble = scrSet[ATTEMPTS_UNPACKING_MARKER];
+            const isAttemptMappedScramble = scrSet[INNER_SET_MARKER];
             const stateSearchSuffix = isAttemptMappedScramble ? ['external_scrambles'] : [];
 
             const actualNavigation = searchRecursive(

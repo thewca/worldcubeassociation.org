@@ -1,8 +1,17 @@
-import { Box, VStack, HStack, Field, SegmentGroup } from "@chakra-ui/react";
+import {
+  Box,
+  VStack,
+  Stack,
+  Field,
+  Select,
+  Portal,
+  createListCollection,
+  SegmentGroup,
+} from "@chakra-ui/react";
 import { useT } from "@/lib/i18n/useI18n";
 import RegionSelector from "@/components/RegionSelector";
-import _ from "lodash";
 import { SingleEventSelector } from "@/components/EventSelector";
+import events from "@/lib/wca/data/events";
 
 type FilterState = {
   event: string;
@@ -32,41 +41,126 @@ interface RecordsFilterBoxProps {
 interface RankingsFilterBoxProps {
   filterState: FilterState & { rankingType: string };
   filterActions: FilterActions & { setType: (type: string) => void };
-  valueLabelMap: Record<string, string>;
+}
+
+interface SegmentedFieldProps {
+  label: string;
+  value: string;
+  items: { label: string; value: string }[];
+  onChange: (value: string) => void;
+}
+
+// Use a select on narrow screens where the segmented controls don't fit.
+function SegmentedField({
+  label,
+  value,
+  items,
+  onChange,
+}: SegmentedFieldProps) {
+  const collection = createListCollection({ items });
+
+  return (
+    <Field.Root>
+      <Field.Label>{label}</Field.Label>
+      <SegmentGroup.Root
+        hideBelow="md"
+        value={value}
+        onValueChange={(e) => onChange(e.value!)}
+        size="md"
+      >
+        <SegmentGroup.Indicator />
+        <SegmentGroup.Items items={items} />
+      </SegmentGroup.Root>
+      <Select.Root
+        hideFrom="md"
+        collection={collection}
+        value={[value]}
+        onValueChange={({ value }) => value[0] && onChange(value[0])}
+        width="full"
+        lazyMount
+      >
+        <Select.HiddenSelect />
+        <Select.Control>
+          <Select.Trigger aria-label={label}>
+            <Select.ValueText />
+          </Select.Trigger>
+          <Select.IndicatorGroup>
+            <Select.Indicator />
+          </Select.IndicatorGroup>
+        </Select.Control>
+        <Portal>
+          <Select.Positioner>
+            <Select.Content>
+              {items.map((item) => (
+                <Select.Item item={item} key={item.value}>
+                  <Select.ItemText>{item.label}</Select.ItemText>
+                  <Select.ItemIndicator />
+                </Select.Item>
+              ))}
+            </Select.Content>
+          </Select.Positioner>
+        </Portal>
+      </Select.Root>
+    </Field.Root>
+  );
 }
 
 export function RecordsFilterBox({
   filterState,
   filterActions,
 }: RecordsFilterBoxProps) {
+  const { t } = useT();
+
   return (
     <FilterBox filterState={filterState} filterActions={filterActions}>
-      <HStack>
-        <Field.Root>
-          <Field.Label>Gender</Field.Label>
-          <SegmentGroup.Root
-            value={filterState.gender}
-            onValueChange={(e) => filterActions.setGender(e.value!)}
-            size="md"
-          >
-            <SegmentGroup.Indicator />
-            <SegmentGroup.Items items={["All", "Male", "Female"]} />
-          </SegmentGroup.Root>
-        </Field.Root>
-        <Field.Root>
-          <Field.Label>Show</Field.Label>
-          <SegmentGroup.Root
-            value={filterState.show}
-            onValueChange={(e) => filterActions.setShow(e.value!)}
-            size="md"
-          >
-            <SegmentGroup.Indicator />
-            <SegmentGroup.Items
-              items={["mixed", "slim", "separate", "history", "mixed history"]}
-            />
-          </SegmentGroup.Root>
-        </Field.Root>
-      </HStack>
+      <Stack direction={{ base: "column", md: "row" }}>
+        <SegmentedField
+          label={t("results.selector_elements.gender_selector.gender")}
+          value={filterState.gender}
+          items={[
+            {
+              value: "All",
+              label: t("results.selector_elements.gender_selector.gender_all"),
+            },
+            {
+              value: "Male",
+              label: t("results.selector_elements.gender_selector.male"),
+            },
+            {
+              value: "Female",
+              label: t("results.selector_elements.gender_selector.female"),
+            },
+          ]}
+          onChange={filterActions.setGender}
+        />
+        <SegmentedField
+          label={t("results.selector_elements.show_selector.show")}
+          value={filterState.show}
+          items={[
+            {
+              value: "mixed",
+              label: t("results.selector_elements.show_selector.mixed"),
+            },
+            {
+              value: "slim",
+              label: t("results.selector_elements.show_selector.slim"),
+            },
+            {
+              value: "separate",
+              label: t("results.selector_elements.show_selector.separate"),
+            },
+            {
+              value: "history",
+              label: t("results.selector_elements.show_selector.history"),
+            },
+            {
+              value: "mixed history",
+              label: t("results.selector_elements.show_selector.mixed_history"),
+            },
+          ]}
+          onChange={filterActions.setShow}
+        />
+      </Stack>
     </FilterBox>
   );
 }
@@ -74,65 +168,65 @@ export function RecordsFilterBox({
 export function RankingsFilterBox({
   filterState,
   filterActions,
-  valueLabelMap,
 }: RankingsFilterBoxProps) {
+  const { t } = useT();
+
+  const rankingTypes = events.byId[filterState.event].is_multiple_blindfolded
+    ? ["single"]
+    : ["single", "average"];
+  const rankingTypeItems = rankingTypes.map((value) => ({
+    value,
+    label: t(`results.selector_elements.type_selector.${value}`),
+  }));
+
   return (
     <FilterBox filterState={filterState} filterActions={filterActions}>
-      <HStack>
-        <Field.Root>
-          <Field.Label>Type</Field.Label>
-          <SegmentGroup.Root
-            value={valueLabelMap[filterState.rankingType]}
-            onValueChange={(e) =>
-              filterActions.setType(_.invert(valueLabelMap)[e.value!])
-            }
-            size="md"
-          >
-            <SegmentGroup.Indicator />
-            <SegmentGroup.Items
-              items={[valueLabelMap["single"], valueLabelMap["average"]]}
-            />
-          </SegmentGroup.Root>
-        </Field.Root>
-        <Field.Root>
-          <Field.Label>Gender</Field.Label>
-          <SegmentGroup.Root
-            value={valueLabelMap[filterState.gender]}
-            onValueChange={(e) =>
-              filterActions.setGender(_.invert(valueLabelMap)[e.value!])
-            }
-            size="md"
-          >
-            <SegmentGroup.Indicator />
-            <SegmentGroup.Items
-              items={[
-                valueLabelMap["All"],
-                valueLabelMap["Male"],
-                valueLabelMap["Female"],
-              ]}
-            />
-          </SegmentGroup.Root>
-        </Field.Root>
-        <Field.Root>
-          <Field.Label>Show</Field.Label>
-          <SegmentGroup.Root
-            value={valueLabelMap[filterState.show]}
-            onValueChange={(e) =>
-              filterActions.setShow(_.invert(valueLabelMap)[e.value!])
-            }
-            size="md"
-          >
-            <SegmentGroup.Indicator />
-            <SegmentGroup.Items
-              items={[
-                valueLabelMap["100 persons"],
-                valueLabelMap["100 results"],
-                valueLabelMap["by region"],
-              ]}
-            />
-          </SegmentGroup.Root>
-        </Field.Root>
-      </HStack>
+      <Stack direction={{ base: "column", md: "row" }}>
+        <SegmentedField
+          label={t("results.selector_elements.type_selector.type")}
+          value={filterState.rankingType}
+          items={rankingTypeItems}
+          onChange={filterActions.setType}
+        />
+        <SegmentedField
+          label={t("results.selector_elements.gender_selector.gender")}
+          value={filterState.gender}
+          items={[
+            {
+              value: "All",
+              label: t("results.selector_elements.gender_selector.gender_all"),
+            },
+            {
+              value: "Male",
+              label: t("results.selector_elements.gender_selector.male"),
+            },
+            {
+              value: "Female",
+              label: t("results.selector_elements.gender_selector.female"),
+            },
+          ]}
+          onChange={filterActions.setGender}
+        />
+        <SegmentedField
+          label={t("results.selector_elements.show_selector.show")}
+          value={filterState.show}
+          items={[
+            {
+              value: "100 persons",
+              label: t("results.selector_elements.show_selector.persons"),
+            },
+            {
+              value: "100 results",
+              label: t("results.selector_elements.show_selector.results"),
+            },
+            {
+              value: "by region",
+              label: t("results.selector_elements.show_selector.by_region"),
+            },
+          ]}
+          onChange={filterActions.setShow}
+        />
+      </Stack>
     </FilterBox>
   );
 }
@@ -143,7 +237,8 @@ function FilterBox({ filterState, filterActions, children }: FilterBoxProps) {
   return (
     <Box
       bg="bg"
-      p={6}
+      w="full"
+      p={{ base: 4, md: 6 }}
       borderRadius="md"
       boxShadow="md"
       borderWidth="1px"

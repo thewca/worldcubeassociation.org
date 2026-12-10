@@ -151,53 +151,12 @@ RSpec.describe UserGroup do
     expect(india_region.root_group?).to be(false)
   end
 
-  context "Monthly digest changes" do
-    it "Added 2 new members" do
-      create(:wrc_member_role, user_id: users[6].id, start_date: Time.now - 4.days)
-      create(:wrc_member_role, user_id: users[7].id, start_date: Time.now - 4.days)
+  it "root_group returns itself for root group" do
+    expect(asia_region.root_group).to eq(asia_region)
+  end
 
-      expected_output = [
-        "<br><b>Changes in WCA Regulations Committee</b>",
-        "",
-        "<b>New Members</b>",
-        *[users[6].name, users[7].name].sort,
-      ].join("<br>")
-      expect(UserGroup.teams_committees_group_wrc.changes_in_group_for_digest).to eq expected_output
-    end
-
-    it "Promoted 1 member" do
-      wrc_group = UserGroup.teams_committees_group_wrc
-      team_member = wrc_group.roles[3]
-      team_member.update_columns(end_date: Time.now - 5.days, updated_at: Time.now - 5.days)
-      create(:wrc_senior_member_role, user_id: team_member.user.id, start_date: Time.now - 5.days)
-
-      expected_output = [
-        "<br><b>Changes in WCA Regulations Committee</b>",
-        "",
-        "<b>Promoted Senior Members</b>",
-        team_member.user.name,
-      ].join("<br>")
-      expect(UserGroup.teams_committees_group_wrc.changes_in_group_for_digest).to eq expected_output
-    end
-
-    it "Leader resigned and another person became leader" do
-      wrc_group = UserGroup.teams_committees_group_wrc
-      cur_leader = wrc_group.roles[0]
-      new_leader = wrc_group.roles[1]
-      cur_leader.update_columns(end_date: Time.now - 10.days, updated_at: Time.now - 10.days)
-      new_leader.update_columns(end_date: Time.now - 10.days, updated_at: Time.now - 10.days)
-      create(:wrc_senior_member_role, user_id: users[0].id, start_date: Time.now - 10.days)
-      create(:wrc_leader_role, user_id: new_leader.user.id, start_date: Time.now - 10.days)
-
-      expected_output = [
-        "<br><b>Changes in WCA Regulations Committee</b>",
-        "",
-        "<b>Leaders</b>",
-        "#{new_leader.user.name} has been appointed as the new Leader.",
-        "#{cur_leader.user.name} is no longer the Leader, but will continue as Senior member.",
-      ].join("<br>")
-      expect(UserGroup.teams_committees_group_wrc.changes_in_group_for_digest).to eq expected_output
-    end
+  it "root_group returns the top-level ancestor for nested group" do
+    expect(india_region.root_group).to eq(asia_region)
   end
 
   describe "deactivation" do

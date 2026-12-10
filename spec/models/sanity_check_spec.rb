@@ -157,6 +157,45 @@ RSpec.describe SanityCheck do
 
       expect(result_ids).to contain_exactly([competition_1.id, competition_2.id].join(","))
     end
+
+    context "Duplicate 222 Scrambles across competitions" do
+      let(:sanity_check) { SanityCheck.find(21) }
+      let(:competitions) { create_list(:competition, 2, event_ids: %w[222 333]) }
+
+      def share_scrambles(event_id, scrambles)
+        competitions.each do |competition|
+          round = create(:round, competition: competition, event_id: event_id)
+          scrambles.each do |scramble|
+            create(:scramble, competition: competition, round: round, event_id: event_id, scramble: scramble)
+          end
+        end
+      end
+
+      it "reports competitions sharing at least 3 scrambles" do
+        share_scrambles("222", ["R U F", "R U' F", "R U F'"])
+
+        reported_scrambles = sanity_check.run_query.pluck("scramble")
+
+        expect(reported_scrambles).to contain_exactly("R U F", "R U' F", "R U F'")
+      end
+
+      it "ignores competitions sharing less than 3 scrambles" do
+        share_scrambles("222", ["R U F", "R U' F"])
+
+        reported_scrambles = sanity_check.run_query.pluck("scramble")
+
+        expect(reported_scrambles).to be_empty
+      end
+
+      it "counts shared scrambles per event" do
+        share_scrambles("222", ["R U F"])
+        share_scrambles("333", ["R2 D2", "F2 B2"])
+
+        reported_scrambles = sanity_check.run_query.pluck("scramble")
+
+        expect(reported_scrambles).to contain_exactly("R2 D2", "F2 B2")
+      end
+    end
   end
 
   context "Duplicate Results" do
@@ -357,6 +396,51 @@ RSpec.describe SanityCheck do
         result_ids = sanity_check.run_query.pluck("round_id")
 
         expect(result_ids).to contain_exactly("666-r2")
+      end
+    end
+
+    context "Dual Round includes championship final" do
+      let(:sanity_check) { SanityCheck.find(75) }
+
+      def create_dual_round(competition, total_number_of_rounds:)
+        linked_round = create(:linked_round)
+        create(:round, competition: competition, event_id: "333", linked_round: linked_round, total_number_of_rounds: total_number_of_rounds, number: 1)
+        create(:round, competition: competition, event_id: "333", linked_round: linked_round, total_number_of_rounds: total_number_of_rounds, number: 2)
+      end
+
+      # Round validations reject linking a championship final, so this data can only exist
+      #   when championship status is granted after the rounds were linked
+      def grant_championship_after_linking!(competition)
+        create_dual_round(competition, total_number_of_rounds: 2)
+        competition.championships.create!(championship_type: "world")
+      end
+
+      it "finds a championship whose final is part of a Dual Round" do
+        championship = create(:competition, :announced, event_ids: ["333"])
+        grant_championship_after_linking!(championship)
+
+        expect(sanity_check.run_query.pluck("competition_id")).to contain_exactly(championship.id)
+      end
+
+      it "ignores a championship whose final is a separate round" do
+        championship = create(:competition, :announced, :world_championship, event_ids: ["333"])
+        create_dual_round(championship, total_number_of_rounds: 3)
+
+        expect(sanity_check.run_query.to_a).to be_empty
+      end
+
+      it "ignores a championship that is not announced yet" do
+        championship = create(:competition, event_ids: ["333"])
+        grant_championship_after_linking!(championship)
+
+        expect(sanity_check.run_query.to_a).to be_empty
+      end
+
+      it "ignores a competition that is not a championship" do
+        competition = create(:competition, :announced, event_ids: ["333"])
+        create_dual_round(competition, total_number_of_rounds: 2)
+
+        expect(sanity_check.run_query.to_a).to be_empty
       end
     end
   end

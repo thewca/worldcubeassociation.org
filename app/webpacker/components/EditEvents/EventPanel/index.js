@@ -24,7 +24,10 @@ export default function EventPanel({
   wcifEvent,
 }) {
   const {
-    wcifEvents, canAddAndRemoveEvents, canUpdateEvents, canUpdateQualifications,
+    wcifEvents,
+    canAddAndRemoveEvents,
+    canUpdateEvents,
+    canUpdateQualifications,
   } = useStore();
   const dispatch = useDispatch();
   const confirm = useConfirm();

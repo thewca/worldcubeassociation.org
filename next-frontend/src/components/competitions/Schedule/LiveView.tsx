@@ -22,8 +22,8 @@ import {
   getActivityEventId,
   getActivityRoundId,
   groupActivities,
+  ScheduleActivity,
 } from "@/lib/wca/wcif/activities";
-import { components } from "@/types/openapi";
 import {
   getDatesBetweenInclusive,
   getSimpleTimeString,
@@ -32,6 +32,7 @@ import {
 import EventIcon from "@/components/EventIcon";
 import { route } from "nextjs-routes";
 import { useT } from "@/lib/i18n/useI18n";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { LuLock } from "react-icons/lu";
 import _ from "lodash";
 import { getRoundName } from "@/lib/wca/live/getRoundName";
@@ -41,7 +42,7 @@ import { currentTimeZone } from "@/lib/wca/data/timezones";
 interface LiveViewProps {
   timeZones: string[];
   competitionId: string;
-  activities: components["schemas"]["WcifActivity"][];
+  activities: ScheduleActivity[];
   canManage?: boolean;
 }
 
@@ -74,13 +75,11 @@ function LiveSchedule({
   canManage = false,
 }: LiveViewProps) {
   const { t } = useT();
+  const lng = useLocale();
   const { rounds } = useAllRoundsInfo();
 
-  const eventActivities = activities.filter(
-    (a) => !a.activityCode.startsWith("other"),
-  );
-  const firstStartTime = eventActivities[0].startTime;
-  const lastStartTime = eventActivities[eventActivities.length - 1].startTime;
+  const firstStartTime = activities[0].startTime;
+  const lastStartTime = activities[activities.length - 1].startTime;
   const [timeZone, setTimeZone] = useState(currentTimeZone);
 
   const collection = createListCollection({
@@ -158,16 +157,12 @@ function LiveSchedule({
         <Tabs.List height="fit-content" position="sticky" top="3">
           {dates.map((date) => (
             <Tabs.Trigger value={date.day.toString()} key={date.day}>
-              {date.toLocaleString({ timeZone })}
+              {date.toLocaleString({ timeZone }, { locale: lng })}
             </Tabs.Trigger>
           ))}
         </Tabs.List>
         {dates.map((date) => {
-          const activitiesOnDay = activitiesOnDate(
-            activities,
-            date,
-            timeZone,
-          ).filter((a) => !a.activityCode.startsWith("other"));
+          const activitiesOnDay = activitiesOnDate(activities, date, timeZone);
           const groupedActivities = groupActivities(activitiesOnDay);
 
           return (
@@ -201,22 +196,30 @@ function LiveSchedule({
                                 })}
                               >
                                 <HStack wrap="wrap">
-                                  <EventIcon eventId={eventId} fontSize="2xl" />
+                                  <EventIcon
+                                    eventId={eventId}
+                                    fontSize="2xl"
+                                    t={t}
+                                  />
                                   {roundName}
                                 </HStack>
                               </NextLink>
                             </Link>
                           ) : (
                             <HStack>
-                              <EventIcon eventId={eventId} fontSize="2xl" />
+                              <EventIcon
+                                eventId={eventId}
+                                fontSize="2xl"
+                                t={t}
+                              />
                               {roundName}
                             </HStack>
                           )}
                         </Button>
                       </Card.Body>
                       <Card.Footer>
-                        {getSimpleTimeString(activity.startTime, timeZone)} -{" "}
-                        {getSimpleTimeString(activity.endTime, timeZone)}
+                        {getSimpleTimeString(activity.startTime, lng, timeZone)}{" "}
+                        - {getSimpleTimeString(activity.endTime, lng, timeZone)}
                       </Card.Footer>
                     </Card.Root>
                   );

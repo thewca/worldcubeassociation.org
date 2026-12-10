@@ -56,22 +56,38 @@ export const fullTimeDiff = (luxonDate: DateTime) => {
 
 /// / string parameters
 
-export function hasPassed(dateTime: string, timeZone?: string | Zone) {
-  return DateTime.fromISO(dateTime, { zone: timeZone }) < DateTime.now();
+export function hasPassed(dateTime: string | null, timeZone?: string | Zone) {
+  return (
+    dateTime !== null &&
+    DateTime.fromISO(dateTime, { zone: timeZone }) < DateTime.now()
+  );
 }
 
 // for date-only strings, which would otherwise parse as midnight
-export function hasPassedEndOfDay(date: string, timeZone?: string | Zone) {
+export function hasPassedEndOfDay(
+  date: string | null,
+  timeZone?: string | Zone,
+) {
   return (
+    date !== null &&
     DateTime.fromISO(date, { zone: timeZone }).endOf("day") < DateTime.now()
   );
 }
 
-export function hasNotPassed(dateTime: string, timeZone?: string | Zone) {
-  return DateTime.now() < DateTime.fromISO(dateTime, { zone: timeZone });
+export function hasNotPassed(
+  dateTime: string | null,
+  timeZone?: string | Zone,
+) {
+  return (
+    dateTime !== null &&
+    DateTime.now() < DateTime.fromISO(dateTime, { zone: timeZone })
+  );
 }
 
-export function hasNotPassedOrNull(dateTime: string, timeZone?: string | Zone) {
+export function hasNotPassedOrNull(
+  dateTime: string | null,
+  timeZone?: string | Zone,
+) {
   return dateTime === null || hasNotPassed(dateTime, timeZone);
 }
 
@@ -87,11 +103,12 @@ export const doesRangeCrossMidnight = (
 
 export const getSimpleTimeString = (
   dateTime: string,
+  locale: string,
   timeZone: string | Zone = "local",
 ) =>
   DateTime.fromISO(dateTime)
     .setZone(timeZone)
-    .toLocaleString(DateTime.TIME_SIMPLE);
+    .toLocaleString(DateTime.TIME_SIMPLE, { locale });
 
 export const getShortTimeString = (
   dateTime: string,
@@ -113,11 +130,12 @@ export const getShortDateString = (
 // ie: `event_change_deadline_date ?? competitionInfo.start_date`
 export const getMediumDateString = (
   dateTime: string,
+  locale: string,
   timeZone: string | Zone = "local",
 ) =>
   DateTime.fromISO(dateTime)
     .setZone(timeZone)
-    .toLocaleString(DateTime.DATE_MED);
+    .toLocaleString(DateTime.DATE_MED, { locale });
 
 export const getLongDateString = (
   dateTime: string,
@@ -134,11 +152,12 @@ export const getRegistrationTimestamp = (
 
 export const getFullDateTimeStringNoSeconds = (
   dateTime: string,
+  locale: string,
   timeZone: string | Zone = "local",
 ) =>
   DateTime.fromISO(dateTime)
     .setZone(timeZone)
-    .toLocaleString(DateTime.DATETIME_FULL);
+    .toLocaleString(DateTime.DATETIME_FULL, { locale });
 
 export const getFullDateTimeString = (
   dateTime: string,
@@ -194,12 +213,17 @@ export const todayWithTime = (dateTime: string, timeZone: string | Zone) => {
   });
 };
 
-export function dateRange(fromDate: string, toDate: string, options = {}) {
+export function dateRange(
+  fromDate: string,
+  toDate: string,
+  locale: string,
+  options = {},
+) {
   return Interval.fromDateTimes(
     DateTime.fromISO(fromDate),
     DateTime.fromISO(toDate),
   ).toLocaleString(
     { month: "short", day: "2-digit", year: "numeric" },
-    options,
+    { ...options, locale },
   );
 }

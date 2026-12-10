@@ -3,7 +3,7 @@ import type { ConditionalValue } from "../css.types"
 
 export interface BadgeVariant {
   /** @default "subtle" */
-  variant?: "solid" | "subtle" | "outline" | "surface" | "plain" | "achievement" | undefined
+  variant?: "solid" | "subtle" | "outline" | "surface" | "plain" | undefined
   /** @default "sm" */
   size?: "xs" | "sm" | "md" | "lg" | undefined
 }
@@ -272,6 +272,18 @@ export type ColorSwatchVariantMap = {
   [K in keyof ColorSwatchVariant]: Array<ColorSwatchVariant[K]>
 }
 
+export interface H2hSolveVariant {
+  outcome?: "win" | "loss" | "tie" | undefined
+}
+
+export type H2hSolveVariantProps = {
+  [K in keyof H2hSolveVariant]?: ConditionalValue<H2hSolveVariant[K]> | undefined
+}
+
+export type H2hSolveVariantMap = {
+  [K in keyof H2hSolveVariant]: Array<H2hSolveVariant[K]>
+}
+
 export interface TextVariant {}
 
 export type TextVariantProps = {
@@ -302,6 +314,7 @@ export interface ConfigRecipes {
   checkmark: SystemRecipeFn<CheckmarkVariantProps, CheckmarkVariantMap>
   radiomark: SystemRecipeFn<RadiomarkVariantProps, RadiomarkVariantMap>
   colorSwatch: SystemRecipeFn<ColorSwatchVariantProps, ColorSwatchVariantMap>
+  h2hSolve: SystemRecipeFn<H2hSolveVariantProps, H2hSolveVariantMap>
   text: SystemRecipeFn<TextVariantProps, TextVariantMap>
 }
 
@@ -433,7 +446,8 @@ export interface CardVariant {
   size?: "sm" | "md" | "lg" | undefined
   /** @default "info" */
   variant?: "elevated" | "outline" | "subtle" | "info" | undefined
-  colorVariant?: "solid" | "muted" | "subtle" | "surface" | "emphasized" | "deep" | "slatePastel" | undefined
+  interactive?: boolean | undefined
+  colorVariant?: "solid" | "muted" | "subtle" | "surface" | "emphasized" | undefined
 }
 
 export type CardVariantProps = {
@@ -548,7 +562,9 @@ export type CodeBlockVariantMap = {
 
 export type CollapsibleSlot = "root" | "trigger" | "content" | "indicator"
 
-export interface CollapsibleVariant {}
+export interface CollapsibleVariant {
+  overflowPadding?: boolean | undefined
+}
 
 export type CollapsibleVariantProps = {
   [K in keyof CollapsibleVariant]?: ConditionalValue<CollapsibleVariant[K]> | undefined
@@ -570,6 +586,7 @@ export interface DataListVariant {
   /** @default "subtle" */
   variant?: "subtle" | "bold" | undefined
   iconLabel?: boolean | undefined
+  textAutoContrast?: boolean | undefined
 }
 
 export type DataListVariantProps = {
@@ -833,6 +850,7 @@ export interface ListVariant {
   /** @default "marker" */
   variant?: "marker" | "plain" | undefined
   align?: "center" | "start" | "end" | undefined
+  indented?: boolean | undefined
 }
 
 export type ListVariantProps = {
@@ -1210,6 +1228,39 @@ export type ComboboxVariantMap = {
   [K in keyof ComboboxVariant]: Array<ComboboxVariant[K]>
 }
 
+// Command
+
+export type CommandSlot =
+  | "root"
+  | "label"
+  | "control"
+  | "indicator"
+  | "input"
+  | "clearTrigger"
+  | "list"
+  | "itemGroup"
+  | "itemGroupLabel"
+  | "item"
+  | "itemText"
+  | "itemCommand"
+  | "empty"
+  | "loading"
+  | "separator"
+  | "footer"
+
+export interface CommandVariant {
+  /** @default "md" */
+  size?: "sm" | "md" | "lg" | undefined
+}
+
+export type CommandVariantProps = {
+  [K in keyof CommandVariant]?: ConditionalValue<CommandVariant[K]> | undefined
+}
+
+export type CommandVariantMap = {
+  [K in keyof CommandVariant]: Array<CommandVariant[K]>
+}
+
 // Slider
 
 export type SliderSlot =
@@ -1264,7 +1315,7 @@ export type StatSlot = "root" | "label" | "helpText" | "valueText" | "valueUnit"
 export interface StatVariant {
   /** @default "md" */
   size?: "sm" | "md" | "lg" | undefined
-  variant?: "competition" | undefined
+  variant?: "achievement" | "competition" | undefined
 }
 
 export type StatVariantProps = {
@@ -1361,7 +1412,9 @@ export interface TabsVariant {
   size?: "sm" | "md" | "lg" | undefined
   /** @default "line" */
   variant?: "line" | "subtle" | "enclosed" | "outline" | "plain" | undefined
+  fitContent?: boolean | undefined
   highContrast?: boolean | undefined
+  sideNav?: boolean | undefined
 }
 
 export type TabsVariantProps = {
@@ -1652,6 +1705,7 @@ export interface ConfigSlotRecipes {
   segmentGroup: SystemSlotRecipeFn<SegmentGroupSlot, SegmentGroupVariantProps, SegmentGroupVariantMap>
   select: SystemSlotRecipeFn<SelectSlot, SelectVariantProps, SelectVariantMap>
   combobox: SystemSlotRecipeFn<ComboboxSlot, ComboboxVariantProps, ComboboxVariantMap>
+  command: SystemSlotRecipeFn<CommandSlot, CommandVariantProps, CommandVariantMap>
   slider: SystemSlotRecipeFn<SliderSlot, SliderVariantProps, SliderVariantMap>
   splitter: SystemSlotRecipeFn<SplitterSlot, SplitterVariantProps, SplitterVariantMap>
   stat: SystemSlotRecipeFn<StatSlot, StatVariantProps, StatVariantMap>
@@ -1712,6 +1766,7 @@ export interface ConfigRecipeSlots {
   segmentGroup: SegmentGroupSlot
   select: SelectSlot
   combobox: ComboboxSlot
+  command: CommandSlot
   slider: SliderSlot
   splitter: SplitterSlot
   stat: StatSlot

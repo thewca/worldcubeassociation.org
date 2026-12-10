@@ -9,6 +9,42 @@ RSpec.feature "Competition events management" do
     allow_any_instance_of(ActionController::Base).to receive(:protect_against_forgery?).and_return(true)
   end
 
+  context "FTO scoretaking software" do
+    let(:scoretaking_software) { :wca_live }
+    let(:competition) do
+      create(:competition, starts: Competition::FTO_INTRODUCTION_DATE, event_ids: [], scoretaking_software: scoretaking_software)
+    end
+
+    background do
+      sign_in create(:admin)
+      visit "/competitions/#{competition.id}/events/edit"
+    end
+
+    scenario "adds FTO when using WCA Live", :js do
+      within_event_panel("fto") do
+        click_button "Add event"
+      end
+      select_from_ui(find_event_panel("fto"), "selectRoundCount", "1 round")
+      save_events_react
+
+      expect(competition.reload.event_ids).to eq(%w[fto])
+    end
+
+    context "with external scoretaking" do
+      let(:scoretaking_software) { :external }
+
+      scenario "adds FTO", :js do
+        within_event_panel("fto") do
+          click_button "Add event"
+        end
+        select_from_ui(find_event_panel("fto"), "selectRoundCount", "1 round")
+        save_events_react
+
+        expect(competition.reload.event_ids).to eq(%w[fto])
+      end
+    end
+  end
+
   context "unconfirmed competition" do
     let(:competition) { create(:competition, event_ids: [], qualification_results: true, qualification_results_reason: "Because I need them for testing!") }
 
@@ -55,7 +91,7 @@ RSpec.feature "Competition events management" do
         find_round("333", 1).click_button("timeLimit")
 
         modal = find_modal
-        modal.find(:css, "input[type='text']").fill_in with: "4:00.00"
+        modal.find_field(type: 'text').fill_in with: "4:00.00"
         modal.click_button "Close"
 
         # Modal asking to discard changes.
@@ -81,7 +117,7 @@ RSpec.feature "Competition events management" do
         find_round("333", 1).click_button("timeLimit")
 
         modal = find_modal
-        modal.find(:css, "input[type='text']").fill_in with: "5:00.00"
+        modal.find_field(type: 'text').fill_in with: "5:00.00"
         modal.click_button "Ok"
 
         save_events_react
@@ -116,7 +152,7 @@ RSpec.feature "Competition events management" do
 
         save_events_react
 
-        expect(round_333_1.reload.advancement_condition_to_s).to eq "Top 12 advance to next round"
+        expect(round_333_1.reload.advancement_condition_to_desc).to eq "Top 12 advance to next round"
       end
 
       scenario "change qualification time to any result", :js do
@@ -128,7 +164,7 @@ RSpec.feature "Competition events management" do
         select_from_ui(modal, "qualificationResultType", "Single")
         select_from_ui(modal, "qualificationType", "Any result")
 
-        modal.find("div.field", text: "Qualification Deadline")
+        modal.find("div.field", text: "Qualification Window Deadline")
              .find("input")
              .fill_in with: qualification_date.strftime('%m/%d/%Y')
 
@@ -138,7 +174,7 @@ RSpec.feature "Competition events management" do
         comp_event_333.reload
 
         expect(comp_event_333.qualification_to_s).to eq "Any single solve"
-        expect(comp_event_333.qualification.when_date).to eq qualification_date
+        expect(comp_event_333.qualification_latest_date).to eq qualification_date
       end
     end
   end
@@ -285,7 +321,7 @@ end
 def save_events_react(wait_for_completion: true)
   # Wait for the modal to be hidden.
   expect(page).to have_no_css(".modal-open")
-  first(:button, "save your changes!", visible: true).click
+  first(:button, "save your changes!", visible: :visible).click
   # Wait for ajax to complete.
   expect(page).to have_no_text("You have unsaved changes") if wait_for_completion
 end

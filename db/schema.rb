@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_07_25_121610) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_120000) do
   create_table "active_storage_attachments", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", precision: nil, null: false
@@ -320,6 +320,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_25_121610) do
     t.text "qualification"
     t.json "qualification_condition"
     t.date "qualification_latest_date"
+    t.date "qualification_earliest_date"
     t.index ["competition_id", "event_id"], name: "index_competition_events_on_competition_id_and_event_id", unique: true
     t.index ["event_id"], name: "fk_rails_ba6cfdafb1"
   end
@@ -862,6 +863,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_25_121610) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "markdown_images", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "uploaded_by_id"
+    t.index ["uploaded_by_id"], name: "index_markdown_images_on_uploaded_by_id"
+  end
+
   create_table "matched_scramble_sets", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.bigint "external_scramble_set_id"
@@ -895,6 +903,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_25_121610) do
     t.datetime "revoked_at", precision: nil
     t.string "scopes", limit: 255
     t.string "token", null: false
+    t.string "code_challenge"
+    t.string "code_challenge_method"
     t.index ["token"], name: "index_oauth_access_grants_on_token", unique: true
   end
 
@@ -1211,16 +1221,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_25_121610) do
     t.bigint "round_id", null: false
     t.string "round_type_id", limit: 1, default: "", null: false
     t.timestamp "updated_at", default: -> { "CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP" }, null: false
-    t.index ["average", "person_name", "competition_id", "round_type_id"], name: "results_n_results_average_speedup"
-    t.index ["best", "person_name", "competition_id", "round_type_id"], name: "results_n_results_single_speedup"
     t.index ["competition_id", "person_id"], name: "index_results_on_competition_id_and_person_id"
     t.index ["competition_id", "updated_at"], name: "index_Results_on_competitionId_and_updated_at"
     t.index ["competition_id"], name: "Results_fk_tournament"
     t.index ["country_id"], name: "_tmp_index_Results_on_countryId"
-    t.index ["event_id", "average"], name: "Results_eventAndAverage"
-    t.index ["event_id", "best"], name: "Results_eventAndBest"
+    t.index ["event_id", "average", "person_name", "competition_id", "round_type_id"], name: "results_n_results_average_speedup"
+    t.index ["event_id", "best", "person_name", "competition_id", "round_type_id"], name: "results_n_results_single_speedup"
     t.index ["event_id", "competition_id", "round_type_id", "country_id", "average"], name: "Results_regionalAverageRecordCheckSpeedup"
     t.index ["event_id", "competition_id", "round_type_id", "country_id", "best"], name: "Results_regionalSingleRecordCheckSpeedup"
+    t.index ["event_id", "country_id", "average", "person_name", "competition_id", "round_type_id"], name: "results_n_results_average_region_speedup"
+    t.index ["event_id", "country_id", "best", "person_name", "competition_id", "round_type_id"], name: "results_n_results_single_region_speedup"
     t.index ["event_id"], name: "Results_fk_event"
     t.index ["format_id"], name: "Results_fk_format"
     t.index ["person_id"], name: "Results_fk_competitor"
@@ -1294,6 +1304,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_25_121610) do
     t.datetime "updated_at", precision: nil, null: false
     t.index ["competition_event_id", "number"], name: "index_rounds_on_competition_event_id_and_number", unique: true
     t.index ["linked_round_id"], name: "index_rounds_on_linked_round_id"
+    t.index ["participation_source_type", "participation_source_id"], name: "index_rounds_on_participation_source"
   end
 
   create_table "sanity_check_categories", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
@@ -1373,6 +1384,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_25_121610) do
     t.index ["competition_id", "event_id"], name: "competitionId"
     t.index ["external_scramble_id"], name: "fk_rails_ec66de8ac5"
     t.index ["round_id"], name: "index_scrambles_on_round_id"
+    t.index ["scramble"], name: "index_scrambles_on_scramble", length: 64
   end
 
   create_table "server_settings", primary_key: "name", id: :string, charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
@@ -1491,6 +1503,40 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_25_121610) do
     t.bigint "tickets_edit_person_id", null: false
     t.datetime "updated_at", null: false
     t.index ["tickets_edit_person_id"], name: "index_tickets_edit_person_fields_on_tickets_edit_person_id"
+  end
+
+  create_table "trainee_delegate_applications", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.bigint "applicant_id", null: false
+    t.bigint "delegate_region_id", null: false
+    t.text "introduction", null: false
+    t.text "competition_contributions", null: false
+    t.text "volunteer_history"
+    t.text "motivation", null: false
+    t.text "relevant_skills", null: false
+    t.boolean "is_involved_in_cubing_business", null: false
+    t.text "cubing_business_involvement_details"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["applicant_id"], name: "index_trainee_delegate_applications_on_applicant_id"
+    t.index ["delegate_region_id"], name: "index_trainee_delegate_applications_on_delegate_region_id"
+  end
+
+  create_table "trainee_delegate_conversations", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.bigint "application_id", null: false
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["application_id", "user_id"], name: "index_trainee_delegate_conversations_uniqueness", unique: true
+    t.index ["user_id"], name: "index_trainee_delegate_conversations_on_user_id"
+  end
+
+  create_table "trainee_delegate_recommendations", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.bigint "application_id", null: false
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["application_id", "user_id"], name: "index_trainee_delegate_recommendations_uniqueness", unique: true
+    t.index ["user_id"], name: "index_trainee_delegate_recommendations_on_user_id"
   end
 
   create_table "uploaded_jsons", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
@@ -1681,6 +1727,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_25_121610) do
   add_foreign_key "live_results", "rounds", on_delete: :cascade
   add_foreign_key "live_results", "users", column: "locked_by_id"
   add_foreign_key "live_results", "users", column: "quit_by_id"
+  add_foreign_key "markdown_images", "users", column: "uploaded_by_id"
   add_foreign_key "matched_scramble_sets", "external_scramble_sets"
   add_foreign_key "matched_scramble_sets", "rounds"
   add_foreign_key "matched_scrambles", "external_scrambles"
@@ -1718,8 +1765,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_25_121610) do
   add_foreign_key "ticket_logs", "tickets", on_delete: :cascade
   add_foreign_key "ticket_logs", "users", column: "acting_user_id"
   add_foreign_key "ticket_stakeholders", "tickets", on_delete: :cascade
-  add_foreign_key "tickets_competition_result", "competitions", on_delete: :cascade
+  add_foreign_key "tickets_competition_result", "competitions", on_update: :cascade, on_delete: :cascade
   add_foreign_key "tickets_edit_person_fields", "tickets_edit_person", on_delete: :cascade
+  add_foreign_key "trainee_delegate_applications", "user_groups", column: "delegate_region_id"
+  add_foreign_key "trainee_delegate_applications", "users", column: "applicant_id"
+  add_foreign_key "trainee_delegate_conversations", "trainee_delegate_applications", column: "application_id"
+  add_foreign_key "trainee_delegate_conversations", "users"
+  add_foreign_key "trainee_delegate_recommendations", "trainee_delegate_applications", column: "application_id"
+  add_foreign_key "trainee_delegate_recommendations", "users"
   add_foreign_key "user_avatars", "users"
   add_foreign_key "user_groups", "user_groups", column: "parent_group_id"
   add_foreign_key "user_roles", "user_groups", column: "group_id"

@@ -3,11 +3,15 @@ resource "aws_cloudwatch_log_group" "this" {
 }
 
 locals {
-  primary_db_url = "worldcubeassociation-dot-org-m8.comp2du1hpno.us-west-2.rds.amazonaws.com"
+  primary_db_url      = "worldcubeassociation-dot-org-m8.comp2du1hpno.us-west-2.rds.amazonaws.com"
   read_replica_db_url = "read-replica-worldcubeassociation-dot-org.comp2du1hpno.us-west-2.rds.amazonaws.com"
-  dev_dump_db_url = "dev-dump-worldcubeassociation-dot-org.comp2du1hpno.us-west-2.rds.amazonaws.com"
+  dev_dump_db_url     = "dev-dump-worldcubeassociation-dot-org.comp2du1hpno.us-west-2.rds.amazonaws.com"
 
   sidekiq_environment = [
+    {
+      name  = "PAYLOAD_DATABASE_URI"
+      value = local.payload_database_uri
+    },
   ]
   rails_environment = [
     {
@@ -16,6 +20,10 @@ locals {
     },
     {
       name  = "ROOT_URL"
+      value = var.ROOT_URL
+    },
+    {
+      name  = "NEXT_FRONTEND_URL"
       value = var.ROOT_URL
     },
     {
@@ -39,111 +47,111 @@ locals {
       value = "https://assets.worldcubeassociation.org"
     },
     {
-      name = "WRC_WEBHOOK_URL",
+      name  = "WRC_WEBHOOK_URL",
       value = var.WRC_WEBHOOK_URL
     },
     {
-      name = "WCA_REGISTRATIONS_POLL_URL"
+      name  = "WCA_REGISTRATIONS_POLL_URL"
       value = "https://1rq8d7dif3.execute-api.us-west-2.amazonaws.com/v1/prod"
     },
     {
-      name = "DATABASE_HOST"
+      name  = "DATABASE_HOST"
       value = local.primary_db_url
     },
     {
-      name = "READ_REPLICA_HOST"
+      name  = "READ_REPLICA_HOST"
       value = local.read_replica_db_url
     },
     {
-      name = "DEV_DUMP_HOST"
+      name  = "DEV_DUMP_HOST"
       value = local.dev_dump_db_url
     },
     {
-      name = "CACHE_REDIS_URL"
-      value = "redis://wca-main-cache.iebvzt.ng.0001.usw2.cache.amazonaws.com:6379"
+      name  = "CACHE_REDIS_URL"
+      value = "redis://${aws_elasticache_replication_group.cache.primary_endpoint_address}:6379"
     },
     {
-      name = "SIDEKIQ_REDIS_URL"
-      value = "redis://wca-main-sidekiq.iebvzt.ng.0001.usw2.cache.amazonaws.com:6379"
+      name  = "SIDEKIQ_REDIS_URL"
+      value = "redis://${aws_elasticache_replication_group.sidekiq.primary_endpoint_address}:6379"
     },
     {
-      name = "ANYCABLE_REDIS_URL",
-      value = "rediss://anycable-production-cache-001.anycable-production-cache.iebvzt.usw2.cache.amazonaws.com:6379"
+      name  = "ANYCABLE_REDIS_URL",
+      value = "rediss://${aws_elasticache_replication_group.anycable.primary_endpoint_address}:6379"
     },
     {
-      name = "STORAGE_AWS_BUCKET"
+      name  = "STORAGE_AWS_BUCKET"
       value = aws_s3_bucket.storage-bucket.id
     },
     {
-      name = "AWS_REGION"
+      name  = "AWS_REGION"
       value = var.region
     },
     {
-      name = "DISCOURSE_URL"
+      name  = "DISCOURSE_URL"
       value = var.DISCOURSE_URL
     },
     {
-      name = "S3_AVATARS_BUCKET"
+      name  = "S3_AVATARS_BUCKET"
       value = aws_s3_bucket.avatars.id
     },
     {
-      name = "S3_AVATARS_PRIVATE_BUCKET"
+      name  = "S3_AVATARS_PRIVATE_BUCKET"
       value = aws_s3_bucket.avatars_private.id
     },
     {
-      name = "S3_AVATARS_ASSET_HOST"
+      name  = "S3_AVATARS_ASSET_HOST"
       value = "https://avatars.worldcubeassociation.org"
     },
     {
-      name = "AVATARS_PUBLIC_STORAGE"
+      name  = "AVATARS_PUBLIC_STORAGE"
       value = "s3_avatars_public"
     },
     {
-      name = "AVATARS_PRIVATE_STORAGE"
+      name  = "AVATARS_PRIVATE_STORAGE"
       value = "s3_avatars_private"
     },
     {
-      name = "CDN_AVATARS_DISTRIBUTION_ID"
+      name  = "CDN_AVATARS_DISTRIBUTION_ID"
       value = "ELNTWW0SE1ZJ"
     },
     {
-      name = "CDN_EXPORTS_DISTRIBUTION_ID"
+      name  = "CDN_EXPORTS_DISTRIBUTION_ID"
       value = "E1752JAESQHVEE"
     },
     {
-      name = "WCA_REGISTRATIONS_URL"
+      name  = "WCA_REGISTRATIONS_URL"
       value = var.WCA_REGISTRATIONS_URL
     },
     {
-      name = "WCA_REGISTRATIONS_CDN_URL"
+      name  = "WCA_REGISTRATIONS_CDN_URL"
       value = var.WCA_REGISTRATIONS_CDN_URL
     },
     {
-      name = "DATABASE_WRT_USER"
+      name  = "DATABASE_WRT_USER"
       value = var.DATABASE_WRT_USER
     },
     {
-      name = "DATABASE_WRT_SENIOR_USER"
+      name  = "DATABASE_WRT_SENIOR_USER"
       value = var.DATABASE_WRT_SENIOR_USER
     },
     {
-      name = "VAULT_ADDR"
+      name  = "VAULT_ADDR"
       value = var.VAULT_ADDR
     },
     {
-      name = "REGISTRATION_QUEUE"
+      name  = "REGISTRATION_QUEUE"
       value = aws_sqs_queue.this.url
     },
     {
-      name = "LIVE_QUEUE"
+      name  = "LIVE_QUEUE"
       value = aws_sqs_queue.results.url
     },
     {
-      name = "VAULT_APPLICATION"
+      name  = "VAULT_APPLICATION"
       value = var.VAULT_APPLICATION
     },
     {
-      name = "TASK_ROLE",
+      name  = "TASK_ROLE",
       value = aws_iam_role.task_role.name
     }
   ]
@@ -151,9 +159,9 @@ locals {
     { # The PHPMyAdmin Docker file allows us to pass the user config as a base 64 encoded environment variable
       name = "PMA_USER_CONFIG_BASE64"
       value = base64encode(templatefile("../templates/config.user.inc.php.tftpl",
-        { rds_host: local.primary_db_url,
-          rds_replica_host: local.read_replica_db_url,
-          dump_replica_host: local.dev_dump_db_url}))
+        { rds_host : local.primary_db_url,
+          rds_replica_host : local.read_replica_db_url,
+      dump_replica_host : local.dev_dump_db_url }))
     }
   ]
   rails_internal_dns = "rails.local"
@@ -183,15 +191,15 @@ resource "aws_iam_role_policy_attachment" "task_execution_role_attachment" {
 resource "aws_iam_role" "deployment_role" {
   name = "${var.name_prefix}-deployment-role"
   assume_role_policy = jsonencode({
-    "Version": "2012-10-17",
-    "Statement": [
+    "Version" : "2012-10-17",
+    "Statement" : [
       {
-        "Sid": "AllowAccessToECSForInfrastructureManagement",
-        "Effect": "Allow",
-        "Principal": {
-          "Service": "ecs.amazonaws.com"
+        "Sid" : "AllowAccessToECSForInfrastructureManagement",
+        "Effect" : "Allow",
+        "Principal" : {
+          "Service" : "ecs.amazonaws.com"
         },
-        "Action": "sts:AssumeRole"
+        "Action" : "sts:AssumeRole"
       }
     ]
   })
@@ -219,25 +227,25 @@ data "aws_iam_policy_document" "task_policy" {
     resources = ["*"]
   }
   statement {
-      actions = [
-        "s3:*",
-      ]
+    actions = [
+      "s3:*",
+    ]
 
-      resources = [aws_s3_bucket.avatars.arn,
-                "${aws_s3_bucket.avatars.arn}/*",
-                   aws_s3_bucket.storage-bucket.arn,
-                "${aws_s3_bucket.storage-bucket.arn}/*",
-                  aws_s3_bucket.backup-bucket.arn,
-                  "${aws_s3_bucket.backup-bucket.arn}/*",
-                  aws_s3_bucket.documents.arn,
-                  "${aws_s3_bucket.documents.arn}/*",
-                  aws_s3_bucket.regulations.arn,
-                  "${aws_s3_bucket.regulations.arn}/*",
-                  aws_s3_bucket.exports.arn,
-                  "${aws_s3_bucket.exports.arn}/*",
-                    aws_s3_bucket.avatars_private.arn,
-                  "${aws_s3_bucket.avatars_private.arn}/*",]
-    }
+    resources = [aws_s3_bucket.avatars.arn,
+      "${aws_s3_bucket.avatars.arn}/*",
+      aws_s3_bucket.storage-bucket.arn,
+      "${aws_s3_bucket.storage-bucket.arn}/*",
+      aws_s3_bucket.backup-bucket.arn,
+      "${aws_s3_bucket.backup-bucket.arn}/*",
+      aws_s3_bucket.documents.arn,
+      "${aws_s3_bucket.documents.arn}/*",
+      aws_s3_bucket.regulations.arn,
+      "${aws_s3_bucket.regulations.arn}/*",
+      aws_s3_bucket.exports.arn,
+      "${aws_s3_bucket.exports.arn}/*",
+      aws_s3_bucket.avatars_private.arn,
+    "${aws_s3_bucket.avatars_private.arn}/*", ]
+  }
   statement {
     actions = [
       "cloudfront:CreateInvalidation",
@@ -253,7 +261,7 @@ data "aws_iam_policy_document" "task_policy" {
       "arn:aws:rds-db:${var.region}:${var.shared.account_id}:dbuser:${var.rds_dev_dump_identifier}/${var.DATABASE_WRT_USER}",
       "arn:aws:rds-db:${var.region}:${var.shared.account_id}:dbuser:${var.rds_dev_dump_identifier}/${var.DATABASE_WRT_SENIOR_USER}",
       "arn:aws:rds-db:${var.region}:${var.shared.account_id}:dbuser:${var.rds_read_replica_identifier}/${var.DATABASE_WRT_SENIOR_USER}",
-      "arn:aws:rds-db:${var.region}:${var.shared.account_id}:dbuser:${var.rds_iam_identifier}/${var.DATABASE_WRT_SENIOR_USER}"]
+    "arn:aws:rds-db:${var.region}:${var.shared.account_id}:dbuser:${var.rds_iam_identifier}/${var.DATABASE_WRT_SENIOR_USER}"]
   }
   statement {
     effect = "Allow"
@@ -284,23 +292,23 @@ resource "aws_ecs_task_definition" "this" {
   execution_role_arn = aws_iam_role.task_execution_role.arn
   task_role_arn      = aws_iam_role.task_role.arn
 
-  cpu = "1024"
+  cpu    = "1024"
   memory = "3850"
 
   container_definitions = jsonencode([
     {
-      name              = "rails-production"
-      image             = "${var.shared.ecr_repository.repository_url}:latest"
+      name   = "rails-production"
+      image  = "${var.shared.ecr_repository.repository_url}:latest"
       cpu    = 1024
       memory = 3850
       portMappings = [
         {
           name = "rails-port"
           # Set hostport for service discovery
-          hostPort = 3000
+          hostPort      = 3000
           containerPort = 3000
           protocol      = "tcp"
-          appProtocol = "http"
+          appProtocol   = "http"
         },
       ]
       logConfiguration = {
@@ -312,15 +320,15 @@ resource "aws_ecs_task_definition" "this" {
         }
       }
       environment = local.rails_environment
-      healthCheck       = {
-        command            = ["CMD-SHELL", "curl -f http://localhost:3000/ || exit 1"]
-        interval           = 30
-        retries            = 3
-        startPeriod        = var.rails_startup_time
-        timeout            = 5
+      healthCheck = {
+        command     = ["CMD-SHELL", "curl -f http://localhost:3000/ || exit 1"]
+        interval    = 30
+        retries     = 3
+        startPeriod = var.rails_startup_time
+        timeout     = 5
       }
     }
-    ])
+  ])
 
   tags = {
     Name = var.name_prefix
@@ -338,8 +346,8 @@ data "aws_ecs_task_definition" "this" {
 }
 
 resource "aws_ecs_service" "this" {
-  name                               = var.name_prefix
-  cluster                            = var.shared.ecs_cluster.id
+  name    = var.name_prefix
+  cluster = var.shared.ecs_cluster.id
   # During deployment a new task revision is created with modified
   # container image, so we want use data.aws_ecs_task_definition to
   # always point to the active task definition
@@ -370,8 +378,8 @@ resource "aws_ecs_service" "this" {
     advanced_configuration {
       alternate_target_group_arn = var.shared.rails-production[1].arn
       # It's currently not possible to access the default listener of the rule like var.shared.https_listener.default_arn as per https://github.com/hashicorp/terraform-provider-aws/issues/43932
-      production_listener_rule   = "arn:aws:elasticloadbalancing:us-west-2:285938427530:listener-rule/app/wca-on-rails/396a56d00f80f390/8fb3d991e0309121/196727c3f008871e"
-      role_arn                   = aws_iam_role.deployment_role.arn
+      production_listener_rule = "arn:aws:elasticloadbalancing:us-west-2:285938427530:listener-rule/app/wca-on-rails/396a56d00f80f390/8fb3d991e0309121/196727c3f008871e"
+      role_arn                 = aws_iam_role.deployment_role.arn
     }
   }
 
@@ -386,20 +394,20 @@ resource "aws_ecs_service" "this" {
 
   deployment_configuration {
     bake_time_in_minutes = 5
-    strategy = "BLUE_GREEN"
+    strategy             = "BLUE_GREEN"
   }
 
   service_connect_configuration {
-    enabled = true
+    enabled   = true
     namespace = aws_service_discovery_private_dns_namespace.this.name
     service {
-      port_name = "rails-port"
+      port_name      = "rails-port"
       discovery_name = "rails-cluster"
       timeout {
         per_request_timeout_seconds = 60
       }
       client_alias {
-        port = 3000
+        port     = 3000
         dns_name = local.rails_internal_dns
       }
     }

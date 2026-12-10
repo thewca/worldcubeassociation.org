@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/v1/competitions/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get recent and future competitions using Integrated Live Results, grouped by status */
+        get: operations["getLiveCompetitions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/competitions/{competitionId}/registrations": {
         parameters: {
             query?: never;
@@ -81,6 +98,150 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/competitions/{competitionId}/registration_eligibility": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the current user's eligibility to register for a competition
+         * @description Whether the calling user may be shown the registration form at all, and which blocker to
+         *     explain to them if not. Complements `registrationConfig`, which describes the steps
+         *     themselves.
+         */
+        get: operations["registrationEligibility"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/registrations/{registrationId}/payment_denomination": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Convert a registration's fee into the denominations a payment needs
+         * @description What a payment attempt would charge, expressed in every denomination the frontend needs. The
+         *     payment providers each want their own integer format - Stripe has special-case currencies that
+         *     are not simple subunits - so the conversion stays on the server rather than being reimplemented
+         *     per client.
+         */
+        get: operations["registrationPaymentDenomination"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/registrations/{registrationId}/payment_ticket": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Open a payment intent for a registration
+         * @description Creates a payment intent with the competition's payment provider and hands back the client
+         *     secret needed to confirm it from the browser. The amount charged is the registration's entry
+         *     fee plus the donation asked for here - the client does not get to name a price.
+         */
+        get: operations["registrationPaymentTicket"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/competitions/{competitionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the details of a competition
+         * @description Public for announced competitions. Unannounced competitions are only returned to users who can manage them, and an OAuth token additionally needs the `manage_competitions` scope; everyone else gets the same 404 as for a competition that does not exist.
+         */
+        get: operations["v1CompetitionInfo"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/competitions/{competitionId}/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the posted results of a competition
+         * @description Every round of the competition with its results nested, ordered by event and then by round number. Public: no authentication required. Returns an empty array while results have not been posted.
+         */
+        get: operations["v1CompetitionResults"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/competitions/{competitionId}/podiums": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the podiums of a competition
+         * @description The first three placed competitors of every event, by `global_pos`. Public: no authentication required. Returns an empty array while results have not been posted.
+         */
+        get: operations["v1CompetitionPodiums"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/competitions/{competitionId}/head-to-head": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Returns head-to-head matches for all head-to-head rounds */
+        get: operations["headToHeadByCompetition"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/competitions/{competitionId}/scoretakers": {
         parameters: {
             query?: never;
@@ -111,6 +272,25 @@ export interface paths {
         post?: never;
         /** Remove a scoretaker from a competition */
         delete: operations["removeScoretaker"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/competitions/{competitionId}/bookmark": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether the current user has bookmarked a competition */
+        get: operations["getCompetitionBookmark"];
+        put?: never;
+        /** Bookmark a competition for the current user */
+        post: operations["bookmarkCompetition"];
+        /** Remove the current user's bookmark of a competition */
+        delete: operations["unbookmarkCompetition"];
         options?: never;
         head?: never;
         patch?: never;
@@ -171,6 +351,8 @@ export interface paths {
                         };
                     };
                 };
+                403: components["responses"]["NotPermitted"];
+                422: components["responses"]["LiveResultRejected"];
             };
         };
         delete?: never;
@@ -193,8 +375,8 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Result Updated */
-                200: {
+                /** @description Result Update Accepted */
+                202: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -204,6 +386,8 @@ export interface paths {
                         };
                     };
                 };
+                403: components["responses"]["NotPermitted"];
+                422: components["responses"]["LiveResultRejected"];
             };
         };
         trace?: never;
@@ -245,6 +429,8 @@ export interface paths {
                         };
                     };
                 };
+                403: components["responses"]["NotPermitted"];
+                422: components["responses"]["LiveResultRejected"];
             };
         };
         delete?: never;
@@ -427,6 +613,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/persons/{wca_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get information for a person
+         * @description The person's profile: their public details, personal records, medal and record counts, and championship podiums. Public: no authentication required.
+         */
+        get: operations["v1PersonInfo"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/persons/{wca_id}/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get results for a person
+         * @description The person's results, optionally narrowed to one event. Paginated by competition, newest first, so a page holds every result of `per_page` competitions. Public: no authentication required.
+         */
+        get: operations["v1PersonResults"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/persons/{wca_id}/records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get record-setting results for a person
+         * @description The subset of the person's results that set a national, continental or world record, for either single or average. Public: no authentication required.
+         */
+        get: operations["v1PersonRecords"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/geocoding/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Look up the locations matching an address
+         * @description Resolves a free-text address, city or postcode to coordinates. Requires authentication, and each user may only search 5 times per minute.
+         */
+        get: operations["v1GeocodingSearch"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v0/competitions/{competitionId}/": {
         parameters: {
             query?: never;
@@ -540,7 +806,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    sort_by?: string;
+                    sort_by?: "average" | "single";
                 };
                 header?: never;
                 path: {
@@ -983,6 +1249,63 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        UserAvatar: {
+            /**
+             * Format: uri
+             * @example https://avatars.worldcubeassociation.org/uploads/user/avatar/2099EXAM/1535183030.jpg
+             */
+            url: string;
+            /**
+             * Format: uri
+             * @example https://avatars.worldcubeassociation.org/uploads/user/avatar/2099EXAM/1535183030_thumb.jpg
+             */
+            thumb_url?: string;
+            is_default: boolean;
+        };
+        CompetitionIndex: {
+            id: string;
+            name: string;
+            short_display_name: string;
+            /** Format: date */
+            start_date: string;
+            /** Format: date */
+            end_date: string;
+            /** Format: date-time */
+            registration_open: string;
+            /** Format: date-time */
+            registration_close: string;
+            /** Format: date-time */
+            announced_at: string | null;
+            country_iso2: string;
+            city: string;
+            venue: string;
+            venue_address: string;
+            /** Format: float */
+            latitude_degrees: number;
+            /** Format: float */
+            longitude_degrees: number;
+            event_ids: string[];
+            main_event_id: string;
+            base_entry_fee_lowest_denomination: number;
+            /** @example USD */
+            currency_code: string;
+            competitor_limit: number | null;
+            championship_types: string[];
+            /** Format: date-time */
+            results_submitted_at?: string;
+            /** Format: date-time */
+            results_posted_at?: string;
+            /** Format: date-time */
+            report_posted_at?: string;
+            report_posted_by_user?: number;
+            delegates?: {
+                id: number;
+                name: string;
+                avatar: components["schemas"]["UserAvatar"];
+            }[];
+        };
+        /** @enum {string} */
+        CompetingStatus: "pending" | "accepted" | "cancelled" | "rejected" | "waiting_list";
         RegistrationDataV2: {
             id: number;
             registrant_id: number;
@@ -993,11 +1316,11 @@ export interface components {
                 name: string;
                 gender: string;
                 country_iso2: string;
-                wca_id: string;
+                wca_id: string | null;
             };
             competing: {
                 event_ids: string[];
-                registration_status?: string;
+                registration_status?: components["schemas"]["CompetingStatus"];
                 /** Format: datetime */
                 registered_on?: string;
                 comment?: string;
@@ -1013,12 +1336,13 @@ export interface components {
                 updated_at?: string;
             };
         };
-        /** @enum {string} */
-        CompetingStatus: "pending" | "accepted" | "cancelled" | "rejected" | "waiting_list";
         BaseRegistrationConfig: {
             key: string;
-            isEditable: boolean;
+            is_editable: boolean;
+            is_post_step: boolean;
             parameters?: Record<string, never>;
+            /** @enum {string} */
+            summary_status: "show" | "hide" | "priority";
         };
         RequirementsStepConfig: components["schemas"]["BaseRegistrationConfig"] & {
             /**
@@ -1052,15 +1376,15 @@ export interface components {
         };
         CompetingStepConfig: components["schemas"]["BaseRegistrationConfig"] & {
             parameters: {
-                events_per_registration_limit?: number;
+                events_per_registration_limit?: number | null;
                 allow_registration_edits: boolean;
                 /** @enum {string} */
                 guest_entry_status: "unclear" | "free" | "restricted";
-                guests_per_registration_limit?: number;
+                guests_per_registration_limit?: number | null;
                 guests_enabled: boolean;
                 "uses_qualification?": boolean;
-                allow_registration_without_qualification: boolean;
-                force_comment_in_registration: boolean;
+                allow_registration_without_qualification: boolean | null;
+                force_comment_in_registration: boolean | null;
                 qualification_wcif: {
                     [key: string]: components["schemas"]["WcifQualification"];
                 };
@@ -1084,6 +1408,7 @@ export interface components {
             parameters: {
                 stripePublishableKey: string;
                 connectedAccountId: string;
+                donationsEnabled: boolean;
             };
         } & {
             /**
@@ -1106,11 +1431,322 @@ export interface components {
             key: "approval";
         };
         RegistrationConfig: components["schemas"]["RequirementsStepConfig"] | components["schemas"]["CompetingStepConfig"] | components["schemas"]["PaymentStepConfig"] | components["schemas"]["ApprovalStepConfig"];
+        RegistrationEligibility: {
+            /** @description Whether the user may register before registration opens, i.e. is a delegate or organizer of this competition */
+            can_pre_register: boolean;
+            /** @description Whether the user is still banned on the day the competition starts */
+            banned: boolean;
+            /**
+             * Format: date
+             * @description When the ban lapses, or null for an indefinite ban
+             */
+            banned_until?: string | null;
+            /** @description Profile fields the user has to fill in before they can register */
+            missing_profile_fields: ("name" | "gender" | "dob" | "country_iso2")[];
+            /** @description How many competitors are currently on the waiting list */
+            waiting_list_count: number;
+        };
+        V1CompetitionVenue: {
+            /** @example 1 */
+            wcif_id: number;
+            /** @example Seattle Convention Center */
+            name: string;
+            /** @example US */
+            country_iso2: string;
+            /** @example America/Los_Angeles */
+            timezone_id: string;
+            /** @example 47.611387 */
+            latitude_degrees: number;
+            /** @example -122.332554 */
+            longitude_degrees: number;
+        };
+        V1OrganizationTeamMember: {
+            /** @example 267 */
+            id: number;
+            /** @example Tim Reynolds */
+            name: string;
+            /**
+             * @description Null for users without a WCA ID.
+             * @example https://www.worldcubeassociation.org/persons/2005REYN01
+             */
+            url: string | null;
+            avatar: components["schemas"]["UserAvatar"];
+            /**
+             * @description Every role this person holds at the competition. A lead delegate also has their delegate role. `lead_organizer` is not assigned yet. Whether a delegate is a `trainee_delegate`, `junior_delegate` or `delegate` is taken from their role on the competition's start date. This data is only accurate from April 2024 onwards.
+             * @example [
+             *       "organizer",
+             *       "delegate",
+             *       "lead_delegate"
+             *     ]
+             */
+            roles: ("organizer" | "lead_organizer" | "delegate" | "lead_delegate" | "junior_delegate" | "trainee_delegate")[];
+        };
+        /** @description The general information about a competition, as shown on its page. Most fields can be null while an unannounced competition is still being set up. */
+        V1CompetitionInfo: {
+            /** @example WC2003 */
+            id: string;
+            /** @example WCA World Championship 2003 */
+            name: string;
+            /** @example Worlds 2003 */
+            short_name: string;
+            /**
+             * @description Where the competition is in its lifecycle:
+             *     - `unconfirmed`: still being set up by its organizers
+             *     - `confirmed`: submitted to the WCAT, waiting to be announced
+             *     - `announced`: public, and not over yet
+             *     - `results_pending`: over, but its results are not posted yet
+             *     - `results_posted`: its results are posted
+             *     - `hidden`: announced, but taken down by the WCAT until an issue is resolved
+             *     - `cancelled`: cancelled
+             * @enum {string}
+             */
+            status: "unconfirmed" | "confirmed" | "announced" | "results_pending" | "results_posted" | "hidden" | "cancelled";
+            /** @example First WCA World Championship */
+            information: string | null;
+            /** @example https://cubingusa.org/worlds */
+            website: string | null;
+            /**
+             * @description Markdown with how to reach the organizers. If not set, the competition page links to the WCA contact form for this competition instead.
+             * @example [Organization team](mailto:worlds@example.com)
+             */
+            contact: string | null;
+            /**
+             * Format: date
+             * @example 2025-07-03
+             */
+            start_date: string | null;
+            /**
+             * Format: date
+             * @example 2025-07-06
+             */
+            end_date: string | null;
+            /** @enum {string} */
+            scoretaking_software: "external" | "wca_live" | "internal";
+            /** @example 123 */
+            number_of_bookmarks: number;
+            /**
+             * @description The announced competitions of the series this competition belongs to, in start date order, including itself once it is announced. Empty if it is not part of a series.
+             * @example [
+             *       "WC2003",
+             *       "WC2003Side"
+             *     ]
+             */
+            competition_series_ids: string[];
+            /**
+             * @description The different championship_types this competition holds. A competition can hold several (e.g. a continental and a national championship). Values can be: `world`, a continent ID, a country ISO2 code, or a multi-country group such as `greater_china`. Empty if not a championship.
+             * @example [
+             *       "world"
+             *     ]
+             */
+            championship_types: string[];
+            tabs: {
+                id: number;
+                name: string;
+            }[];
+            events: {
+                /**
+                 * @example [
+                 *       "333"
+                 *     ]
+                 */
+                event_ids: string[];
+                /** @example 333 */
+                main_event_id: string | null;
+            };
+            venues: components["schemas"]["V1CompetitionVenue"][];
+            location: {
+                /** @example Toronto */
+                name: string;
+                /** @example 770 Don Mills Rd, North York, ON M3C IT3, Canada */
+                address: string | null;
+                /** @example The big convention center */
+                details: string | null;
+                /** @example Seattle, Washington */
+                city: string;
+                /** @example US */
+                country_iso2: string;
+                /** @example 47.611387 */
+                latitude_degrees: number | null;
+                /** @example -122.332554 */
+                longitude_degrees: number | null;
+            };
+            registration_info: {
+                /**
+                 * Format: date-time
+                 * @example 2025-01-03T14:00:00.000Z
+                 */
+                opens_at: string | null;
+                /**
+                 * Format: date-time
+                 * @example 2025-01-10T14:00:00.000Z
+                 */
+                closes_at: string | null;
+                /**
+                 * @description Null if the competition has no competitor limit.
+                 * @example 2000
+                 */
+                competitor_limit: number | null;
+                /** @example 42 */
+                spots_left: number | null;
+                /** @example 7 */
+                waiting_list_count: number;
+                on_the_spot_registration: boolean | null;
+                extra_requirements: string | null;
+                /** @example https://example.com/register */
+                external_registration_page: string | null;
+                /** Format: date-time */
+                event_change_deadline: string | null;
+                /** Format: date-time */
+                waiting_list_deadline: string | null;
+                /** @enum {string} */
+                guest_entry_status: "unclear" | "free" | "restricted";
+                /** @enum {string} */
+                competitor_can_cancel: "not_accepted" | "always" | "unpaid";
+                fees: {
+                    /** @example USD */
+                    currency_code: string;
+                    /** @example 12000 */
+                    base_entry_lowest_denomination: number | null;
+                    /** @example 1000 */
+                    guests_entry_lowest_denomination: number | null;
+                    /** @example 15000 */
+                    on_the_spot_entry_lowest_denomination: number | null;
+                };
+                refund_policy: {
+                    /** @example 50 */
+                    percent: number | null;
+                    /** Format: date-time */
+                    limit_date: string | null;
+                };
+            };
+            /** @description The delegates and organizers of the competition, each listed once, ordered by name. */
+            organization_team: components["schemas"]["V1OrganizationTeamMember"][];
+        };
+        General404: {
+            error: string;
+            data: {
+                model: string;
+                id: string;
+            };
+        };
+        Competition404: components["schemas"]["General404"] & {
+            data?: {
+                /** @enum {string} */
+                model: "Competition";
+                id: string;
+            };
+        };
+        /**
+         * @description What decides a competitor's final position. `round` ranks them within the round by their time. `linked_round` ranks them across every round of a Dual Round on their better result, which is what `global_pos` reports. `head_to_head` positions come from match outcomes and not from comparing times, so they may contradict the times shown.
+         * @example linked_round
+         * @enum {string}
+         */
+        RankingMode: "round" | "linked_round" | "head_to_head";
+        /** @description One competitor's result in a single round. Rendered inside a round or a podium, both of which already name the competition, event and format, so this shape carries only what is specific to the competitor. `V1Result` is the same result rendered on its own. */
+        V1RoundResult: {
+            /** @example 6709306 */
+            id: number;
+            /**
+             * @description The competitor's position within this round alone.
+             * @example 1
+             */
+            pos: number;
+            /**
+             * @description The competitor's position across every round the round is ranked against. Equal to `pos` unless the round is part of a Dual Round, where a competitor holds one result per round but is ranked once, on their better one — so both of their results carry the same `global_pos`. This is the position that decides medals.
+             * @example 1
+             */
+            global_pos: number;
+            /** @example 84 */
+            best: number;
+            /**
+             * @description Zero when the round's format does not produce an average.
+             * @example 88
+             */
+            average: number;
+            /** @description Attempt values in solve order. Skipped solves are 0 and DNF/DNS are negative, so the best and worst attempt are derived from this list rather than sent as separate indices. */
+            attempts: number[];
+            /** @example 2019WANY36 */
+            wca_id: string;
+            /** @example Yiheng Wang (王艺衡) */
+            name: string;
+            /**
+             * @description ISO 3166-1 alpha-2 code of the country the competitor represented.
+             * @example CN
+             */
+            country_iso2: string;
+            /** @example WR */
+            regional_single_record: string | null;
+            /** @example NR */
+            regional_average_record: string | null;
+        };
+        /** @description One round of a competition together with its results, ordered by `pos`. The rounds of a Dual Round each appear on their own and name the whole link in `linked_round_wcif_ids`; their competitors hold one result in each, ranked once between them by `global_pos`. */
+        V1CompetitionRound: {
+            /**
+             * @description The round's WCIF id, unique within the competition.
+             * @example 333fm-r2
+             */
+            wcif_id: string;
+            /** @example 333fm */
+            event_id: string;
+            /** @example f */
+            round_type_id: string;
+            /** @example m */
+            format_id: string;
+            ranking_mode: components["schemas"]["RankingMode"];
+            /** @description Every round of the Dual Round this round belongs to, this one included. Absent unless `ranking_mode` is `linked_round`. */
+            linked_round_wcif_ids?: string[];
+            results: components["schemas"]["V1RoundResult"][];
+        };
+        /** @description One event's podium, ordered by `global_pos`. Grouped by event rather than by round because a Dual Round podium spans both of its rounds, keeping only each competitor's better result — every round of a link shares an event and a format, so those sit here. */
+        V1CompetitionPodium: {
+            /** @example 333fm */
+            event_id: string;
+            /** @example m */
+            format_id: string;
+            ranking_mode: components["schemas"]["RankingMode"];
+            /** @description The competitors placed first to third by `global_pos`, ties included, so this can hold more or fewer than three results. `pos` is the position within whichever round holds the competitor's better result and does not order this list. */
+            results: components["schemas"]["V1RoundResult"][];
+        };
+        H2hMatchCompetitor: {
+            user_id: number;
+            name: string;
+            wca_id: string | null;
+            country_iso2: string;
+            final_pos: number | null;
+        };
+        H2hAttempt: {
+            user_id: number;
+            set_attempt_number: number;
+            value: number | null;
+        };
+        H2hSet: {
+            set_number: number;
+            attempts: components["schemas"]["H2hAttempt"][];
+        };
+        H2hMatch: {
+            /** @example 1 */
+            match_number: number;
+            competitors: components["schemas"]["H2hMatchCompetitor"][];
+            sets: components["schemas"]["H2hSet"][];
+        };
+        H2hRound: {
+            /** @example 333-r1 */
+            wcif_id: string;
+            /** @example 333 */
+            event_id: string;
+            /** @example f */
+            round_type_id: string;
+            matches: components["schemas"]["H2hMatch"][];
+        };
         Scoretaker: {
             user_id: number;
             name: string;
         };
         ScoretakerList: components["schemas"]["Scoretaker"][];
+        CompetitionBookmark: {
+            /** @example true */
+            bookmarked: boolean;
+        };
         WcifTimeLimit: {
             /** @example 18000 */
             centiseconds: number;
@@ -1137,10 +1773,10 @@ export interface components {
         };
         WcifParticipationRuleset: {
             participationSource: components["schemas"]["WcifParticipationSource"];
-            reservedPlaces?: {
+            reservedPlaces: {
                 nationalities?: string[];
                 reservations?: number;
-            };
+            } | null;
         };
         WcifScramble: string;
         WcifScrambleSet: {
@@ -1166,6 +1802,7 @@ export interface components {
         RoundState: "open" | "locked" | "pending" | "ready" | "blocked";
         BaseAdminRound: components["schemas"]["BaseWcifRound"] & {
             state: components["schemas"]["RoundState"];
+            min_competitors_to_open?: number | null;
         };
         OpenRound: components["schemas"]["BaseAdminRound"] & {
             total_competitors: number;
@@ -1218,8 +1855,8 @@ export interface components {
             registration_id: number;
             best: number;
             average: number;
-            single_record_tag: string;
-            average_record_tag: string;
+            single_record_tag: string | null;
+            average_record_tag: string | null;
             advancing: boolean;
             advancing_questionable: boolean;
             attempts: components["schemas"]["LiveAttempt"][];
@@ -1228,8 +1865,8 @@ export interface components {
         };
         RoundLiveResult: components["schemas"]["BaseLiveResult"] & {
             round_wcif_id: string;
-            global_pos: number;
-            local_pos: number;
+            global_pos: number | null;
+            local_pos: number | null;
             forecast_statistics?: {
                 best_possible_average?: number;
                 worst_possible_average?: number;
@@ -1259,33 +1896,6 @@ export interface components {
         BatchSubmitLiveResult: {
             results: components["schemas"]["SubmitLiveResult"][];
         };
-        General404: {
-            error: string;
-            data: {
-                model: string;
-                id: string;
-            };
-        };
-        Competition404: components["schemas"]["General404"] & {
-            data?: {
-                /** @enum {string} */
-                model: "Competition";
-                id: string;
-            };
-        };
-        UserAvatar: {
-            /**
-             * Format: uri
-             * @example https://avatars.worldcubeassociation.org/uploads/user/avatar/2099EXAM/1535183030.jpg
-             */
-            url: string;
-            /**
-             * Format: uri
-             * @example https://avatars.worldcubeassociation.org/uploads/user/avatar/2099EXAM/1535183030_thumb.jpg
-             */
-            thumb_url?: string;
-            is_default: boolean;
-        };
         WcifRegistration: {
             wcaRegistrationId: number;
             eventIds: string[];
@@ -1301,13 +1911,14 @@ export interface components {
             registrantId: number;
             name: string;
             wcaUserId: number;
+            wcaId: string;
             countryIso2: string;
             gender: string;
             /** Format: date */
             birthdate?: string;
             /** Format: email */
             email?: string;
-            avatar?: components["schemas"]["UserAvatar"];
+            avatar?: components["schemas"]["UserAvatar"] | null;
             roles: ("delegate" | "trainee-delegate" | "organizer")[];
             registration?: components["schemas"]["WcifRegistration"];
             assignments: components["schemas"]["WcifAssignment"][];
@@ -1316,12 +1927,157 @@ export interface components {
         };
         ByPersonLiveResult: components["schemas"]["BaseLiveResult"] & {
             round_wcif_id: string;
-            global_pos: number;
-            local_pos: number;
+            global_pos: number | null;
+            local_pos: number | null;
             event_id: string;
         };
         LivePerson: components["schemas"]["WcifPerson"] & {
             results: components["schemas"]["ByPersonLiveResult"][];
+        };
+        /** @description A team, committee or council that the person is currently a part of (including the WCA Board). */
+        V1TeamMembership: {
+            /** @example wst */
+            friendly_id: string;
+            /**
+             * @description Null for the board, which has no ranks among its members.
+             * @example senior_member
+             * @enum {string|null}
+             */
+            status: "leader" | "senior_member" | "member" | null;
+        };
+        /** @description The person's best result in an event and where it places them in the rankings. */
+        V1Rank: {
+            /** @example 452 */
+            best: number;
+            /** @example 12 */
+            world_rank: number;
+            /** @example 3 */
+            continent_rank: number;
+            /** @example 1 */
+            country_rank: number;
+        };
+        Medals: {
+            gold: number;
+            silver: number;
+            bronze: number;
+            total: number;
+        };
+        Records: {
+            national: number;
+            continental: number;
+            world: number;
+            total: number;
+        };
+        V1Result: components["schemas"]["V1RoundResult"] & {
+            /** @example HangzhouOpen2024 */
+            competition_id: string;
+            /**
+             * @description The competition's short name, as used in table cells. Distinct from its full name, which this endpoint does not carry.
+             * @example Hangzhou Open 2024
+             */
+            competition_short_name: string;
+            /**
+             * Format: date
+             * @example 2024-11-16
+             */
+            competition_start_date: string;
+            /**
+             * @description The different championship types the competition holds. Values can be: `world`, a continent ID, a country ISO2 code, or a multi-country group such as `greater_china`. Empty if not a championship.
+             * @example [
+             *       "world"
+             *     ]
+             */
+            competition_championship_types: string[];
+            /** @example 222 */
+            event_id: string;
+            /** @example f */
+            round_type_id: string;
+            /** @example a */
+            format_id: string;
+            ranking_mode: components["schemas"]["RankingMode"];
+        };
+        /** @description The person's podium finishes at championships, by championship level. Positions are recomputed among the competitors eligible for that championship, so they can differ from the position in the round. A level the person never podiumed at is an empty array. */
+        V1ChampionshipPodiums: {
+            world: components["schemas"]["V1Result"][];
+            continental: components["schemas"]["V1Result"][];
+            national: components["schemas"]["V1Result"][];
+            greater_china: components["schemas"]["V1Result"][];
+        };
+        /** @description General information about a person, along with a summary of their results. */
+        V1PersonInfo: {
+            /** @example 2005REYN01 */
+            wca_id: string;
+            /** @example Tim Reynolds */
+            name: string;
+            /** @example m */
+            gender: string;
+            /** @example US */
+            country_iso2: string;
+            /**
+             * @description Null for a person who has no WCA account.
+             * @example 1
+             */
+            user_id: number | null;
+            /**
+             * @description Null for a person who is not a delegate, or who has no WCA account at all.
+             * @example delegate
+             */
+            delegate_status: string | null;
+            teams: components["schemas"]["V1TeamMembership"][];
+            /**
+             * Format: uri
+             * @example https://www.worldcubeassociation.org/persons/2005REYN01
+             */
+            url: string;
+            avatar: components["schemas"]["UserAvatar"];
+            /** @example 42 */
+            competition_count: number;
+            /**
+             * @description Every event the person has a result in, including events they never had a successful solve in, ordered by event rank.
+             * @example [
+             *       "333",
+             *       "222",
+             *       "444"
+             *     ]
+             */
+            event_ids_with_results: string[];
+            /** @description The person's ranks in official events, keyed by event id. An event the person has no single for is absent. */
+            ranks_by_event: {
+                [key: string]: {
+                    single: components["schemas"]["V1Rank"];
+                    average?: components["schemas"]["V1Rank"];
+                };
+            };
+            medals: components["schemas"]["Medals"];
+            records: components["schemas"]["Records"];
+            /** @example 1337 */
+            completed_solves_count: number;
+            championship_podium_results: components["schemas"]["V1ChampionshipPodiums"];
+            /** @description The names and regions the person competed under before their current ones, most recent first. */
+            previous_persons: {
+                /** @example Tim Reynolds */
+                name: string;
+                /** @example CA */
+                country_iso2: string;
+            }[];
+        };
+        V1PersonResult: components["schemas"]["V1Result"] & {
+            /** @description The head-to-head matches this competitor competed in during this round, including details about the opponent, ordered by match number. Empty for a round that is not head-to-head. For the whole bracket, use the competition's head-to-head endpoint. */
+            participated_matches: components["schemas"]["H2hMatch"][];
+            /** @description Whether this single tied or beat every earlier single of the person in this event, judged against their whole history rather than just the requested page. */
+            is_personal_best_single: boolean;
+            /** @description Whether this average tied or beat every earlier average of the person in this event, judged against their whole history rather than just the requested page. */
+            is_personal_best_average: boolean;
+        };
+        V1PersonResults: components["schemas"]["V1PersonResult"][];
+        V1Results: components["schemas"]["V1Result"][];
+        GeocodedLocation: {
+            /** @example Berlin, Germany */
+            formatted_address: string;
+            /** @example 52.52 */
+            latitude: number;
+            /** @example 13.405 */
+            longitude: number;
         };
         TeamMembership: {
             id: number;
@@ -1346,6 +2102,8 @@ export interface components {
             country_iso2: string;
             /** @example delegate */
             delegate_status: string;
+            /** Format: email */
+            email?: string;
             teams: components["schemas"]["TeamMembership"][];
             /**
              * Format: uri
@@ -1433,6 +2191,8 @@ export interface components {
             /** @example false */
             event_restrictions: boolean;
             cancelled_at?: string | null;
+            /** Format: date-time */
+            results_posted_at: string | null;
             /**
              * Format: date-time
              * @example 2025-05-29T06:59:00.000Z
@@ -1497,7 +2257,18 @@ export interface components {
             "registration_full_and_accepted?": boolean;
             /** @example 42 */
             spots_left?: number | null;
-            tab_names: string[];
+            /** @example 7 */
+            waiting_list_count: number;
+            tabs: {
+                id: number;
+                name: string;
+            }[];
+            /**
+             * @example [
+             *       "333-r1"
+             *     ]
+             */
+            h2h_rounds?: string[];
             delegates: components["schemas"]["Person"][];
             organizers: components["schemas"]["Organizer"][];
         };
@@ -1565,7 +2336,7 @@ export interface components {
             venues: components["schemas"]["WcifVenue"][];
         };
         Tabs: {
-            id: string;
+            id: number;
             competition_id: string;
             name: string;
             content: string;
@@ -1596,57 +2367,21 @@ export interface components {
             regional_average_record: string | null;
         };
         PsychSheet: {
-            sort_by: string;
-            sort_by_second: string;
+            /** @enum {string} */
+            sort_by: "average" | "single";
+            /** @enum {string} */
+            sort_by_second: "average" | "single";
             sorted_rankings: {
                 name: string;
                 user_id: number;
-                wca_id: string;
+                wca_id: string | null;
                 country_iso2: string;
                 average_best: number;
-                average_rank: number;
+                average_rank: number | null;
                 single_best: number;
-                single_rank: number;
-                tied_previous: boolean;
-                pos: number;
-            }[];
-        };
-        CompetitionIndex: {
-            id: string;
-            name: string;
-            short_display_name: string;
-            /** Format: date */
-            start_date: string;
-            /** Format: date */
-            end_date: string;
-            /** Format: date-time */
-            registration_open: string;
-            /** Format: date-time */
-            registration_close: string;
-            /** Format: date-time */
-            announced_at: string;
-            country_iso2: string;
-            city: string;
-            venue: string;
-            /** Format: float */
-            latitude_degrees: number;
-            /** Format: float */
-            longitude_degrees: number;
-            event_ids: string[];
-            main_event_id: string;
-            competitor_limit: number;
-            championship_types: string[];
-            /** Format: date-time */
-            results_submitted_at?: string;
-            /** Format: date-time */
-            results_posted_at?: string;
-            /** Format: date-time */
-            report_posted_at?: string;
-            report_posted_by_user?: number;
-            delegates?: {
-                id: number;
-                name: string;
-                avatar: components["schemas"]["UserAvatar"];
+                single_rank: number | null;
+                tied_previous: boolean | null;
+                pos: number | null;
             }[];
         };
         MyCompetition: {
@@ -1865,18 +2600,6 @@ export interface components {
             continent_rank: number;
             country_rank: number;
         };
-        Medals: {
-            gold: number;
-            silver: number;
-            bronze: number;
-            total: number;
-        };
-        Records: {
-            national: number;
-            continental: number;
-            world: number;
-            total: number;
-        };
         SingleAndAverageRank: {
             average: components["schemas"]["Rank"];
             single: components["schemas"]["Rank"];
@@ -1943,12 +2666,11 @@ export interface components {
                 created_at?: string;
                 /** Format: date-time */
                 updated_at?: string;
-                /** Format: email */
-                email?: string;
+                location?: string;
             };
             class?: string;
         };
-        CompetitionPermissions: string[] | string;
+        CompetitionPermissions: string[] | "*";
         UserPermissions: {
             can_attend_competitions: {
                 scope: components["schemas"]["CompetitionPermissions"];
@@ -1991,8 +2713,32 @@ export interface components {
             can_manage_incidents: {
                 scope: components["schemas"]["CompetitionPermissions"];
             };
+            can_view_polls: {
+                scope: components["schemas"]["CompetitionPermissions"];
+            };
+            can_view_all_users: {
+                scope: components["schemas"]["CompetitionPermissions"];
+            };
+            can_admin_results: {
+                scope: components["schemas"]["CompetitionPermissions"];
+            };
+            can_create_posts: {
+                scope: components["schemas"]["CompetitionPermissions"];
+            };
+            can_manage_regional_organizations: {
+                scope: components["schemas"]["CompetitionPermissions"];
+            };
+            can_access_cms: {
+                scope: components["schemas"]["CompetitionPermissions"];
+            };
+            can_see_admin_competitions: {
+                scope: components["schemas"]["CompetitionPermissions"];
+            };
             can_request_to_edit_others_profile: {
-                scope: string[] | string;
+                scope: string[] | "*";
+            };
+            can_edit_users: {
+                scope: components["schemas"]["CompetitionPermissions"];
             };
         };
         RegulationsContent: {
@@ -2054,6 +2800,15 @@ export interface components {
                 };
             };
         };
+        /** @description Competition not found */
+        CompetitionNotFound: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["Competition404"];
+            };
+        };
         /** @description Organizer privileges required */
         NotPermitted: {
             headers: {
@@ -2065,13 +2820,18 @@ export interface components {
                 };
             };
         };
-        /** @description Competition not found */
-        CompetitionNotFound: {
+        /** @description The submitted live results were rejected */
+        LiveResultRejected: {
             headers: {
                 [name: string]: unknown;
             };
             content: {
-                "application/json": components["schemas"]["Competition404"];
+                "application/json": {
+                    /** @enum {string} */
+                    status: "round is not open" | "user is not part of this round" | "Values cannot be 0, please omit them instead";
+                    /** @description The rejected entry of a batch submission */
+                    registration_id?: number;
+                };
             };
         };
         /** @description Incident not found, or not visible to the current user */
@@ -2091,6 +2851,30 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    getLiveCompetitions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        upcoming: components["schemas"]["CompetitionIndex"][];
+                        in_progress: components["schemas"]["CompetitionIndex"][];
+                        past: components["schemas"]["CompetitionIndex"][];
+                    };
+                };
+            };
+        };
+    };
     competitionRegistrationsV2: {
         parameters: {
             query?: never;
@@ -2231,6 +3015,187 @@ export interface operations {
                     "application/json": components["schemas"]["RegistrationConfig"][];
                 };
             };
+            401: components["responses"]["NotLoggedIn"];
+            404: components["responses"]["RegistrationError"];
+        };
+    };
+    registrationEligibility: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                competitionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegistrationEligibility"];
+                };
+            };
+            401: components["responses"]["NotLoggedIn"];
+            404: components["responses"]["RegistrationError"];
+        };
+    };
+    registrationPaymentDenomination: {
+        parameters: {
+            query?: {
+                /** @description Optional donation on top of the entry fee, in the currency's lowest denomination */
+                iso_donation_amount?: number;
+            };
+            header?: never;
+            path: {
+                registrationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        api_amounts: {
+                            /** @description The amount as the Stripe API wants it */
+                            stripe: number;
+                            /** @description The amount as the PayPal API wants it, which is a decimal string */
+                            paypal: string;
+                        };
+                        /** @description The amount formatted for display, including the currency's name */
+                        human_amount: string;
+                    };
+                };
+            };
+            400: components["responses"]["RegistrationError"];
+        };
+    };
+    registrationPaymentTicket: {
+        parameters: {
+            query?: {
+                /** @description Optional donation on top of the entry fee, in the currency's lowest denomination */
+                iso_donation_amount?: number;
+            };
+            header?: never;
+            path: {
+                registrationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The provider-issued secret that confirms this payment from the browser */
+                        client_secret: string;
+                    };
+                };
+            };
+            "4XX": components["responses"]["RegistrationError"];
+        };
+    };
+    v1CompetitionInfo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                competitionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V1CompetitionInfo"];
+                };
+            };
+            404: components["responses"]["CompetitionNotFound"];
+        };
+    };
+    v1CompetitionResults: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                competitionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V1CompetitionRound"][];
+                };
+            };
+            404: components["responses"]["CompetitionNotFound"];
+        };
+    };
+    v1CompetitionPodiums: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                competitionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V1CompetitionPodium"][];
+                };
+            };
+            404: components["responses"]["CompetitionNotFound"];
+        };
+    };
+    headToHeadByCompetition: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                competitionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["H2hRound"][];
+                };
+            };
         };
     };
     listScoretakers: {
@@ -2281,6 +3246,7 @@ export interface operations {
                     "application/json": components["schemas"]["Scoretaker"];
                 };
             };
+            403: components["responses"]["NotPermitted"];
         };
     };
     removeScoretaker: {
@@ -2305,6 +3271,79 @@ export interface operations {
                     "application/json": components["schemas"]["Scoretaker"] | null;
                 };
             };
+            403: components["responses"]["NotPermitted"];
+        };
+    };
+    getCompetitionBookmark: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                competitionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The current user's bookmark state */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompetitionBookmark"];
+                };
+            };
+            401: components["responses"]["NotLoggedIn"];
+            404: components["responses"]["CompetitionNotFound"];
+        };
+    };
+    bookmarkCompetition: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                competitionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The competition is bookmarked. Bookmarking twice is a no-op. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompetitionBookmark"];
+                };
+            };
+            401: components["responses"]["NotLoggedIn"];
+            404: components["responses"]["CompetitionNotFound"];
+        };
+    };
+    unbookmarkCompetition: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                competitionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The competition is not bookmarked. Removing a missing bookmark is a no-op. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompetitionBookmark"];
+                };
+            };
+            401: components["responses"]["NotLoggedIn"];
+            404: components["responses"]["CompetitionNotFound"];
         };
     };
     liveAdmin: {
@@ -2665,6 +3704,133 @@ export interface operations {
             };
         };
     };
+    v1PersonInfo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                wca_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V1PersonInfo"];
+                };
+            };
+            /** @description No person with this WCA ID */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1PersonResults: {
+        parameters: {
+            query?: {
+                event_id?: string;
+                /** @description Page number to retrieve */
+                page?: number;
+                /** @description Number of competitions per page */
+                per_page?: number;
+            };
+            header?: never;
+            path: {
+                wca_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V1PersonResults"];
+                };
+            };
+            /** @description No person with this WCA ID */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1PersonRecords: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                wca_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V1Results"];
+                };
+            };
+            /** @description No person with this WCA ID */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1GeocodingSearch: {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The matching locations, best match first. Empty if nothing matched. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeocodedLocation"][];
+                };
+            };
+            401: components["responses"]["NotLoggedIn"];
+            /** @description The user has exceeded their search rate limit */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
     competitionById: {
         parameters: {
             query?: never;
@@ -2809,7 +3975,13 @@ export interface operations {
     competitionList: {
         parameters: {
             query?: {
+                /** @description Page number to retrieve */
+                page?: number;
+                /** @description Number of results per page */
+                per_page?: number;
                 include_cancelled?: boolean;
+                /** @description Only return championships */
+                championship_only?: boolean;
                 continent?: string;
                 country_iso2?: string;
                 delegate?: string;
@@ -2820,6 +3992,7 @@ export interface operations {
                 q?: string;
                 sort?: string;
                 ongoing_and_future?: string;
+                scoretaking_software?: "external" | "wca_live" | "internal";
             };
             header?: never;
             path?: never;
@@ -3257,6 +4430,8 @@ export interface operations {
                 isLead?: boolean;
                 /** @description Sort by a specific field (e.g., "start_date", "-created_at") */
                 sort?: string;
+                /** @description Page number to retrieve */
+                page?: number;
                 /** @description Number of results per page */
                 per_page?: number;
             };

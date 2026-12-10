@@ -2,7 +2,8 @@ import { Accordion, Link as ChakraLink, Stack, Text } from "@chakra-ui/react";
 import AnnouncementContent from "@/components/AnnouncementContent";
 import { Announcement, ColorPaletteSelect } from "@/types/payload";
 import { LuChevronsRight } from "react-icons/lu";
-import { announcementByline } from "@/components/announcements/announcement";
+import AnnouncementByline from "@/components/announcements/AnnouncementByline";
+import { getT } from "@/lib/i18n/get18n";
 
 function AnnouncementItem({
   announcement,
@@ -14,14 +15,21 @@ function AnnouncementItem({
   return (
     <Accordion.Item
       value={announcement.id}
+      borderWidth="1px"
       layerStyle="fill.subtle"
-      _open={{ layerStyle: { _light: "fill.solid", _dark: "fill.muted" } }}
+      _open={{
+        layerStyle: { _light: "fill.solid", _dark: "fill.muted" },
+        textStyle: "darkModeFg",
+      }}
+      textStyle="darkModeFg"
     >
-      <Accordion.ItemTrigger _open={{ textStyle: "h2" }}>
+      <Accordion.ItemTrigger _open={{ textStyle: "h2", cursor: "default" }}>
         <Accordion.ItemIndicator _open={{ display: "none" }} />
         <Stack gap={1} alignItems="flex-start">
           <Text textStyle="s1">{announcement.title}</Text>
-          <Text>{announcementByline(announcement)}</Text>
+          <Text>
+            <AnnouncementByline announcement={announcement} />
+          </Text>
         </Stack>
       </Accordion.ItemTrigger>
       <Accordion.ItemContent>
@@ -34,7 +42,7 @@ function AnnouncementItem({
   );
 }
 
-export default function AnnouncementsCard({
+export default async function AnnouncementsCard({
   hero,
   others = [],
   colorPalette,
@@ -45,6 +53,8 @@ export default function AnnouncementsCard({
   colorPalette: ColorPaletteSelect;
   showSeeAll?: boolean;
 }) {
+  const { t } = await getT();
+
   return (
     <Accordion.Root
       variant="card"
@@ -65,13 +75,17 @@ export default function AnnouncementsCard({
       ))}
 
       {showSeeAll && (
-        <Accordion.Item value="see-all" layerStyle="fill.subtle">
+        <Accordion.Item
+          value="see-all"
+          layerStyle="fill.subtle"
+          textStyle="darkModeFg"
+        >
           <Accordion.ItemTrigger textStyle="s1" asChild>
             <ChakraLink href="/posts" color="currentColor">
               <Accordion.ItemIndicator transition={undefined}>
                 <LuChevronsRight />
               </Accordion.ItemIndicator>
-              See all announcements
+              {t("homepage.see_all_announcements")}
             </ChakraLink>
           </Accordion.ItemTrigger>
         </Accordion.Item>

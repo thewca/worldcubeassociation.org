@@ -89,7 +89,8 @@ export default function Wrapper({
   canAddAndRemoveEvents,
   canUpdateEvents,
   canUpdateQualifications,
-  usesIlr,
+  scoretakingSoftware,
+  isChampionship,
   wcifEvents,
 }) {
   const normalizedEvents = normalizeWcifEvents(wcifEvents);
@@ -102,7 +103,8 @@ export default function Wrapper({
         canAddAndRemoveEvents,
         canUpdateEvents,
         canUpdateQualifications,
-        usesIlr,
+        scoretakingSoftware,
+        isChampionship,
         wcifEvents: normalizedEvents,
         initialWcifEvents: normalizedEvents,
         unsavedChanges: false,

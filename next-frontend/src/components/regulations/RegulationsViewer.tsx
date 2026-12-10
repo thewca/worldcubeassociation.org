@@ -1,6 +1,6 @@
 "use client";
 
-import { MouseEvent, useCallback, useMemo, useState } from "react";
+import { MouseEvent, useCallback, useEffect, useMemo, useState } from "react";
 import {
   Box,
   Combobox,
@@ -10,6 +10,9 @@ import {
   createListCollection,
 } from "@chakra-ui/react";
 import { LuSearch } from "react-icons/lu";
+import useIsScrolled from "@/lib/hooks/useIsScrolled";
+import BackToTopButton from "../BackToTopButton";
+import { useT } from "@/lib/i18n/useI18n";
 
 const MIN_QUERY_LENGTH = 2;
 const MAX_RESULTS = 50;
@@ -55,7 +58,7 @@ const contentStyles = {
   "& h2": { fontSize: "2xl", fontWeight: "bold", mt: 6, mb: 2 },
   "& h3": { fontSize: "xl", fontWeight: "bold", mt: 4, mb: 2 },
   "& p": { my: 3 },
-  "& ul": { listStyleType: "none", pl: 6, my: 2 },
+  "& ul": { listStyleType: "none", ps: 6, my: 2 },
   "& a": { color: "blue.500", textDecoration: "underline" },
   "& li[id]": { my: 2, scrollMarginTop: "6rem" },
   "& h2[id], & h3[id]": { scrollMarginTop: "6rem" },
@@ -67,7 +70,7 @@ const contentStyles = {
     fontSize: "xs",
     fontWeight: "bold",
     textTransform: "uppercase",
-    mr: 1,
+    me: 1,
   },
   "& .version": { color: "fg.muted", fontSize: "sm", mb: 4 },
 } as const;
@@ -85,8 +88,26 @@ export default function RegulationsViewer({
   contentHtml: string;
 }) {
   const [query, setQuery] = useState("");
+  const [urlTargetId, setUrlTargetId] = useState<string>();
+  const { t } = useT();
+
+  const { isScrolledDown, topSentinelRef } = useIsScrolled();
 
   const items = useMemo(() => extractSearchItems(contentHtml), [contentHtml]);
+
+  useEffect(() => {
+    const jumpToUrlTarget = () => {
+      const id = window.location.hash.slice(1);
+      const target = document.getElementById(id);
+      if (!target) return;
+      setUrlTargetId(id);
+      target.scrollIntoView();
+    };
+
+    jumpToUrlTarget();
+    window.addEventListener("hashchange", jumpToUrlTarget);
+    return () => window.removeEventListener("hashchange", jumpToUrlTarget);
+  }, []);
 
   // Intercept clicks on in-page fragment links (e.g. `#1a`, `./#contents`)
   // so they scroll to the anchor regardless of the route's trailing slash,
@@ -109,6 +130,7 @@ export default function RegulationsViewer({
       if (document.getElementById(id)) {
         event.preventDefault();
         scrollToId(id);
+        setUrlTargetId(id);
       }
     },
     [],
@@ -141,19 +163,32 @@ export default function RegulationsViewer({
 
   const hasQuery = query.trim().length >= MIN_QUERY_LENGTH;
 
+  const handleSearchSelect = (id?: string) => {
+    if (!id) return;
+    scrollToId(id);
+    setUrlTargetId(id);
+  };
+
+  const contentCss = {
+    ...contentStyles,
+    ...(urlTargetId && {
+      [`& [id="${urlTargetId}"]`]: { bg: "yellow.subtle" },
+    }),
+  };
+
   return (
     <VStack align="stretch" gap={4}>
+      {/* Absolutely positioned so this marker adds neither height nor a gap. */}
+      <Box ref={topSentinelRef} position="absolute" />
+
       <Box position="sticky" top={0} zIndex={1} bg="bg" py={2}>
         <Combobox.Root
           collection={collection}
           openOnClick={false}
           selectionBehavior="clear"
-          placeholder="Search the regulations…"
+          placeholder={t("regulations_viewer.search")}
           onInputValueChange={(details) => setQuery(details.inputValue)}
-          onValueChange={(details) => {
-            const id = details.value[0];
-            if (id) scrollToId(id);
-          }}
+          onValueChange={(details) => handleSearchSelect(details.value[0])}
         >
           <Combobox.Control>
             <Combobox.Input />
@@ -165,7 +200,9 @@ export default function RegulationsViewer({
             <Combobox.Positioner>
               <Combobox.Content maxH="20rem" overflowY="auto">
                 {hasQuery && (
-                  <Combobox.Empty>No matching regulations.</Combobox.Empty>
+                  <Combobox.Empty>
+                    {t("regulations_viewer.no_matches")}
+                  </Combobox.Empty>
                 )}
                 {collection.items.map((item) => (
                   <Combobox.Item item={item} key={item.id}>
@@ -186,11 +223,13 @@ export default function RegulationsViewer({
 
       <Box
         onClick={handleContentClick}
-        css={contentStyles}
+        css={contentCss}
         // The fragment comes from our own regulations API and is trusted; it
         // must be injected verbatim so every anchor id keeps working.
         dangerouslySetInnerHTML={{ __html: contentHtml }}
       />
+
+      <BackToTopButton visible={isScrolledDown} />
     </VStack>
   );
 }
