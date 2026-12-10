@@ -1770,7 +1770,7 @@ da:
       show_registration_status: Vis ikon for tilmeldingsstatus
       use_admin_view: Brug administrationsvisning
       date_and_city: '%{date} – %{city}'
-      registration_key: 'Forklaring af tilmeldingsstatus:'
+      registration_key: 'Tilmeldingsperiode:'
       registration_status:
         open: Åben
         not_open: Endnu ikke åben
@@ -2905,11 +2905,11 @@ da:
         Hvis en deltager nu stiller op for et andet land, kan en placering mangle,
         eller den nationale placering kan være dårligere end den kontinentale. Resultater
         opnået for det tidligere land tæller ikke med på det nye lands rangliste.
-      championship_podiums: Podier ved mesterskaber
+      championship_podiums: Mesterskabspodier
       championship_podium_levels:
-        world: Podier ved verdensmesterskaber
-        continental: Podier ved kontinentale mesterskaber
-        national: Podier ved nationale mesterskaber
+        world: Verdensmesterskabspodier
+        continental: Kontinentalmesterskabspodier
+        national: Nationalmesterskabspodier
         greater_china: Podier ved mesterskaber for Storkina
       place: Placering
       medal_collection: Medaljesamling
