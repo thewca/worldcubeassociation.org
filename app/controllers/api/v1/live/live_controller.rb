@@ -1,6 +1,11 @@
 # frozen_string_literal: true
 
 class Api::V1::Live::LiveController < Api::V1::ApiController
+  # Everyone at a venue might share IP addresses
+  LIVE_REQUESTS_PER_MINUTE = 120
+
+  rate_limit to: LIVE_REQUESTS_PER_MINUTE, within: 1.minute, unless: -> { internal_ip?(request.remote_ip) } if Rails.env.production?
+
   protect_from_forgery with: :null_session
   skip_before_action :require_user!, only: %i[round_results by_person podiums rounds]
   before_action :competition_from_params
@@ -278,6 +283,10 @@ class Api::V1::Live::LiveController < Api::V1::ApiController
   end
 
   private
+
+    def custom_rate_limit?
+      true
+    end
 
     def competition_from_params
       @competition = Competition.find(params.require(:competition_id))
