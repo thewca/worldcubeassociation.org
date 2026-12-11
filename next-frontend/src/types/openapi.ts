@@ -3391,6 +3391,13 @@ export interface operations {
                     "application/json": components["schemas"]["LiveRound"];
                 };
             };
+            /** @description The results have not changed */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     getNextCompetitor: {
