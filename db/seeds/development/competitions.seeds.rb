@@ -18,8 +18,9 @@ after "development:users", "development:user_roles" do
     def random_city(country)
       city = Faker::Address.city
       state_validator = CityValidator.get_validator_for_country(country.iso2)
-      city += ", #{state_validator.valid_regions.to_a.sample}" if state_validator
-      city
+      return city unless state_validator
+
+      state_validator.valid_regions.map { |region| "#{city}, #{region}" }.select { |name| name.length <= Competition::MAX_CITY_NAME_LENGTH }.sample
     end
   end
 
