@@ -10,10 +10,10 @@ import { connection } from "next/server";
 
 export default async function CompetitorList({
   competitionId,
-  isLive = false,
+  isLiveResultsView = false,
 }: {
   competitionId: string;
-  isLive?: boolean;
+  isLiveResultsView?: boolean;
 }) {
   const { t } = await getT();
 
@@ -37,7 +37,7 @@ export default async function CompetitorList({
     <TabCompetitors
       id={competitionId}
       eventIds={competitionInfo.events.event_ids}
-      isLive={isLive}
+      isLive={isLiveResultsView}
       addOnTheSpotSlot={
         isOngoing && (
           <Suspense fallback={null}>

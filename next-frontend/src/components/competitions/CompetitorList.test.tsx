@@ -5,6 +5,8 @@ import { DateTime } from "luxon";
 import { Provider } from "@/components/ui/provider";
 import type { components } from "@/types/openapi";
 import CompetitorList from "./CompetitorList";
+import Competitors from "@/app/(wca)/[locale]/(content-pages)/competitions/[competitionId]/(competition)/competitors/page";
+import LiveCompetitors from "@/app/(wca)/[locale]/(content-pages)/competitions/[competitionId]/live/competitors/page";
 
 const mocks = vi.hoisted(() => ({
   getCompetitionInfo: vi.fn(),
@@ -72,11 +74,12 @@ const registrations: components["schemas"]["RegistrationDataV2"][] = [
   },
 ];
 
-async function renderList(isLive = false) {
-  const content = await CompetitorList({
-    competitionId: competitionInfo.id,
-    isLive,
+async function renderList(isLiveResultsView = false) {
+  const Page = isLiveResultsView ? LiveCompetitors : Competitors;
+  const page = await Page({
+    params: Promise.resolve({ competitionId: competitionInfo.id }),
   });
+  const content = await CompetitorList(page.props);
   const html = renderToStaticMarkup(<Provider>{content}</Provider>);
   const container = document.createElement("div");
   container.innerHTML = html;

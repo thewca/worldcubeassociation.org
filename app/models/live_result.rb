@@ -224,7 +224,7 @@ class LiveResult < ApplicationRecord
   end
 
   def forecast_statistics
-    return nil if complete?
+    return nil if complete? || live_attempts.empty?
 
     LiveResult.compute_forecast_statistics(live_attempts.as_json, round)
   end
