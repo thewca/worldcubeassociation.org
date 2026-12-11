@@ -37,7 +37,7 @@ export default async function CompetitorList({
     <TabCompetitors
       id={competitionId}
       eventIds={competitionInfo.events.event_ids}
-      isLive={isLiveResultsView}
+      isLiveResultsView={isLiveResultsView}
       addOnTheSpotSlot={
         isOngoing && (
           <Suspense fallback={null}>
@@ -57,8 +57,10 @@ async function AddOnTheSpotButton({
   competitionId: string;
 }) {
   const permissions = await getPermissions();
+  const canAdministerCompetition =
+    permissions?.canAdministerCompetition(competitionId);
 
-  if (!permissions?.canAdministerCompetition(competitionId)) return null;
+  if (!canAdministerCompetition) return null;
 
   const { t } = await getT();
 

@@ -11,14 +11,14 @@ import Loading from "@/components/ui/loading";
 interface CompetitorData {
   id: string;
   eventIds: string[];
-  isLive?: boolean;
+  isLiveResultsView?: boolean;
   addOnTheSpotSlot?: React.ReactNode;
 }
 
 const TabCompetitors: React.FC<CompetitorData> = ({
   id,
   eventIds,
-  isLive = false,
+  isLiveResultsView = false,
   addOnTheSpotSlot,
 }) => {
   const [psychSheetEvent, setPsychSheetEvent] = useState<string | null>(null);
@@ -75,7 +75,7 @@ const TabCompetitors: React.FC<CompetitorData> = ({
               registrations={registrationsQuery}
               setPsychSheetEvent={setPsychSheetEvent}
               t={t}
-              linkToLive={isLive}
+              linkToLive={isLiveResultsView}
               competitionId={id}
             />
           )}
