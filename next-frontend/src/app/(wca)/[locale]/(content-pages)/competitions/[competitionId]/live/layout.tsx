@@ -3,7 +3,7 @@ import { getCompetitionInfo } from "@/lib/wca/competitions/getCompetitionInfo";
 import { getT } from "@/lib/i18n/get18n";
 import OpenapiError from "@/components/ui/openapiError";
 import { RoundsInfoProvider } from "@/providers/RoundInfoProvider";
-import { LiveCableProvider } from "@/providers/LiveCableProvider";
+import LiveCableDisconnect from "@/components/live/LiveCableDisconnect";
 import LiveTabs from "@/components/competitions/LiveTabs";
 import TabShell from "@/components/competitions/TabShell";
 import LiveContentWrapper from "@/components/competitions/LiveContentWrapper";
@@ -53,7 +53,8 @@ async function LiveShell({ children, params }: LiveLayoutProps) {
     >
       <TabShell menu={<LiveTabs competitionInfo={competitionInfo} />}>
         <LiveContentWrapper competitionInfo={competitionInfo}>
-          <LiveCableProvider>{children}</LiveCableProvider>
+          <LiveCableDisconnect />
+          {children}
         </LiveContentWrapper>
       </TabShell>
     </RoundsInfoProvider>

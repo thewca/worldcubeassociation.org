@@ -2,8 +2,7 @@ import { useEffect, useEffectEvent, useState } from "react";
 import _ from "lodash";
 import type { PartialExcept } from "@/lib/types/objects";
 import { LiveCompetitor, LiveResult } from "@/types/live";
-import { anycableConnection } from "@/lib/websocket/anycable";
-import { useLiveCable } from "@/providers/LiveCableProvider";
+import { anycableConnection, liveCable } from "@/lib/websocket/anycable";
 
 export const CONNECTION_STATE_INITIALIZED = 1;
 export const CONNECTION_STATE_CONNECTED = 2;
@@ -71,8 +70,6 @@ export default function useResultsSubscriptions(
   onReceived: (roundId: string, data: DiffProtocolResponse) => void,
   onConnected: (roundId: string, isReconnect: boolean) => void,
 ) {
-  const cable = useLiveCable();
-
   const [connectionStates, setConnectionStates] = useState<
     Record<string, ConnectionState>
   >(() =>
@@ -97,20 +94,23 @@ export default function useResultsSubscriptions(
 
   useEffect(() => {
     const subscriptions = roundIds.map((roundId) =>
-      cable.subscriptions.create(anycableConnection(competitionId, roundId), {
-        received: (data: DiffProtocolResponse) =>
-          onReceivedEvent(roundId, data),
-        initialized: () =>
-          changeConnectionState(roundId, CONNECTION_STATE_INITIALIZED),
-        connected: () =>
-          changeConnectionState(roundId, CONNECTION_STATE_CONNECTED),
-        disconnected: () =>
-          changeConnectionState(roundId, CONNECTION_STATE_DISCONNECTED),
-      }),
+      liveCable.subscriptions.create(
+        anycableConnection(competitionId, roundId),
+        {
+          received: (data: DiffProtocolResponse) =>
+            onReceivedEvent(roundId, data),
+          initialized: () =>
+            changeConnectionState(roundId, CONNECTION_STATE_INITIALIZED),
+          connected: () =>
+            changeConnectionState(roundId, CONNECTION_STATE_CONNECTED),
+          disconnected: () =>
+            changeConnectionState(roundId, CONNECTION_STATE_DISCONNECTED),
+        },
+      ),
     );
 
     return () => subscriptions.forEach((s) => s.unsubscribe());
-  }, [cable, competitionId, roundIds]);
+  }, [competitionId, roundIds]);
 
   // Aggregate: worst state wins
   const values = Object.values(connectionStates);
