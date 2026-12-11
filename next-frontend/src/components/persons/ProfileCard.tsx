@@ -81,8 +81,6 @@ const ProfileCard: React.FC<ProfileData> = async ({
       size="sm"
       display={{ base: "flex", mdOnly: "grid" }}
       gridTemplateColumns="auto minmax(0, 1fr)"
-      position={{ base: "static", lg: "sticky" }}
-      top={4}
     >
       <Card.Header
         maxW={{ base: "none", mdOnly: "xs" }}

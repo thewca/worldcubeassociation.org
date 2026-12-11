@@ -1,6 +1,7 @@
 import { Card, Tabs, Text, VStack } from "@chakra-ui/react";
 import { getPersonInfo } from "@/lib/wca/persons/getPersonInfo";
 import ProfileCard from "@/components/persons/ProfileCard";
+import StickyProfileColumn from "@/components/persons/StickyProfileColumn";
 import { GridItem, SimpleGrid } from "@chakra-ui/react";
 import PersonalRecordsTable from "@/components/persons/PersonalRecordsTable";
 import MedalSummaryCard from "@/components/persons/MedalSummaryCard";
@@ -119,20 +120,22 @@ export default async function PersonOverview({
         width="full"
       >
         <GridItem colSpan={{ base: 1, lg: 7 }}>
-          <ProfileCard
-            name={personDetails.name}
-            profilePicture={personDetails.avatar}
-            roles={roles}
-            wcaId={wcaId}
-            userId={personDetails.user_id}
-            gender={personDetails.gender}
-            regionIso2={personDetails.country_iso2}
-            competitions={personDetails.competition_count}
-            completedSolves={personDetails.completed_solves_count}
-            medalCount={medalCount}
-            recordCount={recordCount}
-            championshipPodiumCount={championshipPodiumCount}
-          />
+          <StickyProfileColumn>
+            <ProfileCard
+              name={personDetails.name}
+              profilePicture={personDetails.avatar}
+              roles={roles}
+              wcaId={wcaId}
+              userId={personDetails.user_id}
+              gender={personDetails.gender}
+              regionIso2={personDetails.country_iso2}
+              competitions={personDetails.competition_count}
+              completedSolves={personDetails.completed_solves_count}
+              medalCount={medalCount}
+              recordCount={recordCount}
+              championshipPodiumCount={championshipPodiumCount}
+            />
+          </StickyProfileColumn>
         </GridItem>
         {/* Records and Medals */}
         <GridItem colSpan={{ base: 1, lg: 17 }}>
