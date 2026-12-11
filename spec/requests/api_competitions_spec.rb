@@ -97,8 +97,8 @@ RSpec.describe "API Competitions" do
     let!(:newcomer) { create(:user, name: "New Cuber") }
 
     before do
-      [slow_user, newcomer, fast_user].each do |user|
-        create(:registration, :accepted, competition: competition, user: user, event_ids: %w[333])
+      [slow_user, newcomer, fast_user].each do |competitor|
+        create(:registration, :accepted, competition: competition, user: competitor, event_ids: %w[333])
       end
 
       create(:ranks_single, person_id: fast_user.wca_id, rank: 20, event: "333")

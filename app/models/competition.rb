@@ -1626,16 +1626,16 @@ class Competition < ApplicationRecord
                                 .where(registration_competition_events: { competition_event: competition_event })
                                 .pluck(:user_id)
 
-      users = User.select(:id, :name, :wca_id, :country_iso2).find(registered_user_ids)
-      wca_ids = users.filter_map(&:wca_id)
+      registered_users = User.select(:id, :name, :wca_id, :country_iso2).find(registered_user_ids)
+      wca_ids = registered_users.filter_map(&:wca_id)
 
-      ranks = { "single" => RanksSingle, "average" => RanksAverage }.transform_values do |ranks_model|
+      ranks_by_type = { "single" => RanksSingle, "average" => RanksAverage }.transform_values do |ranks_model|
         ranks_model.where(event: event, person_id: wca_ids).index_by(&:person_id)
       end
 
-      sorted_users = users.sort_by do |user|
-        rank = ranks[sort_by][user.wca_id]
-        second_rank = ranks[sort_by_second][user.wca_id]
+      sorted_users = registered_users.sort_by do |user|
+        rank = ranks_by_type[sort_by][user.wca_id]
+        second_rank = ranks_by_type[sort_by_second][user.wca_id]
 
         [
           # Competitors with ranks should appear first in the sorting,
@@ -1651,8 +1651,8 @@ class Competition < ApplicationRecord
       prev_sorted_ranking = nil
 
       sorted_rankings = sorted_users.map.with_index do |user, i|
-        single_ranking = ranks["single"][user.wca_id]
-        average_ranking = ranks["average"][user.wca_id]
+        single_ranking = ranks_by_type["single"][user.wca_id]
+        average_ranking = ranks_by_type["average"][user.wca_id]
 
         sort_by_ranking = sort_by == 'single' ? single_ranking : average_ranking
 
