@@ -11,11 +11,9 @@ module Live
       world: nil,
     }.freeze
 
-    module_function
-
-    def recompute(round)
+    def self.recompute(round)
       live_results = round.live_results.includes(registration: :user).to_a
-      LiveRecord.where(live_result_id: live_results.map(&:id)).delete_all
+      LiveRecord.where(live_result_id: live_results.pluck(:id)).delete_all
 
       live_records = ResultUpdater::VALUE_COLUMN.flat_map do |record_type, value_column|
         compute_live_records(round, live_results, record_type, value_column)
@@ -26,7 +24,7 @@ module Live
       update_record_tags(round, live_results, live_records)
     end
 
-    def compute_live_records(round, live_results, record_type, value_column)
+    def self.compute_live_records(round, live_results, record_type, value_column)
       candidates = live_results.filter { it.public_send(value_column).positive? }
       regions_by_result = candidates.index_with { region_of(it) }
 
@@ -62,13 +60,13 @@ module Live
       end
     end
 
-    def region_of(live_result)
+    def self.region_of(live_result)
       country = live_result.registration.user.country
       { country_id: country.id, continent_id: country.continent_id }
     end
 
     # Live records of this round and later rounds of the same event happened after the results we're looking at
-    def standing_records_by_region(round, record_type, scope, region_column)
+    def self.standing_records_by_region(round, record_type, scope, region_column)
       later_round_results = LiveResult.where(round: round.competition_event.rounds.where(number: round.number..))
 
       [
@@ -78,13 +76,13 @@ module Live
        .reduce { |regional, live| regional.merge(live) { |_, regional_value, live_value| [regional_value, live_value].compact.min } }
     end
 
-    def best_value_by_region(records, region_column)
+    def self.best_value_by_region(records, region_column)
       return { nil => records.minimum(:value) } if region_column.nil?
 
       records.group(region_column).minimum(:value)
     end
 
-    def update_record_tags(round, live_results, live_records)
+    def self.update_record_tags(round, live_results, live_records)
       markers_by_result_and_type = live_records.group_by { [it[:live_result_id], it[:record_type]] }
                                                .transform_values { |records| marker_for(records.max_by { it[:record_scope] }) }
       previous_round_ids = round.competition_event.rounds.where(number: ...round.number).ids
@@ -107,7 +105,7 @@ module Live
       end
     end
 
-    def marker_for(live_record)
+    def self.marker_for(live_record)
       case LiveRecord.record_scopes.key(live_record[:record_scope]).to_sym
       when :world then "WR"
       when :continental then Continent.c_find(live_record[:continent_id]).record_name
