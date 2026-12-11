@@ -89,6 +89,51 @@ RSpec.describe "API Competitions" do
     end
   end
 
+  describe "GET #event_psych_sheet", :clean_db_with_truncation do
+    let!(:competition) { create(:competition, :visible, :registration_open, event_ids: %w[333 444]) }
+
+    let!(:slow_user) { create(:user, :wca_id, name: "Slow Cuber") }
+    let!(:fast_user) { create(:user, :wca_id, name: "Fast Cuber") }
+    let!(:newcomer) { create(:user, name: "New Cuber") }
+
+    before do
+      [slow_user, newcomer, fast_user].each do |user|
+        create(:registration, :accepted, competition: competition, user: user, event_ids: %w[333])
+      end
+
+      create(:ranks_single, person_id: fast_user.wca_id, rank: 20, event: "333")
+      create(:ranks_average, person_id: fast_user.wca_id, rank: 10, event: "333")
+      create(:ranks_single, person_id: slow_user.wca_id, rank: 5, event: "333")
+      create(:ranks_average, person_id: slow_user.wca_id, rank: 50, event: "333")
+
+      # Ranks in other events must not influence the 333 psych sheet
+      create(:ranks_single, person_id: slow_user.wca_id, rank: 1, event: "444")
+      create(:ranks_average, person_id: slow_user.wca_id, rank: 1, event: "444")
+    end
+
+    it "sorts by the recommended format with unranked competitors last" do
+      get api_v0_competition_event_psych_sheet_path(competition, "333")
+      expect(response).to be_successful
+
+      psych_sheet = response.parsed_body
+      expect(psych_sheet["sort_by"]).to eq "average"
+
+      rankings = psych_sheet["sorted_rankings"]
+      expect(rankings.pluck("user_id")).to eq [fast_user, slow_user, newcomer].map(&:id)
+      expect(rankings.pluck("average_rank")).to eq [10, 50, nil]
+      expect(rankings.pluck("single_rank")).to eq [20, 5, nil]
+      expect(rankings.pluck("pos")).to eq [1, 2, nil]
+    end
+
+    it "supports sorting by the secondary result type" do
+      get api_v0_competition_event_psych_sheet_path(competition, "333"), params: { sort_by: "single" }
+      expect(response).to be_successful
+
+      rankings = response.parsed_body["sorted_rankings"]
+      expect(rankings.pluck("user_id")).to eq [slow_user, fast_user, newcomer].map(&:id)
+    end
+  end
+
   describe "GET #show_wcif" do
     let!(:competition) { create(:competition, :visible) }
 
