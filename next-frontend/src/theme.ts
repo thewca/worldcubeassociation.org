@@ -1158,6 +1158,9 @@ const customConfig = defineConfig({
                 height: "fit-content",
                 position: { base: "static", md: "sticky" },
                 top: "3",
+                // Scrolls inside itself when taller than the viewport, so both ends stay reachable.
+                maxH: { md: "calc(100dvh - 2 * {spacing.3})" },
+                overflowY: { md: "auto" },
               },
               // Matching the hover the collapsible groups in the same list already have.
               //   The selected trigger is excluded so hovering it doesn't drop its own background.
