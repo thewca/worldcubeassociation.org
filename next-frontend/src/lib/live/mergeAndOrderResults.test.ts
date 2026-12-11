@@ -688,6 +688,20 @@ describe("mergeAndOrderResults tie order", () => {
       "Yan Yablonski",
     ]);
   });
+
+  it("does not crash when a tied result has no competitor", () => {
+    const subset: LiveResultsByRegistrationId = {
+      "1306128": testResults["1306128"], // empty
+      "1308094": testResults["1308094"], // empty
+    };
+    const competitors = new Map<number, LiveCompetitor>([
+      [1306128, { ...makeCompetitor(1306128), name: "Yan Yablonski" }],
+    ]);
+
+    const result = mergeAndOrderResults(subset, competitors, ao5Format);
+
+    expect(result.map((r) => r.name)).toEqual([undefined, "Yan Yablonski"]);
+  });
 });
 
 describe.each(["3", "5"])("mergeAndOrderResults for Best of %s", (formatId) => {

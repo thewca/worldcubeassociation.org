@@ -80,7 +80,7 @@ module Live
       round_ids = linked_round.round_ids.join(",")
 
       secondary_rank_sql = secondary_rank_by ? ", person_best.#{secondary_rank_by} <= 0, #{ranking_value_sql("person_best.#{secondary_rank_by}")} ASC" : ""
-      secondary_rank_inner_sql = secondary_rank_by ? ", t.#{secondary_rank_by} <= 0, t.#{secondary_rank_by} ASC" : ""
+      secondary_rank_inner_sql = secondary_rank_by ? ", t.#{secondary_rank_by} <= 0, #{ranking_value_sql("t.#{secondary_rank_by}")} ASC" : ""
 
       # Similar to the query that recomputes local_pos, but
       # at first it computes the best result of a person over all linked rounds
@@ -97,7 +97,7 @@ module Live
                 (SELECT t.*,
                         ROW_NUMBER() OVER (PARTITION BY t.#{person_key}
                                            ORDER BY (t.#{rank_by} <= 0) ASC,
-                                           t.#{rank_by} ASC #{secondary_rank_inner_sql}) AS rownum
+                                           #{ranking_value_sql("t.#{rank_by}")} ASC #{secondary_rank_inner_sql}) AS rownum
                  FROM #{table} t
                  WHERE t.round_id IN (#{round_ids})
                    AND t.best != 0) x

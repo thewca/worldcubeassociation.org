@@ -31,9 +31,12 @@ export const mergeAndOrderResults = (
       competitor.name,
     ]),
   );
+  // A missed WebSocket update can leave a result without its competitor.
+  // A fixed locale keeps the server and client order the same.
   const orderTiedByName = (a: LiveResult, b: LiveResult) =>
-    nameByRegistrationId[a.registration_id].localeCompare(
-      nameByRegistrationId[b.registration_id],
+    (nameByRegistrationId[a.registration_id] ?? "").localeCompare(
+      nameByRegistrationId[b.registration_id] ?? "",
+      "en",
     );
 
   const globallyOrderedResults = orderResults(

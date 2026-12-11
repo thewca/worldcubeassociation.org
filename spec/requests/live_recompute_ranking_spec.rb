@@ -326,6 +326,24 @@ RSpec.describe "WCA Live API" do
       expect(global_pos_by_registration).to eq(valid_registration.id => 1, dnf_registration.id => 2, dns_registration.id => 2)
     end
 
+    it "Picks the best invalid average across linked rounds by single" do
+      competition = create(:competition, scoretaking_software: :internal, event_ids: ["333"], delegates: [delegate])
+      round1 = create(:round, competition: competition, event_id: "333", linked_round: linked_round)
+      round2 = create(:round, competition: competition, event_id: "333", linked_round: linked_round, number: 2)
+
+      valid_registration = create(:registration, :accepted, competition: competition)
+      dns_then_dnf_registration = create(:registration, :accepted, competition: competition)
+      dnf_registration = create(:registration, :accepted, competition: competition)
+
+      create(:live_result, round: round1, registration: valid_registration, best: 900, average: 1000)
+      create(:live_result, round: round1, registration: dns_then_dnf_registration, best: -2, average: -2)
+      create(:live_result, round: round2, registration: dns_then_dnf_registration, best: 4000, average: -1)
+      create(:live_result, round: round1, registration: dnf_registration, best: 5000, average: -1)
+
+      global_pos_by_registration = linked_round.reload.merged_live_results.to_h { [it.registration_id, it.global_pos] }
+      expect(global_pos_by_registration).to eq(valid_registration.id => 1, dns_then_dnf_registration.id => 2, dnf_registration.id => 3)
+    end
+
     it "Ranks results correctly by single even with incomplete results present in one of the rounds" do
       competition = create(:competition, scoretaking_software: :internal, event_ids: ["333bf"], delegates: [delegate])
       round1 = create(:round, competition: competition, event_id: "333bf", format_id: "5", linked_round: linked_round)
