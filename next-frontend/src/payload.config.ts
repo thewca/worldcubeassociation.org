@@ -49,7 +49,6 @@ import { fromContainerMetadata } from "@aws-sdk/credential-providers";
 import { withWeblateSync } from "@/lib/translate/hooks";
 import { weblateSyncEndpoint } from "@/lib/translate/endpoint";
 import { WCA_CMS_PROVIDER_ID, WCA_ROLES_FIELD } from "@/auth.config";
-import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import { isLiveSite } from "@/lib/wca/isLiveSite";
 
 const filename = fileURLToPath(import.meta.url);
@@ -108,10 +107,9 @@ function plugins() {
 }
 
 function dbOptions(): Args {
-  // The build prerenders against a local MongoDB seeded from the public dump, see .github/actions/build-js-image
-  const isBuildPhase = process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD;
-
-  if (process.env.NODE_ENV === "production" && !isBuildPhase) {
+  // DocumentDB authenticates via the task's IAM role. Local MongoDBs (dev, tests, and the
+  //   dump-seeded one that `next build` prerenders against) are given a user instead.
+  if (!process.env.DATABASE_USER) {
     return {
       url: process.env.DATABASE_URI || "",
       connectOptions: {
