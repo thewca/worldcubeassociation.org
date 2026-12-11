@@ -20,7 +20,7 @@ Rails.application.routes.draw do
 
   # Prevent account deletion, and overrides the sessions controller for 2FA.
   #  https://github.com/plataformatec/devise/wiki/How-To:-Disable-user-from-destroying-their-account
-  devise_for :users, skip: :registrations, controllers: { sessions: "sessions" }
+  devise_for :users, skip: :registrations, controllers: { sessions: "sessions", passwords: "accounts/passwords" }
   devise_scope :user do
     get 'staging_login', to: 'sessions#staging_oauth_login' unless EnvConfig.WCA_LIVE_SITE?
     resource :registration,
