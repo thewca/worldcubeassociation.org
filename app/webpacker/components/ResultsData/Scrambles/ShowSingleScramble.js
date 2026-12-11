@@ -1,14 +1,16 @@
 import React from 'react';
 import SingleEntryTable from '../Panel/SingleEntryTable';
-import ScrambleRow from './ScrambleRow';
+import ScrambleRow, { getScrambleLines } from './ScrambleRow';
 import ScrambleRowHeader from './ScrambleRowHeader';
 
-function SingleScrambleRow({
-  dataItem,
-  dataItems,
-}) {
+function SingleScrambleRow({ dataItem }) {
   return (
-    <ScrambleRow scramble={dataItem} scrambles={dataItems} adminMode={false} singleRowOverride />
+    <ScrambleRow
+      scramble={dataItem}
+      groupRowSpan={getScrambleLines(dataItem).length}
+      adminMode={false}
+      singleRowOverride
+    />
   );
 }
 
