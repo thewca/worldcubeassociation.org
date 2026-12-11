@@ -2229,30 +2229,61 @@ RSpec.describe Competition do
   end
 
   describe '#lead_organizer_enabled?' do
-    it "is enabled when the competition's country is a Lead Organizer region" do
-      LeadOrganizerRegion.create!(region_id: "Canada")
-      competition = build(:competition, country_id: "Canada")
+    def pilot_lead_organizer_in(*regions)
+      ServerSetting.create!(name: ServerSetting::LEAD_ORGANIZER_REGIONS, value: regions.to_json)
+    end
+
+    it "is enabled when the competition's country joined the pilot by its start date" do
+      pilot_lead_organizer_in({ id: "Canada", type: "Country", effective_date: "2027-01-01" })
+      competition = build(:competition, country_id: "Canada", start_date: Date.new(2027, 1, 1))
 
       expect(competition.lead_organizer_enabled?).to be true
     end
 
-    it "is enabled when the competition's continent is a Lead Organizer region" do
-      LeadOrganizerRegion.create!(region_id: "_Oceania")
-      competition = build(:competition, country_id: "Australia")
+    it "is enabled when the competition's continent joined the pilot by its start date" do
+      pilot_lead_organizer_in({ id: "_Oceania", type: "Continent", effective_date: "2027-01-01" })
+      competition = build(:competition, country_id: "Australia", start_date: Date.new(2027, 2, 1))
 
       expect(competition.lead_organizer_enabled?).to be true
     end
 
-    it "is disabled when neither the country nor the continent is a Lead Organizer region" do
-      LeadOrganizerRegion.create!(region_id: "Canada")
-      competition = build(:competition, country_id: "France")
+    it "is disabled when the competition starts before its region joins the pilot" do
+      pilot_lead_organizer_in({ id: "Canada", type: "Country", effective_date: "2027-01-01" })
+      competition = build(:competition, country_id: "Canada", start_date: Date.new(2026, 12, 31))
+
+      expect(competition.lead_organizer_enabled?).to be false
+    end
+
+    it "is disabled when neither the country nor the continent is in the pilot" do
+      pilot_lead_organizer_in({ id: "Canada", type: "Country", effective_date: "2027-01-01" })
+      competition = build(:competition, country_id: "France", start_date: Date.new(2027, 2, 1))
+
+      expect(competition.lead_organizer_enabled?).to be false
+    end
+
+    it "does not match a country id against continents" do
+      pilot_lead_organizer_in({ id: "Canada", type: "Continent", effective_date: "2027-01-01" })
+      competition = build(:competition, country_id: "Canada", start_date: Date.new(2027, 2, 1))
+
+      expect(competition.lead_organizer_enabled?).to be false
+    end
+
+    it "is disabled while no region is in the pilot" do
+      competition = build(:competition, country_id: "Canada", start_date: Date.new(2027, 2, 1))
 
       expect(competition.lead_organizer_enabled?).to be false
     end
 
     it "is disabled while the competition has no country yet" do
-      LeadOrganizerRegion.create!(region_id: "Canada")
-      competition = build(:competition, country_id: nil)
+      pilot_lead_organizer_in({ id: "Canada", type: "Country", effective_date: "2027-01-01" })
+      competition = build(:competition, country_id: nil, start_date: Date.new(2027, 2, 1))
+
+      expect(competition.lead_organizer_enabled?).to be false
+    end
+
+    it "is disabled while the competition has no start date yet" do
+      pilot_lead_organizer_in({ id: "Canada", type: "Country", effective_date: "2027-01-01" })
+      competition = build(:competition, country_id: "Canada", start_date: nil)
 
       expect(competition.lead_organizer_enabled?).to be false
     end

@@ -27,6 +27,26 @@ RSpec.describe ServerSetting do
     end
   end
 
+  context "parses JSON" do
+    it "returns the stored structure" do
+      server_setting = ServerSetting.create!(name: 'some_json_setting', value: '[{"id":"Canada","type":"Country"}]')
+      expect(server_setting.as_parsed_json).to eq([{ "id" => "Canada", "type" => "Country" }])
+    end
+  end
+
+  context "Lead Organizer regions" do
+    it "is empty when the setting has never been written" do
+      expect(ServerSetting.lead_organizer_regions).to eq([])
+    end
+
+    it "reads the regions from the setting" do
+      regions = [{ "id" => "_Oceania", "type" => "Continent", "effective_date" => "2027-01-01" }]
+      ServerSetting.create!(name: ServerSetting::LEAD_ORGANIZER_REGIONS, value: regions.to_json)
+
+      expect(ServerSetting.lead_organizer_regions).to eq(regions)
+    end
+  end
+
   context "parses booleans" do
     it "casts truthy values into actual boolean" do
       server_setting = ServerSetting.create!(name: 'dummy_true', value: '1')

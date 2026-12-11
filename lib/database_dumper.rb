@@ -895,16 +895,6 @@ module DatabaseDumper
         ],
       ),
     }.freeze,
-    "lead_organizer_regions" => {
-      column_sanitizers: actions_to_column_sanitizers(
-        copy: %w[
-          id
-          region_id
-          created_at
-          updated_at
-        ],
-      ),
-    }.freeze,
     "user_roles" => {
       where_clause: "JOIN user_groups ON user_groups.id=group_id WHERE NOT user_groups.is_hidden",
       column_sanitizers: actions_to_column_sanitizers(

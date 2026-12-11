@@ -1169,7 +1169,12 @@ class Competition < ApplicationRecord
   end
 
   def lead_organizer_enabled?
-    LeadOrganizerRegion.exists?(region_id: [country_id, country&.continent_id])
+    return false if start_date.nil?
+
+    ServerSetting.lead_organizer_regions.any? do |region|
+      region_id = region["type"] == "Continent" ? country&.continent_id : country_id
+      region["id"] == region_id && start_date >= Date.parse(region["effective_date"])
+    end
   end
 
   def pending_results_or_report(num_days)
