@@ -33,7 +33,7 @@ export default function RoundLink({
   return (
     <NextLink
       {...linkProps}
-      prefetch={isLikelyTarget ? true : "auto"}
+      prefetch={isLikelyTarget || "auto"}
       onMouseEnter={prefetchRound}
       onTouchStart={prefetchRound}
     />

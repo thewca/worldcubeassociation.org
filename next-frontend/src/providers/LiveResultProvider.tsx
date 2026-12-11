@@ -26,12 +26,7 @@ import useResultsSubscriptions, {
   DiffProtocolResponse,
 } from "@/lib/hooks/useResultsSubscription";
 import { applyDiffToLiveResults } from "@/lib/live/applyDiffToLiveResults";
-import {
-  type QueryObserverResult,
-  useQueries,
-  useQueryClient,
-} from "@tanstack/react-query";
-import { DateTime } from "luxon";
+import { useQueries, useQueryClient } from "@tanstack/react-query";
 import _ from "lodash";
 import {
   decompressFullResult,
@@ -111,12 +106,6 @@ export function LiveResultProvider({
     [api, competitionId],
   );
 
-  const [mountedAt] = useState(() => DateTime.now().toMillis());
-  const isAwaitingResults = ({
-    dataUpdatedAt,
-  }: Pick<QueryObserverResult, "dataUpdatedAt">) =>
-    requiresFreshResults ? dataUpdatedAt < mountedAt : dataUpdatedAt === 0;
-
   const {
     liveResultsByRegistrationId,
     stateHashesByRoundId,
@@ -144,8 +133,10 @@ export function LiveResultProvider({
         competitors: new Map(
           liveRounds.flatMap((r) => r.competitors.map((c) => [c.id, c])),
         ),
-        isLoading: queryResults.some(isAwaitingResults),
-        isError: queryResults.some((r) => isAwaitingResults(r) && r.isError),
+        isLoading: queryResults.some((r) =>
+          requiresFreshResults ? !r.isFetchedAfterMount : r.isPending,
+        ),
+        isError: queryResults.some((r) => r.isLoadingError),
         refetchRound: async (roundId: string) =>
           queryResults[roundIds.indexOf(roundId)].refetch(),
       };

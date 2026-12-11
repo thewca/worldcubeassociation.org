@@ -5,7 +5,7 @@ class Api::V1::Live::LiveController < Api::V1::ApiController
 
   # Everyone at a venue might share IP addresses, so viewers must not use up the limit for score entry
   LIVE_REQUESTS_PER_MINUTE = 120
-  LIVE_VIEWS_PER_MINUTE = 1000
+  LIVE_VIEWS_PER_MINUTE = 5000
 
   if Rails.env.production?
     rate_limit to: LIVE_REQUESTS_PER_MINUTE, within: 1.minute, name: "admin", except: PUBLIC_ACTIONS, unless: -> { internal_ip?(request.remote_ip) }
