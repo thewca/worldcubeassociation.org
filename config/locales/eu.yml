@@ -245,7 +245,7 @@ eu:
       type_to_confirm_html: Idatzi <code>%{input}</code> baieztatzeko
       input_mismatch: Idatzitakoa ez da berdina. Saiatu berriro mesedez.
     ranking_abbreviations:
-      position: Pos
+      position: Post
       world: WR
       continental: CR
       national: NR
@@ -806,7 +806,7 @@ eu:
     devise:
       no_account: Konturik ez?
       have_competed: WCAko lehiaketa batean parte hartu izan dut.
-      have_never_competed: Ez dut inoiz ere WCAko lehiaketa batean parte hartu
+      have_never_competed: Ez dut inoiz ere WCAko lehiaketa batean parte hartu.
       let_us_know: 'Mesedez, esaguzu inoiz WCAko lehiaketa batean parte hartu al duzun:'
       welcome_back: >-
         Ongi etorri berriro! WCAko kontu bat sortzeko, WCA IDa jakin behar dugu,
@@ -1215,8 +1215,8 @@ eu:
           Baieztatu zure kontua esteka honen bidez:
         confirmation_link: Nire kontua baieztatu.
         activate: >-
-          Aktibatu ondoren, World Cube Associationen webgunean saioa hasi
-          dezakezu:
+          Aktibatu ondoren, World Cube Associationen webgunean saioa hasi dezakezu:
+          
         login_form: izena emateko formularioa
         addendum: >-
           E-mail hau automatikoki sortu da. Munduko Kuboaren Elkarteko webgunean
@@ -1246,7 +1246,7 @@ eu:
           dio.
       id_claim_possibility_email:
         header: Konektatu zure WCA IDa zure kontuarekin mesedez
-        intro: Kubero estimatua
+        intro: Kubozale estimatua
         information_html: >-
           %{competition_link} lehiaketarako izena eman zenuen. Lehiaketa honen
           emaitzak igo berri ditugu, eta lehen aldiz parte hartu dutenentzat WCA
@@ -3585,12 +3585,16 @@ eu:
       achievements:
         title: Lorpenak
         explanation_title: Perfileko lorpenak azaldurik
+        years:
+          one: Urte
+          other: Urte
   posts:
     confirm_delete_post: Post hau ezabatu nahi duzula ziur zaude? Ekintza hau 
       ezin da desegin.
     announcement_info_html: '%{author_name}((r)e)k %{date_time} datan igarria'
     errors:
       unstick_at_future: etorkizunean izan behar du
+    next_page: Hurrengo orrialdea
   contacts:
     dob:
       title: Jaiotza-data aldaketa eskaera formularioa
@@ -4070,6 +4074,7 @@ eu:
       groups:
         title: Lehiaketa taldeak
         description: Unean gauzatzen ari den edozein lehiaketen taldeak ikusi
+    sources: Iturriak
   logo:
     title: WCAren Logotipoa
     intro: >-
@@ -4769,3 +4774,17 @@ eu:
       egotea dakar. Zure hizkuntzako itzulpenekin lagundu nahi baduzu jarri 
       harremanekin zure <a href='/delegates'>tokiko ordezkariarekin</a>.
     accept: Ulertzen dut
+  regulations_scrambles:
+    secrecy:
+      delegates_only: Ziurtatu bakarrik ordezkariek eskura ditzaketela beste 
+        fitxategiak.
+      digital_display_html: Nahasketak tresna digital batean ikusten ari bazara,
+        bakarrik <code>[lehiaketaren izena] - Computer Display PDF.zip</code> 
+        partekatu.
+    instructions:
+      zip_html: Zure nabigatzailean <code>.zip</code> fitxategi bat deskargatuko
+        da.
+    notes:
+      title: Notak
+  regulations_history:
+    title: WCAko araudiaren erregistroa
