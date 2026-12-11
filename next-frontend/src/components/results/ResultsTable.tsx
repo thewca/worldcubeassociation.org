@@ -1,17 +1,18 @@
 import { components } from "@/types/openapi";
 import events from "@/lib/wca/data/events";
-import { CssProperties, HStack, Link, Table } from "@chakra-ui/react";
+import { HStack, Link, Table, Text } from "@chakra-ui/react";
 import { formatAttemptResult } from "@/lib/wca/wcif/attempts";
 import { route } from "nextjs-routes";
 import NextLink from "next/link";
 import {
+  ATTEMPT_COLUMN_COUNT,
   AttemptsCells,
   PositionCell,
   RoundNameCell,
   personalBestColor,
   WithRecordTag,
 } from "@/components/results/TableCells";
-import { maxAttemptCount, resultAttempts } from "@/lib/wca/results/attempts";
+import { resultAttempts } from "@/lib/wca/results/attempts";
 import {
   ByCompetitionResultsRow,
   ByPersonResultsRow,
@@ -20,8 +21,8 @@ import WcaFlag from "@/components/WcaFlag";
 import { TFunction } from "i18next";
 import CountryMap from "@/components/CountryMap";
 import _ from "lodash";
+import { Fragment } from "react";
 import roundTypes from "@/lib/wca/data/roundTypes";
-import formats from "@/lib/wca/data/formats";
 import { DateTime } from "luxon";
 import NationalChampionshipIcon from "@/components/icons/NationalChampionshipIcon";
 import { HeadToHeadRoundRows } from "./H2HRoundRows";
@@ -45,15 +46,16 @@ const STICKY_COLUMN = {
 // ceiling and ellipsizes; the full name is one tap away on the person's page.
 const STICKY_NAME_WIDTH = { base: "36", md: "2xs" };
 
+// Round, place and single precede the optional average column.
+const BY_COMPETITION_LEADING_COLUMN_COUNT = 3;
+
 export function ResultsTable({
   results,
   eventId,
-  formatId,
   rankingMode,
   t,
   isAdmin = false,
   variant = "round",
-  solveTextAlign = "left",
   showLinkedRoundsView = false,
 }: {
   results: (components["schemas"]["V1RoundResult"] &
@@ -61,17 +63,12 @@ export function ResultsTable({
       Pick<components["schemas"]["V1CompetitionRound"], "round_type_id">
     >)[];
   eventId: string;
-  formatId: string;
   rankingMode: components["schemas"]["RankingMode"];
   t: TFunction;
   isAdmin?: boolean;
   variant?: "round" | "standings";
-  solveTextAlign?: CssProperties["textAlign"];
   showLinkedRoundsView?: boolean;
 }) {
-  const format = formats.byId[formatId];
-
-  const solveCount = format.expected_solve_count;
   const anyAverages = results.some((r) => r.average !== 0);
 
   const resultsByCompetitor = showLinkedRoundsView
@@ -83,29 +80,36 @@ export function ResultsTable({
       <Table.Root>
         <Table.Header>
           <Table.Row>
-            <Table.ColumnHeader>#</Table.ColumnHeader>
             {isAdmin && (
               <Table.ColumnHeader>
                 {/* eslint-disable-line no-restricted-syntax -- Backoffice-only text */}
                 Edit
               </Table.ColumnHeader>
             )}
+            <Table.ColumnHeader>#</Table.ColumnHeader>
             <Table.ColumnHeader {...STICKY_COLUMN}>
               {t("competitions.live.results.competitor")}
             </Table.ColumnHeader>
-            <Table.ColumnHeader>{t("common.best")}</Table.ColumnHeader>
+            <Table.ColumnHeader textAlign="center">
+              {t("common.best")}
+            </Table.ColumnHeader>
             {anyAverages && (
-              <Table.ColumnHeader>{t("common.average")}</Table.ColumnHeader>
+              <Table.ColumnHeader textAlign="center">
+                {t("common.average")}
+              </Table.ColumnHeader>
             )}
             <Table.ColumnHeader>
               {t("common.user.representing")}
             </Table.ColumnHeader>
             {showLinkedRoundsView && (
-              <Table.ColumnHeader>
+              <Table.ColumnHeader textAlign="center">
                 {t("competitions.results_table.round")}
               </Table.ColumnHeader>
             )}
-            <Table.ColumnHeader colSpan={solveCount} textAlign={solveTextAlign}>
+            <Table.ColumnHeader
+              colSpan={ATTEMPT_COLUMN_COUNT}
+              textAlign="center"
+            >
               {t("common.solves")}
             </Table.ColumnHeader>
           </Table.Row>
@@ -151,16 +155,24 @@ export function ResultsTable({
                       </Link>
                     </Table.Cell>
                   )}
-                  <Table.Cell fontWeight={showText ? "extrabold" : undefined}>
+                  <Table.Cell
+                    textAlign="center"
+                    fontWeight={showText ? "extrabold" : undefined}
+                  >
                     <WithRecordTag
+                      centered
                       recordTag={competitorResult.regional_single_record}
                     >
                       {formatAttemptResult(competitorResult.best, eventId)}
                     </WithRecordTag>
                   </Table.Cell>
                   {anyAverages && (
-                    <Table.Cell fontWeight={showText ? "extrabold" : undefined}>
+                    <Table.Cell
+                      textAlign="center"
+                      fontWeight={showText ? "extrabold" : undefined}
+                    >
                       <WithRecordTag
+                        centered
                         recordTag={competitorResult.regional_average_record}
                       >
                         {formatAttemptResult(competitorResult.average, eventId)}
@@ -191,8 +203,6 @@ export function ResultsTable({
                     bestResultIndex={bestResultIndex}
                     worstResultIndex={worstResultIndex}
                     eventId={eventId}
-                    recordTag={competitorResult.regional_single_record}
-                    attemptCount={solveCount}
                   />
                 </Table.Row>
               );
@@ -208,17 +218,13 @@ export function ByPersonTable({
   results,
   t,
   isAdmin = false,
-  solveTextAlign = "left",
   showNationalityColumn = false,
 }: {
   results: ByPersonResultsRow[];
   t: TFunction;
   isAdmin?: boolean;
-  solveTextAlign?: CssProperties["textAlign"];
   showNationalityColumn?: boolean;
 }) {
-  const attemptCount = maxAttemptCount(results);
-
   const orderedResults = _.sortBy(results, [
     (res) => events.byId[res.event_id].rank,
     (res) => roundTypes.byId[res.round_type_id].rank,
@@ -235,23 +241,27 @@ export function ByPersonTable({
                 Edit
               </Table.ColumnHeader>
             )}
+            <Table.ColumnHeader>#</Table.ColumnHeader>
             <Table.ColumnHeader>
               {t("results.table_elements.event")}
             </Table.ColumnHeader>
             <Table.ColumnHeader>
               {t("competitions.results_table.round")}
             </Table.ColumnHeader>
-            <Table.ColumnHeader>#</Table.ColumnHeader>
-            <Table.ColumnHeader>{t("common.best")}</Table.ColumnHeader>
-            <Table.ColumnHeader>{t("common.average")}</Table.ColumnHeader>
+            <Table.ColumnHeader textAlign="center">
+              {t("common.best")}
+            </Table.ColumnHeader>
+            <Table.ColumnHeader textAlign="center">
+              {t("common.average")}
+            </Table.ColumnHeader>
             {showNationalityColumn && (
               <Table.ColumnHeader>
                 {t("common.user.representing")}
               </Table.ColumnHeader>
             )}
             <Table.ColumnHeader
-              colSpan={attemptCount}
-              textAlign={solveTextAlign}
+              colSpan={ATTEMPT_COLUMN_COUNT}
+              textAlign="center"
             >
               {t("common.solves")}
             </Table.ColumnHeader>
@@ -273,6 +283,10 @@ export function ByPersonTable({
                     EDIT
                   </Table.Cell>
                 )}
+                <PositionCell
+                  result={competitorResult}
+                  rankingMode={competitorResult.rankingMode}
+                />
                 <Table.Cell>
                   {isFirstRoundOfEvent && events.byId[eventId].name}
                 </Table.Cell>
@@ -281,19 +295,17 @@ export function ByPersonTable({
                   rankingMode={competitorResult.rankingMode}
                   t={t}
                 />
-                <PositionCell
-                  result={competitorResult}
-                  rankingMode={competitorResult.rankingMode}
-                />
-                <Table.Cell fontWeight="bold">
+                <Table.Cell textAlign="center" fontWeight="bold">
                   <WithRecordTag
+                    centered
                     recordTag={competitorResult.regional_single_record}
                   >
                     {formatAttemptResult(competitorResult.best, eventId)}
                   </WithRecordTag>
                 </Table.Cell>
-                <Table.Cell fontWeight="bold">
+                <Table.Cell textAlign="center" fontWeight="bold">
                   <WithRecordTag
+                    centered
                     recordTag={competitorResult.regional_average_record}
                   >
                     {formatAttemptResult(competitorResult.average, eventId)}
@@ -312,8 +324,6 @@ export function ByPersonTable({
                   bestResultIndex={bestResultIndex}
                   worstResultIndex={worstResultIndex}
                   eventId={eventId}
-                  recordTag={competitorResult.regional_single_record}
-                  attemptCount={attemptCount}
                 />
               </Table.Row>
             );
@@ -345,9 +355,15 @@ export function ByCompetitionTable({
   results: ByCompetitionResultsRow[];
   t: TFunction;
 }) {
-  const attemptCount = attemptColumnCount(results);
+  // Five attempt columns like every other table, more only if a head-to-head set needs them.
+  const attemptCount = Math.max(
+    ATTEMPT_COLUMN_COUNT,
+    attemptColumnCount(results),
+  );
 
   const anyAverages = results.some((res) => res.average !== 0);
+  const columnCount =
+    BY_COMPETITION_LEADING_COLUMN_COUNT + (anyAverages ? 1 : 0) + attemptCount;
 
   // Newest competition first, and the final before earlier rounds within a competition, matching
   // the legacy profile page.
@@ -364,20 +380,31 @@ export function ByCompetitionTable({
   );
 
   return (
-    <Table.ScrollArea rounded="wca" width="full">
-      <Table.Root striped>
+    // A scroll container would pin the sticky header to itself instead of the page, so from md
+    //   up, where the table fits, the ScrollArea stops scrolling.
+    <Table.ScrollArea
+      rounded="wca"
+      width="full"
+      overflow={{ base: "auto", md: "visible" }}
+    >
+      <Table.Root size="2xs" stickyHeader>
         <Table.Header>
           <Table.Row>
-            <Table.ColumnHeader>
-              {t("persons.show.competition")}
+            <Table.ColumnHeader whiteSpace="nowrap">
+              {t("persons.show.round")}
             </Table.ColumnHeader>
-            <Table.ColumnHeader>{t("persons.show.round")}</Table.ColumnHeader>
-            <Table.ColumnHeader>{t("persons.show.place")}</Table.ColumnHeader>
-            <Table.ColumnHeader>{t("common.single")}</Table.ColumnHeader>
+            <Table.ColumnHeader whiteSpace="nowrap">
+              {t("persons.show.place")}
+            </Table.ColumnHeader>
+            <Table.ColumnHeader whiteSpace="nowrap" textAlign="center">
+              {t("common.single")}
+            </Table.ColumnHeader>
             {anyAverages && (
-              <Table.ColumnHeader>{t("common.average")}</Table.ColumnHeader>
+              <Table.ColumnHeader whiteSpace="nowrap" textAlign="center">
+                {t("common.average")}
+              </Table.ColumnHeader>
             )}
-            <Table.ColumnHeader colSpan={attemptCount} textAlign="start">
+            <Table.ColumnHeader colSpan={attemptCount} textAlign="center">
               {t("common.solves")}
             </Table.ColumnHeader>
           </Table.Row>
@@ -404,84 +431,110 @@ export function ByCompetitionTable({
 
               const isH2H = competitorResult.ranking_mode === "head_to_head";
 
-              if (isH2H) {
-                return (
-                  <HeadToHeadRoundRows
-                    key={competitorResult.id}
-                    result={competitorResult}
-                    isFirstOfCompetition={index === 0}
-                    attemptCount={attemptCount}
-                    anyAverages={anyAverages}
-                    isSinglePersonalBest={isSinglePB}
-                  />
-                );
-              }
-
               return (
-                <Table.Row key={competitorResult.id}>
-                  <Table.Cell>
-                    {index === 0 && (
-                      <HStack gap="1">
-                        {competitorResult.competition_championship_types
-                          .length > 0 && <NationalChampionshipIcon />}
-                        <Link asChild>
-                          <NextLink
-                            href={route({
-                              pathname: "/competitions/[competitionId]",
-                              query: {
-                                competitionId: competitorResult.competition_id,
-                              },
-                            })}
-                          >
-                            {competitorResult.competition_short_name}
-                          </NextLink>
-                        </Link>
-                      </HStack>
-                    )}
-                  </Table.Cell>
-                  <RoundNameCell
-                    roundTypeId={competitorResult.round_type_id}
-                    rankingMode={competitorResult.ranking_mode}
-                    t={t}
-                  />
-                  <PositionCell
-                    result={competitorResult}
-                    rankingMode={competitorResult.ranking_mode}
-                  />
-                  <Table.Cell
-                    color={
-                      singleTag ? personalBestColor(singleRecord) : undefined
-                    }
-                    textStyle="bestResult"
-                  >
-                    <WithRecordTag recordTag={singleTag}>
-                      {formatAttemptResult(competitorResult.best, eventId)}
-                    </WithRecordTag>
-                  </Table.Cell>
-                  {anyAverages && (
-                    <Table.Cell
-                      color={avgTag ? personalBestColor(avgRecord) : undefined}
-                      textStyle="bestResult"
-                    >
-                      <WithRecordTag recordTag={avgTag}>
-                        {formatAttemptResult(competitorResult.average, eventId)}
-                      </WithRecordTag>
-                    </Table.Cell>
+                <Fragment key={competitorResult.id}>
+                  {index === 0 && (
+                    <CompetitionNameRow
+                      result={competitorResult}
+                      colSpan={columnCount}
+                    />
                   )}
-                  <AttemptsCells
-                    attempts={definedAttempts}
-                    bestResultIndex={bestResultIndex}
-                    worstResultIndex={worstResultIndex}
-                    eventId={eventId}
-                    recordTag={singleTag}
-                    attemptCount={attemptCount}
-                  />
-                </Table.Row>
+                  {isH2H ? (
+                    <HeadToHeadRoundRows
+                      result={competitorResult}
+                      attemptCount={attemptCount}
+                      anyAverages={anyAverages}
+                      isSinglePersonalBest={isSinglePB}
+                    />
+                  ) : (
+                    <Table.Row>
+                      <RoundNameCell
+                        roundTypeId={competitorResult.round_type_id}
+                        rankingMode={competitorResult.ranking_mode}
+                        t={t}
+                      />
+                      <PositionCell
+                        result={competitorResult}
+                        rankingMode={competitorResult.ranking_mode}
+                      />
+                      <Table.Cell
+                        color={
+                          singleTag
+                            ? personalBestColor(singleRecord)
+                            : undefined
+                        }
+                        textStyle="bestResult"
+                        textAlign="center"
+                      >
+                        <WithRecordTag centered recordTag={singleTag}>
+                          {formatAttemptResult(competitorResult.best, eventId)}
+                        </WithRecordTag>
+                      </Table.Cell>
+                      {anyAverages && (
+                        <Table.Cell
+                          color={
+                            avgTag ? personalBestColor(avgRecord) : undefined
+                          }
+                          textStyle="bestResult"
+                          textAlign="center"
+                        >
+                          <WithRecordTag centered recordTag={avgTag}>
+                            {formatAttemptResult(
+                              competitorResult.average,
+                              eventId,
+                            )}
+                          </WithRecordTag>
+                        </Table.Cell>
+                      )}
+                      <AttemptsCells
+                        attempts={definedAttempts}
+                        bestResultIndex={bestResultIndex}
+                        worstResultIndex={worstResultIndex}
+                        eventId={eventId}
+                        attemptCount={attemptCount}
+                      />
+                    </Table.Row>
+                  )}
+                </Fragment>
               );
             });
           })}
         </Table.Body>
       </Table.Root>
     </Table.ScrollArea>
+  );
+}
+
+function CompetitionNameRow({
+  result,
+  colSpan,
+}: {
+  result: ByCompetitionResultsRow;
+  colSpan: number;
+}) {
+  return (
+    <Table.Row>
+      <Table.Cell colSpan={colSpan}>
+        <HStack gap="2">
+          {result.competition_championship_types.length > 0 && (
+            <NationalChampionshipIcon />
+          )}
+          <Link asChild>
+            <NextLink
+              href={route({
+                pathname: "/competitions/[competitionId]",
+                query: {
+                  competitionId: result.competition_id,
+                },
+              })}
+            >
+              <Text as="span" fontSize="md" fontWeight="bold">
+                {result.competition_short_name}
+              </Text>
+            </NextLink>
+          </Link>
+        </HStack>
+      </Table.Cell>
+    </Table.Row>
   );
 }

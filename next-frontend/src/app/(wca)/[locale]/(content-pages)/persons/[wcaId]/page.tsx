@@ -114,11 +114,11 @@ export default async function PersonOverview({
       {/* Profile Section */}
       <SimpleGrid
         gap={8}
-        columns={{ base: 1, lg: 24 }}
+        columns={{ base: 1, xl: 24 }}
         paddingY={8}
         width="full"
       >
-        <GridItem colSpan={{ base: 1, lg: 7 }}>
+        <GridItem colSpan={{ base: 1, xl: 7 }}>
           <ProfileCard
             name={personDetails.name}
             profilePicture={personDetails.avatar}
@@ -135,7 +135,7 @@ export default async function PersonOverview({
           />
         </GridItem>
         {/* Records and Medals */}
-        <GridItem colSpan={{ base: 1, lg: 17 }}>
+        <GridItem colSpan={{ base: 1, xl: 17 }}>
           <PersonalRecordsTable
             records={personDetails.ranks_by_event}
             countryIso2={personDetails.country_iso2}

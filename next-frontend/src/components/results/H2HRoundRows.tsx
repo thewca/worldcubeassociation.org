@@ -109,12 +109,10 @@ function stageLabel({ stage, matchNumber }: AnalysedMatch, t: TFunction) {
 function SolveCell({
   race,
   eventId,
-  bestSingle,
   open,
 }: {
   race?: AnalysedRace;
   eventId: string;
-  bestSingle: BestSingle;
   open: boolean;
 }) {
   const recipe = useRecipe({ key: "h2hSolve" });
@@ -122,13 +120,7 @@ function SolveCell({
   if (race?.own === undefined) return <RevealCell open={open} />;
 
   const { own, opponent, outcome } = race;
-  const isBestSingle = own === bestSingle.value;
-
-  const ownTime = (
-    <WithRecordTag recordTag={isBestSingle ? bestSingle.tag : null}>
-      {formatAttemptResult(own, eventId)}
-    </WithRecordTag>
-  );
+  const ownTime = formatAttemptResult(own, eventId);
 
   return (
     <RevealCell open={open} px="1">
@@ -184,17 +176,16 @@ function OpponentLink({ opponent }: { opponent: AnalysedMatch["opponent"] }) {
 
 // One row per set. The first one carries the match (stage, opponent, score) in a
 // cell that spans all the sets of the match.
-//   Competition column -> stage, opponent, match score
-//   Round column       -> set number
-//   Place column       -> set score (points won in the set)
-//   Single column      -> person's best solve of the set
-//   Solves             -> person's time large, the opponent's small, coloured per solve
+//   Round column   -> stage, opponent, match score
+//   Place column   -> set number
+//   Single column  -> person's best solve of the set
+//   Average column -> set score (points won in the set)
+//   Solves         -> person's time large, the opponent's small, coloured per solve
 function MatchRows({
   match,
   stage,
   eventId,
   attemptCount,
-  anyAverages,
   bestSingle,
   open,
 }: {
@@ -202,7 +193,6 @@ function MatchRows({
   stage: string;
   eventId: string;
   attemptCount: number;
-  anyAverages: boolean;
   bestSingle: BestSingle;
   open: boolean;
 }) {
@@ -242,6 +232,20 @@ function MatchRows({
         <RevealCell open={open} color="fg.muted">
           {t("competitions.h2h.set_number", { number: set.setNumber })}
         </RevealCell>
+        <RevealCell
+          open={open}
+          textAlign="center"
+          color={setHoldsBestSingle ? bestSingle.color : undefined}
+        >
+          {set.best !== undefined && (
+            <WithRecordTag
+              centered
+              recordTag={setHoldsBestSingle ? bestSingle.tag : null}
+            >
+              {formatAttemptResult(set.best, eventId)}
+            </WithRecordTag>
+          )}
+        </RevealCell>
         <RevealCell open={open}>
           <ScoreBadge
             outcome={set.outcome}
@@ -249,25 +253,11 @@ function MatchRows({
             opponent={set.opponentPoints}
           />
         </RevealCell>
-        <RevealCell
-          open={open}
-          color={setHoldsBestSingle ? bestSingle.color : undefined}
-        >
-          {set.best !== undefined && (
-            <WithRecordTag
-              recordTag={setHoldsBestSingle ? bestSingle.tag : null}
-            >
-              {formatAttemptResult(set.best, eventId)}
-            </WithRecordTag>
-          )}
-        </RevealCell>
-        {anyAverages && <RevealCell open={open} />}
         {attemptNumbers.map((attemptNumber) => (
           <SolveCell
             key={attemptNumber}
             race={raceByAttemptNumber[attemptNumber]}
             eventId={eventId}
-            bestSingle={bestSingle}
             open={open}
           />
         ))}
@@ -282,14 +272,12 @@ function MatchRows({
 // aligned with the classic rows.
 export function HeadToHeadRoundRows({
   result,
-  isFirstOfCompetition,
   attemptCount,
   anyAverages,
   isSinglePersonalBest = false,
   defaultOpen = false,
 }: {
   result: ByCompetitionResultsRow;
-  isFirstOfCompetition: boolean;
   attemptCount: number;
   anyAverages: boolean;
   isSinglePersonalBest?: boolean;
@@ -317,20 +305,6 @@ export function HeadToHeadRoundRows({
   return (
     <>
       <Table.Row>
-        <Table.Cell>
-          {isFirstOfCompetition && (
-            <Link asChild>
-              <NextLink
-                href={route({
-                  pathname: "/competitions/[competitionId]",
-                  query: { competitionId: result.competition_id },
-                })}
-              >
-                {result.competition_short_name}
-              </NextLink>
-            </Link>
-          )}
-        </Table.Cell>
         <Table.Cell>
           <HStack gap="2">
             {matches.length > 0 ? (
@@ -364,8 +338,12 @@ export function HeadToHeadRoundRows({
           </HStack>
         </Table.Cell>
         <PositionCell result={result} rankingMode={result.ranking_mode} />
-        <Table.Cell color={bestSingle.color} textStyle="bestResult">
-          <WithRecordTag recordTag={bestSingle.tag}>
+        <Table.Cell
+          textAlign="center"
+          color={bestSingle.color}
+          textStyle="bestResult"
+        >
+          <WithRecordTag centered recordTag={bestSingle.tag}>
             {formatAttemptResult(result.best, eventId)}
           </WithRecordTag>
         </Table.Cell>
@@ -387,7 +365,6 @@ export function HeadToHeadRoundRows({
           stage={stageLabel(match, t)}
           eventId={eventId}
           attemptCount={attemptCount}
-          anyAverages={anyAverages}
           bestSingle={bestSingle}
           open={open}
         />

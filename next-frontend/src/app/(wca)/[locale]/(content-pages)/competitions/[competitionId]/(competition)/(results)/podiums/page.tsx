@@ -45,11 +45,9 @@ export default async function PodiumsPage({
                 results={podium.results}
                 t={t}
                 eventId={podium.event_id}
-                formatId={podium.format_id}
                 rankingMode={podium.ranking_mode}
                 variant="standings"
                 isAdmin={false}
-                solveTextAlign="center"
               />
             </Fragment>
           ))}
