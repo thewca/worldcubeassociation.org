@@ -18,6 +18,8 @@ module ResultsValidators
     SMALL_SCRAMBLE_SPACE_EVENT_IDS = %w[222 skewb].freeze
     MIN_SHARED_SMALL_SCRAMBLE_SPACE_SCRAMBLES = 3
 
+    SCRAMBLE_LOOKUP_BATCH_SIZE = 1000
+
     def self.description
       "This validator checks that all results have matching scrambles, and if possible, checks that the scrambles have the correct number of attempts compared to the expected round format."
     end
@@ -113,13 +115,18 @@ module ResultsValidators
 
       def scramble_usages_by_key(validator_data)
         scramble_strings = validator_data.flat_map { it.scrambles.map(&:scramble) }.uniq
-        return {} if scramble_strings.empty?
 
-        Scramble.where(scramble: scramble_strings)
-                .distinct
-                .pluck(:scramble, :competition_id, :event_id)
-                .group_by { |scramble_string, _, _| scramble_key(scramble_string) }
-                .transform_values { |usages| usages.map { |_, competition_id, event_id| [competition_id, event_id] } }
+        # MySQL stops using the scramble index for a very large `IN` list and scans the whole table instead.
+        scramble_usages = scramble_strings.each_slice(SCRAMBLE_LOOKUP_BATCH_SIZE).flat_map do |scramble_strings_batch|
+          Scramble.where(scramble: scramble_strings_batch)
+                  .distinct
+                  .pluck(:scramble, :competition_id, :event_id)
+        end
+
+        # The collation matches case-insensitively, so differently cased copies of a scramble (also across batches)
+        # land under the same key with the same competition and event.
+        scramble_usages.group_by { |scramble_string, _, _| scramble_key(scramble_string) }
+                       .transform_values { |usages| usages.map { |_, competition_id, event_id| [competition_id, event_id] }.uniq }
       end
 
       def check_duplicate_scrambles_within_competition(competition, scrambles_for_comp)
@@ -170,10 +177,10 @@ module ResultsValidators
         end
       end
 
-      def beyond_chance?(event_id, shared_with_competition)
+      def beyond_chance?(event_id, shared_pairs)
         return true if SMALL_SCRAMBLE_SPACE_EVENT_IDS.exclude?(event_id)
 
-        shared_scramble_keys = shared_with_competition.map { |scramble, _| scramble_key(scramble.scramble) }.uniq
+        shared_scramble_keys = shared_pairs.map { |scramble, _| scramble_key(scramble.scramble) }.uniq
         shared_scramble_keys.size >= MIN_SHARED_SMALL_SCRAMBLE_SPACE_SCRAMBLES
       end
 

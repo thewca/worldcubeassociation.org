@@ -277,6 +277,28 @@ RSpec.describe SV do
           end
         end
 
+        it "finds scrambles shared by two competitions when looking them up in batches" do
+          stub_const("#{SV}::SCRAMBLE_LOOKUP_BATCH_SIZE", 1)
+          create_results_for(round_333oh)
+          create_results_for(round_333bf, :blind_bo5)
+          create_scrambles(["R U F", "R U' F", "R U F'", "R U' F'", "R2 U2 F2"], round: round_333oh)
+          create_scrambles(["r u f", "R U' F", "D L B", "D L' B", "D L B'"], round: round_333bf)
+
+          expected_warnings = [
+            RV::ValidationWarning.new(SV::SCRAMBLES_USED_AT_OTHER_COMPETITION_WARNING,
+                                      :scrambles, competition1.id,
+                                      round_id: "333oh-r1", other_competition_id: competition2.id, count: 2),
+            RV::ValidationWarning.new(SV::SCRAMBLES_USED_AT_OTHER_COMPETITION_WARNING,
+                                      :scrambles, competition2.id,
+                                      round_id: "333bf-r1", other_competition_id: competition1.id, count: 2),
+          ]
+
+          validator_args.each do |arg|
+            sv = SV.new.validate(**arg)
+            expect(sv.warnings).to match_array(expected_warnings)
+          end
+        end
+
         it "warns about 222 scrambles when at least 3 are shared with another competition" do
           create_results_for(round_222)
           create_scrambles(["R U F", "R U' F", "R U F'", "R U' F'", "R2 U2 F2"], round: round_222)
