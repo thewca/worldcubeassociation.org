@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class AvatarsMailer < ApplicationMailer
+  EMAIL_PICTURE_MAX_DIMENSIONS = [300, 300].freeze
+
   def notify_user_of_avatar_rejection(user, reason, attached_avatar: nil)
     @user = user
     @reason = reason
@@ -32,9 +34,12 @@ class AvatarsMailer < ApplicationMailer
   private def attach_avatar_picture(avatar)
     return unless avatar&.active_storage? && avatar.attached?
 
+    # Re-encode instead of attaching the original, so the raw uploaded bytes never reach a mail client.
+    email_picture = avatar.image.variant(resize_to_limit: EMAIL_PICTURE_MAX_DIMENSIONS).processed
+
     attachments.inline[avatar.filename] = {
       mime_type: avatar.image.content_type,
-      content: avatar.image.download,
+      content: email_picture.download,
     }
 
     attachments[avatar.filename]
