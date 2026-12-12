@@ -397,6 +397,38 @@ export async function RegistrationCard({
               )}
             </Stat.ValueText>
           </Stat.Root>
+
+          {registrationInfo.event_change_deadline && (
+            <Stat.Root variant="competition">
+              <Stat.Label>
+                <CompRegoCloseDateIcon />
+                {t(
+                  "competitions.competition_form.labels.registration.event_change_deadline_date",
+                )}
+              </Stat.Label>
+              <Stat.ValueText>
+                <LocalDateTime
+                  isoDateTime={registrationInfo.event_change_deadline}
+                />
+              </Stat.ValueText>
+            </Stat.Root>
+          )}
+
+          {registrationInfo.waiting_list_deadline && (
+            <Stat.Root variant="competition">
+              <Stat.Label>
+                <CompRegoCloseDateIcon />
+                {t(
+                  "competitions.competition_form.labels.registration.waiting_list_deadline_date",
+                )}
+              </Stat.Label>
+              <Stat.ValueText>
+                <LocalDateTime
+                  isoDateTime={registrationInfo.waiting_list_deadline}
+                />
+              </Stat.ValueText>
+            </Stat.Root>
+          )}
         </SimpleGrid>
       </Card.Body>
     </Card.Root>
