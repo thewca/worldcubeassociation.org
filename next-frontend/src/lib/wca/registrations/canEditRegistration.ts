@@ -11,7 +11,8 @@ type CompetitionInfo = components["schemas"]["V1CompetitionInfo"];
  * for pending and waitlisted competitors even when the competition as a whole no longer allows
  * changes, and a withdrawn competitor may always sign up again - but a rejected one has nothing
  * left to do but read the outcome. Once the event change deadline has passed or the competition
- * has started, the server refuses every change except signing up again.
+ * has started, the server refuses every change except signing up again: this mirrors
+ * `Competition#registration_edits_currently_permitted?` in the Rails backend.
  */
 export default function canEditRegistration(
   parameters: CompetingStepParameters,
@@ -22,11 +23,11 @@ export default function canEditRegistration(
 
   if (status === "cancelled") return true;
 
-  const hasEditDeadlinePassed =
+  const isEditWindowClosed =
     hasPassed(competitionInfo.registration_info.event_change_deadline) ||
     hasPassed(competitionInfo.start_date);
 
-  if (hasEditDeadlinePassed) return false;
+  if (isEditWindowClosed) return false;
 
   switch (status) {
     case "rejected":
