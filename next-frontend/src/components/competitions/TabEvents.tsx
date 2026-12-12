@@ -3,11 +3,10 @@ import { Card, Table, Text } from "@chakra-ui/react";
 import { TimeLimitCutoffFooter } from "@/components/competitions/TimeLimitCutoffFooter";
 import { getEvents } from "@/lib/wca/competitions/wcif/getEvents";
 import {
-  advancementResultCondition,
   cutoffToString,
   getRoundTypeId,
   qualificationToString,
-  resultConditionToString,
+  roundAdvancementToString,
   timeLimitToString,
 } from "@/lib/wca/wcif/rounds";
 import { getT } from "@/lib/i18n/get18n";
@@ -74,9 +73,11 @@ export default async function TabEvents({ competitionId }: TabEventsProps) {
             <Table.Body>
               {events.map((event) =>
                 event.rounds.map((round, idx) => {
-                  const resultCondition = advancementResultCondition(
-                    round.id,
+                  const advancement = roundAdvancementToString(
+                    t,
+                    round,
                     event.rounds,
+                    event.id,
                   );
 
                   return (
@@ -110,15 +111,7 @@ export default async function TabEvents({ competitionId }: TabEventsProps) {
                             cutoffToString(t, round.cutoff, event.id)}
                         </Table.Cell>
                       )}
-                      <Table.Cell>
-                        {resultCondition &&
-                          resultConditionToString(
-                            t,
-                            resultCondition,
-                            event.id,
-                            round.format,
-                          )}
-                      </Table.Cell>
+                      <Table.Cell>{advancement}</Table.Cell>
                       {showQualifications && (
                         <Table.Cell>
                           {idx === 0 && (
