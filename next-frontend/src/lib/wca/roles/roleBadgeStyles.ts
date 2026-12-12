@@ -17,14 +17,21 @@ const DELEGATE_STATUS_VARIANTS: Partial<Record<string, StaffVariant>> = {
   trainee_delegate: "outline",
 };
 
+// A status missing from the maps above gets the "subtle" fill. The API types statuses as plain
+//   strings, so a new rank added on the backend can arrive before it is added here.
+const variantFor = (
+  variants: Partial<Record<string, StaffVariant>>,
+  status?: string,
+): StaffVariant => (status && variants[status]) || "subtle";
+
 export const teamRoleBadgeStyle = (status?: string): RoleBadgeStyle => ({
   staffColor: "blue",
-  variant: (status && TEAM_STATUS_VARIANTS[status]) || "subtle",
+  variant: variantFor(TEAM_STATUS_VARIANTS, status),
 });
 
 export const delegateRoleBadgeStyle = (status?: string): RoleBadgeStyle => ({
   staffColor: "red",
-  variant: (status && DELEGATE_STATUS_VARIANTS[status]) || "subtle",
+  variant: variantFor(DELEGATE_STATUS_VARIANTS, status),
 });
 
 export const officerRoleBadgeStyle: RoleBadgeStyle = {

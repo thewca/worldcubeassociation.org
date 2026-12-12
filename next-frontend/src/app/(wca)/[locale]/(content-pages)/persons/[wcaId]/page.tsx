@@ -66,9 +66,8 @@ export default async function PersonOverview({
     }
 
     return {
-      label: t("persons.show.team_role_badge", {
+      label: t(`persons.show.team_role_badge.${team.status}`, {
         team: team.friendly_id.toUpperCase(),
-        role: t(`enums.user_roles.status.teams_committees.${team.status}`),
       }),
       ...teamRoleBadgeStyle(team.status),
     };
