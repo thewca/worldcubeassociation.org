@@ -15,8 +15,7 @@ WITH linked_round_starts AS (
   ON ce.id = r.competition_event_id
   INNER JOIN competitions AS c
   ON c.id = ce.competition_id
-  WHERE c.announced_at IS NOT NULL
-    AND c.cancelled_at IS NULL
+  WHERE c.results_posted_at IS NOT NULL
 ),
 round_positions AS (
   SELECT

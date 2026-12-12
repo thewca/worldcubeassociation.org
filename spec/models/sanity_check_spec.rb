@@ -446,7 +446,7 @@ RSpec.describe SanityCheck do
 
     context "Next round scheduled before the previous round ends" do
       let(:sanity_check) { SanityCheck.find(76) }
-      let!(:competition) { create(:competition, :past, :announced, :with_valid_schedule, event_ids: %w[333], rounds_per_event: 2) }
+      let!(:competition) { create(:competition, :past, :results_posted, :with_valid_schedule, event_ids: %w[333], rounds_per_event: 2) }
       let(:first_round) { competition.rounds.find_by!(number: 1) }
       let(:second_round) { competition.rounds.find_by!(number: 2) }
       let(:first_round_end) { first_round.schedule_activities.first.end_time }
@@ -465,7 +465,7 @@ RSpec.describe SanityCheck do
         expect(flagged_rounds).to contain_exactly([competition.id, "333", 1, 2])
       end
 
-      context "when the competition isn't announced" do
+      context "when the competition results aren't posted" do
         let!(:competition) { create(:competition, :past, :with_valid_schedule, event_ids: %w[333], rounds_per_event: 2) }
 
         it "doesn't flag a round starting before the previous round ends" do
@@ -499,7 +499,7 @@ RSpec.describe SanityCheck do
 
     context "Round after a Dual Round scheduled before the Dual Round ends" do
       let(:sanity_check) { SanityCheck.find(76) }
-      let!(:competition) { create(:competition, :past, :announced, :with_valid_schedule, event_ids: %w[333], rounds_per_event: 3) }
+      let!(:competition) { create(:competition, :past, :results_posted, :with_valid_schedule, event_ids: %w[333], rounds_per_event: 3) }
       let(:first_round) { competition.rounds.find_by!(number: 1) }
       let(:second_round) { competition.rounds.find_by!(number: 2) }
       let(:third_round) { competition.rounds.find_by!(number: 3) }
