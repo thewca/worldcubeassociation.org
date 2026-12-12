@@ -6,23 +6,25 @@ RV = ResultsValidators
 SAV = RV::ScheduleActivitiesValidator
 
 RSpec.describe SAV do
+  # Every context defines a `competition` with a 333 round, which gets one result of each kind.
+  let(:validator_args) do
+    [InboxResult, Result].flat_map do |model|
+      [
+        { competition_ids: [competition.id], model: model },
+        { results: model.where(competition_id: competition.id), model: model },
+      ]
+    end
+  end
+
+  before do
+    round = competition.rounds.joins(:competition_event).find_by!(competition_events: { event_id: "333" })
+    [Result, InboxResult].each do |model|
+      create(model.model_name.singular.to_sym, competition: competition, event_id: "333", round: round)
+    end
+  end
+
   context "on InboxResult and Result" do
     let!(:competition) { create(:competition, :past, :with_valid_schedule, event_ids: %w[333]) }
-    let(:validator_args) do
-      [InboxResult, Result].flat_map do |model|
-        [
-          { competition_ids: [competition.id], model: model },
-          { results: model.where(competition_id: competition.id), model: model },
-        ]
-      end
-    end
-
-    before do
-      round = competition.rounds.first
-      [Result, InboxResult].each do |model|
-        create(model.model_name.singular.to_sym, competition: competition, event_id: "333", round: round)
-      end
-    end
 
     it "produces no warnings for a valid schedule" do
       validator_args.each do |arg|
@@ -110,22 +112,6 @@ RSpec.describe SAV do
   end
 
   context "with activities missing from the schedule" do
-    let(:validator_args) do
-      [InboxResult, Result].flat_map do |model|
-        [
-          { competition_ids: [competition.id], model: model },
-          { results: model.where(competition_id: competition.id), model: model },
-        ]
-      end
-    end
-
-    before do
-      round = competition.rounds.joins(:competition_event).find_by!(competition_events: { event_id: "333" })
-      [Result, InboxResult].each do |model|
-        create(model.model_name.singular.to_sym, competition: competition, event_id: "333", round: round)
-      end
-    end
-
     def missing_activity_warning(activity_code)
       RV::ValidationWarning.new(
         SAV::ACTIVITY_MISSING_FROM_SCHEDULE_WARNING,

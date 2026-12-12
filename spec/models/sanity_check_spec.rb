@@ -484,11 +484,12 @@ RSpec.describe SanityCheck do
 
         it "doesn't flag a round with every attempt in the schedule" do
           round_activity = round.schedule_activities.first
+          first_unused_wcif_id = ScheduleActivity.maximum(:wcif_id) + 1
           attempt_activity_codes.each_with_index do |activity_code, index|
             round_activity.child_activities.create!(
               venue_room: round_activity.venue_room,
               round: round,
-              wcif_id: 100 + index,
+              wcif_id: first_unused_wcif_id + index,
               name: "Attempt #{index + 1}",
               activity_code: activity_code,
               start_time: round_activity.start_time,
