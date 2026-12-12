@@ -79,9 +79,7 @@ export function SingleEventSelector({
               key={eventId}
               colorPalette="green"
               disabled={disabled}
-              borderColor={
-                currentEventSelected ? "green" : "colorPalette.black"
-              }
+              borderColor={currentEventSelected ? "colorPalette.solid" : "fg"}
               borderStyle={currentEventSelected ? undefined : "dashed"}
               opacity={currentEventSelected ? 1 : 0.5}
               value={eventId}
@@ -156,9 +154,7 @@ export function MultiEventSelector({
                 align="center"
                 disabled={isDisabled}
                 size={eventButtonsCompact ? "sm" : undefined}
-                borderColor={
-                  currentEventSelected ? "green" : "colorPalette.black"
-                }
+                borderColor={currentEventSelected ? "colorPalette.solid" : "fg"}
                 borderStyle={currentEventSelected ? undefined : "dashed"}
                 opacity={currentEventSelected ? 1 : 0.5}
                 checked={currentEventSelected}
