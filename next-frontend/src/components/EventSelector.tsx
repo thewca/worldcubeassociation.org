@@ -73,11 +73,17 @@ export function SingleEventSelector({
         w="full"
       >
         {eventList.map((eventId) => {
+          const currentEventSelected = selectedEvent === eventId;
           return (
             <RadioCard.Item
               key={eventId}
               colorPalette="green"
               disabled={disabled}
+              borderColor={
+                currentEventSelected ? "green" : "colorPalette.black"
+              }
+              borderStyle={currentEventSelected ? undefined : "dashed"}
+              opacity={currentEventSelected ? 1 : 0.5}
               value={eventId}
               maxW={{ base: "8", lg: eventButtonsCompact ? "16" : "14" }}
               aspectRatio="1"
@@ -109,6 +115,7 @@ interface MultiEventSelectorProps {
   maxEvents?: number;
   eventsDisabled?: string[];
   disabledText?: (eventId: string) => string;
+  showEventCountText?: boolean;
 }
 
 export function MultiEventSelector({
@@ -120,6 +127,7 @@ export function MultiEventSelector({
   maxEvents = Infinity,
   eventsDisabled = [],
   disabledText = () => "",
+  showEventCountText = false,
 }: MultiEventSelectorProps) {
   const { t } = useT();
 
@@ -192,9 +200,10 @@ export function MultiEventSelector({
           })}
         </Grid>
       </CheckboxGroup>
-      {t("registrations.number_events_selected", {
-        count: selectedEvents.length,
-      })}
+      {showEventCountText &&
+        t("registrations.number_events_selected", {
+          count: selectedEvents.length,
+        })}
     </>
   );
 }
@@ -219,6 +228,7 @@ export function FormEventSelector({
   maxEvents = Infinity,
   eventsDisabled = [],
   disabledText = () => "",
+  showEventCountText = false,
 }: FormEventSelectorProps) {
   const { t } = useT();
 
@@ -272,6 +282,7 @@ export function FormEventSelector({
         maxEvents={maxEvents}
         eventsDisabled={eventsDisabled}
         disabledText={disabledText}
+        showEventCountText={showEventCountText}
       />
     </Fieldset.Root>
   );
