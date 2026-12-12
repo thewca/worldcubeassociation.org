@@ -1,10 +1,10 @@
 <% show_edit_buttons = defined?(show_edit_buttons) && show_edit_buttons %>
 
-<script>
+<%= javascript_tag do %>
   function sortBySorter(a, b) {
     return b['sort-by'] - a['sort-by'];
   }
-</script>
+<% end %>
 
 <form action="" method="get" class="form-inline">
   <div class="form-group">

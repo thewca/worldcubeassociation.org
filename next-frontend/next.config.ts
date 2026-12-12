@@ -55,6 +55,51 @@ const withRoutes = nextRoutes({ outDir: generatedRouteTypesDir });
 
 const shouldUseProprietaryFont = process.env.PROPRIETARY_FONT === "TTNormsPro";
 
+const isDevelopment = process.env.NODE_ENV === "development";
+
+// In development the browser talks to Rails and the HMR websocket over plain http on localhost.
+const developmentSources = isDevelopment
+  ? ["http://localhost:*", "ws://localhost:*"]
+  : [];
+
+// Without a nonce, because a nonce makes every page render dynamically and loses the cacheComponents shells.
+//   Next.js inlines its RSC payload as scripts, so script-src has to allow 'unsafe-inline' in return.
+//   Hashes are no alternative because that payload differs per page and request.
+//   React Refresh in development needs 'unsafe-eval'.
+const contentSecurityPolicy = [
+  ["default-src", "'self'", "https:", ...developmentSources],
+  ["base-uri", "'self'"],
+  ["object-src", "'none'"],
+  ["frame-ancestors", "'self'"],
+  [
+    "script-src",
+    "'self'",
+    "'unsafe-inline'",
+    ...(process.env.NEXT_ASSET_PREFIX
+      ? [new URL(process.env.NEXT_ASSET_PREFIX).origin]
+      : []),
+    "https://js.stripe.com",
+    "https://*.js.stripe.com",
+    ...(isDevelopment ? ["'unsafe-eval'"] : []),
+  ],
+  ["style-src", "'self'", "'unsafe-inline'", "https:"],
+  // Organizers embed images from arbitrary hosts in competition markdown.
+  ["img-src", "'self'", "https:", "data:", ...developmentSources],
+  ["font-src", "'self'", "https:", "data:"],
+  [
+    "frame-src",
+    "'self'",
+    "https://www.youtube.com",
+    "https://js.stripe.com",
+    "https://*.js.stripe.com",
+    "https://hooks.stripe.com",
+    "https://link.com",
+    "https://*.link.com",
+  ],
+]
+  .map((directive) => directive.join(" "))
+  .join("; ");
+
 const nextConfig: NextConfig = {
   serverExternalPackages: ["newrelic"],
   webpack: (config, { dev, isServer, webpack }) => {
@@ -122,6 +167,20 @@ const nextConfig: NextConfig = {
     "**": newrelicDeps.map((dep) => `./node_modules/${dep}/**/*`),
   },
   productionBrowserSourceMaps: true,
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          {
+            // TODO: Switch to the enforcing header once production stops reporting violations.
+            key: "Content-Security-Policy-Report-Only",
+            value: contentSecurityPolicy,
+          },
+        ],
+      },
+    ];
+  },
   async redirects() {
     return [
       {

@@ -13,9 +13,9 @@
     <%= f.input :public_summary, input_html: { class: "markdown-editor" } %>
     <hr/>
     <%= f.input :tags %>
-    <script>
+    <%= javascript_tag do %>
       $('input#incident_tags').selectize(window.wca.defaultSelectizeOptions(<%= all_to_options(IncidentTag) %>));
-    </script>
+    <% end %>
     <hr/>
     <div class="incident-competitions">
       <%= f.simple_fields_for :incident_competitions do |f2| %>
