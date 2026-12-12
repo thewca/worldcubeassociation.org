@@ -1207,6 +1207,17 @@ class Competition < ApplicationRecord
     confirmed? && confirmed_at >= Date.new(2026, 4, 1)
   end
 
+  def lead_organizer_enabled?
+    return false if start_date.nil?
+
+    pilot_regions = ServerSetting.lead_organizer_regions
+
+    { country_id => "Country", country&.continent_id => "Continent" }.any? do |competition_region_id, region_type|
+      pilot_region = pilot_regions[competition_region_id]
+      pilot_region.present? && pilot_region["type"] == region_type && start_date >= Date.parse(pilot_region["effective_date"])
+    end
+  end
+
   def pending_results_or_report(num_days)
     self.end_date < num_days.days.ago && (self.delegate_report.posted_at.nil? || results_posted_at.nil?)
   end
