@@ -4,6 +4,9 @@ require "csv"
 
 class RegistrationsController < ApplicationController
   before_action :authenticate_user!, except: %i[index register stripe_webhook]
+  # Stripe redirects here after the payment, and the Rails session may have expired in the meantime
+  #   (e.g. when paying through the Next.js frontend). The client secret check in the action authenticates the request instead.
+  skip_before_action :authenticate_user!, if: -> { action_name == 'payment_completion' && params[:payment_integration] == 'stripe' }
   # Stripe has its own authenticity mechanism with Webhook Secrets.
   protect_from_forgery except: [:stripe_webhook]
 
@@ -499,7 +502,8 @@ class RegistrationsController < ApplicationController
     # Some API gateways like Stripe provide the client_secret as a kind of "checksum" (or fraud protection)
     #   back to us upon redirect. Other providers (like PayPal…) unfortunately don't.
     #   So we only compare this secret value with our stored intent record if it's actually provided to us
-    if secret_check.present? && stored_intent.client_secret != secret_check
+    #   Without a signed-in user, the secret is the only proof that the request belongs to this payment, so it becomes mandatory.
+    if (secret_check.present? || current_user.nil?) && stored_intent.client_secret != secret_check
       flash[:error] = t("registrations.payment_form.errors.generic.secret_invalid", provider: t("payments.payment_providers.#{payment_integration}"))
       return redirect_to competition_register_path(competition)
     end
@@ -512,8 +516,9 @@ class RegistrationsController < ApplicationController
     end
 
     registration = stored_intent.holder
+    confirming_user = current_user || stored_intent.initiated_by
 
-    stored_intent.update_status_and_charges(payment_account, remote_intent, current_user) do |charge_transaction|
+    stored_intent.update_status_and_charges(payment_account, remote_intent, confirming_user) do |charge_transaction|
       ruby_money = charge_transaction.money_amount
 
       # Running in sync mode, so if the code reaches this point we're reasonably confident that the time the Stripe payment
@@ -523,7 +528,7 @@ class RegistrationsController < ApplicationController
         ruby_money.cents,
         ruby_money.currency.iso_code,
         charge_transaction,
-        current_user.id,
+        confirming_user.id,
       )
     end
 
