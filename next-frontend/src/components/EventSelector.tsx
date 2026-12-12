@@ -124,68 +124,78 @@ export function MultiEventSelector({
   const { t } = useT();
 
   return (
-    <CheckboxGroup disabled={disabled}>
-      <Grid
-        gap="2"
-        justifyContent="space-evenly"
-        templateColumns="repeat(auto-fill, {sizes.12})"
-      >
-        {eventList.map((eventId) => {
-          const currentEventSelected = selectedEvents.includes(eventId);
-          const currentEventDisabled = eventsDisabled.includes(eventId);
+    <>
+      <CheckboxGroup disabled={disabled}>
+        <Grid
+          gap="2"
+          justifyContent="space-evenly"
+          templateColumns="repeat(auto-fill, {sizes.12})"
+        >
+          {eventList.map((eventId) => {
+            const currentEventSelected = selectedEvents.includes(eventId);
+            const currentEventDisabled = eventsDisabled.includes(eventId);
 
-          const isDisabled =
-            disabled ||
-            (!currentEventSelected && selectedEvents.length >= maxEvents) ||
-            currentEventDisabled;
+            const isDisabled =
+              disabled ||
+              (!currentEventSelected && selectedEvents.length >= maxEvents) ||
+              currentEventDisabled;
 
-          return (
-            <CheckboxCard.Root
-              key={eventId}
-              variant="surface"
-              colorPalette="green"
-              align="center"
-              disabled={isDisabled}
-              size={eventButtonsCompact ? "sm" : undefined}
-              checked={currentEventSelected}
-              onCheckedChange={() => onEventClick(eventId)}
-              w="12"
-              flex="none"
-              aspectRatio="1"
-              cursor={isDisabled ? "not-allowed" : "pointer"}
-            >
-              <CheckboxCard.HiddenInput />
-              <CheckboxCard.Control
-                {...commonControlStyle}
-                alignItems="stretch"
+            return (
+              <CheckboxCard.Root
+                key={eventId}
+                variant="surface"
+                colorPalette="green"
+                align="center"
+                disabled={isDisabled}
+                size={eventButtonsCompact ? "sm" : undefined}
+                borderColor={
+                  currentEventSelected ? "green" : "colorPalette.black"
+                }
+                borderStyle={currentEventSelected ? undefined : "dashed"}
+                opacity={currentEventSelected ? 1 : 0.5}
+                checked={currentEventSelected}
+                onCheckedChange={() => onEventClick(eventId)}
+                w="12"
+                flex="none"
+                aspectRatio="1"
+                cursor={isDisabled ? "not-allowed" : "pointer"}
               >
-                <CheckboxCard.Content
-                  justifyContent="center"
-                  alignItems="center"
+                <CheckboxCard.HiddenInput />
+                <CheckboxCard.Control
+                  {...commonControlStyle}
+                  alignItems="stretch"
                 >
-                  <EventIcon
-                    eventId={eventId}
-                    fontSize="3xl"
-                    t={t}
-                    color={currentEventDisabled ? "#FFBBBB" : undefined}
-                    disabledLabel={
-                      currentEventDisabled ? disabledText(eventId) : undefined
-                    }
-                    p={{ base: 1, lg: 0 }}
-                    fullWidth
-                  />
-                  <VisuallyHidden>
-                    <CheckboxCard.Label>
-                      {t(`events.${eventId}`)}
-                    </CheckboxCard.Label>
-                  </VisuallyHidden>
-                </CheckboxCard.Content>
-              </CheckboxCard.Control>
-            </CheckboxCard.Root>
-          );
-        })}
-      </Grid>
-    </CheckboxGroup>
+                  <CheckboxCard.Content
+                    justifyContent="center"
+                    alignItems="center"
+                  >
+                    <EventIcon
+                      eventId={eventId}
+                      fontSize="3xl"
+                      t={t}
+                      color={currentEventDisabled ? "#FFBBBB" : undefined}
+                      disabledLabel={
+                        currentEventDisabled ? disabledText(eventId) : undefined
+                      }
+                      p={{ base: 1, lg: 0 }}
+                      fullWidth
+                    />
+                    <VisuallyHidden>
+                      <CheckboxCard.Label>
+                        {t(`events.${eventId}`)}
+                      </CheckboxCard.Label>
+                    </VisuallyHidden>
+                  </CheckboxCard.Content>
+                </CheckboxCard.Control>
+              </CheckboxCard.Root>
+            );
+          })}
+        </Grid>
+      </CheckboxGroup>
+      {t("registrations.number_events_selected", {
+        count: selectedEvents.length,
+      })}
+    </>
   );
 }
 
