@@ -1,14 +1,14 @@
 import { Icon, Popup, Table } from 'semantic-ui-react';
 import React from 'react';
 import I18n from '../../lib/i18n';
-import { competitionReportUrl, competitionReportEditUrl } from '../../lib/requests/routes.js.erb';
+import { competitionReportUrl, competitionReportEditUrl, competitionUrl } from '../../lib/requests/routes.js.erb';
 import { countries } from '../../lib/wca-data.js.erb';
 import { dateRange } from '../../lib/utils/dates';
 
 export function NameTableCell({ competition }) {
   return (
     <Table.Cell>
-      <a href={competition.url}>
+      <a href={competitionUrl(competition.id)}>
         {competition.short_display_name}
         {' '}
         { competition.championships?.length > 0 && <Icon name="trophy" /> }
