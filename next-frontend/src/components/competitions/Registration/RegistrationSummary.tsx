@@ -199,20 +199,21 @@ export default function RegistrationSummary({
                   `competitions.registration_v2.register.panel.${step.key}.title`,
                 ])}
               </Heading>
-              {!isEditing && isStepEditable(step, registration) && (
-                <IconButton
-                  size="sm"
-                  variant="ghost"
-                  colorPalette="blue"
-                  aria-label={t("competition_tabs.form_elements.update")}
-                  onClick={() => {
-                    onStartEditing();
-                    setEditingStepKey(step.key);
-                  }}
-                >
-                  <LuPencil />
-                </IconButton>
-              )}
+              {!isEditing &&
+                isStepEditable(step, registration, competitionInfo) && (
+                  <IconButton
+                    size="sm"
+                    variant="ghost"
+                    colorPalette="blue"
+                    aria-label={t("competition_tabs.form_elements.update")}
+                    onClick={() => {
+                      onStartEditing();
+                      setEditingStepKey(step.key);
+                    }}
+                  >
+                    <LuPencil />
+                  </IconButton>
+                )}
             </HStack>
             {isEditing ? (
               <>

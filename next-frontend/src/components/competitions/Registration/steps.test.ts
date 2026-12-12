@@ -13,6 +13,7 @@ type StepConfig = components["schemas"]["RegistrationConfig"];
 type Registration = components["schemas"]["RegistrationDataV2"];
 type CompetingStatus = components["schemas"]["CompetingStatus"];
 type CompetingStepConfig = components["schemas"]["CompetingStepConfig"];
+type CompetitionInfo = components["schemas"]["V1CompetitionInfo"];
 
 // The order the backend sends for a competition that takes payments.
 const steps = [
@@ -108,18 +109,65 @@ describe("summarySteps", () => {
 describe("isStepEditable", () => {
   const [requirements, competing] = steps;
 
+  const competitionWith = (
+    event_change_deadline: string | null,
+    start_date = "2999-01-01",
+  ) =>
+    ({
+      start_date,
+      registration_info: { event_change_deadline },
+    }) as CompetitionInfo;
+
+  const upcomingCompetition = competitionWith(null);
+
   it("follows the server for steps without extra rules", () => {
-    expect(isStepEditable(requirements, registrationWith("accepted"))).toBe(
-      false,
-    );
+    expect(
+      isStepEditable(
+        requirements,
+        registrationWith("accepted"),
+        upcomingCompetition,
+      ),
+    ).toBe(false);
   });
 
   it("lets a pending competitor change what they signed up for", () => {
-    expect(isStepEditable(competing, registrationWith("pending"))).toBe(true);
+    expect(
+      isStepEditable(
+        competing,
+        registrationWith("pending"),
+        upcomingCompetition,
+      ),
+    ).toBe(true);
   });
 
   it("does not let a rejected competitor change what they signed up for", () => {
-    expect(isStepEditable(competing, registrationWith("rejected"))).toBe(false);
+    expect(
+      isStepEditable(
+        competing,
+        registrationWith("rejected"),
+        upcomingCompetition,
+      ),
+    ).toBe(false);
+  });
+
+  it("does not let a pending competitor make changes after the event change deadline", () => {
+    expect(
+      isStepEditable(
+        competing,
+        registrationWith("pending"),
+        competitionWith("2000-01-01T00:00:00Z"),
+      ),
+    ).toBe(false);
+  });
+
+  it("does not let a pending competitor make changes once the competition has started", () => {
+    expect(
+      isStepEditable(
+        competing,
+        registrationWith("pending"),
+        competitionWith(null, "2000-01-01"),
+      ),
+    ).toBe(false);
   });
 });
 
