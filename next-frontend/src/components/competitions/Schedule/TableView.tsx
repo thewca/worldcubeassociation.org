@@ -32,8 +32,7 @@ import formats from "@/lib/wca/data/formats";
 import {
   parseActivityCode,
   timeLimitToString,
-  advancementResultCondition,
-  resultConditionToString,
+  roundAdvancementToString,
   cutoffToString,
   type WcifEvent,
   type WcifRound,
@@ -292,8 +291,8 @@ function ActivityRow({
 
   const allRounds = wcifEvents.flatMap((event) => event.rounds);
 
-  const resultCondition =
-    round && advancementResultCondition(round.id, allRounds);
+  const advancement =
+    round && roundAdvancementToString(t, round, allRounds, eventId);
 
   const roomsUsed = rooms.filter((room) =>
     room.activities.some((activity) => activityIds.includes(activity.id)),
@@ -339,10 +338,7 @@ function ActivityRow({
             <GridItem colSpan={2}>
               {cutoff && cutoffToString(t, cutoff, eventId)}
             </GridItem>
-            <GridItem colSpan={2}>
-              {resultCondition &&
-                resultConditionToString(t, resultCondition, eventId, format)}
-            </GridItem>
+            <GridItem colSpan={2}>{advancement}</GridItem>
           </>
         )}
       </SimpleGrid>
@@ -411,20 +407,13 @@ function ActivityRow({
                 </GridItem>
               </>
             )}
-            {resultCondition && (
+            {advancement && (
               <>
                 <GridItem textAlign="start" colSpan={[6, 4]}>
                   {t("competitions.events.proceed")}
                 </GridItem>
                 <GridItem textAlign="end" colSpan={[10, 4]}>
-                  <b>
-                    {resultConditionToString(
-                      t,
-                      resultCondition,
-                      eventId,
-                      format,
-                    )}
-                  </b>
+                  <b>{advancement}</b>
                 </GridItem>
               </>
             )}

@@ -33,4 +33,22 @@ describe("localizedPageResponse", () => {
       "https://example.test/de/about?source=link",
     );
   });
+
+  it.each([
+    "/competitions/Test2026/competitors",
+    "/competitions/Test2026/live/competitors",
+  ])("rewrites the competitor list %s to the selected locale", (pathname) => {
+    const request = new NextRequest(
+      `https://example.test${pathname}?sort=name`,
+      {
+        headers: { cookie: "i18next-lng=de" },
+      },
+    );
+
+    const response = localizedPageResponse(request);
+
+    expect(getRewrittenUrl(response)).toBe(
+      `https://example.test/de${pathname}?sort=name`,
+    );
+  });
 });

@@ -90,8 +90,12 @@ const nextConfig: NextConfig = {
     remote: require.resolve("./src/lib/cache/cacheComponentsHandler.js"),
   },
   partialPrefetching: true,
+  // Stop `next dev` from writing next-frontend/AGENTS.md; the root AGENTS.md
+  // points agents at the bundled Next.js docs instead.
+  agentRules: false,
   experimental: {
     optimizePackageImports: ["@chakra-ui/react"],
+    agentUpgrade: false,
   },
   reactCompiler: true,
   logging: {

@@ -1118,6 +1118,21 @@ const customConfig = defineConfig({
                 py: "1.5",
               },
             },
+            // Results-dense, close to the classic site's row height. Header and cells share
+            //   their horizontal padding so header labels line up with the values below.
+            "2xs": {
+              root: {
+                textStyle: "sm",
+              },
+              columnHeader: {
+                px: "1.5",
+                py: "1",
+              },
+              cell: {
+                px: "1.5",
+                py: "1",
+              },
+            },
           },
         },
       },

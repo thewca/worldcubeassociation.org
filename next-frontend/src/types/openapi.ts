@@ -1525,6 +1525,11 @@ export interface components {
             /** @example 123 */
             number_of_bookmarks: number;
             /**
+             * @description Number of distinct people with results. Null until results are posted.
+             * @example 112
+             */
+            competitors_with_results_count: number | null;
+            /**
              * @description The announced competitions of the series this competition belongs to, in start date order, including itself once it is announced. Empty if it is not part of a series.
              * @example [
              *       "WC2003",

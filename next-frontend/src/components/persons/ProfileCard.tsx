@@ -79,14 +79,14 @@ const ProfileCard: React.FC<ProfileData> = async ({
   return (
     <Card.Root
       size="sm"
-      display={{ base: "flex", mdOnly: "grid" }}
+      display={{ base: "flex", mdToXl: "grid" }}
       gridTemplateColumns="auto minmax(0, 1fr)"
-      position={{ base: "static", lg: "sticky" }}
+      position={{ base: "static", xl: "sticky" }}
       top={4}
     >
       <Card.Header
-        maxW={{ base: "none", mdOnly: "xs" }}
-        hideBelow={usesDefaultAvatar ? "lg" : undefined}
+        maxW={{ base: "none", mdToXl: "xs" }}
+        hideBelow={usesDefaultAvatar ? "xl" : undefined}
       >
         <Center>
           <Image
@@ -106,7 +106,7 @@ const ProfileCard: React.FC<ProfileData> = async ({
             <WcaFlag code={regionIso2} size="2xl" />
             <Text
               textStyle="h2"
-              textBoxTrim={{ base: "none", mdOnly: "trim-both" }}
+              textBoxTrim={{ base: "none", mdToXl: "trim-both" }}
               textBoxEdge="cap alphabetic"
             >
               {name}
@@ -136,7 +136,7 @@ const ProfileCard: React.FC<ProfileData> = async ({
           </Flex>
         </Card.Title>
         <SimpleGrid columns={2} columnGap={2}>
-          <DataList.Root variant="bold" gap={{ base: 2, lg: 4 }}>
+          <DataList.Root variant="bold" gap={{ base: 2, xl: 4 }}>
             <DataList.Item>
               <DataList.ItemLabel>{t("common.user.wca_id")}</DataList.ItemLabel>
               <DataList.ItemValue>{wcaId}</DataList.ItemValue>
@@ -158,7 +158,7 @@ const ProfileCard: React.FC<ProfileData> = async ({
               <DataList.ItemValue>{completedSolves}</DataList.ItemValue>
             </DataList.Item>
           </DataList.Root>
-          <DataList.Root variant="bold" gap={{ base: 2, lg: 4 }}>
+          <DataList.Root variant="bold" gap={{ base: 2, xl: 4 }}>
             <DataList.Item>
               <DataList.ItemLabel>{t("common.country")}</DataList.ItemLabel>
               <DataList.ItemValue>
@@ -218,7 +218,7 @@ const ProfileCard: React.FC<ProfileData> = async ({
           <SimpleGrid
             columns={2}
             columnGap={2}
-            rowGap={{ base: 1, lg: 2 }}
+            rowGap={{ base: 1, xl: 2 }}
             width="full"
           >
             {championshipPodiumCount > 0 && (

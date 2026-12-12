@@ -12,6 +12,7 @@ export const localizedPagePatterns = [
   "^\\/competitions\\/([^/]+?)\\/events(?:\\/)?$",
   "^\\/competitions\\/([^/]+?)\\/live(?:\\/)?$",
   "^\\/competitions\\/([^/]+?)\\/live\\/admin(?:\\/)?$",
+  "^\\/competitions\\/([^/]+?)\\/live\\/competitors(?:\\/)?$",
   "^\\/competitions\\/([^/]+?)\\/live\\/competitors\\/([^/]+?)(?:\\/)?$",
   "^\\/competitions\\/([^/]+?)\\/live\\/podiums(?:\\/)?$",
   "^\\/competitions\\/([^/]+?)\\/live\\/rounds\\/([^/]+?)(?:\\/)?$",

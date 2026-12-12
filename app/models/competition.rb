@@ -527,6 +527,12 @@ class Competition < ApplicationRecord
     registrations.waitlisted.count
   end
 
+  def competitors_with_results_count
+    return nil unless results_posted?
+
+    competitors.size
+  end
+
   def auto_accept_threshold_reached?
     return false if auto_accept_disable_threshold.blank?
 
@@ -1201,6 +1207,17 @@ class Competition < ApplicationRecord
     confirmed? && confirmed_at >= Date.new(2026, 4, 1)
   end
 
+  def lead_organizer_enabled?
+    return false if start_date.nil?
+
+    pilot_regions = ServerSetting.lead_organizer_regions
+
+    { country_id => "Country", country&.continent_id => "Continent" }.any? do |competition_region_id, region_type|
+      pilot_region = pilot_regions[competition_region_id]
+      pilot_region.present? && pilot_region["type"] == region_type && start_date >= Date.parse(pilot_region["effective_date"])
+    end
+  end
+
   def pending_results_or_report(num_days)
     self.end_date < num_days.days.ago && (self.delegate_report.posted_at.nil? || results_posted_at.nil?)
   end
@@ -1620,33 +1637,16 @@ class Competition < ApplicationRecord
                                 .where(registration_competition_events: { competition_event: competition_event })
                                 .pluck(:user_id)
 
-      concise_results_date = ComputeAuxiliaryData.end_date || Date.current
-      results_cache_key = ["psych-sheet", self.id, *registered_user_ids, concise_results_date]
+      registered_users = User.select(:id, :name, :wca_id, :country_iso2).find(registered_user_ids)
+      wca_ids = registered_users.filter_map(&:wca_id)
 
-      users_with_rankings = Rails.cache.fetch(results_cache_key) do
-        # .includes doesn't work well here because under the hood, Rails will fire several calls:
-        # SELECT * FROM users where id IN (...)
-        # SELECT * FROM RanksSingle WHERE personId IN (...)
-        # SELECT * FROM RanksAverage WHERE personId IN (...)
-        #
-        # By using eager_load, we explicitly force Rails to do one query like so:
-        # SELECT * FROM users
-        #   LEFT JOIN Persons
-        #   LEFT JOIN RanksSingle
-        #   LEFT JOIN RanksAverage
-        # WHERE users.id IN (...)
-        User.eager_load(:ranks_single, :ranks_average)
-            .select(:name, :wca_id, :country_iso2)
-            .find(registered_user_ids)
+      ranks_by_type = { "single" => RanksSingle, "average" => RanksAverage }.transform_values do |ranks_model|
+        ranks_model.where(event: event, person_id: wca_ids).index_by(&:person_id)
       end
 
-      rank_symbol = :"ranks_#{sort_by}"
-      second_rank_symbol = :"ranks_#{sort_by_second}"
-
-      sorted_users = users_with_rankings.sort_by do |user|
-        # using '.find_by(event: ...)' fires another SQL query *despite* the ranks being pre-loaded :facepalm:
-        rank = user.send(rank_symbol).find { |r| r.event == event }
-        second_rank = user.send(second_rank_symbol).find { |r| r.event == event }
+      sorted_users = registered_users.sort_by do |user|
+        rank = ranks_by_type[sort_by][user.wca_id]
+        second_rank = ranks_by_type[sort_by_second][user.wca_id]
 
         [
           # Competitors with ranks should appear first in the sorting,
@@ -1662,9 +1662,8 @@ class Competition < ApplicationRecord
       prev_sorted_ranking = nil
 
       sorted_rankings = sorted_users.map.with_index do |user, i|
-        # see comment about .find vs .find_by above.
-        single_ranking = user.ranks_single.find { |r| r.event == event }
-        average_ranking = user.ranks_average.find { |r| r.event == event }
+        single_ranking = ranks_by_type["single"][user.wca_id]
+        average_ranking = ranks_by_type["average"][user.wca_id]
 
         sort_by_ranking = sort_by == 'single' ? single_ranking : average_ranking
 
@@ -2379,6 +2378,7 @@ class Competition < ApplicationRecord
       "end_date" => end_date,
       "scoretaking_software" => scoretaking_software,
       "number_of_bookmarks" => number_of_bookmarks,
+      "competitors_with_results_count" => competitors_with_results_count,
       "competition_series_ids" => part_of_competition_series? ? series_competitions.visible.ids : [],
       "championship_types" => championships.map(&:championship_type),
       "tabs" => tabs.as_json(only: %w[id name]),

@@ -191,20 +191,25 @@ class Registration < ApplicationRecord
     outstanding_fees + Money.new(iso_donation_amount, outstanding_fees.currency)
   end
 
+  def completed_payments
+    # Scopes always fire a query, even if `registration_payments` is already preloaded
+    registration_payments.loaded? ? registration_payments.filter(&:is_completed?) : registration_payments.completed
+  end
+
   def paid_entry_fees
     Money.new(
       # NOTE: we do *not* sum on the association, as it bypasses any clean
       # registration.includes(:registration_payments) that may exist.
       # It's fine to turn the associated records to an array and sum on ithere,
       # as it's usually just a couple of rows.
-      registration_payments.completed.sum(&:amount_lowest_denomination),
+      completed_payments.sum(&:amount_lowest_denomination),
       competition.currency_code,
     )
   end
 
   def last_payment
     if registration_payments.loaded?
-      registration_payments.completed.max_by(&:paid_at)
+      completed_payments.max_by(&:paid_at)
     else
       registration_payments.completed.order(:paid_at).last
     end
