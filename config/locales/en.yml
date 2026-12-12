@@ -3391,6 +3391,7 @@ en:
       wrong_number_of_scramble_sets_error: "[%{round_id}] This round has a different number of scramble sets (%{actual}) than specified on the Manage Events tab (%{expected}). Please adjust the number of scramble sets in the Manage Events tab to the number of sets that were used."
     schedule:
       activity_outside_competition_dates_warning: "The activity '%{activity_name}' (code: %{activity_code}) is scheduled outside the competition's date range in the venue's local timezone. Please update the competition schedule to reflect the actual competition dates."
+      activity_missing_from_schedule_warning: "The activity %{activity_code} is not in the competition schedule. Please add it to the schedule."
   tickets:
     type:
       edit_person: "Edit Person"

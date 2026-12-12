@@ -3,6 +3,7 @@
 module ResultsValidators
   class ScheduleActivitiesValidator < GenericValidator
     ACTIVITY_OUTSIDE_COMPETITION_DATES_WARNING = :activity_outside_competition_dates_warning
+    ACTIVITY_MISSING_FROM_SCHEDULE_WARNING = :activity_missing_from_schedule_warning
 
     def self.description
       "This validator checks that the competition's schedule is consistent with the competition's remaining data."
@@ -14,9 +15,10 @@ module ResultsValidators
 
     def competition_associations(check_real_results: false)
       {
+        rounds: [:competition_event],
         competition_venues: {
           venue_rooms: {
-            schedule_activities: [],
+            schedule_activities: { child_activities: [:child_activities] },
           },
         },
       }
@@ -26,11 +28,19 @@ module ResultsValidators
       validator_data.each do |competition_data|
         competition = competition_data.competition
 
-        competition.competition_venues.each do |venue|
+        @warnings.concat(activities_outside_competition_dates_warnings(competition))
+        @warnings.concat(activities_missing_from_schedule_warnings(competition))
+      end
+    end
+
+    private
+
+      def activities_outside_competition_dates_warnings(competition)
+        competition.competition_venues.flat_map do |venue|
           timezone = venue.timezone_id
 
-          venue.venue_rooms.each do |room|
-            room.schedule_activities.each do |activity|
+          venue.venue_rooms.flat_map do |room|
+            room.schedule_activities.filter_map do |activity|
               local_start = activity.start_time.in_time_zone(timezone)
               local_end   = activity.end_time.in_time_zone(timezone)
 
@@ -38,7 +48,7 @@ module ResultsValidators
                           local_start.to_date > competition.end_date ||
                           local_end > (competition.end_date + 1).in_time_zone(timezone)
 
-              @warnings << ValidationWarning.new(
+              ValidationWarning.new(
                 ACTIVITY_OUTSIDE_COMPETITION_DATES_WARNING,
                 :schedule,
                 competition.id,
@@ -49,6 +59,18 @@ module ResultsValidators
           end
         end
       end
-    end
+
+      def activities_missing_from_schedule_warnings(competition)
+        return [] unless competition.schedule_required?
+
+        competition.activity_codes_missing_from_schedule.map do |activity_code|
+          ValidationWarning.new(
+            ACTIVITY_MISSING_FROM_SCHEDULE_WARNING,
+            :schedule,
+            competition.id,
+            activity_code: activity_code,
+          )
+        end
+      end
   end
 end
