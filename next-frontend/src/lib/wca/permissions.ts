@@ -43,6 +43,22 @@ const allOrSpecificScope = (
   return scope === "*" || scope.includes(item);
 };
 
+/**
+ * Rails looks competitions up case-insensitively, so `/competitions/somecomp2026` renders the
+ * same competition as `/competitions/SomeComp2026`. The id taken from the URL has to match the
+ * scope the same way, or that competition's own Delegates lose their admin views.
+ * Not folded into `allOrSpecificScope`: group scopes arrive as integers at runtime.
+ */
+const competitionInScope = (
+  competitionId: string,
+  scope: components["schemas"]["CompetitionPermissions"],
+) => {
+  if (scope === "*") return true;
+
+  const normalizedId = competitionId.toLowerCase();
+  return scope.some((id) => id.toLowerCase() === normalizedId);
+};
+
 export const hydrateUserPermissions = (
   rawPermissions?: UserPermissions,
 ): PermissionFunctions => ({
@@ -53,7 +69,7 @@ export const hydrateUserPermissions = (
   canAdministerCompetition: (competition) =>
     Boolean(
       rawPermissions &&
-      allOrSpecificScope(
+      competitionInScope(
         competition,
         rawPermissions.can_administer_competitions.scope,
       ),
@@ -61,7 +77,7 @@ export const hydrateUserPermissions = (
   canScoretakeCompetition: (competition) =>
     Boolean(
       rawPermissions &&
-      allOrSpecificScope(
+      competitionInScope(
         competition,
         rawPermissions.can_scoretake_competitions.scope,
       ),
@@ -69,7 +85,7 @@ export const hydrateUserPermissions = (
   canAttendCompetition: (competition) =>
     Boolean(
       rawPermissions &&
-      allOrSpecificScope(
+      competitionInScope(
         competition,
         rawPermissions.can_attend_competitions.scope,
       ),
@@ -77,7 +93,7 @@ export const hydrateUserPermissions = (
   canOrganizeCompetitions: (competition) =>
     Boolean(
       rawPermissions &&
-      allOrSpecificScope(
+      competitionInScope(
         competition,
         rawPermissions.can_organize_competitions.scope,
       ),
@@ -85,7 +101,7 @@ export const hydrateUserPermissions = (
   canEditDelegateReport: (competition) =>
     Boolean(
       rawPermissions &&
-      allOrSpecificScope(
+      competitionInScope(
         competition,
         rawPermissions.can_edit_delegate_report.scope,
       ),
@@ -93,7 +109,7 @@ export const hydrateUserPermissions = (
   canViewDelegateReport: (competition) =>
     Boolean(
       rawPermissions &&
-      allOrSpecificScope(
+      competitionInScope(
         competition,
         rawPermissions.can_view_delegate_report.scope,
       ),
