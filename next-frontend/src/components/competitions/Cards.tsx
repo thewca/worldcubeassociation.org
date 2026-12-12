@@ -27,7 +27,7 @@ import { ChakraMarkdown } from "@/components/Markdown";
 import VenueIcon from "@/components/icons/VenueIcon";
 import MapIcon from "@/components/icons/MapIcon";
 import DetailsIcon from "@/components/icons/DetailsIcon";
-import LocalDateTime from "@/components/LocalDateTime";
+import DateTimeStat from "@/components/competitions/DateTimeStat";
 import RefundPolicyText from "@/components/competitions/RefundPolicyText";
 import BookmarkButton from "@/components/competitions/BookmarkButton";
 import { hasNotPassed, hasPassed } from "@/lib/wca/dates";
@@ -370,64 +370,44 @@ export async function RegistrationCard({
             </Stat.Root>
           )}
 
-          <Stat.Root variant="competition">
-            <Stat.Label>
-              <CompRegoOpenDateIcon />
-              {t(
-                "competitions.competition_form.labels.registration.opening_date_time",
-              )}
-            </Stat.Label>
-            <Stat.ValueText>
-              {registrationInfo.opens_at && (
-                <LocalDateTime isoDateTime={registrationInfo.opens_at} />
-              )}
-            </Stat.ValueText>
-          </Stat.Root>
+          <DateTimeStat
+            icon={<CompRegoOpenDateIcon />}
+            isoDateTime={registrationInfo.opens_at}
+          >
+            {t(
+              "competitions.competition_form.labels.registration.opening_date_time",
+            )}
+          </DateTimeStat>
 
-          <Stat.Root variant="competition">
-            <Stat.Label>
-              <CompRegoCloseDateIcon />
-              {t(
-                "competitions.competition_form.labels.registration.closing_date_time",
-              )}
-            </Stat.Label>
-            <Stat.ValueText>
-              {registrationInfo.closes_at && (
-                <LocalDateTime isoDateTime={registrationInfo.closes_at} />
-              )}
-            </Stat.ValueText>
-          </Stat.Root>
+          <DateTimeStat
+            icon={<CompRegoCloseDateIcon />}
+            isoDateTime={registrationInfo.closes_at}
+          >
+            {t(
+              "competitions.competition_form.labels.registration.closing_date_time",
+            )}
+          </DateTimeStat>
 
           {registrationInfo.event_change_deadline && (
-            <Stat.Root variant="competition">
-              <Stat.Label>
-                <CompRegoCloseDateIcon />
-                {t(
-                  "competitions.competition_form.labels.registration.event_change_deadline_date",
-                )}
-              </Stat.Label>
-              <Stat.ValueText>
-                <LocalDateTime
-                  isoDateTime={registrationInfo.event_change_deadline}
-                />
-              </Stat.ValueText>
-            </Stat.Root>
+            <DateTimeStat
+              icon={<CompRegoCloseDateIcon />}
+              isoDateTime={registrationInfo.event_change_deadline}
+            >
+              {t(
+                "competitions.competition_form.labels.registration.event_change_deadline_date",
+              )}
+            </DateTimeStat>
           )}
 
           {registrationInfo.waiting_list_deadline && (
-            <Stat.Root variant="competition">
-              <Stat.Label>
-                <CompRegoCloseDateIcon />
-                {t(
-                  "competitions.competition_form.labels.registration.waiting_list_deadline_date",
-                )}
-              </Stat.Label>
-              <Stat.ValueText>
-                <LocalDateTime
-                  isoDateTime={registrationInfo.waiting_list_deadline}
-                />
-              </Stat.ValueText>
-            </Stat.Root>
+            <DateTimeStat
+              icon={<CompRegoCloseDateIcon />}
+              isoDateTime={registrationInfo.waiting_list_deadline}
+            >
+              {t(
+                "competitions.competition_form.labels.registration.waiting_list_deadline_date",
+              )}
+            </DateTimeStat>
           )}
         </SimpleGrid>
       </Card.Body>
