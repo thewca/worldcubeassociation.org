@@ -200,6 +200,159 @@ RSpec.describe SV do
           expect(sv.errors).to be_empty
         end
       end
+
+      context "duplicate scrambles" do
+        # Not part of `validator_args`: its scrambles only exist as already posted scrambles of another competition.
+        let(:other_competition) { create(:competition, :past, event_ids: %w[222 333]) }
+        let(:other_round_222) { create(:round, competition: other_competition, event_id: "222") }
+        let(:other_round_333) { create(:round, competition: other_competition, event_id: "333") }
+
+        it "warns about a scramble used twice within a competition" do
+          create_results_for(round_333oh)
+          create_scrambles(["R U F", "R U' F", "R U F'", "R U' F'", "R U F"], round: round_333oh)
+
+          expected_warnings = [
+            RV::ValidationWarning.new(SV::DUPLICATE_SCRAMBLE_WITHIN_COMPETITION_WARNING,
+                                      :scrambles, competition1.id,
+                                      scramble_sets: "333oh-r1 A", count: 1),
+          ]
+
+          validator_args.each do |arg|
+            sv = SV.new.validate(**arg)
+            expect(sv.warnings).to match_array(expected_warnings)
+          end
+        end
+
+        it "ignores trailing whitespace and letter case like the sanity checks do" do
+          create_results_for(round_333oh)
+          create_scrambles(["R U F", "R U' F", "R U F'", "R U' F'", "r u f  "], round: round_333oh)
+
+          expected_warnings = [
+            RV::ValidationWarning.new(SV::DUPLICATE_SCRAMBLE_WITHIN_COMPETITION_WARNING,
+                                      :scrambles, competition1.id,
+                                      scramble_sets: "333oh-r1 A", count: 1),
+          ]
+
+          validator_args.each do |arg|
+            sv = SV.new.validate(**arg)
+            expect(sv.warnings).to match_array(expected_warnings)
+          end
+        end
+
+        it "sums up the scrambles that two scramble sets share in one warning" do
+          create_results_for(round_333oh)
+          create_scrambles(["R U F", "R U' F", "R U F'", "R U' F'", "R2 U2 F2"], round: round_333oh)
+          create_scrambles(["R U F", "R U' F", "R U F'", "L U F", "L U' F"], round: round_333oh, group_index: 1)
+
+          expected_warnings = [
+            RV::ValidationWarning.new(SV::DUPLICATE_SCRAMBLE_WITHIN_COMPETITION_WARNING,
+                                      :scrambles, competition1.id,
+                                      scramble_sets: "333oh-r1 A, 333oh-r1 B", count: 3),
+          ]
+
+          validator_args.each do |arg|
+            sv = SV.new.validate(**arg)
+            expect(sv.warnings).to match_array(expected_warnings)
+          end
+        end
+
+        it "warns about scrambles shared by two competitions in the validation, across 3x3x3 events" do
+          create_results_for(round_333oh)
+          create_results_for(round_333bf, :blind_bo5)
+          create_scrambles(["R U F", "R U' F", "R U F'", "R U' F'", "R2 U2 F2"], round: round_333oh)
+          create_scrambles(["R U F", "R U' F", "D L B", "D L' B", "D L B'"], round: round_333bf)
+
+          expected_warnings = [
+            RV::ValidationWarning.new(SV::SCRAMBLES_USED_AT_OTHER_COMPETITION_WARNING,
+                                      :scrambles, competition1.id,
+                                      round_id: "333oh-r1", other_competition_id: competition2.id, count: 2),
+            RV::ValidationWarning.new(SV::SCRAMBLES_USED_AT_OTHER_COMPETITION_WARNING,
+                                      :scrambles, competition2.id,
+                                      round_id: "333bf-r1", other_competition_id: competition1.id, count: 2),
+          ]
+
+          validator_args.each do |arg|
+            sv = SV.new.validate(**arg)
+            expect(sv.warnings).to match_array(expected_warnings)
+          end
+        end
+
+        it "finds scrambles shared by two competitions when looking them up in batches" do
+          stub_const("#{SV}::SCRAMBLE_LOOKUP_BATCH_SIZE", 1)
+          create_results_for(round_333oh)
+          create_results_for(round_333bf, :blind_bo5)
+          create_scrambles(["R U F", "R U' F", "R U F'", "R U' F'", "R2 U2 F2"], round: round_333oh)
+          create_scrambles(["r u f", "R U' F", "D L B", "D L' B", "D L B'"], round: round_333bf)
+
+          expected_warnings = [
+            RV::ValidationWarning.new(SV::SCRAMBLES_USED_AT_OTHER_COMPETITION_WARNING,
+                                      :scrambles, competition1.id,
+                                      round_id: "333oh-r1", other_competition_id: competition2.id, count: 2),
+            RV::ValidationWarning.new(SV::SCRAMBLES_USED_AT_OTHER_COMPETITION_WARNING,
+                                      :scrambles, competition2.id,
+                                      round_id: "333bf-r1", other_competition_id: competition1.id, count: 2),
+          ]
+
+          validator_args.each do |arg|
+            sv = SV.new.validate(**arg)
+            expect(sv.warnings).to match_array(expected_warnings)
+          end
+        end
+
+        it "warns about 222 scrambles when at least 3 are shared with another competition" do
+          create_results_for(round_222)
+          create_scrambles(["R U F", "R U' F", "R U F'", "R U' F'", "R2 U2 F2"], round: round_222)
+          ["R U F", "R U' F", "R U F'"].each do |scramble|
+            create(:scramble, competition: other_competition, round: other_round_222, event_id: "222", scramble: scramble)
+          end
+
+          expected_warnings = [
+            RV::ValidationWarning.new(SV::SCRAMBLES_USED_AT_OTHER_COMPETITION_WARNING,
+                                      :scrambles, competition2.id,
+                                      round_id: "222-r1", other_competition_id: other_competition.id, count: 3),
+          ]
+
+          validator_args.each do |arg|
+            sv = SV.new.validate(**arg)
+            expect(sv.warnings).to match_array(expected_warnings)
+          end
+        end
+
+        it "ignores 222 scrambles when fewer than 3 are shared with another competition" do
+          create_results_for(round_222)
+          create_scrambles(["R U F", "R U' F", "R U F'", "R U' F'", "R2 U2 F2"], round: round_222)
+          ["R U F", "R U' F"].each do |scramble|
+            create(:scramble, competition: other_competition, round: other_round_222, event_id: "222", scramble: scramble)
+          end
+
+          validator_args.each do |arg|
+            sv = SV.new.validate(**arg)
+            expect(sv.warnings).to be_empty
+          end
+        end
+
+        it "counts shared 222 scrambles per event" do
+          create_results_for(round_222)
+          create_results_for(round_333bf, :blind_bo5)
+          create_scrambles(["R U F", "R U' F", "R U F'", "R U' F'", "R2 U2 F2"], round: round_222)
+          create_scrambles(["D L B", "D L' B", "D L B'", "D L' B'", "D2 L2 B2"], round: round_333bf)
+          ["R U F", "R U' F"].each do |scramble|
+            create(:scramble, competition: other_competition, round: other_round_222, event_id: "222", scramble: scramble)
+          end
+          create(:scramble, competition: other_competition, round: other_round_333, event_id: "333", scramble: "D L B")
+
+          expected_warnings = [
+            RV::ValidationWarning.new(SV::SCRAMBLES_USED_AT_OTHER_COMPETITION_WARNING,
+                                      :scrambles, competition2.id,
+                                      round_id: "333bf-r1", other_competition_id: other_competition.id, count: 1),
+          ]
+
+          validator_args.each do |arg|
+            sv = SV.new.validate(**arg)
+            expect(sv.warnings).to match_array(expected_warnings)
+          end
+        end
+      end
     end
   end
 
@@ -211,6 +364,21 @@ RSpec.describe SV do
     1.upto(n) do |i|
       create(:scramble, scramble_num: i, competition: round.competition, round: round, group_id: group_letter, event_id: round.event_id, **)
       create(:matched_scramble, matched_scramble_set: matched_scr_set, ordered_index: i, **)
+    end
+  end
+
+  def create_results_for(round, *traits)
+    [Result, InboxResult].each do |model|
+      create(model.model_name.singular.to_sym, *traits, competition: round.competition, event_id: round.event_id, round: round)
+    end
+  end
+
+  def create_scrambles(scramble_strings, round:, group_index: 0)
+    matched_scr_set = create(:matched_scramble_set, round: round, ordered_index: group_index)
+
+    scramble_strings.each.with_index(1) do |scramble_string, scramble_num|
+      create(:scramble, scramble: scramble_string, scramble_num: scramble_num, group_id: Scramble.prefix_for_index(group_index), competition: round.competition, round: round, event_id: round.event_id)
+      create(:matched_scramble, scramble_string: scramble_string, matched_scramble_set: matched_scr_set, ordered_index: scramble_num - 1)
     end
   end
 end
