@@ -16,17 +16,17 @@ class ServerSetting < ApplicationRecord
     setting.nil? || setting.as_boolean
   end
 
-  # The countries and continents piloting the Lead Organizer role, stored as a JSON array like
-  # [{ "id": "_Oceania", "type": "Continent", "effective_date": "2027-01-01" }]
+  # The countries and continents piloting the Lead Organizer role, stored as JSON keyed by region id like
+  # { "_Oceania": { "type": "Continent", "effective_date": "2027-01-01" } }
   def self.lead_organizer_regions
-    find_by(name: LEAD_ORGANIZER_REGIONS)&.as_parsed_json || []
+    find_by(name: LEAD_ORGANIZER_REGIONS)&.as_hash || {}
   end
 
   def as_datetime
     Time.at(self.value.to_i).to_datetime
   end
 
-  def as_parsed_json
+  def as_hash
     JSON.parse(self.value)
   end
 

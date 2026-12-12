@@ -1171,9 +1171,11 @@ class Competition < ApplicationRecord
   def lead_organizer_enabled?
     return false if start_date.nil?
 
-    ServerSetting.lead_organizer_regions.any? do |region|
-      region_id = region["type"] == "Continent" ? country&.continent_id : country_id
-      region["id"] == region_id && start_date >= Date.parse(region["effective_date"])
+    pilot_regions = ServerSetting.lead_organizer_regions
+
+    { country_id => "Country", country&.continent_id => "Continent" }.any? do |competition_region_id, region_type|
+      pilot_region = pilot_regions[competition_region_id]
+      pilot_region.present? && pilot_region["type"] == region_type && start_date >= Date.parse(pilot_region["effective_date"])
     end
   end
 
