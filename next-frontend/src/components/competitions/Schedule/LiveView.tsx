@@ -17,6 +17,7 @@ import {
   IconButton,
 } from "@chakra-ui/react";
 import NextLink from "next/link";
+import RoundLink from "@/components/live/RoundLink";
 import {
   activitiesOnDate,
   getActivityEventId,
@@ -185,7 +186,8 @@ function LiveSchedule({
                         <Button asChild variant="subtle" disabled={!isOpen}>
                           {isOpen ? (
                             <Link asChild textStyle="headerLink">
-                              <NextLink
+                              <RoundLink
+                                roundId={roundId}
                                 href={route({
                                   pathname:
                                     "/competitions/[competitionId]/live/rounds/[roundId]",
@@ -203,7 +205,7 @@ function LiveSchedule({
                                   />
                                   {roundName}
                                 </HStack>
-                              </NextLink>
+                              </RoundLink>
                             </Link>
                           ) : (
                             <HStack>

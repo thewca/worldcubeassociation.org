@@ -1,13 +1,7 @@
-import PermissionCheck from "@/components/PermissionCheck";
-import { getResultByRound } from "@/lib/wca/live/getResultsByRound";
-import DoubleCheck from "@/app/(wca)/[locale]/(content-pages)/competitions/[competitionId]/live/rounds/[roundId]/admin/double-check/DoubleCheck";
-import { LiveResultProvider } from "@/providers/LiveResultProvider";
-import { LiveResultAdminProvider } from "@/providers/LiveResultAdminProvider";
-
-import OpenapiError from "@/components/ui/openapiError";
-import { getT } from "@/lib/i18n/get18n";
-import { DateTime } from "luxon";
+import RoundDoubleCheck from "./RoundDoubleCheck";
 import RoundOpenCheck from "@/components/live/RoundOpenCheck";
+import ScoretakerCheck from "@/components/live/ScoretakerCheck";
+import { LiveResultProvider } from "@/providers/LiveResultProvider";
 import { RoundInfoProvider } from "@/providers/RoundInfoProvider";
 
 export default async function DoubleCheckPage({
@@ -17,42 +11,18 @@ export default async function DoubleCheckPage({
 }) {
   const { roundId, competitionId } = await params;
 
-  const { t } = await getT();
-
-  const { data, error, response } = await getResultByRound(
-    competitionId,
-    roundId,
-  );
-
-  if (error) {
-    return <OpenapiError response={response} t={t} />;
-  }
-
-  const { results, id } = data;
-
-  const sortedResults = results.toSorted(
-    (a, b) =>
-      DateTime.fromISO(b.last_attempt_entered_at).toMillis() -
-      DateTime.fromISO(a.last_attempt_entered_at).toMillis(),
-  );
-
   return (
-    <RoundInfoProvider roundId={id}>
+    <RoundInfoProvider roundId={roundId}>
       <RoundOpenCheck>
-        <PermissionCheck
-          requiredPermission="canScoretakeCompetition"
-          item={competitionId}
-        >
-          <LiveResultProvider initialRound={data} competitionId={competitionId}>
-            <LiveResultAdminProvider
-              competitionId={competitionId}
-              initialRegistrationId={sortedResults[0].registration_id}
-              clearOnSubmit={false}
-            >
-              <DoubleCheck results={sortedResults} />
-            </LiveResultAdminProvider>
+        <ScoretakerCheck competitionId={competitionId}>
+          <LiveResultProvider
+            roundIds={[roundId]}
+            competitionId={competitionId}
+            requiresFreshResults
+          >
+            <RoundDoubleCheck competitionId={competitionId} />
           </LiveResultProvider>
-        </PermissionCheck>
+        </ScoretakerCheck>
       </RoundOpenCheck>
     </RoundInfoProvider>
   );

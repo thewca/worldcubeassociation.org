@@ -6,6 +6,7 @@ import {
   Button,
   Icon,
   Link as ChakraLink,
+  type LinkProps,
   Menu,
   Portal,
   Stack,
@@ -31,6 +32,8 @@ import {
   TabWithLink,
 } from "@/lib/wca/competitions/tabs";
 import { TFunction } from "i18next";
+import NextLink from "next/link";
+import RoundLink from "@/components/live/RoundLink";
 import { route } from "nextjs-routes";
 import events from "@/lib/wca/data/events";
 import { usePathname } from "next/navigation";
@@ -218,14 +221,62 @@ export default function MobileTabMenu({
   );
 }
 
-const getHref = (
-  tab: TabWithLink | TabWithExternalLink,
-  isAdminRoute: boolean,
-): string => {
-  if (tab.type === "tab-with-external-link") return tab.externalHref;
+function TabAnchor({
+  tab,
+  isAdminRoute,
+  children,
+  ...linkProps
+}: Omit<LinkProps, "href"> & {
+  tab: TabWithLink | TabWithExternalLink;
+  isAdminRoute: boolean;
+}) {
+  if (tab.type === "tab-with-external-link") {
+    return (
+      <ChakraLink
+        unstyled
+        href={tab.externalHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        {...linkProps}
+      >
+        {children}
+      </ChakraLink>
+    );
+  }
 
-  return isAdminRoute && tab.hrefAdmin ? tab.hrefAdmin : tab.href;
-};
+  if (tab.disabled) {
+    return (
+      <ChakraLink
+        unstyled
+        aria-disabled
+        data-disabled=""
+        tabIndex={-1}
+        _disabled={{
+          opacity: 0.5,
+          cursor: "not-allowed",
+          pointerEvents: "none",
+        }}
+        {...linkProps}
+      >
+        {children}
+      </ChakraLink>
+    );
+  }
+
+  const href = isAdminRoute && tab.hrefAdmin ? tab.hrefAdmin : tab.href;
+
+  return (
+    <ChakraLink unstyled asChild {...linkProps}>
+      {tab.roundId ? (
+        <RoundLink href={href} roundId={tab.roundId}>
+          {children}
+        </RoundLink>
+      ) : (
+        <NextLink href={href}>{children}</NextLink>
+      )}
+    </ChakraLink>
+  );
+}
 
 interface ItemProps {
   tab: CompetitionNavTab;
@@ -236,29 +287,19 @@ interface ItemProps {
 
 function LinkItem({ tab, selected, t, isAdminRoute }: ItemProps) {
   if (tab.type === "tab-with-children") return null;
-  const href = getHref(tab, isAdminRoute);
-  const isExternal = tab.type === "tab-with-external-link";
-  const isDisabled = isTabDisabled(tab);
   return (
-    <ChakraLink
-      unstyled
-      href={isDisabled ? undefined : href}
-      aria-disabled={isDisabled || undefined}
-      data-disabled={isDisabled ? "" : undefined}
-      tabIndex={isDisabled ? -1 : undefined}
-      target={isExternal ? "_blank" : undefined}
-      rel={isExternal ? "noopener noreferrer" : undefined}
+    <TabAnchor
+      tab={tab}
+      isAdminRoute={isAdminRoute}
       css={itemStyle}
       data-selected={selected ? "" : undefined}
       aria-current={selected ? "page" : undefined}
-      onClick={isDisabled ? (e) => e.preventDefault() : undefined}
-      _disabled={{ opacity: 0.5, cursor: "not-allowed", pointerEvents: "none" }}
     >
       <ItemLabel
         text={renderLabel(tab, t, isAdminRoute)}
         icon={tab.icon && <IconDisplay name={tab.icon} size="1.5em" />}
       />
-    </ChakraLink>
+    </TabAnchor>
   );
 }
 
@@ -391,22 +432,12 @@ function SingleItem({
   isActive: boolean;
   isAdminRoute: boolean;
 }) {
-  const href = getHref(tab, isAdminRoute);
-  const isExternal = tab.type === "tab-with-external-link";
-  const isDisabled = isTabDisabled(tab);
   return (
-    <ChakraLink
-      unstyled
+    <TabAnchor
+      tab={tab}
+      isAdminRoute={isAdminRoute}
       w="full"
       minW={0}
-      href={isDisabled ? undefined : href}
-      rel={isExternal ? "noopener noreferrer" : undefined}
-      aria-disabled={isDisabled || undefined}
-      data-disabled={isDisabled ? "" : undefined}
-      tabIndex={isDisabled ? -1 : undefined}
-      target={isExternal ? "_blank" : undefined}
-      onClick={isDisabled ? (e) => e.preventDefault() : undefined}
-      _disabled={{ opacity: 0.5, cursor: "not-allowed", pointerEvents: "none" }}
       aria-current={isActive ? "page" : undefined}
       outline="none"
     >
@@ -420,7 +451,7 @@ function SingleItem({
           {label}
         </Text>
       </Stack>
-    </ChakraLink>
+    </TabAnchor>
   );
 }
 

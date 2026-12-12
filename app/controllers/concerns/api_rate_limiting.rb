@@ -17,7 +17,13 @@ module ApiRateLimiting
   ].freeze
 
   included do
-    rate_limit to: REQUESTS_PER_MINUTE, within: 1.minute, unless: -> { internal_ip?(request.remote_ip) } if Rails.env.production?
+    rate_limit to: REQUESTS_PER_MINUTE, within: 1.minute, unless: -> { custom_rate_limit? || internal_ip?(request.remote_ip) } if Rails.env.production?
+  end
+
+  # Rails can't skip or override an inherited `rate_limit`, so controllers
+  #   which declare their own have to opt out of this one explicitly.
+  private def custom_rate_limit?
+    false
   end
 
   def internal_ip?(remote_ip)
