@@ -1,6 +1,7 @@
 import _ from "lodash";
 import { Heading, SimpleGrid, Stack, Text, VStack } from "@chakra-ui/react";
 import UserBadge from "@/components/UserBadge";
+import { officerRoleBadgeStyle } from "@/lib/wca/roles/roleBadgeStyles";
 import OpenapiError from "@/components/ui/openapiError";
 import { getT } from "@/lib/i18n/get18n";
 import { getBoardRoles, getOfficersRoles } from "@/lib/wca/roles/activeRoles";
@@ -60,7 +61,7 @@ export default async function OfficersAndBoard() {
               teamRole: t(
                 `enums.user_roles.status.officers.${role.metadata.status}`,
               ),
-              staffColor: "blue",
+              ...officerRoleBadgeStyle,
             }))}
             wcaId={officer.user.wca_id}
           />

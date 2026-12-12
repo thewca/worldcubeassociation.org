@@ -8,6 +8,7 @@ import {
 import { Prose } from "@/components/ui/prose";
 import { components } from "@/types/openapi";
 import UserBadge from "@/components/UserBadge";
+import { delegateRoleBadgeStyle } from "@/lib/wca/roles/roleBadgeStyles";
 import { Trans } from "react-i18next/TransWithoutContext";
 import { route } from "nextjs-routes";
 import getPermissions from "@/lib/wca/permissions.server";
@@ -167,7 +168,7 @@ async function DelegateTab({
                 teamRole: t(
                   "enums.user_roles.status.delegate_regions.senior_delegate",
                 ),
-                staffColor: "yellow",
+                ...delegateRoleBadgeStyle("senior_delegate"),
               },
             ]}
           />

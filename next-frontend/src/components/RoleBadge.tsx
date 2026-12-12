@@ -6,6 +6,7 @@ import type { ComponentPropsWithoutRef, FC } from "react";
 type ChakraBadgeProps = ComponentPropsWithoutRef<typeof Badge>;
 
 export type StaffColor = ChakraBadgeProps["colorPalette"];
+export type StaffVariant = ChakraBadgeProps["variant"];
 
 interface RoleBadgeProps extends ChakraBadgeProps {
   teamRole: string;
@@ -45,14 +46,17 @@ const RoleBadge: FC<RoleBadgeProps> = ({
   teamRole,
   teamText,
   colorPalette,
+  variant = "subtle",
   ...badgeProps
 }) => {
   return (
     <Badge
-      variant="subtle"
+      variant={variant}
       colorPalette={colorPalette}
       position="relative"
-      paddingStart={4}
+      // On subtle badges the cube's hexagon blends into the background; solid and
+      //   outline badges need extra room so the label does not touch the cube.
+      paddingStart={variant === "subtle" ? 4 : 5}
       marginY={2}
       marginStart={3}
       {...badgeProps}

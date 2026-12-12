@@ -3,6 +3,7 @@
 import { SimpleGrid } from "@chakra-ui/react";
 import InfiniteScrollSentinel from "@/components/InfiniteScrollSentinel";
 import UserBadge from "@/components/UserBadge";
+import { teamRoleBadgeStyle } from "@/lib/wca/roles/roleBadgeStyles";
 import { useT } from "@/lib/i18n/useI18n";
 import useInfiniteUserRoles from "@/lib/wca/roles/useInfiniteUserRoles";
 import { teamCommitteeMembersQuery } from "@/lib/wca/roles/userRolesQuery";
@@ -38,7 +39,7 @@ export default function MemberGrid({
                 teamRole: t(
                   `enums.user_roles.status.${role.group.group_type}.${role.metadata.status}`,
                 ),
-                staffColor: "red",
+                ...teamRoleBadgeStyle(role.metadata.status),
               },
             ]}
           />

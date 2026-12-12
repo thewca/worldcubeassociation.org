@@ -9,7 +9,7 @@ import {
   Stack,
   Text,
 } from "@chakra-ui/react";
-import RoleBadge, { StaffColor } from "@/components/RoleBadge";
+import RoleBadge, { StaffColor, StaffVariant } from "@/components/RoleBadge";
 import Link from "next/link";
 import { route } from "nextjs-routes";
 import { components } from "@/types/openapi";
@@ -21,7 +21,12 @@ interface UserBadgeData {
   t: TFunction;
   name: string;
   profilePicture?: components["schemas"]["UserAvatar"];
-  roles?: { teamRole: string; teamText?: string; staffColor: StaffColor }[];
+  roles?: {
+    teamRole: string;
+    teamText?: string;
+    staffColor: StaffColor;
+    variant?: StaffVariant;
+  }[];
   wcaId: string;
   action?: React.ReactNode;
   email?: string;
@@ -92,6 +97,7 @@ const UserBadge: React.FC<UserBadgeData> = ({
                     <RoleBadge
                       teamRole={role.teamRole}
                       colorPalette={role.staffColor}
+                      variant={role.variant}
                       fontSize="0.7em"
                     />
                   </Stack>
