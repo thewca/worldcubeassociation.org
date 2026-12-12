@@ -1413,6 +1413,8 @@ sl:
         identity_error: >-
           Vaših podatkov ni bilo mogoče urejati. Preden poskusite znova, spodaj
           potrdite svojo identiteto.
+      include_avatar_picture_in_email: Vključi sliko v e-poštno sporočilo 
+        uporabniku
     errors:
       not_found: ni najdeno
       already_assigned: že dodeljeno drugemu uporabniku
@@ -1904,6 +1906,12 @@ sl:
       provisional_live_results: 'Medtem si lahko začasne rezultate ogledate tukaj:'
       administering: To tekmovanje upravljate
       back_to_public_page: Nazaj na javno stran
+      name_must_end_with_start_year: Ime, ID in kratko ime tekmovanja se morajo 
+        končati z letnico prvega dne tekmovanja.
+      id_should_be_short_name_without_spaces: ID tekmovanja naj bo enak kratkemu
+        imenu tekmovanja brez presledkov.
+      venue_coordinates_too_far_away: Oznaka prizorišča je na zemljevidu daleč 
+        od oznake tekmovanja. Preverite, ali je takšna razdalja namerna.
     live:
       title: Rezultati v živo
       manage_rounds: Upravljanje krogov
@@ -2438,6 +2446,7 @@ sl:
           organizer_ids: Organizator(ji)
           contact: Kontakt
           lead_delegate_id: Glavni delegat
+          lead_organizer_id: Glavni organizator
         championships: Prvenstva
         website:
           generate_website: >-
@@ -3171,6 +3180,11 @@ sl:
       proceed: Napredovanje
       qualification: Kvalifikacije
       advancement_condition: Pogoj za napredovanje
+      dual_round_championship_final_html: Ker gre za prvenstvo, krog 
+        %{round_number} (finale) v skladu s <a href="%{regulation_url}" 
+        target="_blank" rel="noreferrer">pravilom 9v2</a> ne sme biti del 
+        dvojnega kroga. Če želite uporabiti dvojni krog, za tem krogom dodajte 
+        še enega.
     schedule:
       display_as:
         table: Tabela
@@ -3530,6 +3544,7 @@ sl:
         two: '%{count} dvoboja · %{wins}Z %{losses}P'
         few: '%{count} dvoboji · %{wins}Z %{losses}P'
         other: '%{count} dvobojev · %{wins}Z %{losses}P'
+      copy_profile_link: Kopiraj povezavo do profila
   posts:
     confirm_delete_post: >-
       Ste prepričani, da želite izbrisati to objavo? Tega dejanja ni mogoče
@@ -4532,6 +4547,9 @@ sl:
         Za krog %{round_id} ni rezultatov, vendar je naveden na zavihku
         disciplin. Če ta krog ni bil izveden, ga odstranite na strani za
         upravljanje disciplin.
+      regulation_9v2_warning: Krog %{round_id} je finalni krog prvenstva, vendar
+        je bil izveden kot del dvojnega kroga. Pravilo 9v2 tega ne dovoljuje. 
+        Ekipi WRT pojasnite, kaj se je zgodilo.
     events:
       not_333_main_event_warning: >-
         Izbrani glavna disciplina je %{main_event_id}. Čeprav je WCAT to odobril
@@ -4683,7 +4701,7 @@ sl:
     search: Išči po pravilniku…
     no_matches: Nobeno pravilo ne ustreza iskanju.
   regulations_history:
-    title: Pravilnik WCA
+    title: Zgodovina pravilnika WCA
     guidelines_merge: Od izdaje z dne 1. januarja 2013 do izdaje z dne 1. 
       januarja 2025 so bili predpisi WCA razdeljeni na dva dokumenta, WCA 
       pravilnik in WCA smernice. V izdaji z dne 17. julija 2025 je bila vsebina 
@@ -4779,3 +4797,10 @@ sl:
       tekmovanju.
   privacy:
     title: Izjava WCA o zasebnosti
+  translation_disclaimer:
+    title: Obvestilo o prevodih
+    accept: Razumem
+    description_html: Prevode pripravljajo <a href="/translators">prostovoljci 
+      iz kockarske skupnosti</a>, zato so prevodi včasih nepopolni. Če želite 
+      pomagati pri prevajanju v svoj jezik, se obrnite na <a 
+      href="/delegates">lokalnega delegata</a>.
