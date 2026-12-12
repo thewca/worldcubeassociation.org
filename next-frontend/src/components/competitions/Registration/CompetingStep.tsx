@@ -58,7 +58,8 @@ export default function CompetingStep({
   const maxGuests = guestLimit(parameters);
 
   const isEditingLocked =
-    registration !== null && !canEditRegistration(parameters, registration);
+    registration !== null &&
+    !canEditRegistration(parameters, registration, competitionInfo);
 
   const warnings = [
     parameters.events_per_registration_limit &&
