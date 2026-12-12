@@ -14,9 +14,9 @@ import {
 } from "@chakra-ui/react";
 import {
   LuBox,
+  LuCalendarClock,
   LuChevronLeft,
   LuChevronUp,
-  LuClipboardList,
   LuEllipsis,
   LuFileQuestion,
   LuLock,
@@ -54,7 +54,7 @@ const groupTabsMap = new Map([
 ]);
 
 const groupIcons: Record<string, React.ReactNode> = {
-  general: <LuClipboardList />,
+  general: <LuCalendarClock />,
   register: null,
   more: <LuEllipsis />,
   admin: <LuLock />,
