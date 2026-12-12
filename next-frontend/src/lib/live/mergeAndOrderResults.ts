@@ -24,10 +24,26 @@ export const mergeAndOrderResults = (
     orderedResultsByRegistrationId,
   ).map((results) => results[0]);
 
+  // Like WCA Live, tied and not-yet-ranked competitors are listed by name.
+  const nameByRegistrationId = Object.fromEntries(
+    Array.from(competitors, ([registrationId, competitor]) => [
+      registrationId,
+      competitor.name,
+    ]),
+  );
+  // A missed WebSocket update can leave a result without its competitor.
+  // A fixed locale keeps the server and client order the same.
+  const orderTiedByName = (a: LiveResult, b: LiveResult) =>
+    (nameByRegistrationId[a.registration_id] ?? "").localeCompare(
+      nameByRegistrationId[b.registration_id] ?? "",
+      "en",
+    );
+
   const globallyOrderedResults = orderResults(
     bestResultsPerCompetitor,
     format,
     forecastView,
+    orderTiedByName,
   );
 
   return globallyOrderedResults.map((result) => {

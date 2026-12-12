@@ -663,3 +663,116 @@ describe("mergeAndOrderResults for FMC (Mean of 3)", () => {
     expect(posById[6]).toBe(6); // all-DNF ranks below everyone with a valid single
   });
 });
+
+describe("mergeAndOrderResults tie order", () => {
+  it("lists tied and empty competitors by name, not registration id", () => {
+    const subset: LiveResultsByRegistrationId = {
+      "1305694": testResults["1305694"], // all DNF
+      "1315393": testResults["1315393"], // DNF/DNS, tied with 1305694
+      "1306128": testResults["1306128"], // empty
+      "1308094": testResults["1308094"], // empty
+    };
+    const competitors = new Map<number, LiveCompetitor>([
+      [1305694, { ...makeCompetitor(1305694), name: "Zoe Zielinska" }],
+      [1315393, { ...makeCompetitor(1315393), name: "Adam Adamski" }],
+      [1306128, { ...makeCompetitor(1306128), name: "Yan Yablonski" }],
+      [1308094, { ...makeCompetitor(1308094), name: "Bea Barska" }],
+    ]);
+
+    const result = mergeAndOrderResults(subset, competitors, ao5Format);
+
+    expect(result.map((r) => r.name)).toEqual([
+      "Adam Adamski",
+      "Zoe Zielinska",
+      "Bea Barska",
+      "Yan Yablonski",
+    ]);
+  });
+
+  it("does not crash when a tied result has no competitor", () => {
+    const subset: LiveResultsByRegistrationId = {
+      "1306128": testResults["1306128"], // empty
+      "1308094": testResults["1308094"], // empty
+    };
+    const competitors = new Map<number, LiveCompetitor>([
+      [1306128, { ...makeCompetitor(1306128), name: "Yan Yablonski" }],
+    ]);
+
+    const result = mergeAndOrderResults(subset, competitors, ao5Format);
+
+    expect(result.map((r) => r.name)).toEqual([undefined, "Yan Yablonski"]);
+  });
+});
+
+describe.each(["3", "5"])("mergeAndOrderResults for Best of %s", (formatId) => {
+  const bestOfFormat = formats.byId[formatId];
+
+  const makeBestOfResult = (
+    registrationId: number,
+    attemptValues: number[],
+    best: number,
+    average: number,
+  ): LiveResultsByRegistrationId => ({
+    [String(registrationId)]: [
+      {
+        global_pos: 0,
+        local_pos: 0,
+        registration_id: registrationId,
+        best,
+        average,
+        single_record_tag: "",
+        average_record_tag: "",
+        advancing: false,
+        last_attempt_entered_at: "2026-05-01T10:00:00.000Z",
+        advancing_questionable: false,
+        event_id: "333bf",
+        attempts: attemptValues.map((value, index) => ({
+          attempt_number: index + 1,
+          value,
+        })),
+        round_wcif_id: "333bf-r1",
+      },
+    ],
+  });
+
+  it("ranks every DNF competitor above every empty competitor", () => {
+    // Registration ids are interleaved so a registration-id fallback would
+    // mix empty rows in between DNF rows.
+    const bestOfResults: LiveResultsByRegistrationId = {
+      ...makeBestOfResult(1, [-1, 6000], 6000, 0), // valid single → rank 1
+      ...makeBestOfResult(2, [-1, -2, -2], -1, -1), // all DNF/DNS, average DNF
+      ...makeBestOfResult(3, [], 0, 0), // empty
+      ...makeBestOfResult(4, [-1], -1, 0), // single DNF, average incomplete
+      ...makeBestOfResult(5, [], 0, 0), // empty
+      ...makeBestOfResult(6, [-1], -1, 0), // single DNF, average incomplete
+    };
+
+    const result = mergeAndOrderResults(
+      bestOfResults,
+      makeCompetitorsMap(bestOfResults),
+      bestOfFormat,
+    );
+
+    expect(result.map((r) => r.id)).toEqual([1, 2, 4, 6, 3, 5]);
+    expect(result.map((r) => r.global_pos)).toEqual([1, 2, 2, 2, 5, 5]);
+  });
+
+  it("ties competitors with the same single regardless of their mean", () => {
+    const bestOfResults: LiveResultsByRegistrationId = {
+      ...makeBestOfResult(1, [6000, 8000, 7000], 6000, 7000), // mean 1:10.00
+      ...makeBestOfResult(2, [6000, -1, 9000], 6000, -1), // mean DNF
+      ...makeBestOfResult(3, [6500, 6500, 6500], 6500, 6500), // worse single
+    };
+
+    const result = mergeAndOrderResults(
+      bestOfResults,
+      makeCompetitorsMap(bestOfResults),
+      bestOfFormat,
+    );
+    const posById = Object.fromEntries(result.map((r) => [r.id, r.global_pos]));
+
+    expect(posById[1]).toBe(1);
+    expect(posById[2]).toBe(1);
+    expect(posById[3]).toBe(3);
+  });
+});
