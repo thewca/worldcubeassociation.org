@@ -259,7 +259,6 @@ class Api::V1::RegistrationsController < Api::V1::ApiController
       competition: :competition_payment_integrations,
       user: :delegate_role_metadata,
       registration_payments: :receipt,
-      registration_history_entries: :registration_history_changes,
     ).map { |r| r.to_v2_json(admin: true, pii: true) }
   end
 
