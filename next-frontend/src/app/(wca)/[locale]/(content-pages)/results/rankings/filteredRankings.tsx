@@ -1,6 +1,7 @@
 "use client";
 
 import { Alert, VStack } from "@chakra-ui/react";
+import { startTransition, useOptimistic } from "react";
 import Loading from "@/components/ui/loading";
 import { RankingsFilterBox } from "@/components/results/FilterBox";
 import { useT } from "@/lib/i18n/useI18n";
@@ -30,17 +31,22 @@ export default function FilteredRankings() {
   const api = useAPI();
   const searchParams = useSearchParams();
   const filters = getRankingsFilters(searchParams);
+  // Accept the next selection even while a cached table is still rendering.
+  const [filterState, setFilterState] = useOptimistic(filters);
   const { data, isFetching, isPlaceholderData, error } = useQuery({
     ...getRankingsQueryOptions(api, filters),
     placeholderData: keepPreviousData,
   });
 
   const updateFilters = (changes: Partial<RankingsFilters>) => {
-    const url = createUrl({
+    const nextFilters = {
       ...getRankingsFilters(new URLSearchParams(window.location.search)),
       ...changes,
+    };
+    startTransition(() => {
+      setFilterState(nextFilters);
+      window.history.replaceState(null, "", createUrl(nextFilters));
     });
-    window.history.replaceState(null, "", url);
   };
 
   const filterActions = {
@@ -64,7 +70,10 @@ export default function FilteredRankings() {
         t("results.last_updated_html", {
           timestamp: getMediumDateString(data.timestamp, lng),
         })}
-      <RankingsFilterBox filterState={filters} filterActions={filterActions} />
+      <RankingsFilterBox
+        filterState={filterState}
+        filterActions={filterActions}
+      />
       {isFetching && <Loading />}
       {error ? (
         <Alert.Root status="error">
