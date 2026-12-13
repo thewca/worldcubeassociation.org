@@ -169,10 +169,6 @@ export function RecordsFilterBox({
               value: "history",
               label: t("results.selector_elements.show_selector.history"),
             },
-            {
-              value: "mixed history",
-              label: t("results.selector_elements.show_selector.mixed_history"),
-            },
           ]}
           onChange={filterActions.setShow}
         />
