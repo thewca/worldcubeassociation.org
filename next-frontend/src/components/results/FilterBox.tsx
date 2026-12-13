@@ -9,6 +9,7 @@ import {
   SegmentGroup,
 } from "@chakra-ui/react";
 import _ from "lodash";
+import { startTransition, useOptimistic } from "react";
 import { useT } from "@/lib/i18n/useI18n";
 import RegionSelector from "@/components/RegionSelector";
 import {
@@ -123,7 +124,14 @@ export function RecordsFilterBox({
   filterActions,
 }: RecordsFilterBoxProps) {
   const { t } = useT();
-  const { eventIds } = filterState;
+  // Keep the picker responsive while the history table renders.
+  const [eventIds, setEventIds] = useOptimistic(filterState.eventIds);
+  const selectEvents = (next: string[]) => {
+    startTransition(() => {
+      setEventIds(next);
+      filterActions.setEvents(next);
+    });
+  };
 
   return (
     <FilterBox
@@ -133,10 +141,8 @@ export function RecordsFilterBox({
         <FormEventSelector
           title={t("competitions.competition_form.events")}
           selectedEvents={eventIds}
-          onEventClick={(eventId) =>
-            filterActions.setEvents(_.xor(eventIds, [eventId]))
-          }
-          onClearClick={() => filterActions.setEvents([])}
+          onEventClick={(eventId) => selectEvents(_.xor(eventIds, [eventId]))}
+          onClearClick={() => selectEvents([])}
         />
       }
     >

@@ -31,7 +31,7 @@ export default function FilteredRecords() {
   });
   const updateFilters = (changes: Partial<RecordsFilters>) => {
     const { eventIds, region, gender, view, groupBy } = {
-      ...filters,
+      ...getRecordsFilters(new URLSearchParams(window.location.search)),
       ...changes,
     };
     const url = route({
