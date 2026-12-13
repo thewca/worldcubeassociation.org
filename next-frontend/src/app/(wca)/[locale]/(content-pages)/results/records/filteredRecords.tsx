@@ -2,7 +2,6 @@
 
 import React from "react";
 import _ from "lodash";
-import { WCA_EVENT_IDS } from "@/lib/wca/data/events";
 import { Alert, VStack } from "@chakra-ui/react";
 import Loading from "@/components/ui/loading";
 import RecordsTable from "@/components/results/RecordsTable";
@@ -14,7 +13,11 @@ import { useSearchParams } from "next/navigation";
 import { route } from "nextjs-routes";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import useAPI from "@/lib/wca/useAPI";
-import { getRecordsQueryOptions } from "@/lib/wca/results/records";
+import {
+  getRecordsFilters,
+  getRecordsQueryOptions,
+  REGION_WORLD,
+} from "@/lib/wca/results/records";
 
 type FilterParams = {
   event: string;
@@ -26,21 +29,7 @@ type FilterParams = {
 export default function FilteredRecords() {
   const api = useAPI();
   const searchParams = useSearchParams();
-  const showParam = searchParams.get("show");
-  const filters = {
-    eventIds: _.intersection(
-      WCA_EVENT_IDS,
-      searchParams.get("event")?.split(",") ?? [],
-    ),
-    region: searchParams.get("region") ?? "world",
-    gender: searchParams.get("gender") ?? "All",
-    show:
-      showParam === "history" || showParam === "mixed history"
-        ? "history"
-        : showParam === "separate"
-          ? "separate"
-          : "mixed",
-  };
+  const filters = getRecordsFilters(searchParams);
   const { data, isFetching, isPlaceholderData, error } = useQuery({
     ...getRecordsQueryOptions(api, filters),
     placeholderData: keepPreviousData,
@@ -61,7 +50,8 @@ export default function FilteredRecords() {
   const filterActions = {
     setEvents: (eventIds: string[]) =>
       updateFilters({ event: eventIds.join(",") }),
-    setRegion: (region: string) => updateFilters({ region: region || "world" }),
+    setRegion: (region: string) =>
+      updateFilters({ region: region || REGION_WORLD }),
     setGender: (gender: string) => updateFilters({ gender }),
     setShow: (show: string) => updateFilters({ show }),
   };
