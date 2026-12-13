@@ -1,13 +1,32 @@
 import { OpenapiQueryClient } from "openapi-react-query";
 import _ from "lodash";
 import { WCA_EVENT_IDS } from "@/lib/wca/data/events";
-import { operations, paths } from "@/types/openapi";
+import { paths } from "@/types/openapi";
 
 export const REGION_WORLD = "world";
-const GENDER_ALL = "All";
+export const GENDER_ALL = "All";
 
-export function getRecordsFilters(searchParams: URLSearchParams) {
-  const showParam = searchParams.get("show");
+export type RecordsFilters = {
+  eventIds: string[];
+  region: string;
+  gender: string;
+  view: "current" | "history";
+  groupBy: "event" | "type";
+};
+
+export function getRecordsFilters(
+  searchParams: URLSearchParams,
+): RecordsFilters {
+  let history = searchParams.get("view") === "history";
+  let groupedByType = searchParams.get("group_by") === "type";
+
+  // Legacy show links combine the view and grouping. Mixed and Slim use the defaults.
+  const show = searchParams.get("show");
+  if (show) {
+    history = show === "history" || show === "mixed history";
+    groupedByType = show === "separate";
+  }
+
   return {
     eventIds: _.intersection(
       WCA_EVENT_IDS,
@@ -15,30 +34,21 @@ export function getRecordsFilters(searchParams: URLSearchParams) {
     ),
     region: searchParams.get("region") ?? REGION_WORLD,
     gender: searchParams.get("gender") ?? GENDER_ALL,
-    show:
-      showParam === "history" || showParam === "mixed history"
-        ? "history"
-        : showParam === "separate"
-          ? "separate"
-          : "mixed",
+    view: history ? "history" : "current",
+    groupBy: groupedByType ? "type" : "event",
   };
 }
 
-export type RecordsQuery = Pick<
-  NonNullable<operations["getRecords"]["parameters"]["query"]>,
-  "gender" | "region" | "show"
->;
-
 export function getRecordsQueryOptions(
   api: OpenapiQueryClient<paths>,
-  { gender, region, show }: RecordsQuery,
+  { gender, region, view }: RecordsFilters,
 ) {
-  const dataset = show === "history" ? "history" : "mixed";
+  const show = view === "history" ? "history" : "mixed";
 
   return api.queryOptions(
     "get",
     "/v0/results/records",
-    { params: { query: { gender, region, show: dataset } } },
+    { params: { query: { gender, region, show } } },
     { refetchOnMount: true },
   );
 }

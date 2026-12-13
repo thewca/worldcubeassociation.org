@@ -16,17 +16,16 @@ import {
   SingleEventSelector,
 } from "@/components/EventSelector";
 import events from "@/lib/wca/data/events";
+import type { RecordsFilters } from "@/lib/wca/results/records";
 
 type FilterState = {
   region: string;
   gender: string;
-  show: string;
 };
 
 type FilterActions = {
   setRegion: (region: string) => void;
   setGender: (gender: string) => void;
-  setShow: (show: string) => void;
 };
 
 interface FilterBoxProps {
@@ -37,14 +36,22 @@ interface FilterBoxProps {
 }
 
 interface RecordsFilterBoxProps {
-  filterState: FilterState & { eventIds: string[] };
-  filterActions: FilterActions & { setEvents: (eventIds: string[]) => void };
+  filterState: RecordsFilters;
+  filterActions: FilterActions & {
+    setEvents: (eventIds: string[]) => void;
+    setGroupBy: (groupBy: RecordsFilters["groupBy"]) => void;
+  };
 }
 
 interface RankingsFilterBoxProps {
-  filterState: FilterState & { event: string; rankingType: string };
+  filterState: FilterState & {
+    event: string;
+    rankingType: string;
+    show: string;
+  };
   filterActions: FilterActions & {
     setEvent: (event: string) => void;
+    setShow: (show: string) => void;
     setType: (type: string) => void;
   };
 }
@@ -153,25 +160,19 @@ export function RecordsFilterBox({
           ]}
           onChange={filterActions.setGender}
         />
-        <SegmentedField
-          label={t("results.selector_elements.show_selector.show")}
-          value={filterState.show}
-          items={[
-            {
-              value: "mixed",
-              label: t("results.selector_elements.show_selector.mixed"),
-            },
-            {
-              value: "separate",
-              label: t("results.selector_elements.show_selector.separate"),
-            },
-            {
-              value: "history",
-              label: t("results.selector_elements.show_selector.history"),
-            },
-          ]}
-          onChange={filterActions.setShow}
-        />
+        {filterState.view === "current" && (
+          <SegmentedField
+            label={t("results.records.group_by")}
+            value={filterState.groupBy}
+            items={[
+              { value: "event", label: t("results.table_elements.event") },
+              { value: "type", label: t("qualification.result_type") },
+            ]}
+            onChange={(value) =>
+              filterActions.setGroupBy(value === "type" ? "type" : "event")
+            }
+          />
+        )}
       </Stack>
     </FilterBox>
   );

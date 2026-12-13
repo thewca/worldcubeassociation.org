@@ -12,13 +12,13 @@ import {
 } from "@/components/results/RecordsRow";
 import { ATTEMPT_COLUMN_COUNT } from "@/components/results/TableCells";
 import { useT } from "@/lib/i18n/useI18n";
-import events, { EventId, WCA_EVENT_IDS } from "@/lib/wca/data/events";
+import events, { WCA_EVENT_IDS } from "@/lib/wca/data/events";
 import EventIcon from "@/components/EventIcon";
+import type { RecordsFilters } from "@/lib/wca/results/records";
 
-interface WrapperTableProps {
+type WrapperTableProps = Pick<RecordsFilters, "view" | "groupBy"> & {
   records: components["schemas"]["RecordByEvent"];
-  show: string;
-}
+};
 
 interface RecordsTableProps {
   records: components["schemas"]["Record"][];
@@ -31,13 +31,26 @@ interface SeparateRecordsTableProps {
   };
 }
 
-export default function RecordsTable({ records, show }: WrapperTableProps) {
+export default function RecordsTable({
+  records,
+  view,
+  groupBy,
+}: WrapperTableProps) {
   const { t } = useT();
-  if (show === "mixed") {
+  if (view === "history") {
+    // Preserve the mixed history order for records set on the same date.
+    const allRecords = WCA_EVENT_IDS.toReversed()
+      .flatMap((event) => records[event] ?? [])
+      .sort((a, b) => b.start_date.localeCompare(a.start_date));
+
+    return <HistoryTable records={allRecords} />;
+  }
+
+  if (groupBy === "event") {
     return (
       <VStack align="stretch" gap={6}>
         {WCA_EVENT_IDS.map((event) => {
-          const recordsByEvent = records[event as EventId];
+          const recordsByEvent = records[event];
 
           return (
             recordsByEvent && (
@@ -54,27 +67,13 @@ export default function RecordsTable({ records, show }: WrapperTableProps) {
     );
   }
 
-  if (show === "separate") {
-    // Make sure we don't include any unofficial events and keep the right order
-    const allRecords = WCA_EVENT_IDS.reduce(
-      (acc, event) => [...(records[event as EventId] ?? []), ...acc],
-      [] as components["schemas"]["Record"][],
-    ).toReversed();
+  const allRecords = WCA_EVENT_IDS.flatMap((event) =>
+    (records[event] ?? []).toReversed(),
+  );
+  const average = allRecords.filter((record) => record.type === "average");
+  const single = allRecords.filter((record) => record.type === "single");
 
-    const average = allRecords.filter((record) => record.type === "average");
-    const single = allRecords.filter((record) => record.type === "single");
-
-    return <SeparateRecordsTable recordsByType={{ average, single }} />;
-  }
-
-  if (show === "history") {
-    const allRecords = WCA_EVENT_IDS.reduce(
-      (acc, event) => [...(records[event as EventId] ?? []), ...acc],
-      [] as components["schemas"]["Record"][],
-    ).sort((a, b) => b.start_date.localeCompare(a.start_date));
-
-    return <HistoryTable records={allRecords} />;
-  }
+  return <SeparateRecordsTable recordsByType={{ average, single }} />;
 }
 
 const HISTORY_BATCH_SIZE = 100;
