@@ -17,7 +17,6 @@ import {
   LinkBox,
   LinkOverlay,
   Center,
-  Container,
   HStack,
   Float,
   Carousel,
@@ -207,7 +206,7 @@ const ImageBanner = ({ block }: { block: ImageBannerBlock }) => {
         <BannerImageWithGradient
           mainImage={block.mainImage as Media}
           gradientDirection="right"
-          boxWidth={{ base: "full", md: block.heading ? "50%" : "full" }}
+          boxWidth={{ base: "full", md: block.heading ? "1/2" : "full" }}
         />
       )}
       {block.heading && (
@@ -246,7 +245,7 @@ const ImageBanner = ({ block }: { block: ImageBannerBlock }) => {
         <BannerImageWithGradient
           mainImage={block.mainImage as Media}
           gradientDirection="left"
-          boxWidth={{ base: "full", md: block.heading ? "50%" : "full" }}
+          boxWidth={{ base: "full", md: block.heading ? "1/2" : "full" }}
         />
       )}
     </Card.Root>
@@ -641,11 +640,11 @@ export default function Homepage({
   searchParams: Promise<{ signed_out?: string }>;
 }) {
   return (
-    <Container>
+    <Box width="full" maxWidth="8xl" mx="auto" px={HOMEPAGE_SPACING}>
       <Suspense>
         <SignedOutAlert searchParams={searchParams} />
       </Suspense>
       <PayloadContents />
-    </Container>
+    </Box>
   );
 }
