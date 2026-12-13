@@ -60,7 +60,7 @@ export default async function OfficersAndBoard() {
               teamRole: t(
                 `enums.user_roles.status.officers.${role.metadata.status}`,
               ),
-              staffColor: "blue",
+              staffGroup: "officer",
             }))}
             wcaId={officer.user.wca_id}
           />

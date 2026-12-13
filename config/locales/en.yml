@@ -2704,6 +2704,11 @@ en:
     show:
       previously: "Previously"
       not_found: "Person does not exist"
+      #context: role badge on a profile; %{team} is a team abbreviation like "WST". Reorder or inflect the words if your language needs it
+      team_role_badge:
+        leader: "%{team} Leader"
+        senior_member: "%{team} Senior Member"
+        member: "%{team} Member"
       #context: levels of records a person has broken, shown next to the number of records
       record_levels:
         world: "World"
