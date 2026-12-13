@@ -1,26 +1,24 @@
 "use client";
 
-import React, { useMemo, useTransition } from "react";
-import { VStack } from "@chakra-ui/react";
+import { Alert, VStack } from "@chakra-ui/react";
 import Loading from "@/components/ui/loading";
 import { RankingsFilterBox } from "@/components/results/FilterBox";
 import { useT } from "@/lib/i18n/useI18n";
 import { getMediumDateString } from "@/lib/wca/dates";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import RankingsTable from "@/components/results/RankingsTable";
-import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { route } from "nextjs-routes";
-import { components } from "@/types/openapi";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import useAPI from "@/lib/wca/useAPI";
+import {
+  getRankingsFilters,
+  getRankingsQueryOptions,
+  type RankingsFilters,
+  REGION_WORLD,
+} from "@/lib/wca/results/rankings";
 
-type FilterParams = {
-  event: string;
-  region: string;
-  gender: string;
-  show: string;
-  rankingType: string;
-};
-
-function createUrl(params: FilterParams) {
+function createUrl(params: RankingsFilters) {
   const { event, region, gender, show, rankingType } = params;
   return route({
     pathname: "/results/rankings",
@@ -28,64 +26,60 @@ function createUrl(params: FilterParams) {
   });
 }
 
-interface FilteredRecordsProps {
-  rankings: components["schemas"]["ExtendedResult"][];
-  timestamp: string;
-  searchParams: FilterParams;
-}
+export default function FilteredRankings() {
+  const api = useAPI();
+  const searchParams = useSearchParams();
+  const filters = getRankingsFilters(searchParams);
+  const { data, isFetching, isPlaceholderData, error } = useQuery({
+    ...getRankingsQueryOptions(api, filters),
+    placeholderData: keepPreviousData,
+  });
 
-export default function FilteredRecords({
-  rankings,
-  timestamp,
-  searchParams,
-}: FilteredRecordsProps) {
-  const router = useRouter();
-  // Navigating inside a transition lets us show a progress bar while the server
-  // re-renders the table with the new filters
-  const [isPending, startTransition] = useTransition();
+  const updateFilters = (changes: Partial<RankingsFilters>) => {
+    const url = createUrl({
+      ...getRankingsFilters(new URLSearchParams(window.location.search)),
+      ...changes,
+    });
+    window.history.replaceState(null, "", url);
+  };
 
-  const { event, region, gender, show, rankingType } = searchParams;
-
-  const filterActions = useMemo(() => {
-    const navigate = (params: Partial<FilterParams>) =>
-      startTransition(() =>
-        router.replace(
-          createUrl({ event, region, gender, show, rankingType, ...params }),
-        ),
-      );
-
-    return {
-      setEvent: (event: string) =>
-        navigate(
-          event === "333mbf" ? { event, rankingType: "single" } : { event },
-        ),
-      setRegion: (region: string) => navigate({ region }),
-      setGender: (gender: string) => navigate({ gender }),
-      setShow: (show: string) => navigate({ show }),
-      setType: (rankingType: string) => navigate({ rankingType }),
-    };
-  }, [event, gender, rankingType, region, router, show]);
+  const filterActions = {
+    setEvent: (event: string) =>
+      updateFilters(
+        event === "333mbf" ? { event, rankingType: "single" } : { event },
+      ),
+    setRegion: (region: string) =>
+      updateFilters({ region: region || REGION_WORLD }),
+    setGender: (gender: string) => updateFilters({ gender }),
+    setShow: (show: string) => updateFilters({ show }),
+    setType: (rankingType: string) => updateFilters({ rankingType }),
+  };
 
   const { t } = useT();
   const lng = useLocale();
 
   return (
     <VStack align="left" gap={2}>
-      {t("results.last_updated_html", {
-        timestamp: getMediumDateString(timestamp, lng),
-      })}
-      <RankingsFilterBox
-        filterState={searchParams}
-        filterActions={filterActions}
-      />
-      {/* The same indeterminate bar the router shows for a normal navigation, so
-          filtering here feels like filtering anywhere else on the site. */}
-      {isPending && <Loading />}
-      <RankingsTable
-        rankings={rankings}
-        isAverage={rankingType === "average"}
-        isByRegion={show === "by region"}
-      />
+      {data &&
+        t("results.last_updated_html", {
+          timestamp: getMediumDateString(data.timestamp, lng),
+        })}
+      <RankingsFilterBox filterState={filters} filterActions={filterActions} />
+      {isFetching && <Loading />}
+      {error ? (
+        <Alert.Root status="error">
+          <Alert.Title>{t("results.rankings.load_error")}</Alert.Title>
+        </Alert.Root>
+      ) : (
+        data &&
+        !isPlaceholderData && (
+          <RankingsTable
+            rankings={data.rankings}
+            isAverage={filters.rankingType === "average"}
+            isByRegion={filters.show === "by region"}
+          />
+        )
+      )}
     </VStack>
   );
 }
