@@ -13,12 +13,11 @@ import { useSearchParams } from "next/navigation";
 import { route } from "nextjs-routes";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import useAPI from "@/lib/wca/useAPI";
+import { GENDER_ALL, REGION_WORLD } from "@/lib/wca/results/filterDefaults";
 import {
-  GENDER_ALL,
   getRecordsFilters,
   getRecordsQueryOptions,
   type RecordsFilters,
-  REGION_WORLD,
 } from "@/lib/wca/results/records";
 
 export default function FilteredRecords() {

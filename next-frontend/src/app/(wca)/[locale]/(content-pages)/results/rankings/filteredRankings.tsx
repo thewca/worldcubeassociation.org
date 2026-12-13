@@ -16,14 +16,29 @@ import {
   getRankingsFilters,
   getRankingsQueryOptions,
   type RankingsFilters,
-  REGION_WORLD,
 } from "@/lib/wca/results/rankings";
+import {
+  DEFAULT_RANKING_EVENT,
+  DEFAULT_RANKING_TYPE,
+  GENDER_ALL,
+  REGION_WORLD,
+  SHOW_100_PERSONS,
+} from "@/lib/wca/results/filterDefaults";
 
 function createUrl(params: RankingsFilters) {
   const { event, region, gender, show, rankingType } = params;
   return route({
     pathname: "/results/rankings",
-    query: { event_id: event, region, gender, show, type: rankingType },
+    query: {
+      event_id: event === DEFAULT_RANKING_EVENT ? undefined : event,
+      region:
+        region === REGION_WORLD || region === ALL_REGIONS_VALUE
+          ? undefined
+          : region,
+      gender: gender === GENDER_ALL ? undefined : gender,
+      show: show === SHOW_100_PERSONS ? undefined : show,
+      type: rankingType === DEFAULT_RANKING_TYPE ? undefined : rankingType,
+    },
   });
 }
 
@@ -65,10 +80,10 @@ export default function FilteredRankings() {
   const { event, region, gender, show, rankingType } = filterState;
   const isByRegion = show === "by region";
   const hasActiveFilters =
-    event !== "333" ||
-    gender !== "All" ||
-    rankingType !== "single" ||
-    (!isByRegion && region !== "world" && region !== ALL_REGIONS_VALUE);
+    event !== DEFAULT_RANKING_EVENT ||
+    gender !== GENDER_ALL ||
+    rankingType !== DEFAULT_RANKING_TYPE ||
+    (!isByRegion && region !== REGION_WORLD && region !== ALL_REGIONS_VALUE);
 
   return (
     <VStack align="left" gap={2}>
@@ -87,7 +102,7 @@ export default function FilteredRankings() {
               aria-label={t("results.rankings.title")}
               borderBottomWidth="0"
             >
-              <Tabs.Trigger value="100 persons">
+              <Tabs.Trigger value={SHOW_100_PERSONS}>
                 {t("results.selector_elements.show_selector.persons")}
               </Tabs.Trigger>
               <Tabs.Trigger value="100 results">

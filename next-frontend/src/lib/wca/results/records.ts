@@ -2,9 +2,7 @@ import { OpenapiQueryClient } from "openapi-react-query";
 import _ from "lodash";
 import { WCA_EVENT_IDS } from "@/lib/wca/data/events";
 import { paths } from "@/types/openapi";
-
-export const REGION_WORLD = "world";
-export const GENDER_ALL = "All";
+import { GENDER_ALL, REGION_WORLD } from "@/lib/wca/results/filterDefaults";
 
 export type RecordsFilters = {
   eventIds: string[];
