@@ -17,7 +17,7 @@ import {
   Stat,
 } from "@chakra-ui/react";
 import { Image } from "@chakra-ui/react";
-import RoleBadge, { StaffColor, StaffVariant } from "@/components/RoleBadge";
+import RoleBadge, { StaffGroup, StaffStatus } from "@/components/RoleBadge";
 import MyResultsIcon from "@/components/icons/MyResultsIcon";
 import RegulationsHistoryIcon from "@/components/icons/RegulationsHistoryIcon";
 import NationalChampionshipIcon from "@/components/icons/NationalChampionshipIcon";
@@ -32,7 +32,11 @@ import type { components } from "@/types/openapi";
 interface ProfileData {
   name: string;
   profilePicture: components["schemas"]["UserAvatar"];
-  roles: { label: string; staffColor: StaffColor; variant: StaffVariant }[];
+  roles: {
+    label: string;
+    staffGroup: StaffGroup;
+    staffStatus?: StaffStatus;
+  }[];
   wcaId: string;
   userId: number | null;
   gender?: string;
@@ -129,8 +133,8 @@ const ProfileCard: React.FC<ProfileData> = async ({
               <RoleBadge
                 key={index}
                 teamRole={role.label}
-                colorPalette={role.staffColor}
-                variant={role.variant}
+                staffGroup={role.staffGroup}
+                staffStatus={role.staffStatus}
               />
             ))}
           </Flex>

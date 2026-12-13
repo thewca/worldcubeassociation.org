@@ -10,12 +10,7 @@ import CompetitionsTab from "@/components/persons/CompetitionsTab";
 import RecordsTab from "@/components/persons/RecordsTab";
 import MapTab from "@/components/persons/MapTab";
 import ChampionshipPodiumsTab from "@/components/persons/ChampionshipPodiums";
-import {
-  boardRoleBadgeStyle,
-  delegateRoleBadgeStyle,
-  RoleBadgeStyle,
-  teamRoleBadgeStyle,
-} from "@/lib/wca/roles/roleBadgeStyles";
+import { StaffGroup, StaffStatus } from "@/components/RoleBadge";
 import _ from "lodash";
 import { Metadata } from "next";
 import { getT } from "@/lib/i18n/get18n";
@@ -55,13 +50,17 @@ export default async function PersonOverview({
     return <Text>{t("persons.show.not_found")}</Text>;
   }
 
-  type ProfileRole = RoleBadgeStyle & { label: string };
+  type ProfileRole = {
+    label: string;
+    staffGroup: StaffGroup;
+    staffStatus?: StaffStatus;
+  };
 
   const teamRoles: ProfileRole[] = personDetails.teams.map((team) => {
     if (team.status === null) {
       return {
         label: t("user_groups.group_types.board"),
-        ...boardRoleBadgeStyle,
+        staffGroup: "board",
       };
     }
 
@@ -72,7 +71,8 @@ export default async function PersonOverview({
       label: t(`persons.show.team_role_badge.${team.status}`, {
         team: team.friendly_id.toUpperCase(),
       }),
-      ...teamRoleBadgeStyle(team.status),
+      staffGroup: "team",
+      staffStatus: team.status,
     };
   });
 
@@ -82,7 +82,8 @@ export default async function PersonOverview({
           label: t(
             `enums.user_roles.status.delegate_regions.${personDetails.delegate_status}`,
           ),
-          ...delegateRoleBadgeStyle(personDetails.delegate_status),
+          staffGroup: "delegate",
+          staffStatus: personDetails.delegate_status as StaffStatus,
         },
       ]
     : [];

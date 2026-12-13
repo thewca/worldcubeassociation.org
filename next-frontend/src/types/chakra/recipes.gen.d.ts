@@ -6,6 +6,18 @@ export interface BadgeVariant {
   variant?: "solid" | "subtle" | "outline" | "surface" | "plain" | undefined
   /** @default "sm" */
   size?: "xs" | "sm" | "md" | "lg" | undefined
+  staffGroup?: "officer" | "board" | "team" | "delegate" | "executive" | undefined
+  staffStatus?:
+    | "unranked"
+    | "leader"
+    | "senior_member"
+    | "member"
+    | "senior_delegate"
+    | "regional_delegate"
+    | "delegate"
+    | "junior_delegate"
+    | "trainee_delegate"
+    | undefined
 }
 
 export type BadgeVariantProps = {

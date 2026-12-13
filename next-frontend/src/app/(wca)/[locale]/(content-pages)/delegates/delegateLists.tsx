@@ -6,7 +6,7 @@ import { LuPencil } from "react-icons/lu";
 import InfiniteScrollSentinel from "@/components/InfiniteScrollSentinel";
 import RailsLink from "@/components/RailsLink";
 import UserBadge from "@/components/UserBadge";
-import { delegateRoleBadgeStyle } from "@/lib/wca/roles/roleBadgeStyles";
+import { StaffStatus } from "@/components/RoleBadge";
 import { useT } from "@/lib/i18n/useI18n";
 import useInfiniteUserRoles from "@/lib/wca/roles/useInfiniteUserRoles";
 import {
@@ -117,7 +117,8 @@ function DelegateGrid({
                 `enums.user_roles.status.${role.group.group_type}.${role.metadata.status}`,
               ),
               teamText: role.metadata.location,
-              ...delegateRoleBadgeStyle(role.metadata.status),
+              staffGroup: "delegate",
+              staffStatus: role.metadata.status as StaffStatus,
             },
           ]}
 
