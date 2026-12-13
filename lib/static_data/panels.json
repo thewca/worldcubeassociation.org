@@ -1,0 +1,279 @@
+{
+  "pages": {
+    "posting-dashboard": {
+      "key": "postingDashboard",
+      "labelKey": "panel.pages.posting_dashboard"
+    },
+    "edit-person": {
+      "key": "editPerson",
+      "labelKey": "panel.pages.edit_person"
+    },
+    "regions-manager": {
+      "key": "regionsManager",
+      "labelKey": "panel.pages.regions_manager"
+    },
+    "groups-manager-admin": {
+      "key": "groupsManagerAdmin",
+      "labelKey": "panel.pages.groups_manager_admin"
+    },
+    "banned-competitors": {
+      "key": "bannedCompetitors",
+      "labelKey": "panel.pages.banned_competitors"
+    },
+    "translators": {
+      "key": "translators",
+      "labelKey": "panel.pages.translators"
+    },
+    "dues-export": {
+      "key": "duesExport",
+      "labelKey": "panel.pages.dues_export"
+    },
+    "country-bands": {
+      "key": "countryBands",
+      "labelKey": "panel.pages.country_bands",
+      "railsPath": "/wfc/country-bands"
+    },
+    "delegate-probations": {
+      "key": "delegateProbations",
+      "labelKey": "panel.pages.delegate_probations"
+    },
+    "xero-users": {
+      "key": "xeroUsers",
+      "labelKey": "panel.pages.xero_users"
+    },
+    "dues-redirect": {
+      "key": "duesRedirect",
+      "labelKey": "panel.pages.dues_redirect"
+    },
+    "delegate-forms": {
+      "key": "delegateForms",
+      "labelKey": "panel.pages.delegate_forms"
+    },
+    "regions": {
+      "key": "regions",
+      "labelKey": "panel.pages.regions"
+    },
+    "subordinate-delegate-claims": {
+      "key": "subordinateDelegateClaims",
+      "labelKey": "panel.pages.subordinate_delegate_claims",
+      "railsPath": "/panel/pending-claims"
+    },
+    "subordinate-upcoming-competitions": {
+      "key": "subordinateUpcomingCompetitions",
+      "labelKey": "panel.pages.subordinate_upcoming_competitions",
+      "railsPath": "/competitions/for_senior"
+    },
+    "leader-forms": {
+      "key": "leaderForms",
+      "labelKey": "panel.pages.leader_forms"
+    },
+    "groups-manager": {
+      "key": "groupsManager",
+      "labelKey": "panel.pages.groups_manager"
+    },
+    "important-links": {
+      "key": "importantLinks",
+      "labelKey": "panel.pages.important_links"
+    },
+    "senior-delegates-list": {
+      "key": "seniorDelegatesList",
+      "labelKey": "panel.pages.senior_delegates_list"
+    },
+    "leaders-admin": {
+      "key": "leadersAdmin",
+      "labelKey": "panel.pages.leaders_admin"
+    },
+    "board-editor": {
+      "key": "boardEditor",
+      "labelKey": "panel.pages.board_editor"
+    },
+    "officers-editor": {
+      "key": "officersEditor",
+      "labelKey": "panel.pages.officers_editor"
+    },
+    "regions-admin": {
+      "key": "regionsAdmin",
+      "labelKey": "panel.pages.regions_admin"
+    },
+    "download-voters": {
+      "key": "downloadVoters",
+      "labelKey": "panel.pages.download_voters",
+      "migrated": true
+    },
+    "generate-db-token": {
+      "key": "generateDbToken",
+      "labelKey": "panel.pages.generate_db_token",
+      "railsPath": "/panel/generate_db_token"
+    },
+    "sanity-check-results": {
+      "key": "sanityCheckResults",
+      "labelKey": "panel.pages.sanity_check_results",
+      "railsPath": "/admin/sanity-check"
+    },
+    "approve-avatars": {
+      "key": "approveAvatars",
+      "labelKey": "panel.pages.approve_avatars"
+    },
+    "edit-person-requests": {
+      "key": "editPersonRequests",
+      "labelKey": "panel.pages.edit_person_requests"
+    },
+    "anonymization-script": {
+      "key": "anonymizationScript",
+      "labelKey": "panel.pages.anonymization_script"
+    },
+    "server-status": {
+      "key": "serverStatus",
+      "labelKey": "panel.pages.server_status",
+      "railsPath": "/server-status"
+    },
+    "run-validators": {
+      "key": "runValidators",
+      "labelKey": "panel.pages.run_validators"
+    },
+    "create-new-comers": {
+      "key": "createNewComers",
+      "labelKey": "panel.pages.create_new_comers"
+    },
+    "check-records": {
+      "key": "checkRecords",
+      "labelKey": "panel.pages.check_records"
+    },
+    "compute-auxiliary-data": {
+      "key": "computeAuxiliaryData",
+      "labelKey": "panel.pages.compute_auxiliary_data"
+    },
+    "generate-data-exports": {
+      "key": "generateDataExports",
+      "labelKey": "panel.pages.generate_data_exports"
+    },
+    "fix-results": {
+      "key": "fixResults",
+      "labelKey": "panel.pages.fix_results"
+    },
+    "merge-profiles": {
+      "key": "mergeProfiles",
+      "labelKey": "panel.pages.merge_profiles",
+      "railsPath": "/panel-page/merge-profiles"
+    },
+    "merge-users": {
+      "key": "mergeUsers",
+      "labelKey": "panel.pages.merge_users"
+    },
+    "helpful-queries": {
+      "key": "helpfulQueries",
+      "labelKey": "panel.pages.helpful_queries"
+    }
+  },
+  "panels": {
+    "admin": {
+      "name": "Admin panel",
+      "labelKey": "layouts.navigation.panels.admin",
+      "allPages": true
+    },
+    "volunteer": {
+      "name": "Volunteer panel",
+      "labelKey": "layouts.navigation.panels.volunteer",
+      "pages": []
+    },
+    "delegate": {
+      "name": "Delegate panel",
+      "labelKey": "layouts.navigation.panels.delegate",
+      "pages": ["important-links", "banned-competitors"]
+    },
+    "wapc": {
+      "name": "WAC panel",
+      "labelKey": "layouts.navigation.panels.wapc",
+      "pages": ["banned-competitors"]
+    },
+    "wfc": {
+      "name": "WFC panel",
+      "labelKey": "layouts.navigation.panels.wfc",
+      "pages": [
+        "dues-export",
+        "country-bands",
+        "xero-users",
+        "dues-redirect",
+        "delegate-probations"
+      ]
+    },
+    "wrt": {
+      "name": "WRT panel",
+      "labelKey": "layouts.navigation.panels.wrt",
+      "pages": [
+        "posting-dashboard",
+        "edit-person-requests",
+        "edit-person",
+        "approve-avatars",
+        "anonymization-script",
+        "run-validators",
+        "create-new-comers",
+        "check-records",
+        "compute-auxiliary-data",
+        "generate-data-exports",
+        "fix-results",
+        "sanity-check-results",
+        "merge-profiles",
+        "merge-users",
+        "helpful-queries"
+      ]
+    },
+    "wst": {
+      "name": "WST panel",
+      "labelKey": "layouts.navigation.panels.wst",
+      "pages": ["translators", "server-status"]
+    },
+    "board": {
+      "name": "Board panel",
+      "labelKey": "layouts.navigation.panels.board",
+      "pages": [
+        "senior-delegates-list",
+        "leaders-admin",
+        "regions-manager",
+        "delegate-probations",
+        "groups-manager-admin",
+        "board-editor",
+        "officers-editor",
+        "regions-admin",
+        "banned-competitors",
+        "download-voters"
+      ]
+    },
+    "leader": {
+      "name": "Leader panel",
+      "labelKey": "layouts.navigation.panels.leader",
+      "pages": ["leader-forms", "groups-manager"]
+    },
+    "senior_delegate": {
+      "name": "Senior Delegate panel",
+      "labelKey": "layouts.navigation.panels.senior_delegate",
+      "pages": [
+        "delegate-forms",
+        "regions",
+        "delegate-probations",
+        "subordinate-delegate-claims",
+        "subordinate-upcoming-competitions"
+      ]
+    },
+    "wic": {
+      "name": "WIC panel",
+      "labelKey": "layouts.navigation.panels.wic",
+      "pages": [
+        "download-voters",
+        "banned-competitors",
+        "delegate-probations",
+        "helpful-queries"
+      ]
+    },
+    "weat": {
+      "name": "WEAT panel",
+      "labelKey": "layouts.navigation.panels.weat",
+      "pages": ["banned-competitors", "delegate-probations", "helpful-queries"]
+    },
+    "wqac": {
+      "name": "WQAC panel",
+      "labelKey": "layouts.navigation.panels.wqac",
+      "pages": ["helpful-queries"]
+    }
+  }
+}

@@ -1,14 +1,32 @@
-import React, { useCallback, useEffect, useMemo } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import {
+  Button,
   Container,
   Dropdown,
-  Grid, Header, Icon, Label, Menu, Segment,
+  Grid, Header, Icon, Label, Menu, Message, Segment,
 } from 'semantic-ui-react';
 import useHash from '../lib/hooks/useHash';
 import ConfirmProvider from '../lib/providers/ConfirmProvider';
 import PanelPages from '../components/Panel/PanelPages';
 import WCAQueryClientProvider from '../lib/providers/WCAQueryClientProvider';
+import { MIGRATED_PANEL_PAGES } from '../lib/wca-data.js.erb';
 import { nextPanelPageUrl } from '../lib/requests/routes.js.erb';
+
+function MigratedPageNotice({ panelId, pageId, pageName }) {
+  return (
+    <Message info>
+      <Message.Header>{pageName}</Message.Header>
+      <p>This panel page has moved to the new WCA website.</p>
+      <Button
+        as="a"
+        primary
+        href={`${nextPanelPageUrl(panelId, pageId)}${window.location.search}`}
+      >
+        {`Open ${pageName}`}
+      </Button>
+    </Message>
+  );
+}
 
 export default function PanelTemplate({
   panelId,
@@ -18,15 +36,7 @@ export default function PanelTemplate({
   loggedInUserId,
 }) {
   const [hash, setHash] = useHash();
-
-  useEffect(() => {
-    const selectedSection = PanelPages[hash];
-    if (selectedSection?.migrated) {
-      window.location.replace(
-        `${nextPanelPageUrl(panelId, hash)}${window.location.search}`,
-      );
-    }
-  }, [panelId, hash]);
+  const isMigratedHash = MIGRATED_PANEL_PAGES.includes(hash);
 
   const SelectedComponent = useMemo(() => {
     const selectedMenuIndex = pages.findIndex((page) => page === hash);
@@ -34,28 +44,29 @@ export default function PanelTemplate({
       setHash(pages[0]);
       return () => null;
     }
-    const selectedSection = PanelPages[hash];
-    if (selectedSection.migrated) {
+    if (isMigratedHash) {
       return () => null;
     }
+    const selectedSection = PanelPages[hash];
     if (selectedSection.component) {
       return selectedSection.component;
     }
     window.open(selectedSection.link);
     return () => null;
-  }, [pages, hash, setHash]);
+  }, [pages, hash, setHash, isMigratedHash]);
 
   const menuOptions = useMemo(() => (pages.map(
     (page) => ({
       id: page,
+      isMigrated: MIGRATED_PANEL_PAGES.includes(page),
       notification: pageNotifications?.[page],
       ...PanelPages[page],
     }),
   )), [pages, pageNotifications]);
 
-  const handleSelectPage = useCallback((menuOption) => {
+  const handleDropdownSelect = useCallback((menuOption) => {
     if (!menuOption) return;
-    if (menuOption.migrated) {
+    if (menuOption.isMigrated) {
       window.location.assign(
         `${nextPanelPageUrl(panelId, menuOption.id)}${window.location.search}`,
       );
@@ -74,15 +85,9 @@ export default function PanelTemplate({
           <Grid.Column only="computer" computer={4}>
             <Menu vertical fluid>
               {menuOptions.map((menuOption) => {
-                const isExternalLink = !menuOption.component && !menuOption.migrated;
-
-                return (
-                  <Menu.Item
-                    key={menuOption.id}
-                    name={menuOption.name}
-                    active={menuOption.id === hash}
-                    onClick={() => handleSelectPage(menuOption)}
-                  >
+                const isExternalLink = !menuOption.component && !menuOption.isMigrated;
+                const itemContent = (
+                  <>
                     {isExternalLink && <Icon name="external alternate" />}
                     {menuOption.notification !== undefined && (
                     <Label color={menuOption.notification === 0 ? 'green' : 'red'}>
@@ -90,6 +95,35 @@ export default function PanelTemplate({
                     </Label>
                     )}
                     {menuOption.name}
+                  </>
+                );
+
+                if (menuOption.isMigrated) {
+                  return (
+                    <Menu.Item
+                      key={menuOption.id}
+                      as="a"
+                      href={`${nextPanelPageUrl(panelId, menuOption.id)}${window.location.search}`}
+                      name={menuOption.name}
+                      active={menuOption.id === hash}
+                    >
+                      {itemContent}
+                    </Menu.Item>
+                  );
+                }
+
+                return (
+                  <Menu.Item
+                    key={menuOption.id}
+                    name={menuOption.name}
+                    active={menuOption.id === hash}
+                    onClick={() => (
+                      menuOption.component
+                        ? setHash(menuOption.id)
+                        : window.open(menuOption.link)
+                    )}
+                  >
+                    {itemContent}
                   </Menu.Item>
                 );
               })}
@@ -106,14 +140,14 @@ export default function PanelTemplate({
                       key: menuOption.id,
                       text: menuOption.name,
                       value: menuOption.id,
-                      icon: !menuOption.component && !menuOption.migrated && 'external alternate',
+                      icon: !menuOption.component && !menuOption.isMigrated && 'external alternate',
                       label: menuOption.notification && ({
                         color: 'red',
                         content: menuOption.notification,
                       }),
                     }))}
                     value={hash}
-                    onChange={(_, { value }) => handleSelectPage(
+                    onChange={(_, { value }) => handleDropdownSelect(
                       menuOptions.find((option) => option.id === value),
                     )}
                   />
@@ -123,7 +157,15 @@ export default function PanelTemplate({
                 <Grid.Row style={{ margin: 0 }}>
                   <div style={{ width: '100%' }}>
                     <ConfirmProvider>
-                      <SelectedComponent loggedInUserId={loggedInUserId} />
+                      {isMigratedHash ? (
+                        <MigratedPageNotice
+                          panelId={panelId}
+                          pageId={hash}
+                          pageName={PanelPages[hash]?.name}
+                        />
+                      ) : (
+                        <SelectedComponent loggedInUserId={loggedInUserId} />
+                      )}
                     </ConfirmProvider>
                   </div>
                 </Grid.Row>

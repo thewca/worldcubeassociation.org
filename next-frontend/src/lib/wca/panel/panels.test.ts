@@ -1,8 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { route } from "nextjs-routes";
+import panelsData from "../../staticData/panels.json";
 import {
   classicPanelPageHref,
   findFirstPanelForPage,
+  getPanelPageIds,
   getPanelPageLinkTarget,
   isExternalHref,
   isPanelId,
@@ -13,6 +15,22 @@ import {
 describe("panel config helpers", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
+  });
+
+  it("only references valid page IDs in every panel definition", () => {
+    for (const [panelId, panel] of Object.entries(panelsData.panels)) {
+      expect(isPanelId(panelId)).toBe(true);
+
+      if ("pages" in panel) {
+        for (const pageId of panel.pages) {
+          expect(isPanelPageId(pageId)).toBe(true);
+        }
+      }
+    }
+
+    expect(getPanelPageIds("admin").length).toBe(
+      Object.keys(panelsData.pages).length,
+    );
   });
 
   it("validates panel IDs and page IDs", () => {

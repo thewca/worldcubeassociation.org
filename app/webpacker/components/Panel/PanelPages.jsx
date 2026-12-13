@@ -135,7 +135,6 @@ export default {
   },
   [PANEL_PAGES.downloadVoters]: {
     name: 'Download Voters',
-    migrated: true,
   },
   [PANEL_PAGES.generateDbToken]: {
     name: 'Generate DB Token',

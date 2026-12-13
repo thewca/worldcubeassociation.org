@@ -645,53 +645,11 @@ class User < ApplicationRecord
   end
 
   def self.panel_pages
-    %i[
-      postingDashboard
-      editPerson
-      regionsManager
-      groupsManagerAdmin
-      bannedCompetitors
-      translators
-      duesExport
-      countryBands
-      delegateProbations
-      xeroUsers
-      duesRedirect
-      delegateForms
-      regions
-      subordinateDelegateClaims
-      subordinateUpcomingCompetitions
-      leaderForms
-      groupsManager
-      importantLinks
-      seniorDelegatesList
-      leadersAdmin
-      boardEditor
-      officersEditor
-      regionsAdmin
-      downloadVoters
-      generateDbToken
-      sanityCheckResults
-      approveAvatars
-      editPersonRequests
-      anonymizationScript
-      serverStatus
-      runValidators
-      createNewComers
-      checkRecords
-      computeAuxiliaryData
-      generateDataExports
-      fixResults
-      mergeProfiles
-      mergeUsers
-      helpfulQueries
-    ].index_with { |panel_page| panel_page.to_s.underscore.dasherize }
+    PanelConfig::PANEL_PAGES
   end
 
   def self.migrated_panel_pages
-    [
-      panel_pages[:downloadVoters],
-    ]
+    PanelConfig::MIGRATED_PANEL_PAGES
   end
 
   def self.panel_notifications
@@ -701,122 +659,7 @@ class User < ApplicationRecord
   end
 
   def self.panel_list
-    panel_pages = User.panel_pages
-    {
-      admin: {
-        name: 'Admin panel',
-        pages: panel_pages.values,
-      },
-      volunteer: {
-        name: 'Volunteer panel',
-        pages: [],
-      },
-      delegate: {
-        name: 'Delegate panel',
-        pages: [
-          panel_pages[:importantLinks],
-          panel_pages[:bannedCompetitors],
-        ],
-      },
-      wapc: {
-        name: 'WAC panel',
-        pages: [
-          panel_pages[:bannedCompetitors],
-        ],
-      },
-      wfc: {
-        name: 'WFC panel',
-        pages: [
-          panel_pages[:duesExport],
-          panel_pages[:countryBands],
-          panel_pages[:xeroUsers],
-          panel_pages[:duesRedirect],
-          panel_pages[:delegateProbations],
-        ],
-      },
-      wrt: {
-        name: 'WRT panel',
-        pages: [
-          panel_pages[:postingDashboard],
-          panel_pages[:editPersonRequests],
-          panel_pages[:editPerson],
-          panel_pages[:approveAvatars],
-          panel_pages[:anonymizationScript],
-          panel_pages[:runValidators],
-          panel_pages[:createNewComers],
-          panel_pages[:checkRecords],
-          panel_pages[:computeAuxiliaryData],
-          panel_pages[:generateDataExports],
-          panel_pages[:fixResults],
-          panel_pages[:sanityCheckResults],
-          panel_pages[:mergeProfiles],
-          panel_pages[:mergeUsers],
-          panel_pages[:helpfulQueries],
-        ],
-      },
-      wst: {
-        name: 'WST panel',
-        pages: [
-          panel_pages[:translators],
-          panel_pages[:serverStatus],
-        ],
-      },
-      board: {
-        name: 'Board panel',
-        pages: [
-          panel_pages[:seniorDelegatesList],
-          panel_pages[:leadersAdmin],
-          panel_pages[:regionsManager],
-          panel_pages[:delegateProbations],
-          panel_pages[:groupsManagerAdmin],
-          panel_pages[:boardEditor],
-          panel_pages[:officersEditor],
-          panel_pages[:regionsAdmin],
-          panel_pages[:bannedCompetitors],
-          panel_pages[:downloadVoters],
-        ],
-      },
-      leader: {
-        name: 'Leader panel',
-        pages: [
-          panel_pages[:leaderForms],
-          panel_pages[:groupsManager],
-        ],
-      },
-      senior_delegate: {
-        name: 'Senior Delegate panel',
-        pages: [
-          panel_pages[:delegateForms],
-          panel_pages[:regions],
-          panel_pages[:delegateProbations],
-          panel_pages[:subordinateDelegateClaims],
-          panel_pages[:subordinateUpcomingCompetitions],
-        ],
-      },
-      wic: {
-        name: 'WIC panel',
-        pages: [
-          panel_pages[:downloadVoters],
-          panel_pages[:bannedCompetitors],
-          panel_pages[:delegateProbations],
-          panel_pages[:helpfulQueries],
-        ],
-      },
-      weat: {
-        name: 'WEAT panel',
-        pages: [
-          panel_pages[:bannedCompetitors],
-          panel_pages[:delegateProbations],
-          panel_pages[:helpfulQueries],
-        ],
-      },
-      wqac: {
-        name: 'WQAC panel',
-        pages: [
-          panel_pages[:helpfulQueries],
-        ],
-      },
-    }
+    PanelConfig::PANEL_LIST
   end
 
   def panels_with_access

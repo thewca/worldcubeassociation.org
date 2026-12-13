@@ -237,6 +237,7 @@ export const banScopes = <%= RolesMetadataBannedCompetitors.scopes.to_json %>
 
 // ----- PANEL PAGES -----
 export const PANEL_PAGES = <%= User.panel_pages.to_json.html_safe %>;
+export const MIGRATED_PANEL_PAGES = <%= User.migrated_panel_pages.to_json.html_safe %>;
 
 // ----- AVATAR CONFIG -----
 export const avatarImageTypes = <%= Rails.application.config.active_storage.web_image_content_types.to_json.html_safe %>;
