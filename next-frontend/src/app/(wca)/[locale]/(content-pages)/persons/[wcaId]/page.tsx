@@ -65,6 +65,9 @@ export default async function PersonOverview({
       };
     }
 
+    // i18n-tasks-use t("persons.show.team_role_badge.leader")
+    // i18n-tasks-use t("persons.show.team_role_badge.senior_member")
+    // i18n-tasks-use t("persons.show.team_role_badge.member")
     return {
       label: t(`persons.show.team_role_badge.${team.status}`, {
         team: team.friendly_id.toUpperCase(),
