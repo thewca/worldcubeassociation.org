@@ -1,6 +1,7 @@
 <% provide(:title, @title) %>
 <%= react_component("PanelTemplate", props: {
   loggedInUserId: current_user.id,
+  panelId: @panel_id,
   heading: @title,
   pages: @pages,
   pageNotifications: @notifications,

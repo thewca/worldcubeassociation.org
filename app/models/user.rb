@@ -688,6 +688,12 @@ class User < ApplicationRecord
     ].index_with { |panel_page| panel_page.to_s.underscore.dasherize }
   end
 
+  def self.migrated_panel_pages
+    [
+      panel_pages[:downloadVoters],
+    ]
+  end
+
   def self.panel_notifications
     {
       self.panel_pages[:approveAvatars] => -> { User.where.not(pending_avatar: nil).count },

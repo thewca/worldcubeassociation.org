@@ -55,6 +55,11 @@ declare module "nextjs-routes" {
     | StaticRoute<"/logo">
     | StaticRoute<"/officers-and-board">
     | StaticRoute<"/organizations">
+    | StaticRoute<"/panel">
+    | DynamicRoute<"/panel-page/[page]", { "page": string }>
+    | DynamicRoute<"/panel/[panelId]", { "panelId": string }>
+    | DynamicRoute<"/panel/[panelId]/[page]", { "panelId": string; "page": string }>
+    | DynamicRoute<"/panel/[panelId]/download-voters", { "panelId": string }>
     | DynamicRoute<"/payload/[[...segments]]", { "segments"?: string[] | undefined }>
     | DynamicRoute<"/persons/[wcaId]", { "wcaId": string }>
     | StaticRoute<"/posts">

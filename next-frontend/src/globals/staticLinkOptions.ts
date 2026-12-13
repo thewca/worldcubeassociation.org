@@ -21,6 +21,7 @@ const pageRoutes = [
   "/logo",
   "/officers-and-board",
   "/organizations",
+  "/panel",
   "/posts",
   "/privacy",
   "/regulations",

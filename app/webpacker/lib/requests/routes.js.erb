@@ -385,17 +385,13 @@ export const pollingRoute = (userId, competitionId) => `<%= EnvConfig.V3_REGISTR
 
 export const nextCompetitionResultsUrl = (competitionId) => `<%= EnvConfig.NEXT_FRONTEND_URL %>/competitions/${competitionId}/results/all`;
 
+export const nextPanelPageUrl = (panelId, pageId) => `<%= EnvConfig.NEXT_FRONTEND_URL %>/panel/${panelId}/${pageId}`;
+
 export const wcaRegistrationUrl = `<%= CGI.unescape(EnvConfig.WCA_REGISTRATIONS_URL)%>`;
 
 export const getPsychSheetForEventUrl = (competitionId, eventId, sortBy) => `<%= CGI.unescape(Rails.application.routes.url_helpers.api_v0_competition_event_psych_sheet_path(competition_id: '${competitionId}', event_id: '${eventId}')) %>?sort_by=${sortBy}`
 
 export const editRegistrationUrl = (registrationId) => `<%= CGI.unescape(Rails.application.routes.url_helpers.edit_registration_path(id: "${registrationId}"))%>`
-
-export const eligibleVotersUrl = `<%= CGI.unescape(Rails.application.routes.url_helpers.eligible_voters_path) %>`;
-
-export const leaderSeniorVotersUrl = `<%= CGI.unescape(Rails.application.routes.url_helpers.leader_senior_voters_path) %>`;
-
-export const regionalVotersUrl = `<%= CGI.unescape(Rails.application.routes.url_helpers.regional_voters_path) %>`;
 
 export const confirmedRegistrationsUrl = (competitionId) => `<%= CGI.unescape(Rails.application.routes.url_helpers.api_v1_competition_registrations_path(competition_id: "${competitionId}")) %>`;
 

@@ -7,6 +7,7 @@ import {
   hydrateUserPermissions,
   type UserPermissions,
 } from "@/lib/wca/permissions";
+import { isPanelId } from "@/lib/wca/panel/panels";
 import type { AvatarMenu, AvatarMenuLink } from "@/types/payload";
 
 export type FlatMenuEntry =
@@ -15,6 +16,7 @@ export type FlatMenuEntry =
       label: string;
       href: React.ComponentProps<typeof Link>["href"];
       newTab?: boolean | null;
+      prefetch?: boolean;
     }
   // Rails owns most of these pages, so they need a full page load rather than a client transition.
   | { kind: "rails"; label: string; href: string };
@@ -72,6 +74,26 @@ export default function buildAvatarMenuEntries(
     ];
   };
 
+  const panelLink = (panelId: string): FlatMenuEntry => {
+    const label = t(`layouts.navigation.panels.${panelId}`, {
+      defaultValue: panelId,
+    });
+
+    if (isPanelId(panelId)) {
+      return {
+        kind: "link",
+        label,
+        href: route({
+          pathname: "/panel/[panelId]",
+          query: { panelId },
+        }),
+        prefetch: false,
+      };
+    }
+
+    return rails(label, `/panel/${panelId}`);
+  };
+
   return [
     ...cmsEntries.flatMap((entry): MenuEntry[] => {
       switch (entry.blockType) {
@@ -104,14 +126,7 @@ export default function buildAvatarMenuEntries(
           {
             kind: "group",
             header: t("layouts.navigation.panel"),
-            entries: panels.map((panelId) =>
-              rails(
-                t(`layouts.navigation.panels.${panelId}`, {
-                  defaultValue: panelId,
-                }),
-                `/panel/${panelId}`,
-              ),
-            ),
+            entries: panels.map(panelLink),
           } satisfies MenuEntry,
         ]
       : []),

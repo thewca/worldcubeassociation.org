@@ -27,7 +27,6 @@ import BoardEditorPage from './pages/BoardEditorPage';
 import OfficersEditor from './pages/OfficersEditor';
 import RegionsAdmin from './pages/RegionsAdmin';
 import RegionManager from './pages/RegionManager';
-import DownloadVoters from './pages/DownloadVoters';
 import ApprovePictures from './pages/ApprovePictures';
 import EditPersonRequestsPage from './pages/EditPersonRequestsPage';
 import AnonymizationScriptPage from './pages/AnonymizationScriptPage';
@@ -136,7 +135,7 @@ export default {
   },
   [PANEL_PAGES.downloadVoters]: {
     name: 'Download Voters',
-    component: DownloadVoters,
+    migrated: true,
   },
   [PANEL_PAGES.generateDbToken]: {
     name: 'Generate DB Token',
