@@ -26,6 +26,7 @@ type FilterParams = {
 export default function FilteredRecords() {
   const api = useAPI();
   const searchParams = useSearchParams();
+  const showParam = searchParams.get("show") ?? "mixed";
   const filters = {
     eventIds: _.intersection(
       WCA_EVENT_IDS,
@@ -33,7 +34,7 @@ export default function FilteredRecords() {
     ),
     region: searchParams.get("region") ?? "world",
     gender: searchParams.get("gender") ?? "All",
-    show: searchParams.get("show") ?? "mixed",
+    show: showParam === "slim" ? "mixed" : showParam,
   };
   const { data, isFetching, isPlaceholderData, error } = useQuery({
     ...getRecordsQueryOptions(api, filters),
