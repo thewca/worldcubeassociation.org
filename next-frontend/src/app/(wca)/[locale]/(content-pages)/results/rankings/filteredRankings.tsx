@@ -1,12 +1,12 @@
 "use client";
 
-import { Alert, VStack } from "@chakra-ui/react";
+import { Alert, Tabs, VStack } from "@chakra-ui/react";
 import { startTransition, useOptimistic } from "react";
 import Loading from "@/components/ui/loading";
 import { RankingsFilterBox } from "@/components/results/FilterBox";
 import { useT } from "@/lib/i18n/useI18n";
-import { getMediumDateString } from "@/lib/wca/dates";
-import { useLocale } from "@/lib/i18n/LocaleProvider";
+import ResultsFilterPanel from "@/components/results/ResultsFilterPanel";
+import { ALL_REGIONS_VALUE } from "@/components/RegionSelector";
 import RankingsTable from "@/components/results/RankingsTable";
 import { useSearchParams } from "next/navigation";
 import { route } from "nextjs-routes";
@@ -62,18 +62,50 @@ export default function FilteredRankings() {
   };
 
   const { t } = useT();
-  const lng = useLocale();
+  const { event, region, gender, show, rankingType } = filterState;
+  const isByRegion = show === "by region";
+  const hasActiveFilters =
+    event !== "333" ||
+    gender !== "All" ||
+    rankingType !== "single" ||
+    (!isByRegion && region !== "world" && region !== ALL_REGIONS_VALUE);
 
   return (
     <VStack align="left" gap={2}>
-      {data &&
-        t("results.last_updated_html", {
-          timestamp: getMediumDateString(data.timestamp, lng),
-        })}
-      <RankingsFilterBox
-        filterState={filterState}
-        filterActions={filterActions}
-      />
+      <ResultsFilterPanel
+        timestamp={data?.timestamp}
+        hasActiveFilters={hasActiveFilters}
+        tabs={
+          <Tabs.Root
+            value={show}
+            onValueChange={({ value }) => filterActions.setShow(value)}
+            variant="line"
+            minW={0}
+            overflowX="auto"
+          >
+            <Tabs.List
+              aria-label={t("results.rankings.title")}
+              borderBottomWidth="0"
+            >
+              <Tabs.Trigger value="100 persons">
+                {t("results.selector_elements.show_selector.persons")}
+              </Tabs.Trigger>
+              <Tabs.Trigger value="100 results">
+                {t("results.selector_elements.show_selector.results")}
+              </Tabs.Trigger>
+              <Tabs.Trigger value="by region">
+                {t("results.selector_elements.show_selector.by_region")}
+              </Tabs.Trigger>
+            </Tabs.List>
+          </Tabs.Root>
+        }
+      >
+        <RankingsFilterBox
+          filterState={filterState}
+          filterActions={filterActions}
+          hideRegion={isByRegion}
+        />
+      </ResultsFilterPanel>
       {isFetching && <Loading />}
       {error ? (
         <Alert.Root status="error">

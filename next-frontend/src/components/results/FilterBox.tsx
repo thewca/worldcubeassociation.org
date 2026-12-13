@@ -31,6 +31,7 @@ type FilterActions = {
 
 interface FilterBoxProps {
   variant: "records" | "rankings";
+  hideRegion?: boolean;
   filterState: FilterState;
   filterActions: FilterActions;
   eventPicker: React.ReactElement;
@@ -46,14 +47,13 @@ interface RecordsFilterBoxProps {
 }
 
 interface RankingsFilterBoxProps {
+  hideRegion: boolean;
   filterState: FilterState & {
     event: string;
     rankingType: string;
-    show: string;
   };
   filterActions: FilterActions & {
     setEvent: (event: string) => void;
-    setShow: (show: string) => void;
     setType: (type: string) => void;
   };
 }
@@ -195,6 +195,7 @@ export function RecordsFilterBox({
 }
 
 export function RankingsFilterBox({
+  hideRegion,
   filterState,
   filterActions,
 }: RankingsFilterBoxProps) {
@@ -217,6 +218,7 @@ export function RankingsFilterBox({
   return (
     <FilterBox
       variant="rankings"
+      hideRegion={hideRegion}
       filterState={filterState}
       filterActions={filterActions}
       eventPicker={
@@ -253,25 +255,6 @@ export function RankingsFilterBox({
           ]}
           onChange={filterActions.setGender}
         />
-        <SegmentedField
-          label={t("results.selector_elements.show_selector.show")}
-          value={filterState.show}
-          items={[
-            {
-              value: "100 persons",
-              label: t("results.selector_elements.show_selector.persons"),
-            },
-            {
-              value: "100 results",
-              label: t("results.selector_elements.show_selector.results"),
-            },
-            {
-              value: "by region",
-              label: t("results.selector_elements.show_selector.by_region"),
-            },
-          ]}
-          onChange={filterActions.setShow}
-        />
       </Stack>
     </FilterBox>
   );
@@ -279,6 +262,7 @@ export function RankingsFilterBox({
 
 function FilterBox({
   variant,
+  hideRegion,
   filterState,
   filterActions,
   eventPicker,
@@ -308,13 +292,15 @@ function FilterBox({
       <GridItem gridColumn="1 / -1" minW={0}>
         {eventPicker}
       </GridItem>
-      <RegionSelector
-        region={filterState.region}
-        onRegionChange={filterActions.setRegion}
-        label={t("common.country")}
-        t={t}
-        name={t("delegates_page.all_regions")}
-      />
+      {!hideRegion && (
+        <RegionSelector
+          region={filterState.region}
+          onRegionChange={filterActions.setRegion}
+          label={t("common.country")}
+          t={t}
+          name={t("delegates_page.all_regions")}
+        />
+      )}
       {children}
     </Grid>
   );
