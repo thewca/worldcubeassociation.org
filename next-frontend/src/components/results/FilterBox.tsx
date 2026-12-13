@@ -293,8 +293,8 @@ function FilterBox({
       w="full"
       p={{ base: 4, md: 6 }}
       borderRadius="md"
-      boxShadow="md"
-      borderWidth="1px"
+      boxShadow={isRecords ? "sm" : "md"}
+      borderWidth={isRecords ? "0" : "1px"}
       borderColor="gray.100"
       templateColumns={{
         base: "minmax(0, 1fr)",
