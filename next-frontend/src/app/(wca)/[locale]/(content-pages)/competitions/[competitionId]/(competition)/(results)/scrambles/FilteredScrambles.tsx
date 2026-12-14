@@ -6,7 +6,7 @@ import { Accordion, Heading, Table, VStack } from "@chakra-ui/react";
 import _ from "lodash";
 import events from "@/lib/wca/data/events";
 import { useT } from "@/lib/i18n/useI18n";
-import { SingleEventSelector } from "@/components/EventSelector";
+import { EventSelector } from "@/components/EventSelector";
 import roundTypes from "@/lib/wca/data/roundTypes";
 
 export default function FilteredScrambles({
@@ -36,10 +36,9 @@ export default function FilteredScrambles({
 
   return (
     <VStack align="left" gap={4}>
-      <SingleEventSelector
-        title=""
+      <EventSelector
         selectedEvent={activeEventId}
-        onEventClick={setActiveEventId}
+        onEventChange={setActiveEventId}
         eventList={competitionInfo.events.event_ids}
       />
       <Accordion.Root
