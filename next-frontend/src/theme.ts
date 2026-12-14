@@ -721,7 +721,7 @@ const customConfig = defineConfig({
           justifyContent: "space-evenly",
           gridTemplateColumns: {
             base: "repeat(auto-fill, {sizes.8})",
-            lg: "repeat(auto-fill, {sizes.14})",
+            lg: "repeat(auto-fill, {sizes.12})",
           },
           w: "full",
         },

@@ -79,7 +79,7 @@ export function SingleEventSelector({
               <RadioCard.ItemHiddenInput />
               <RadioCard.ItemControl {...commonControlStyle}>
                 <LabelledEventIcon
-                  fontSize="3xl"
+                  fontSize="2xl"
                   eventId={eventId}
                   p={{ base: 1, lg: 0 }}
                   fullWidth
@@ -151,7 +151,7 @@ export function MultiEventSelector({
                 >
                   <EventIcon
                     eventId={eventId}
-                    fontSize="3xl"
+                    fontSize="2xl"
                     t={t}
                     color={currentEventDisabled ? "#FFBBBB" : undefined}
                     disabledLabel={
