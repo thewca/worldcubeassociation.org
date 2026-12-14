@@ -33,7 +33,7 @@ export default function PsychsheetTable({
 
   return (
     <Table.ScrollArea>
-      <Table.Root width="100%">
+      <Table.Root width="100%" striped>
         <Table.Header>
           <Table.Row>
             <Table.ColumnHeader>
@@ -86,7 +86,11 @@ export default function PsychsheetTable({
             return (
               <Table.Row
                 key={registration.user_id}
-                bg={isLoggedUser ? "bg.emphasized" : undefined}
+                colorPalette="blue"
+                // `striped` paints the cells of odd rows, which would cover a
+                //   background on the row itself, so the highlight targets the cells.
+                data-selected={isLoggedUser ? "" : undefined}
+                _selected={{ "& td": { bg: "colorPalette.subtle" } }}
                 aria-current={isLoggedUser ? "true" : undefined}
               >
                 {/* Tied competitors repeat the position of the one above them,
