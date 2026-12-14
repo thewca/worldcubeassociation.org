@@ -6,6 +6,18 @@ export interface BadgeVariant {
   variant?: "solid" | "subtle" | "outline" | "surface" | "plain" | undefined
   /** @default "sm" */
   size?: "xs" | "sm" | "md" | "lg" | undefined
+  staffGroup?: "officer" | "board" | "team" | "delegate" | "executive" | undefined
+  staffStatus?:
+    | "unranked"
+    | "leader"
+    | "senior_member"
+    | "member"
+    | "senior_delegate"
+    | "regional_delegate"
+    | "delegate"
+    | "junior_delegate"
+    | "trainee_delegate"
+    | undefined
 }
 
 export type BadgeVariantProps = {
@@ -272,6 +284,16 @@ export type ColorSwatchVariantMap = {
   [K in keyof ColorSwatchVariant]: Array<ColorSwatchVariant[K]>
 }
 
+export interface EventGridVariant {}
+
+export type EventGridVariantProps = {
+  [K in keyof EventGridVariant]?: ConditionalValue<EventGridVariant[K]> | undefined
+}
+
+export type EventGridVariantMap = {
+  [K in keyof EventGridVariant]: Array<EventGridVariant[K]>
+}
+
 export interface H2hSolveVariant {
   outcome?: "win" | "loss" | "tie" | undefined
 }
@@ -314,6 +336,7 @@ export interface ConfigRecipes {
   checkmark: SystemRecipeFn<CheckmarkVariantProps, CheckmarkVariantMap>
   radiomark: SystemRecipeFn<RadiomarkVariantProps, RadiomarkVariantMap>
   colorSwatch: SystemRecipeFn<ColorSwatchVariantProps, ColorSwatchVariantMap>
+  eventGrid: SystemRecipeFn<EventGridVariantProps, EventGridVariantMap>
   h2hSolve: SystemRecipeFn<H2hSolveVariantProps, H2hSolveVariantMap>
   text: SystemRecipeFn<TextVariantProps, TextVariantMap>
 }

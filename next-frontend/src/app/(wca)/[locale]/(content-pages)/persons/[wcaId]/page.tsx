@@ -10,7 +10,7 @@ import CompetitionsTab from "@/components/persons/CompetitionsTab";
 import RecordsTab from "@/components/persons/RecordsTab";
 import MapTab from "@/components/persons/MapTab";
 import ChampionshipPodiumsTab from "@/components/persons/ChampionshipPodiums";
-import { StaffColor } from "@/components/RoleBadge";
+import { StaffGroup, StaffStatus } from "@/components/RoleBadge";
 import _ from "lodash";
 import { Metadata } from "next";
 import { getT } from "@/lib/i18n/get18n";
@@ -50,45 +50,45 @@ export default async function PersonOverview({
     return <Text>{t("persons.show.not_found")}</Text>;
   }
 
-  const roles: {
-    teamRole: string;
-    teamText: string;
-    staffColor: StaffColor;
-  }[] = personDetails.teams.map((team) => {
-    const teamText = team.friendly_id.toUpperCase();
+  type ProfileRole = {
+    label: string;
+    staffGroup: StaffGroup;
+    staffStatus?: StaffStatus;
+  };
 
-    const roleMap = [
-      { condition: teamText === "BOARD", teamRole: "", staffColor: "black" },
-      {
-        condition: team.status === "leader",
-        teamRole: "LEADER",
-        staffColor: "blue",
-      },
-      {
-        condition: team.status === "senior_member",
-        teamRole: "SENIOR MEMBER",
-        staffColor: "yellow",
-      },
-      { condition: true, teamRole: "MEMBER", staffColor: "green" },
-    ];
+  const teamRoles: ProfileRole[] = personDetails.teams.map((team) => {
+    if (team.status === null) {
+      return {
+        label: t("user_groups.group_types.board"),
+        staffGroup: "board",
+      };
+    }
 
-    const { teamRole, staffColor } = roleMap.find((r) => r.condition)!;
-
-    return { teamRole, teamText, staffColor: staffColor as StaffColor };
+    // i18n-tasks-use t("persons.show.team_role_badge.leader")
+    // i18n-tasks-use t("persons.show.team_role_badge.senior_member")
+    // i18n-tasks-use t("persons.show.team_role_badge.member")
+    return {
+      label: t(`persons.show.team_role_badge.${team.status}`, {
+        team: team.friendly_id.toUpperCase(),
+      }),
+      staffGroup: "team",
+      staffStatus: team.status,
+    };
   });
 
-  if (personDetails.delegate_status) {
-    const delegateText = personDetails.delegate_status
-      .toUpperCase()
-      .replace(/_/g, " ")
-      .replace("DELEGATE", "");
+  const delegateRoles: ProfileRole[] = personDetails.delegate_status
+    ? [
+        {
+          label: t(
+            `enums.user_roles.status.delegate_regions.${personDetails.delegate_status}`,
+          ),
+          staffGroup: "delegate",
+          staffStatus: personDetails.delegate_status as StaffStatus,
+        },
+      ]
+    : [];
 
-    roles.push({
-      teamRole: "DELEGATE",
-      teamText: delegateText,
-      staffColor: "red",
-    });
-  }
+  const roles = [...teamRoles, ...delegateRoles];
 
   const medalCount =
     personDetails.medals.gold +

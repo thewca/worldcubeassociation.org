@@ -109,6 +109,11 @@ export default function RegistrationPanel({
   const isRegistrationFull =
     registrationInfo.spots_left !== null && registrationInfo.spots_left <= 0;
 
+  const canStillRegister =
+    (registrationHasOpened || eligibility.can_pre_register) &&
+    registrationHasNotClosed &&
+    !hasViewableRegistration;
+
   return (
     <VStack width="full" gap="4" align="stretch">
       {registrationInfo.opens_at && (
@@ -129,7 +134,7 @@ export default function RegistrationPanel({
           </Alert.Title>
         </Alert.Root>
       )}
-      {isRegistrationFull && (
+      {isRegistrationFull && canStillRegister && (
         <RegistrationFullMessage
           competitionInfo={competitionInfo}
           waitingListCount={eligibility.waiting_list_count}
