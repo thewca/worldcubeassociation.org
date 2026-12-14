@@ -128,11 +128,11 @@ GEM
     autoprefixer-rails (9.4.7)
       execjs
     aws-eventstream (1.4.1)
-    aws-partitions (1.1316.0)
-    aws-sdk-cloudfront (1.172.0)
-      aws-sdk-core (~> 3, >= 3.270.0)
+    aws-partitions (1.1320.0)
+    aws-sdk-cloudfront (1.173.0)
+      aws-sdk-core (~> 3, >= 3.274.0)
       aws-sigv4 (~> 1.5)
-    aws-sdk-core (3.274.0)
+    aws-sdk-core (3.275.0)
       aws-eventstream (~> 1, >= 1.4.1)
       aws-partitions (~> 1, >= 1.992.0)
       aws-sigv4 (~> 1.9)
@@ -163,7 +163,7 @@ GEM
       erubi (>= 1.0.0)
       rack (>= 0.9.0)
       rouge (>= 1.0.0)
-    bigdecimal (4.1.3)
+    bigdecimal (4.1.4)
     bindex (0.8.1)
     binding_of_caller (2.0.0)
       debug_inspector (>= 1.2.0)
@@ -428,7 +428,7 @@ GEM
     jbuilder (2.15.1)
       actionview (>= 7.0.0)
       activesupport (>= 7.0.0)
-    jmespath (1.6.2)
+    jmespath (1.7.0)
     js_cookie_rails (2.2.0)
       railties (>= 3.1)
     json (2.21.2)
@@ -714,7 +714,7 @@ GEM
       mime-types (>= 1.16, < 4.0)
       netrc (~> 0.8)
     retriable (4.2.0)
-    rexml (3.4.5)
+    rexml (3.4.7)
     rotp (6.3.0)
     rouge (4.1.2)
     rqrcode (3.2.0)
@@ -1159,9 +1159,9 @@ CHECKSUMS
   auth-sanitizer (0.2.5) sha256=eec0f5ee354931a1431be6f7025bc38d03db1731a2185726cbe6248e49bee177
   autoprefixer-rails (9.4.7) sha256=7104f54efa89e6390391bd894498a9db92bffaf74474942c4152e6dc0775ab3b
   aws-eventstream (1.4.1) sha256=ceb6a99c61df4bb00344e54aed0351574beca24f87a0d1487d1d2ed80929ce96
-  aws-partitions (1.1316.0) sha256=93313e142d436c8f07c2962fb52acc2bcc02e7d090657a1ef60899c55252fb11
-  aws-sdk-cloudfront (1.172.0) sha256=17252c51745d0b8d38c1b14f526d93092db690e1855f4873fb5c5eaa77ad8992
-  aws-sdk-core (3.274.0) sha256=9f851298562ac5cfd5a20894327e6c41746718a19d2ba60a2dd8d8f93143a670
+  aws-partitions (1.1320.0) sha256=dcb9ab51367b2a6147d0389f591bd274843a355264666c27328b62a1f2eaf0a5
+  aws-sdk-cloudfront (1.173.0) sha256=753e69d79a4dcfd3a9718cab7eb9144c66444406872331d3de55853bfaffe1a3
+  aws-sdk-core (3.275.0) sha256=bed4b48407a74887253b860d4878e6e51b3af577d4d57152b19a9115c8991314
   aws-sdk-kms (1.145.0) sha256=ddbe86fca434f9a28bd0480b68fc0ce8bae555b6fd41b370bb00caa2dcf58853
   aws-sdk-rds (1.339.0) sha256=f6861a673af9d89901cd526c2fef0588541c9bdd83837e27a465217847e7c159
   aws-sdk-s3 (1.245.2) sha256=df02d9a5d969728c8c6f3b48e783646a839215dca6c5242cea45eb14144fad7a
@@ -1171,7 +1171,7 @@ CHECKSUMS
   bcrypt (3.1.22) sha256=1f0072e88c2d705d94aff7f2c5cb02eb3f1ec4b8368671e19112527489f29032
   benchmark (0.5.0) sha256=465df122341aedcb81a2a24b4d3bd19b6c67c1530713fd533f3ff034e419236c
   better_errors (2.10.1) sha256=f798f1bac93f3e775925b7fcb24cffbcf0bb62ee2210f5350f161a6b75fc0a73
-  bigdecimal (4.1.3) sha256=61ebe1e5e559bdc3cc6f2c0ee7f427321fc838f59611c294356eb04d6e21cf66
+  bigdecimal (4.1.4) sha256=786b23cdc1f7d300c68400d618781cf8c812a5eceb657e7792774569a8cae593
   bindex (0.8.1) sha256=7b1ecc9dc539ed8bccfc8cb4d2732046227b09d6f37582ff12e50a5047ceb17e
   binding_of_caller (2.0.0) sha256=e53eebf8428a85587aede7b43a83e7419eb85b8b690938a96aa330d03052d517
   blocks (4.0.1) sha256=c82ca06557254772dc49e63560769624c8063bcb51cac808ac7e508e39fe323f
@@ -1292,7 +1292,7 @@ CHECKSUMS
   iso (0.4.0)
   jaro_winkler (1.7.1) sha256=190a7da5ebb001e1a7726dc939bfae59260d61162bd44f256fb48892533fec49
   jbuilder (2.15.1) sha256=2430bec28fb0cebacb5875b1009cf9d8bc3c303ccb810c4c8b062a4b51457637
-  jmespath (1.6.2) sha256=238d774a58723d6c090494c8879b5e9918c19485f7e840f2c1c7532cf84ebcb1
+  jmespath (1.7.0) sha256=bc157b11bf3fd676b1156d64370f62c65d9d5a9b5dd827360957f42321d76ca7
   js_cookie_rails (2.2.0) sha256=06e6b27ee093945c3acf3982d2dbf9e9117d1130f33bb07e1660ebea68229c62
   json (2.21.2) sha256=1f1d3b7cf2b3ba1a69beca0bb6db13d5438b80bff3cd54cdaaa620b9b07c1c6a
   json-schema (6.2.1) sha256=c0bf6113d772348bfd159fb096950beeb1e1e25aaeea50b676bd45191d8dbdf3
@@ -1411,7 +1411,7 @@ CHECKSUMS
   responders (3.2.1) sha256=c2772970cbda654c0e772d852e5a851e82cd8e96f5fa958650861ba75b8ffa84
   rest-client (2.1.0) sha256=35a6400bdb14fae28596618e312776c158f7ebbb0ccad752ff4fa142bf2747e3
   retriable (4.2.0) sha256=90c3b257472a1c02f2a3dfa64dd35a420f7a624cef1a5981e20fdac5730f8cdc
-  rexml (3.4.5) sha256=65533089925a7cdfd416ba865d44f5bb1d13e106a3d7f2551de678e7bcd3be24
+  rexml (3.4.7) sha256=b54f660eccf6bde386725e01292b2e9552d522a14750021034656444b8f31618
   rotp (6.3.0) sha256=75d40087e65ed0d8022c33055a6306c1c400d1c12261932533b5d6cbcd868854
   rouge (4.1.2) sha256=3b4ca60e4ac6e36be2deb0359cba04278ba15bdd2b1fbbb66bbc19cae517d55f
   rqrcode (3.2.0) sha256=64c1494ca6bb67d731330f38b50e3fd09eeab4f5dcd04b608e21218d1d0b9542
