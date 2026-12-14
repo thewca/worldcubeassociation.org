@@ -18,13 +18,21 @@ type FilterParams = {
   gender: string;
   show: string;
   rankingType: string;
+  is4Pad: boolean;
 };
 
 function createUrl(params: FilterParams) {
-  const { event, region, gender, show, rankingType } = params;
+  const { event, region, gender, show, rankingType, is4Pad } = params;
   return route({
     pathname: "/results/rankings",
-    query: { event_id: event, region, gender, show, type: rankingType },
+    query: {
+      event_id: event,
+      region,
+      gender,
+      show,
+      type: rankingType,
+      is_4_pad: is4Pad ? "true" : undefined,
+    },
   });
 }
 
@@ -44,13 +52,21 @@ export default function FilteredRecords({
   // re-renders the table with the new filters
   const [isPending, startTransition] = useTransition();
 
-  const { event, region, gender, show, rankingType } = searchParams;
+  const { event, region, gender, show, rankingType, is4Pad } = searchParams;
 
   const filterActions = useMemo(() => {
     const navigate = (params: Partial<FilterParams>) =>
       startTransition(() =>
         router.replace(
-          createUrl({ event, region, gender, show, rankingType, ...params }),
+          createUrl({
+            event,
+            region,
+            gender,
+            show,
+            rankingType,
+            is4Pad,
+            ...params,
+          }),
         ),
       );
 
@@ -63,8 +79,9 @@ export default function FilteredRecords({
       setGender: (gender: string) => navigate({ gender }),
       setShow: (show: string) => navigate({ show }),
       setType: (rankingType: string) => navigate({ rankingType }),
+      setIs4Pad: (is4Pad: boolean) => navigate({ is4Pad }),
     };
-  }, [event, gender, rankingType, region, router, show]);
+  }, [event, gender, is4Pad, rankingType, region, router, show]);
 
   const { t } = useT();
   const lng = useLocale();
