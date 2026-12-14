@@ -1545,6 +1545,7 @@ en:
         no_upcoming: "There are no upcoming competitions with live results."
         search: "Search competitions"
       manage_rounds: "Manage Rounds"
+      not_available_yet: "Live results aren’t available yet. Please check back later."
       incompatible:
         external: "This competition is using external scoretaking software - please consult the competition information to find out where to view live scores."
         wca_live: "This competition uses WCA Live for scoretaking - please follow this link to see the live results:"

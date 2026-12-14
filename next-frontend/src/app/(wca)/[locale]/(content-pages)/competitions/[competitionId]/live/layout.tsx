@@ -8,6 +8,7 @@ import TabShell from "@/components/competitions/TabShell";
 import LiveContentWrapper from "@/components/competitions/LiveContentWrapper";
 import Loading from "@/components/ui/loading";
 import { Suspense } from "react";
+import ExternalScoretakingRedirect from "./ExternalScoretakingRedirect";
 
 type LiveLayoutProps = {
   children: React.ReactNode;
@@ -40,6 +41,10 @@ async function LiveShell({ children, params }: LiveLayoutProps) {
 
   if (competitionError)
     return <OpenapiError response={competitionResponse} t={t} />;
+
+  if (competitionInfo.scoretaking_software !== "internal") {
+    return <ExternalScoretakingRedirect competitionInfo={competitionInfo} />;
+  }
 
   if (roundsError) {
     return <OpenapiError response={roundsResponse} t={t} />;
