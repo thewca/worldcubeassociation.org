@@ -1291,6 +1291,9 @@ export interface components {
             currency_code: string;
             competitor_limit: number | null;
             championship_types: string[];
+            /** @enum {string} */
+            scoretaking_software: "external" | "wca_live" | "internal";
+            external_website: string | null;
             /** Format: date-time */
             results_submitted_at?: string;
             /** Format: date-time */
