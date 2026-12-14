@@ -15,8 +15,10 @@ module Live
       live_results = round.live_results.includes(registration: :user).to_a
       LiveRecord.where(live_result_id: live_results.pluck(:id)).delete_all
 
+      standing_records = standing_records_by_type_and_scope(round)
+
       live_records = ResultUpdater::VALUE_COLUMN.flat_map do |record_type, value_column|
-        compute_live_records(round, live_results, record_type, value_column)
+        compute_live_records(round, live_results, record_type, value_column, standing_records)
       end
 
       LiveRecord.insert_all!(live_records) if live_records.any?
@@ -24,14 +26,14 @@ module Live
       update_record_tags(round, live_results, live_records)
     end
 
-    def self.compute_live_records(round, live_results, record_type, value_column)
+    def self.compute_live_records(round, live_results, record_type, value_column, standing_records_by_type_and_scope)
       candidates = live_results.filter { it.public_send(value_column).positive? }
       regions_by_result = candidates.index_with { region_of(it) }
 
       qualifying_by_scope = SCOPE_REGION_COLUMNS.to_h do |scope, region_column|
         best_in_round = candidates.group_by { regions_by_result[it][region_column] }
                                   .transform_values { |results| results.map { it.public_send(value_column) }.min }
-        standing_records = standing_records_by_region(round, record_type, scope, region_column)
+        standing_records = standing_records_by_type_and_scope.fetch([record_type, scope], {})
 
         qualifying = candidates.filter do |live_result|
           value = live_result.public_send(value_column)
@@ -66,42 +68,56 @@ module Live
     end
 
     # Live records of this round and later rounds of the same event happened after the results we're looking at
-    def self.standing_records_by_region(round, record_type, scope, region_column)
+    def self.standing_records_by_type_and_scope(round)
       later_round_results = LiveResult.where(round: round.competition_event.rounds.where(number: round.number..))
 
       [
-        RegionalRecord.where(event_id: round.event_id, record_type: record_type),
-        LiveRecord.where(event_id: round.event_id, record_type: record_type).where.not(live_result: later_round_results),
-      ].map { best_value_by_region(it.where(record_scope: scope), region_column) }
-       .reduce { |regional, live| regional.merge(live) { |_, regional_value, live_value| [regional_value, live_value].compact.min } }
+        RegionalRecord.where(event_id: round.event_id),
+        LiveRecord.where(event_id: round.event_id).where.not(live_result: later_round_results),
+      ].flat_map { it.group(:record_type, :record_scope, :country_id, :continent_id).minimum(:value).to_a }
+       .group_by { |(record_type, record_scope), _| [record_type.to_sym, record_scope.to_sym] }
+       .to_h { |(record_type, scope), records| [[record_type, scope], best_value_by_region(records, SCOPE_REGION_COLUMNS[scope])] }
     end
 
     def self.best_value_by_region(records, region_column)
-      return { nil => records.minimum(:value) } if region_column.nil?
-
-      records.group(region_column).minimum(:value)
+      records.group_by { |(_, _, country_id, continent_id), _| { country_id: country_id, continent_id: continent_id }[region_column] }
+             .transform_values { |region_records| region_records.map(&:last).min }
     end
 
     def self.update_record_tags(round, live_results, live_records)
       markers_by_result_and_type = live_records.group_by { [it[:live_result_id], it[:record_type]] }
                                                .transform_values { |records| marker_for(records.max_by { it[:record_scope] }) }
-      previous_round_ids = round.competition_event.rounds.where(number: ...round.number).ids
 
-      live_results.each do |live_result|
-        ResultUpdater::VALUE_COLUMN.each do |record_type, value_column|
-          tag_column = "#{record_type}_record_tag"
-          current_tag = live_result.public_send(tag_column)
+      changed_tags = live_results.flat_map do |live_result|
+        ResultUpdater::VALUE_COLUMN.keys.filter_map do |record_type|
+          current_tag = live_result.public_send(:"#{record_type}_record_tag")
           record_marker = markers_by_result_and_type[[live_result.id, record_type.to_s]]
 
-          next if record_marker == current_tag
-
-          if record_marker.present?
-            live_result.update!(tag_column => record_marker)
-          elsif ResultUpdater.record_marker?(current_tag)
-            pr_tag = ResultUpdater.compute_pr(live_result, live_result.public_send(value_column), live_result.registration.person, record_type, previous_round_ids)
-            live_result.update!(tag_column => pr_tag)
-          end
+          [live_result, record_type, record_marker] if record_marker != current_tag && (record_marker.present? || ResultUpdater.record_marker?(current_tag))
         end
+      end
+
+      lost_records, new_records = changed_tags.partition { |_, _, record_marker| record_marker.nil? }
+
+      (new_records + pr_tags_for(round, lost_records))
+        .group_by { |_, record_type, tag| [record_type, tag] }
+        .each { |(record_type, tag), changes| LiveResult.where(id: changes.map { it.first.id }).update_all("#{record_type}_record_tag" => tag) }
+    end
+
+    def self.pr_tags_for(round, lost_records)
+      return [] if lost_records.empty?
+
+      previous_round_ids = round.competition_event.rounds.where(number: ...round.number).ids
+      persons_by_wca_id = Person.current
+                                .where(wca_id: lost_records.map { |live_result, _| live_result.registration.wca_id })
+                                .includes(:ranks_single, :ranks_average)
+                                .index_by(&:wca_id)
+
+      lost_records.map do |live_result, record_type|
+        value = live_result.public_send(ResultUpdater::VALUE_COLUMN[record_type])
+        person = persons_by_wca_id[live_result.registration.wca_id]
+
+        [live_result, record_type, ResultUpdater.compute_pr(live_result, value, person, record_type, previous_round_ids)]
       end
     end
 
