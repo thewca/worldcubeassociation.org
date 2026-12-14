@@ -168,6 +168,7 @@ class Competition < ApplicationRecord
     id
     start_date
     end_date
+    is_4_pad
     name
     name_reason
     cell_name
@@ -226,6 +227,7 @@ class Competition < ApplicationRecord
   NEWCOMER_MONTH_RESERVATIONS_FRACTION = 0.5
   # Face Turning Octahedron only becomes an official event from this date onwards.
   FTO_INTRODUCTION_DATE = Date.new(2027, 1, 2)
+  FOUR_PAD_INTRODUCTION_DATE = Date.new(2027, 1, 1)
 
   validates :competitor_limit_enabled, inclusion: { in: [true, false], if: :competitor_limit_required? }
   validates :competitor_limit, numericality: { greater_than_or_equal_to: 1, less_than_or_equal_to: MAX_COMPETITOR_LIMIT, if: :competitor_limit_enabled? }
@@ -789,6 +791,12 @@ class Competition < ApplicationRecord
   #   but we need to map them down to just the general `competition_delegates` association.
   before_validation :unpack_staff_delegate_ids
   before_validation :unpack_trainee_delegate_ids
+
+  before_save :set_is_4_pad, if: :will_save_change_to_start_date?, unless: :results_submitted?
+  private def set_is_4_pad
+    self.is_4_pad = start_date.present? && start_date >= FOUR_PAD_INTRODUCTION_DATE
+  end
+
   # After the cloned competition is created, clone other associations which cannot just be copied.
   after_create :clone_associations
   private def clone_associations

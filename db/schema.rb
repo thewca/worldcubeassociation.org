@@ -443,6 +443,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
     t.integer "guests_entry_fee_lowest_denomination"
     t.integer "guests_per_registration_limit"
     t.text "information", size: :medium
+    t.boolean "is_4_pad", default: false, null: false
     t.integer "latitude"
     t.bigint "lead_delegate_id"
     t.integer "longitude"
@@ -496,7 +497,37 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
     t.index ["person_id", "event_id", "continent_id", "country_id", "average"], name: "average_ranks_speedup"
   end
 
+  create_table "concise_average_results_4_pad", primary_key: "result_id", id: :bigint, default: nil, charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.integer "average", default: 0, null: false
+    t.string "continent_id", limit: 50, default: "", null: false
+    t.string "country_id", limit: 50, default: "", null: false
+    t.string "event_id", limit: 6, default: "", null: false
+    t.string "person_id", limit: 10, default: "", null: false
+    t.integer "reg_year", limit: 2, default: 0, null: false, unsigned: true
+    t.bigint "value_and_id"
+    t.index ["event_id", "average"], name: "mixed_records_speedup"
+    t.index ["event_id", "country_id", "average"], name: "regional_records_speedup"
+    t.index ["event_id", "person_id", "value_and_id"], name: "event_rankings_speedup"
+    t.index ["person_id", "country_id", "event_id", "reg_year"], name: "unique_per_competitor_per_event_per_year", unique: true
+    t.index ["person_id", "event_id", "continent_id", "country_id", "average"], name: "average_ranks_speedup"
+  end
+
   create_table "concise_single_results", primary_key: "result_id", id: :bigint, default: nil, charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.integer "best", default: 0, null: false
+    t.string "continent_id", limit: 50, default: "", null: false
+    t.string "country_id", limit: 50, default: "", null: false
+    t.string "event_id", limit: 6, default: "", null: false
+    t.string "person_id", limit: 10, default: "", null: false
+    t.integer "reg_year", limit: 2, default: 0, null: false, unsigned: true
+    t.bigint "value_and_id"
+    t.index ["event_id", "best"], name: "mixed_records_speedup"
+    t.index ["event_id", "country_id", "best"], name: "regional_records_speedup"
+    t.index ["event_id", "person_id", "value_and_id"], name: "event_rankings_speedup"
+    t.index ["person_id", "country_id", "event_id", "reg_year"], name: "unique_per_competitor_per_event_per_year", unique: true
+    t.index ["person_id", "event_id", "continent_id", "country_id", "best"], name: "single_ranks_speedup"
+  end
+
+  create_table "concise_single_results_4_pad", primary_key: "result_id", id: :bigint, default: nil, charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
     t.integer "best", default: 0, null: false
     t.string "continent_id", limit: 50, default: "", null: false
     t.string "country_id", limit: 50, default: "", null: false
@@ -1116,10 +1147,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
     t.string "country_id", null: false
     t.string "event_id", null: false
     t.string "person_id", null: false
+    t.boolean "is_4_pad", default: false, null: false
     t.index ["event_id", "country_id", "average", "competition_end_date"], name: "idx_on_eventId_countryId_average_competitionEndDate_b424c59953"
     t.index ["event_id", "country_id", "best", "competition_end_date"], name: "idx_on_eventId_countryId_best_competitionEndDate_4e01b1ae38"
-    t.index ["person_id", "country_id", "event_id", "competition_reg_year", "average", "result_id"], name: "concise_average_speedup"
-    t.index ["person_id", "country_id", "event_id", "competition_reg_year", "best", "result_id"], name: "concise_single_speedup"
+    t.index ["person_id", "country_id", "event_id", "competition_reg_year", "average", "result_id", "is_4_pad"], name: "concise_average_speedup"
+    t.index ["person_id", "country_id", "event_id", "competition_reg_year", "best", "result_id", "is_4_pad"], name: "concise_single_speedup"
   end
 
   create_table "registration_competition_events", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|

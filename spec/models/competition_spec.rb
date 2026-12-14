@@ -131,6 +131,25 @@ RSpec.describe Competition do
     end
   end
 
+  describe "#is_4_pad" do
+    it "is false for competitions starting before the 4-pad introduction date" do
+      competition = create(:competition, starts: Competition::FOUR_PAD_INTRODUCTION_DATE - 1.day)
+      expect(competition.is_4_pad).to be false
+    end
+
+    it "is true for competitions starting on the 4-pad introduction date" do
+      competition = create(:competition, starts: Competition::FOUR_PAD_INTRODUCTION_DATE)
+      expect(competition.is_4_pad).to be true
+    end
+
+    it "keeps a manually set value when the start date changes after results were submitted" do
+      competition = create(:competition, starts: Competition::FOUR_PAD_INTRODUCTION_DATE)
+      competition.update_columns(is_4_pad: false, results_submitted_at: Time.now)
+      competition.update!(start_date: competition.start_date + 1.day, end_date: competition.end_date + 1.day)
+      expect(competition.reload.is_4_pad).to be false
+    end
+  end
+
   context "when there is an entry fee" do
     it "correctly identifies there is a fee when there is only a base fee" do
       competition = build(:competition, name: "Foo: Test - 2015", base_entry_fee_lowest_denomination: 10)
