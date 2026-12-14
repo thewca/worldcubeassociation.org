@@ -34,10 +34,9 @@ export default function ActionButtons({
           description: "Round Opened",
           type: "success",
         });
-        setRoundState(roundId, data.state, {
-          total_competitors: data.created_rows,
-          completed_competitors: 0,
-        });
+        data.rounds.forEach((round) =>
+          setRoundState(round.id, round.state, round),
+        );
       },
       onError: (error) => {
         toaster.create({
@@ -75,12 +74,14 @@ export default function ActionButtons({
     "delete",
     "/v1/competitions/{competitionId}/live/rounds/{roundId}/close",
     {
-      onSuccess: () => {
+      onSuccess: (data) => {
         toaster.create({
           description: "Round Closed",
           type: "success",
         });
-        setRoundState(roundId, "ready");
+        data.rounds.forEach((round) =>
+          setRoundState(round.id, round.state, round),
+        );
       },
       onError: () => {
         toaster.create({

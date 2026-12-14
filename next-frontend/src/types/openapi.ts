@@ -3588,7 +3588,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Round closed */
+            /** @description Returns the closed round and the previous round(s) it unlocked */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -3596,7 +3596,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         status: string;
-                        deleted_count: number;
+                        rounds: components["schemas"]["LiveRoundAdmin"][];
                     };
                 };
             };
@@ -3614,7 +3614,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Returns number of locked an created results */
+            /** @description Returns the opened round and the previous round(s) it locked */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -3622,9 +3622,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         status: string;
-                        created_rows: number;
-                        locked_rows: number;
-                        state: components["schemas"]["RoundState"];
+                        rounds: components["schemas"]["LiveRoundAdmin"][];
                     };
                 };
             };
