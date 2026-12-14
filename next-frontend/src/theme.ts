@@ -715,6 +715,17 @@ const customConfig = defineConfig({
           },
         },
       },
+      eventGrid: {
+        base: {
+          gap: "2",
+          justifyContent: "space-evenly",
+          gridTemplateColumns: {
+            base: "repeat(auto-fill, {sizes.8})",
+            lg: "repeat(auto-fill, {sizes.14})",
+          },
+          w: "full",
+        },
+      },
       h2hSolve: {
         base: {
           rounded: "md",

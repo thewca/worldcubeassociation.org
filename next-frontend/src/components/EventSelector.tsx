@@ -11,11 +11,12 @@ import {
   VisuallyHidden,
   Stack,
   Grid,
+  useRecipe,
 } from "@chakra-ui/react";
 import { useT } from "@/lib/i18n/useI18n";
 import { Tooltip } from "@/components/ui/tooltip";
 import EventIcon, { LabelledEventIcon } from "@/components/EventIcon";
-import { MouseEvent } from "react";
+import type { MouseEvent, ReactNode } from "react";
 
 interface SingleEventSelectorProps {
   title: string;
@@ -30,6 +31,11 @@ const commonControlStyle = {
   justifyContent: "center",
   alignItems: "center",
 };
+
+function EventGrid({ children }: { children: ReactNode }) {
+  const recipe = useRecipe({ key: "eventGrid" });
+  return <Grid css={recipe()}>{children}</Grid>;
+}
 
 export function SingleEventSelector({
   title,
@@ -59,15 +65,7 @@ export function SingleEventSelector({
       w="full"
     >
       {title && <RadioCard.Label>{title}</RadioCard.Label>}
-      <Grid
-        gap="2"
-        justifyContent="space-evenly"
-        templateColumns={{
-          base: "repeat(auto-fill, {sizes.8})",
-          lg: "repeat(auto-fill, {sizes.14})",
-        }}
-        w="full"
-      >
+      <EventGrid>
         {eventList.map((eventId) => {
           return (
             <RadioCard.Item
@@ -75,7 +73,7 @@ export function SingleEventSelector({
               colorPalette="green"
               disabled={disabled}
               value={eventId}
-              maxW={{ base: "8", lg: "14" }}
+              w="full"
               aspectRatio="1"
             >
               <RadioCard.ItemHiddenInput />
@@ -91,7 +89,7 @@ export function SingleEventSelector({
             </RadioCard.Item>
           );
         })}
-      </Grid>
+      </EventGrid>
     </RadioCard.Root>
   );
 }
@@ -119,11 +117,7 @@ export function MultiEventSelector({
 
   return (
     <CheckboxGroup disabled={disabled}>
-      <Grid
-        gap="2"
-        justifyContent="space-evenly"
-        templateColumns="repeat(auto-fill, {sizes.12})"
-      >
+      <EventGrid>
         {eventList.map((eventId) => {
           const currentEventSelected = selectedEvents.includes(eventId);
           const currentEventDisabled = eventsDisabled.includes(eventId);
@@ -142,8 +136,7 @@ export function MultiEventSelector({
               disabled={isDisabled}
               checked={currentEventSelected}
               onCheckedChange={() => onEventClick(eventId)}
-              w="12"
-              flex="none"
+              w="full"
               aspectRatio="1"
               cursor={isDisabled ? "not-allowed" : "pointer"}
             >
@@ -177,7 +170,7 @@ export function MultiEventSelector({
             </CheckboxCard.Root>
           );
         })}
-      </Grid>
+      </EventGrid>
     </CheckboxGroup>
   );
 }
@@ -212,7 +205,7 @@ export function FormEventSelector({
           direction={showBreakBeforeButtons ? "column" : "row"}
         >
           {title}
-          <ButtonGroup size="sm">
+          <ButtonGroup size={{ base: "xs", lg: "sm" }}>
             {onAllClick !== undefined && (
               <Tooltip
                 disabled={!Number.isFinite(maxEvents)}
