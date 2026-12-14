@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import _ from "lodash";
-import { Button, Icon, Link, Table, Text } from "@chakra-ui/react";
+import { Button, Center, Icon, Link, Table, Text } from "@chakra-ui/react";
 import { LuArrowDown, LuArrowUp } from "react-icons/lu";
 import { LabelledEventIcon } from "@/components/EventIcon";
 import { route } from "nextjs-routes";
@@ -109,7 +109,7 @@ function TotalsRow({
       <Table.Cell>
         {`${registrations.length} ${peopleLabel} (${newcomerCount} ${newcomerLabel})`}
       </Table.Cell>
-      <Table.Cell>{countryCount}</Table.Cell>
+      <Table.Cell textAlign="center">{countryCount}</Table.Cell>
       {eventIds.map((eventId) => (
         <Table.Cell key={eventId} textAlign="center">
           {registrationCountByEvent[eventId]}
@@ -155,7 +155,7 @@ export default function CompetitorTable({
 
   return (
     <Table.ScrollArea>
-      <Table.Root width="100%" size="sm">
+      <Table.Root width="100%" size="sm" striped>
         <Table.Header>
           <Table.Row>
             <SortableColumnHeader
@@ -232,7 +232,9 @@ export default function CompetitorTable({
                 </Table.Cell>
               )}
               <Table.Cell>
-                <RegionFlag code={registration.user.country_iso2} t={t} />
+                <Center>
+                  <RegionFlag code={registration.user.country_iso2} t={t} />
+                </Center>
               </Table.Cell>
 
               {eventIds.map((eventId) => (
