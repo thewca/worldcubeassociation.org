@@ -197,8 +197,8 @@ RSpec.describe Round do
   describe "#quitting_empties_round?" do
     let(:competition) { create(:competition, event_ids: %w[333]) }
     let(:registrations) { create_list(:registration, 2, :accepted, competition: competition, event_ids: %w[333]) }
-    let(:round1) { create(:round, number: 1, total_number_of_rounds: 2, competition: competition) }
-    let(:round2) { create(:round, number: 2, total_number_of_rounds: 2, competition: competition, participation_source: round1) }
+    let!(:round1) { create(:round, number: 1, total_number_of_rounds: 2, competition: competition) }
+    let!(:round2) { create(:round, number: 2, total_number_of_rounds: 2, competition: competition, participation_source: round1, participation_condition: ResultConditions::Percent.new(scope: "average", value: 50)) }
 
     it "is false for a first round even when every competitor quits" do
       registrations.each { create(:live_result, round: round1, registration: it) }
@@ -219,12 +219,14 @@ RSpec.describe Round do
     end
 
     it "is false for the second round of a linked first round" do
+      linked_competition = create(:competition, event_ids: %w[333])
+      linked_registration = create(:registration, :accepted, competition: linked_competition, event_ids: %w[333])
       linked = create(:linked_round)
-      round1.update!(linked_round: linked)
-      linked_round2 = create(:round, number: 2, total_number_of_rounds: 2, competition: competition, linked_round: linked, participation_source: round1.competition_event)
-      registrations.each { create(:live_result, round: linked_round2, registration: it) }
+      linked_round1 = create(:round, number: 1, total_number_of_rounds: 2, competition: linked_competition, linked_round: linked)
+      linked_round2 = create(:round, number: 2, total_number_of_rounds: 2, competition: linked_competition, linked_round: linked, participation_source: linked_round1.competition_event)
+      create(:live_result, round: linked_round2, registration: linked_registration)
 
-      expect(linked_round2.quitting_empties_round?(registrations.map(&:id))).to be false
+      expect(linked_round2.quitting_empties_round?([linked_registration.id])).to be false
     end
   end
 
