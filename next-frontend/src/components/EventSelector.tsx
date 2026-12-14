@@ -71,7 +71,9 @@ export function SingleEventSelector({
             <RadioCard.Item
               key={eventId}
               colorPalette="green"
+              bg="bg"
               disabled={disabled}
+              _disabled={{ layerStyle: "disabled" }}
               value={eventId}
               w="full"
               aspectRatio="1"
@@ -132,13 +134,15 @@ export function MultiEventSelector({
               key={eventId}
               variant="surface"
               colorPalette="green"
+              bg="bg"
+              _checked={{ bg: "colorPalette.subtle" }}
               align="center"
               disabled={isDisabled}
+              _disabled={{ layerStyle: "disabled" }}
               checked={currentEventSelected}
               onCheckedChange={() => onEventClick(eventId)}
               w="full"
               aspectRatio="1"
-              cursor={isDisabled ? "not-allowed" : "pointer"}
             >
               <CheckboxCard.HiddenInput />
               <CheckboxCard.Control
