@@ -280,6 +280,7 @@ class Api::V1::Live::LiveController < Api::V1::ApiController
     open_rounds.each do |r|
       Live::DiffHelper.broadcast_changes(r) do
         r.create_empty_live_result(registration.id)
+        r.recompute_live_columns
       end
     end
 
