@@ -4,28 +4,23 @@ import { useState } from "react";
 import {
   Combobox,
   HStack,
-  Icon,
-  Link,
   Portal,
   Spinner,
   createListCollection,
 } from "@chakra-ui/react";
-import { LuExternalLink, LuSearch } from "react-icons/lu";
+import { LuSearch } from "react-icons/lu";
+import Link from "next/link";
 import { route } from "nextjs-routes";
-import { useQuery } from "@tanstack/react-query";
-import { uniqBy } from "lodash";
 import useDebounce from "@/lib/hooks/useDebounce";
 import useAPI from "@/lib/wca/useAPI";
 import { useT } from "@/lib/i18n/useI18n";
 import WcaFlag from "@/components/WcaFlag";
-import {
-  toLiveCompetition,
-  type LiveCompetition,
-} from "@/lib/wca/live/liveCompetition";
-import { fetchWcaLiveCompetitions } from "@/lib/wca/live/wcaLiveCompetitions";
+import { components } from "@/types/openapi";
 
 const DEBOUNCE_MS = 300;
 const MAX_RESULTS = 10;
+
+type CompetitionIndex = components["schemas"]["CompetitionIndex"];
 
 export default function LiveCompetitionSearch() {
   const { t } = useT();
@@ -35,7 +30,7 @@ export default function LiveCompetitionSearch() {
   const debouncedQuery = useDebounce(query, DEBOUNCE_MS);
   const hasQuery = debouncedQuery.length > 0;
 
-  const integrated = api.useQuery(
+  const { data: competitions = [], isFetching } = api.useQuery(
     "get",
     "/v0/competition_index",
     {
@@ -51,29 +46,10 @@ export default function LiveCompetitionSearch() {
     { enabled: hasQuery },
   );
 
-  const legacyWcaLive = useQuery({
-    queryKey: ["wca-live-competition-search", debouncedQuery],
-    queryFn: () =>
-      fetchWcaLiveCompetitions({ filter: debouncedQuery, limit: MAX_RESULTS }),
-    enabled: hasQuery,
-    retry: false,
-  });
-  const isFetching = integrated.isFetching || legacyWcaLive.isFetching;
+  const visibleCompetitions = hasQuery ? competitions : [];
 
-  const competitions: LiveCompetition[] = hasQuery
-    ? uniqBy(
-        [
-          ...(integrated.data ?? []),
-          ...(legacyWcaLive.data ?? []).map(toLiveCompetition),
-        ],
-        "id",
-      )
-        .toSorted((a, b) => b.start_date.localeCompare(a.start_date))
-        .slice(0, MAX_RESULTS)
-    : [];
-
-  const collection = createListCollection<LiveCompetition>({
-    items: competitions,
+  const collection = createListCollection<CompetitionIndex>({
+    items: visibleCompetitions,
     itemToValue: (competition) => competition.id,
     itemToString: (competition) => competition.name,
   });
@@ -83,14 +59,11 @@ export default function LiveCompetitionSearch() {
       collection={collection}
       onInputValueChange={(e) => setQuery(e.inputValue)}
       width={{ base: "full", md: "xs" }}
+      placeholder={t("competitions.live.overview.search")}
     >
       <Combobox.Control>
         {/* iOS Safari zooms the whole page when a focused input is under 16px. */}
-        <Combobox.Input
-          aria-label={t("competitions.live.overview.search")}
-          placeholder={t("competitions.live.overview.search")}
-          fontSize="md"
-        />
+        <Combobox.Input fontSize="md" />
         <Combobox.IndicatorGroup>
           {isFetching ? <Spinner size="xs" /> : <LuSearch />}
         </Combobox.IndicatorGroup>
@@ -98,42 +71,17 @@ export default function LiveCompetitionSearch() {
       <Portal>
         <Combobox.Positioner>
           <Combobox.Content>
-            {hasQuery && !isFetching && (
-              <Combobox.Empty>
-                {integrated.isError || legacyWcaLive.isError
-                  ? t("errors.next_frontend.load_error.results")
-                  : t("competitions.results.no_results")}
-              </Combobox.Empty>
-            )}
-            {competitions.map((competition) => (
+            {visibleCompetitions.map((competition) => (
               <Combobox.Item item={competition} key={competition.id} asChild>
                 <Link
-                  href={
-                    competition.wcaLiveHref
-                      ? competition.wcaLiveHref
-                      : route({
-                          pathname: "/competitions/[competitionId]/live",
-                          query: { competitionId: competition.id },
-                        })
-                  }
-                  target={competition.wcaLiveHref ? "_blank" : undefined}
-                  rel={
-                    competition.wcaLiveHref ? "noopener noreferrer" : undefined
-                  }
-                  unstyled
+                  href={route({
+                    pathname: "/competitions/[competitionId]/live",
+                    query: { competitionId: competition.id },
+                  })}
                 >
                   <HStack gap="2">
-                    <WcaFlag
-                      code={competition.country_iso2}
-                      flexShrink="0"
-                      aria-hidden
-                    />
+                    <WcaFlag code={competition.country_iso2} flexShrink="0" />
                     {competition.name}
-                    {competition.wcaLiveHref && (
-                      <Icon size="xs" flexShrink="0" aria-hidden asChild>
-                        <LuExternalLink />
-                      </Icon>
-                    )}
                   </HStack>
                 </Link>
               </Combobox.Item>

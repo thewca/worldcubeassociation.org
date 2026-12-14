@@ -1,19 +1,19 @@
-import { HStack, Icon, LinkOverlay, Table } from "@chakra-ui/react";
+import { HStack, Link as ChakraLink, Table } from "@chakra-ui/react";
+import Link from "next/link";
 import { route } from "nextjs-routes";
 import { TFunction } from "i18next";
-import { LuExternalLink, LuGlobe } from "react-icons/lu";
 import WcaFlag from "@/components/WcaFlag";
 import { countryName } from "@/components/CountryMap";
 import { formatDateRange } from "@/lib/dates/format";
-import type { LiveCompetition } from "@/lib/wca/live/liveCompetition";
+import { components } from "@/types/openapi";
+
+type LiveCompetition = Pick<
+  components["schemas"]["CompetitionIndex"],
+  "id" | "name" | "start_date" | "end_date" | "city" | "country_iso2"
+>;
 
 const locationLabel = (competition: LiveCompetition, t: TFunction) =>
-  [
-    competition.city,
-    competition.country_iso2 && countryName(competition.country_iso2, t),
-  ]
-    .filter(Boolean)
-    .join(", ");
+  `${competition.city}, ${countryName(competition.country_iso2, t)}`;
 
 export default function LiveCompetitionsTable({
   competitions,
@@ -29,45 +29,24 @@ export default function LiveCompetitionsTable({
       <Table.Root size="sm" variant="competitions">
         <Table.Body>
           {competitions.map((competition) => (
-            <Table.Row key={competition.id} position="relative">
+            <Table.Row key={competition.id}>
               <Table.Cell whiteSpace="normal" width="full">
                 <HStack gap="2">
-                  {competition.country_iso2 ? (
-                    <WcaFlag
-                      code={competition.country_iso2}
-                      size="lg"
-                      flexShrink="0"
-                    />
-                  ) : (
-                    <Icon size="lg" flexShrink="0" asChild>
-                      <LuGlobe />
-                    </Icon>
-                  )}
-                  {competition.wcaLiveHref ? (
-                    <LinkOverlay
-                      href={competition.wcaLiveHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      textStyle="hyperlink"
-                      focusVisibleRing="outside"
-                    >
-                      {competition.name}
-                      <Icon size="xs" ms="1.5" asChild>
-                        <LuExternalLink />
-                      </Icon>
-                    </LinkOverlay>
-                  ) : (
-                    <LinkOverlay
+                  <WcaFlag
+                    code={competition.country_iso2}
+                    size="lg"
+                    flexShrink="0"
+                  />
+                  <ChakraLink asChild>
+                    <Link
                       href={route({
                         pathname: "/competitions/[competitionId]/live",
                         query: { competitionId: competition.id },
                       })}
-                      textStyle="hyperlink"
-                      focusVisibleRing="outside"
                     >
                       {competition.name}
-                    </LinkOverlay>
-                  )}
+                    </Link>
+                  </ChakraLink>
                 </HStack>
               </Table.Cell>
               <Table.Cell>
