@@ -40,7 +40,7 @@ export default function RoundAdmin({
           {t("competitions.live.admin.scoretakers.manage")}
         </Link>
       </Button>
-      <SimpleGrid columns={3} gap={2}>
+      <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} gap={2}>
         {_.map(roundsById, (rounds, eventId) => {
           return (
             <Card.Root key={eventId} rounded="md" size="sm">
