@@ -176,6 +176,8 @@ class Api::V1::Live::LiveController < Api::V1::ApiController
       return render json: { status: "regulation #{violation}: #{Round::INSUFFICIENT_COMPETITORS_MESSAGES[violation]}" }, status: :bad_request
     end
 
+    return render json: { status: "no competitors are advancing to this round" }, status: :bad_request if round.participation_source.advancing_competitor_ids.empty?
+
     created_rows, locked_rows = round.open_and_lock_previous(authenticated_user)
 
     render json: { status: "ok", locked_rows: locked_rows, created_rows: created_rows, state: round.lifecycle_state }
@@ -194,6 +196,8 @@ class Api::V1::Live::LiveController < Api::V1::ApiController
     return render json: { status: "Can't advance next for first rounds" }, status: :bad_request if advancing_ids.present? && round.first_round?
 
     return render json: { status: "Cannot quit competitor with results" }, status: :bad_request if result.live_attempts.any?
+
+    return render json: { status: "Cannot quit every competitor, close the round instead" }, status: :bad_request if advancing_ids.blank? && round.quitting_empties_round?([registration_id.to_i])
 
     to_advance = round.next_participating_without(registration_id) if advancing_ids.present?
 
@@ -216,6 +220,7 @@ class Api::V1::Live::LiveController < Api::V1::ApiController
 
     return render json: { status: "Cannot quit competitor with results" }, status: :bad_request if results.any? { |r| r.live_attempts.any? }
     return render json: { status: "Can't advance next for first rounds" }, status: :bad_request if advancing_ids.present? && round.first_round?
+    return render json: { status: "Cannot quit every competitor, close the round instead" }, status: :bad_request if advancing_ids.blank? && round.quitting_empties_round?(registration_ids)
 
     to_advance = round.next_participating_without(registration_ids) if advancing_ids.present?
 
@@ -267,6 +272,8 @@ class Api::V1::Live::LiveController < Api::V1::ApiController
     rounds = round.linked_round.present? ? round.linked_round.rounds : round.rounds
 
     open_rounds = rounds.select { |r| r.lifecycle_state == Round::STATE_OPEN }
+
+    return render json: { status: "round is not open" }, status: :bad_request if open_rounds.empty?
 
     open_rounds.each do |r|
       Live::DiffHelper.broadcast_changes(r) do

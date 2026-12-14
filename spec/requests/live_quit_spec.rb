@@ -33,6 +33,26 @@ RSpec.describe "WCA Live API" do
       expect(result).to be_nil
     end
 
+    it "refuses to quit the last competitor of a later round" do
+      sign_in delegate
+
+      round = create(:round, number: 1, total_number_of_rounds: 2, event_id: "333", competition: competition)
+      final = create(:round, number: 2, total_number_of_rounds: 2, event_id: "333", competition: competition, participation_condition: percent_condition, participation_source: round)
+
+      5.times do |i|
+        create(:live_result, registration: registrations[i], round: round, average: (i + 1) * 100)
+      end
+
+      final.open_and_lock_previous(User.first)
+      final.live_results.where.not(registration_id: registrations.first.id).destroy_all
+
+      delete api_v1_competition_live_quit_competitor_from_round_path(competition.id, final.wcif_id, registrations.first.id), as: :json
+
+      expect(response).to have_http_status(:bad_request)
+      expect(response.parsed_body["status"]).to eq "Cannot quit every competitor, close the round instead"
+      expect(final.live_results.pluck(:registration_id)).to eq [registrations.first.id]
+    end
+
     it "Correctly quits a result from the first round and advances the next competitor" do
       sign_in delegate
 

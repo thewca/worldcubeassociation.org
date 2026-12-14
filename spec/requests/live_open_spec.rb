@@ -135,6 +135,25 @@ RSpec.describe "WCA Live API - open_round" do
       expect(round1_333_2).to be_locked
     end
 
+    it "does not open a round when nobody from the previous round is advancing" do
+      sign_in delegate
+
+      competition = create(:competition, scoretaking_software: :internal, event_ids: ["333"], delegates: [delegate])
+      create_list(:registration, 8, :accepted, competition: competition)
+      round1 = create(:round, competition: competition, event_id: "333", number: 1, total_number_of_rounds: 2)
+      round2 = create(:round, competition: competition, event_id: "333", number: 2, total_number_of_rounds: 2, participation_source: round1)
+
+      round1.open_round!(delegate)
+      round1.live_results.update_all(live_attempts_count: round1.format.expected_solve_count, advancing: false)
+
+      put api_v1_competition_live_live_round_open_path(competition.id, round2.wcif_id), as: :json
+
+      expect(response).to have_http_status(:bad_request)
+      expect(response.parsed_body["status"]).to eq "no competitors are advancing to this round"
+      expect(round2.live_results).to be_empty
+      expect(round1).not_to be_locked
+    end
+
     describe "allows round to open per Regulation 9m" do
       it "if the round is a first round (9m does not apply to registrations)" do
         sign_in delegate

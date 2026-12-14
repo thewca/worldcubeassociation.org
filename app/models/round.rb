@@ -862,6 +862,12 @@ class Round < ApplicationRecord
     end
   end
 
+  # Emptying a later round this way would leave the previous round locked with nobody advancing,
+  #   which `close_round!` avoids by unlocking it
+  def quitting_empties_round?(registration_ids)
+    !first_round? && (live_results.pluck(:registration_id) - registration_ids).empty?
+  end
+
   def bulk_quit_from_round!(registration_ids, quitting_user, to_advance: nil)
     with_lock do
       Live::DiffHelper.broadcast_changes(self) do
