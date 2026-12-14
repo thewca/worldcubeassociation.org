@@ -21,6 +21,7 @@ export interface TabWithLink extends TabBase {
   type: "tab-link";
   disabled?: boolean;
   badgeI18nKey?: string;
+  roundId?: string;
   href: RouteLiteral;
   hrefAdmin?: RouteLiteral;
 }
@@ -238,6 +239,7 @@ export const duringCompetitionTabs = (
           type: "tab-link",
           i18nKey: `rounds.${roundTypeId}.name`,
           menuKey: round.id,
+          roundId: round.id,
           badgeI18nKey: roundDone
             ? "competitions.live.round_state.done"
             : "competitions.live.round_state.ongoing",

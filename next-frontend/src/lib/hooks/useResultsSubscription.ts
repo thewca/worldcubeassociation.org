@@ -1,9 +1,8 @@
 import { useEffect, useEffectEvent, useState } from "react";
-import { createConsumer } from "@rails/actioncable";
 import _ from "lodash";
 import type { PartialExcept } from "@/lib/types/objects";
 import { LiveCompetitor, LiveResult } from "@/types/live";
-import { anycableConnection } from "@/lib/websocket/anycable";
+import { anycableConnection, liveCable } from "@/lib/websocket/anycable";
 
 export const CONNECTION_STATE_INITIALIZED = 1;
 export const CONNECTION_STATE_CONNECTED = 2;
@@ -69,7 +68,7 @@ export default function useResultsSubscriptions(
   roundIds: string[],
   competitionId: string,
   onReceived: (roundId: string, data: DiffProtocolResponse) => void,
-  onReconnect: (roundId: string) => void,
+  onConnected: (roundId: string, isReconnect: boolean) => void,
 ) {
   const [connectionStates, setConnectionStates] = useState<
     Record<string, ConnectionState>
@@ -83,30 +82,31 @@ export default function useResultsSubscriptions(
 
   const changeConnectionState = useEffectEvent(
     (roundId: string, newState: ConnectionState) => {
-      if (
-        connectionStates[roundId] === CONNECTION_STATE_DISCONNECTED &&
-        newState === CONNECTION_STATE_CONNECTED
-      ) {
-        onReconnect(roundId);
+      if (newState === CONNECTION_STATE_CONNECTED) {
+        onConnected(
+          roundId,
+          connectionStates[roundId] === CONNECTION_STATE_DISCONNECTED,
+        );
       }
       setConnectionStates((prev) => ({ ...prev, [roundId]: newState }));
     },
   );
 
   useEffect(() => {
-    const cable = createConsumer(process.env.NEXT_PUBLIC_WEBSOCKET_URL);
-
     const subscriptions = roundIds.map((roundId) =>
-      cable.subscriptions.create(anycableConnection(competitionId, roundId), {
-        received: (data: DiffProtocolResponse) =>
-          onReceivedEvent(roundId, data),
-        initialized: () =>
-          changeConnectionState(roundId, CONNECTION_STATE_INITIALIZED),
-        connected: () =>
-          changeConnectionState(roundId, CONNECTION_STATE_CONNECTED),
-        disconnected: () =>
-          changeConnectionState(roundId, CONNECTION_STATE_DISCONNECTED),
-      }),
+      liveCable.subscriptions.create(
+        anycableConnection(competitionId, roundId),
+        {
+          received: (data: DiffProtocolResponse) =>
+            onReceivedEvent(roundId, data),
+          initialized: () =>
+            changeConnectionState(roundId, CONNECTION_STATE_INITIALIZED),
+          connected: () =>
+            changeConnectionState(roundId, CONNECTION_STATE_CONNECTED),
+          disconnected: () =>
+            changeConnectionState(roundId, CONNECTION_STATE_DISCONNECTED),
+        },
+      ),
     );
 
     return () => subscriptions.forEach((s) => s.unsubscribe());

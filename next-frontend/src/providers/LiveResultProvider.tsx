@@ -7,6 +7,7 @@ import {
   useContext,
   useState,
 } from "react";
+import { Text } from "@chakra-ui/react";
 import {
   LiveAttempt,
   LiveCompetitor,
@@ -15,6 +16,10 @@ import {
   PendingLiveResult,
 } from "@/types/live";
 import useAPI from "@/lib/wca/useAPI";
+import {
+  LIVE_ROUND_STALE_TIME,
+  liveRoundQueryOptions,
+} from "@/lib/wca/live/liveRoundQueryOptions";
 import useResultsSubscriptions, {
   ConnectionState,
   DiffedLiveResult,
@@ -29,7 +34,8 @@ import {
 } from "@/lib/live/decompressDiff";
 import { countCompletedResults } from "@/lib/live/countCompletedResults";
 import { useAllRoundsInfo } from "@/providers/RoundInfoProvider";
-import { SERVER_SEEDED_STALE_TIME } from "@/providers/WCAQueryClientProvider";
+import { useT } from "@/lib/i18n/useI18n";
+import Loading from "@/components/ui/loading";
 
 export type LiveResultsByRegistrationId = Record<string, LiveResult[]>;
 interface LiveResultContextType {
@@ -71,33 +77,19 @@ const compareAttempts = (
 };
 
 export function LiveResultProvider({
-  initialRound,
+  roundIds,
   competitionId,
+  requiresFreshResults = false,
   children,
 }: {
-  initialRound: LiveRound;
+  roundIds: string[];
   competitionId: string;
+  // Scoretakers must not edit on top of outdated cached results
+  requiresFreshResults?: boolean;
   children: ReactNode;
 }) {
-  return (
-    <MultiRoundResultProvider
-      initialRounds={[initialRound]}
-      competitionId={competitionId}
-    >
-      {children}
-    </MultiRoundResultProvider>
-  );
-}
+  const { t } = useT();
 
-export function MultiRoundResultProvider({
-  initialRounds,
-  competitionId,
-  children,
-}: {
-  initialRounds: LiveRound[];
-  competitionId: string;
-  children: ReactNode;
-}) {
   const [pendingResults, updatePendingResults] = useState<PendingLiveResult[]>(
     [],
   );
@@ -110,48 +102,45 @@ export function MultiRoundResultProvider({
   const { setCompletedCount, setTotalCompetitors } = useAllRoundsInfo();
 
   const roundQueryOptions = useCallback(
-    (roundId: string) => {
-      return api.queryOptions(
-        "get",
-        "/v1/competitions/{competitionId}/live/rounds/{roundId}",
-        {
-          params: { path: { roundId, competitionId } },
-        },
-      );
-    },
+    (roundId: string) => liveRoundQueryOptions(api, competitionId, roundId),
     [api, competitionId],
   );
-
-  // One query per round
-  const queries = initialRounds.map((round) => ({
-    ...roundQueryOptions(round.id),
-    initialData: round,
-    refetchOnMount: true,
-    staleTime: SERVER_SEEDED_STALE_TIME,
-  }));
 
   const {
     liveResultsByRegistrationId,
     stateHashesByRoundId,
     competitors,
+    isLoading,
+    isError,
     refetchRound,
   } = useQueries({
-    queries,
-    combine: (queryResults) => ({
-      liveResultsByRegistrationId: _.groupBy(
-        queryResults.flatMap((r) => r.data.results),
-        "registration_id",
-      ),
-      stateHashesByRoundId: Object.fromEntries(
-        queryResults.map((r) => [r.data.id, r.data.state_hash]),
-      ),
-      competitors: new Map(
-        queryResults.flatMap((r) => r.data.competitors.map((c) => [c.id, c])),
-      ),
-      refetchRound: async (roundId: string) => {
-        return queryResults.find((r) => r.data.id === roundId)!.refetch();
-      },
-    }),
+    queries: roundIds.map((roundId) => ({
+      ...roundQueryOptions(roundId),
+      refetchOnMount: requiresFreshResults ? ("always" as const) : true,
+      staleTime: LIVE_ROUND_STALE_TIME,
+    })),
+    combine: (queryResults) => {
+      const liveRounds = queryResults.flatMap((r) => r.data ?? []);
+
+      return {
+        liveResultsByRegistrationId: _.groupBy(
+          liveRounds.flatMap((r) => r.results),
+          "registration_id",
+        ),
+        stateHashesByRoundId: Object.fromEntries(
+          liveRounds.map((r) => [r.id, r.state_hash]),
+        ),
+        competitors: new Map(
+          liveRounds.flatMap((r) => r.competitors.map((c) => [c.id, c])),
+        ),
+        isLoading: queryResults.some((r) =>
+          requiresFreshResults ? !r.isFetchedAfterMount : r.isPending,
+        ),
+        isError: queryResults.some((r) => r.isLoadingError),
+        refetchRound: async (roundId: string) =>
+          queryResults[roundIds.indexOf(roundId)].refetch(),
+      };
+    },
   });
 
   const diffPendingResults = useCallback(
@@ -290,13 +279,33 @@ export function MultiRoundResultProvider({
     });
   };
 
-  const roundIds = initialRounds.map((r) => r.id);
+  const onConnected = (roundId: string, isReconnect: boolean) => {
+    const { queryKey } = roundQueryOptions(roundId);
+    const query = queryClient.getQueryCache().find({ queryKey });
+    const isFetching = query?.state.fetchStatus === "fetching";
+    const hasRecentResults =
+      !requiresFreshResults && !query?.isStaleByTime(LIVE_ROUND_STALE_TIME);
+
+    // Diffs sent before we subscribed are lost, so older results are suspect
+    if (isReconnect || !(isFetching || hasRecentResults)) {
+      refetchAndClearPending(roundId);
+    }
+  };
+
   const connectionState = useResultsSubscriptions(
     roundIds,
     competitionId,
     onReceived,
-    refetchAndClearPending,
+    onConnected,
   );
+
+  if (isError) {
+    return <Text>{t("errors.next_frontend.load_error.results")}</Text>;
+  }
+
+  if (isLoading) {
+    return <Loading />;
+  }
 
   return (
     <LiveResultContext.Provider

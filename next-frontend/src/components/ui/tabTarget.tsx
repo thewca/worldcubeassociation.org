@@ -1,4 +1,5 @@
 import Link from "next/link";
+import RoundLink from "@/components/live/RoundLink";
 import { Text, TextProps } from "@chakra-ui/react";
 import type { RouteLiteral } from "nextjs-routes";
 
@@ -16,6 +17,7 @@ export default function TabTarget({
   currentPath,
   href,
   replace,
+  roundId,
   disabled,
   children,
   ...textProps
@@ -24,6 +26,7 @@ export default function TabTarget({
   currentPath?: string;
   href: RouteLiteral;
   replace?: boolean;
+  roundId?: string;
   disabled?: boolean;
   children: React.ReactNode;
 }) {
@@ -41,9 +44,15 @@ export default function TabTarget({
 
   return (
     <Text asChild {...textProps}>
-      <Link href={href} replace={replace}>
-        {children}
-      </Link>
+      {roundId ? (
+        <RoundLink href={href} replace={replace} roundId={roundId}>
+          {children}
+        </RoundLink>
+      ) : (
+        <Link href={href} replace={replace}>
+          {children}
+        </Link>
+      )}
     </Text>
   );
 }

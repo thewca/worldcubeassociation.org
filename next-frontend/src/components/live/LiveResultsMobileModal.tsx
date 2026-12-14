@@ -7,6 +7,7 @@ import {
   Link,
   VStack,
 } from "@chakra-ui/react";
+import NextLink from "next/link";
 import { route } from "nextjs-routes";
 import countries from "@/lib/wca/data/countries";
 import React from "react";
@@ -58,17 +59,19 @@ export default function LiveResultsMobileModal({
                   <DataList.ItemValue>
                     <VStack>
                       {selectedRow.name}
-                      <Link
-                        href={route({
-                          pathname:
-                            "/competitions/[competitionId]/live/competitors/[registrationId]",
-                          query: {
-                            competitionId,
-                            registrationId: selectedRow.id.toString(),
-                          },
-                        })}
-                      >
-                        {t("competitions.live.results.all_results")}
+                      <Link asChild>
+                        <NextLink
+                          href={route({
+                            pathname:
+                              "/competitions/[competitionId]/live/competitors/[registrationId]",
+                            query: {
+                              competitionId,
+                              registrationId: selectedRow.id.toString(),
+                            },
+                          })}
+                        >
+                          {t("competitions.live.results.all_results")}
+                        </NextLink>
                       </Link>
                     </VStack>
                   </DataList.ItemValue>

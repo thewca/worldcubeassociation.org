@@ -7,6 +7,7 @@ import { useT } from "@/lib/i18n/useI18n";
 import { Box, Breadcrumb, Heading, Icon, Stack, Text } from "@chakra-ui/react";
 import { components } from "@/types/openapi";
 import { LuHouse } from "react-icons/lu";
+import NextLink from "next/link";
 import { route } from "nextjs-routes";
 import { CompetitionNavTab } from "@/lib/wca/competitions/tabs";
 
@@ -51,18 +52,20 @@ function BreadcrumbHeader({
     <Breadcrumb.Root hideFrom="md">
       <Breadcrumb.List flexWrap="nowrap">
         <Breadcrumb.Item flexShrink={0}>
-          <Breadcrumb.Link
-            href={route({
-              pathname: "/competitions/[competitionId]",
-              query: { competitionId: competitionId },
-            })}
-          >
-            <Stack direction="row" alignItems="center" gap={1}>
-              <Icon mb={0.5}>
-                <LuHouse size={14} />
-              </Icon>
-              {competitionName}
-            </Stack>
+          <Breadcrumb.Link asChild>
+            <NextLink
+              href={route({
+                pathname: "/competitions/[competitionId]",
+                query: { competitionId: competitionId },
+              })}
+            >
+              <Stack direction="row" alignItems="center" gap={1}>
+                <Icon mb={0.5}>
+                  <LuHouse size={14} />
+                </Icon>
+                {competitionName}
+              </Stack>
+            </NextLink>
           </Breadcrumb.Link>
         </Breadcrumb.Item>
         <Breadcrumb.Separator flexShrink={0} />

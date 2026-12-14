@@ -10,11 +10,17 @@ export const usePermissionsQuery = () => {
   return useQuery({
     enabled: Boolean(session),
     queryKey: ["permissions", session?.user?.id],
-    queryFn: () => api.GET("/v0/users/me/permissions"),
+    queryFn: async () => {
+      const { data, error } = await api.GET("/v0/users/me/permissions");
+
+      if (error) throw error;
+
+      return data;
+    },
     select: (data) => {
       return {
-        permissions: data.data,
-        ...hydrateUserPermissions(data.data),
+        permissions: data,
+        ...hydrateUserPermissions(data),
       };
     },
   });
