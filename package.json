@@ -72,7 +72,7 @@
   ],
   "devDependencies": {
     "@babel/core": "^7.29.19",
-    "@babel/plugin-transform-runtime": "^7.29.17",
+    "@babel/plugin-transform-runtime": "^7.29.18",
     "@babel/preset-env": "^7.29.14",
     "@babel/preset-react": "^7.29.17",
     "@playwright/test": "1.65.1",
