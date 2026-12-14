@@ -15,7 +15,7 @@ interface TabBase {
   i18nKeyAdmin?: string;
   menuKey: string;
   icon?: IconName | LucideIconName;
-  tooltipI18nKey?: string;
+  tooltip?: { i18nKey: string; values: Record<string, string> };
 }
 
 export interface TabWithLink extends TabBase {
@@ -152,8 +152,16 @@ export const liveTab = (
       query: { competitionId: competitionInfo.id },
     }),
     disabled,
-    tooltipI18nKey: disabled
-      ? "competitions.live.incompatible.external"
+    tooltip: disabled
+      ? {
+          i18nKey: "competitions.live.incompatible.external_html",
+          values: {
+            url: route({
+              pathname: "/competitions/[competitionId]",
+              query: { competitionId: competitionInfo.id },
+            }),
+          },
+        }
       : undefined,
   };
 };

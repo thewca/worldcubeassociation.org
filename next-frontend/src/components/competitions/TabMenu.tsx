@@ -26,6 +26,7 @@ import { useState } from "react";
 import { TFunction } from "i18next";
 import { LuArrowLeft } from "react-icons/lu";
 import type { RouteLiteral } from "nextjs-routes";
+import TransWithLinks from "@/components/TransWithLinks";
 import IconDisplay from "@/components/IconDisplay";
 import TabTarget from "@/components/ui/tabTarget";
 import { route } from "nextjs-routes";
@@ -254,10 +255,20 @@ function TabLink({
     </Tabs.Trigger>
   );
 
-  if (!tab.tooltipI18nKey) return trigger;
+  if (!tab.tooltip) return trigger;
 
   return (
-    <Tooltip content={t(tab.tooltipI18nKey)} showArrow openDelay={200}>
+    <Tooltip
+      content={
+        <TransWithLinks
+          {...tab.tooltip}
+          linkProps={{ color: "inherit", textDecoration: "underline" }}
+        />
+      }
+      interactive
+      showArrow
+      openDelay={200}
+    >
       {trigger}
     </Tooltip>
   );

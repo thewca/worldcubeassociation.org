@@ -1547,7 +1547,7 @@ en:
       manage_rounds: "Manage Rounds"
       not_available_yet: "Live results aren’t available yet. Please check back later."
       incompatible:
-        external: "This competition is using external scoretaking software - please consult the competition information to find out where to view live scores."
+        external_html: "This competition is using external scoretaking software - please consult the <a href='%{url}'>competition information</a> to find out where to view live scores."
         wca_live: "This competition uses WCA Live for scoretaking - please follow this link to see the live results:"
       round_state:
         ongoing: "live"
