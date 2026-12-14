@@ -66,7 +66,7 @@ function LeadOrganizerRegions() {
   );
 
   const {
-    mutate: addRegion, isPending: isAdding, error: addError,
+    mutate: addRegion, isPending: isAdding, error: addError, reset: resetAdd,
   } = useMutation({
     mutationFn: createLeadOrganizerRegion,
     onSuccess: (updatedPilotRegions) => {
@@ -77,7 +77,7 @@ function LeadOrganizerRegions() {
   });
 
   const {
-    mutate: removeRegion, isPending: isRemoving, error: removeError,
+    mutate: removeRegion, isPending: isRemoving, error: removeError, reset: resetRemove,
   } = useMutation({
     mutationFn: deleteLeadOrganizerRegion,
     onSuccess: replacePilotRegions,
@@ -91,15 +91,16 @@ function LeadOrganizerRegions() {
     [pilotRegions],
   );
 
-  const onAddRegion = useCallback(
-    () => addRegion({ regionId: regionIdFromSelection(selectedRegion), effectiveDate }),
-    [addRegion, selectedRegion, effectiveDate],
-  );
+  // Only the latest action's error is shown, so clear the other action's error when starting one.
+  const onAddRegion = useCallback(() => {
+    resetRemove();
+    addRegion({ regionId: regionIdFromSelection(selectedRegion), effectiveDate });
+  }, [resetRemove, addRegion, selectedRegion, effectiveDate]);
 
-  const onConfirmRemove = useCallback(
-    () => removeRegion({ regionId: regionIdToRemove }),
-    [removeRegion, regionIdToRemove],
-  );
+  const onConfirmRemove = useCallback(() => {
+    resetAdd();
+    removeRegion({ regionId: regionIdToRemove });
+  }, [resetAdd, removeRegion, regionIdToRemove]);
 
   const onCancelRemove = useCallback(() => setRegionIdToRemove(null), []);
 
@@ -164,7 +165,7 @@ function LeadOrganizerRegions() {
       <Confirm
         open={regionIdToRemove !== null}
         content="Competitions in this region will no longer show the Lead Organizer field. Remove it?"
-        confirmButton={<Button negative loading={isRemoving}>Remove</Button>}
+        confirmButton={<Button negative loading={isRemoving} disabled={isRemoving}>Remove</Button>}
         onCancel={onCancelRemove}
         onConfirm={onConfirmRemove}
       />
