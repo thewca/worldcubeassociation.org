@@ -10,6 +10,7 @@ module AuxiliaryDataComputation
 
   ## Build 'concise results' tables.
   def self.compute_concise_results
+    # only_4_pad = false builds the regular tables from all results, not from non-4-pad results only.
     [true, false].each do |only_4_pad|
       { best: "single", average: "average" }.each do |field, table_kind|
         connection = ActiveRecord::Base.connection

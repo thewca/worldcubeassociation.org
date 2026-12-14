@@ -769,7 +769,7 @@ class Competition < ApplicationRecord
   before_validation :unpack_staff_delegate_ids
   before_validation :unpack_trainee_delegate_ids
 
-  before_save :set_is_4_pad, if: -> { will_save_change_to_start_date? && !results_submitted? }
+  before_save :set_is_4_pad, if: :will_save_change_to_start_date?, unless: :results_submitted?
   private def set_is_4_pad
     self.is_4_pad = start_date.present? && start_date >= FOUR_PAD_INTRODUCTION_DATE
   end
