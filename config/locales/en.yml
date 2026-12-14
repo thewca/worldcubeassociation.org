@@ -1649,6 +1649,18 @@ en:
         processing: "Processing"
       errors:
         round_closed: "The Round is not open yet"
+        #context: These are error codes coming from the live results API
+        '-1000': "Score taking is not finished in the previous round"
+        '-1001': "This round is already open"
+        '-1002': "No competitors are advancing to this round"
+        '-1003': "Regulation 9m1: a round with 99 or fewer competitors can have at most two more rounds after it"
+        '-1004': "Regulation 9m2: a round with 15 or fewer competitors can have at most one more round after it"
+        '-1005': "Regulation 9m3: a round with 7 or fewer competitors cannot have another round after it"
+        '-2000': "This round is not open"
+        '-2001': "You cannot quit a competitor who already has results"
+        '-2002': "You cannot advance the next competitor in a first round"
+        '-2003': "The competitors to advance have changed. Please refresh and try again."
+        '-2004': "You cannot quit every competitor from this round. Clear the results and use Close instead."
     #context: on the "My competitions" page
     my_competitions:
       title: "My Competitions"

@@ -1,0 +1,13 @@
+description: The live results request was rejected
+content:
+  application/json:
+    schema:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: integer
+          # see `Live::ErrorCodes`. Rendered to the user via the
+          #   `competitions.live.errors.<code>` translation keys.
+          description: Numeric live results error code

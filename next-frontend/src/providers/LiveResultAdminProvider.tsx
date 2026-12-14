@@ -18,6 +18,8 @@ import { LiveAttempt, LiveCompetitor } from "@/types/live";
 import { useRoundInfo } from "@/providers/RoundInfoProvider";
 import { components } from "@/types/openapi";
 import useStoredState from "@/lib/hooks/useStoredState";
+import { useT } from "@/lib/i18n/useI18n";
+import showLiveError from "@/lib/wca/live/showLiveError";
 
 type BatchEntry = components["schemas"]["SubmitLiveResult"];
 
@@ -65,6 +67,7 @@ export function LiveResultAdminProvider({
   // Double-check stays on the current competitor after submitting, so it opts out of clearing.
   clearOnSubmit?: boolean;
 }) {
+  const { t } = useT();
   const { id: roundId, cutoff, timeLimit, format: formatId } = useRoundInfo();
   const format = formats.byId[formatId];
 
@@ -199,12 +202,7 @@ export function LiveResultAdminProvider({
             type: "success",
           });
         },
-        onError: () => {
-          toaster.create({
-            description: "Failed to add competitor",
-            type: "error",
-          });
-        },
+        onError: (error) => showLiveError(t, error, "Failed to add competitor"),
       },
     );
 
@@ -233,12 +231,7 @@ export function LiveResultAdminProvider({
           type: "success",
         });
       },
-      onError: () => {
-        toaster.create({
-          description: "Failed to quit competitor",
-          type: "error",
-        });
-      },
+      onError: (error) => showLiveError(t, error, "Failed to quit competitor"),
     },
   );
 

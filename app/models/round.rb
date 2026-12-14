@@ -717,13 +717,6 @@ class Round < ApplicationRecord
   STATE_PENDING = "pending"
   STATE_BLOCKED = "blocked"
 
-  # Keyed by the clause of https://www.worldcubeassociation.org/regulations/#9m each message describes
-  INSUFFICIENT_COMPETITORS_MESSAGES = {
-    "9m1" => "a round with 99 or fewer competitors must have at most two subsequent rounds",
-    "9m2" => "a round with 15 or fewer competitors must have at most one subsequent round",
-    "9m3" => "a round with 7 or fewer competitors must not have subsequent rounds",
-  }.freeze
-
   # Minimum number of competitors a previous round needs to satisfy each clause
   MIN_COMPETITORS_PER_CLAUSE = {
     "9m1" => 100,

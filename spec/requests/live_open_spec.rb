@@ -87,7 +87,7 @@ RSpec.describe "WCA Live API - open_round" do
       put api_v1_competition_live_live_round_open_path(competition.id, round2.wcif_id), as: :json
 
       expect(response).not_to be_successful
-      expect(response.parsed_body["status"]).to eq "score taking is not finished in the previous round"
+      expect(response.parsed_body["error"]).to eq Live::ErrorCodes::PREVIOUS_ROUND_NOT_FINISHED
     end
 
     it "does not allow opening the third round if one round of a dual round isn't done" do
@@ -108,7 +108,7 @@ RSpec.describe "WCA Live API - open_round" do
       put api_v1_competition_live_live_round_open_path(competition.id, round2_333.wcif_id), as: :json
 
       expect(response).not_to be_successful
-      expect(response.parsed_body["status"]).to eq "score taking is not finished in the previous round"
+      expect(response.parsed_body["error"]).to eq Live::ErrorCodes::PREVIOUS_ROUND_NOT_FINISHED
     end
 
     it "allows opening the third round after both rounds of a dual round are done" do
@@ -150,7 +150,7 @@ RSpec.describe "WCA Live API - open_round" do
       put api_v1_competition_live_live_round_open_path(competition.id, round2.wcif_id), as: :json
 
       expect(response).to have_http_status(:bad_request)
-      expect(response.parsed_body["status"]).to eq "no competitors are advancing to this round"
+      expect(response.parsed_body["error"]).to eq Live::ErrorCodes::NO_COMPETITORS_ADVANCING
       expect(round2.live_results).to be_empty
       expect(round1).not_to be_locked
     end
@@ -262,7 +262,7 @@ RSpec.describe "WCA Live API - open_round" do
         put api_v1_competition_live_live_round_open_path(competition.id, round2.wcif_id), as: :json
 
         expect(response).not_to be_successful
-        expect(response.parsed_body["status"]).to include("9m3")
+        expect(response.parsed_body["error"]).to eq Live::ErrorCodes::REGULATION_9M3_VIOLATED
       end
 
       it "if the previous round had 7 competitors, and was part of a LinkedRound which the current round is not a part of (9m3 applies)" do
@@ -282,7 +282,7 @@ RSpec.describe "WCA Live API - open_round" do
         put api_v1_competition_live_live_round_open_path(competition.id, round2.wcif_id), as: :json
 
         expect(response).not_to be_successful
-        expect(response.parsed_body["status"]).to include("9m3")
+        expect(response.parsed_body["error"]).to eq Live::ErrorCodes::REGULATION_9M3_VIOLATED
       end
 
       it "if the round 2 rounds ago has 15 competitors (9m2 applies)" do
@@ -301,7 +301,7 @@ RSpec.describe "WCA Live API - open_round" do
         put api_v1_competition_live_live_round_open_path(competition.id, round3.wcif_id), as: :json
 
         expect(response).not_to be_successful
-        expect(response.parsed_body["status"]).to include("9m2")
+        expect(response.parsed_body["error"]).to eq Live::ErrorCodes::REGULATION_9M2_VIOLATED
       end
 
       it "if the first round of a LinkedRound has 15 competitors, even though the second has 16 (9m2 applies)" do
@@ -325,7 +325,7 @@ RSpec.describe "WCA Live API - open_round" do
         put api_v1_competition_live_live_round_open_path(competition.id, round3.wcif_id), as: :json
 
         expect(response).not_to be_successful
-        expect(response.parsed_body["status"]).to include("9m2")
+        expect(response.parsed_body["error"]).to eq Live::ErrorCodes::REGULATION_9M2_VIOLATED
       end
 
       it "if the round 3 rounds ago has 99 competitors (9m1 applies)" do
@@ -346,7 +346,7 @@ RSpec.describe "WCA Live API - open_round" do
         put api_v1_competition_live_live_round_open_path(competition.id, round4.wcif_id), as: :json
 
         expect(response).not_to be_successful
-        expect(response.parsed_body["status"]).to include("9m1")
+        expect(response.parsed_body["error"]).to eq Live::ErrorCodes::REGULATION_9M1_VIOLATED
       end
     end
   end

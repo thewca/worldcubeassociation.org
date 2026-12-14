@@ -8,6 +8,7 @@ import { LiveRoundState } from "@/types/live";
 import { useT } from "@/lib/i18n/useI18n";
 import { useConfirm } from "@/providers/ConfirmProvider";
 import { useAllRoundsInfo } from "@/providers/RoundInfoProvider";
+import showLiveError from "@/lib/wca/live/showLiveError";
 
 export default function ActionButtons({
   state,
@@ -23,6 +24,7 @@ export default function ActionButtons({
   blockedCompetitorCount?: number;
 }) {
   const api = useAPI();
+  const { t } = useT();
   const { setRoundState } = useAllRoundsInfo();
 
   const { isPending: isPendingOpen, mutate: openRound } = api.useMutation(
@@ -39,13 +41,7 @@ export default function ActionButtons({
           completed_competitors: 0,
         });
       },
-      onError: (error) => {
-        toaster.create({
-          description:
-            "status" in error ? error.status : "Round opening failed.",
-          type: "error",
-        });
-      },
+      onError: (error) => showLiveError(t, error, "Round opening failed."),
     },
   );
 
@@ -90,8 +86,6 @@ export default function ActionButtons({
       },
     },
   );
-
-  const { t } = useT();
 
   const confirm = useConfirm();
 
