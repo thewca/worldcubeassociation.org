@@ -191,6 +191,21 @@ type EventSelectorProps = MergeExclusive<
   MultiEventSelectorProps & { multiple: true }
 >;
 
+function getSelectAllEventIds({
+  multiple,
+  showSelectAll = true,
+  eventList = WCA_EVENT_IDS,
+  disabledEventIds = [],
+  maxEvents = Infinity,
+}: EventSelectorProps) {
+  if (!multiple || !showSelectAll) return [];
+
+  const enabledEventIds = eventList.filter(
+    (id) => !disabledEventIds.includes(id),
+  );
+  return enabledEventIds.length <= maxEvents ? enabledEventIds : [];
+}
+
 export function EventSelector(props: EventSelectorProps) {
   const { t } = useT();
   const {
@@ -217,6 +232,7 @@ export function EventSelector(props: EventSelectorProps) {
     }
   };
 
+  const selectAllEventIds = getSelectAllEventIds(props);
   const atLimit = selectedEvents.length >= maxEvents;
 
   return (
@@ -230,7 +246,12 @@ export function EventSelector(props: EventSelectorProps) {
             ? (props.placeholder ?? t("competitions.index.select_hint"))
             : t("competitions.index.all_events")
         }
-        clearable={clearable}
+        clearable={clearable ?? multiple}
+        onSelectAll={
+          selectAllEventIds.length > 0
+            ? () => onEventsChange(selectAllEventIds)
+            : undefined
+        }
         eventList={eventList}
         selectedEvents={selectedEvents}
         onEventsChange={onEventsChange}
@@ -266,17 +287,10 @@ export function FormEventSelector({
   ...props
 }: FormEventSelectorProps) {
   const { t } = useT();
-  const {
-    multiple,
-    eventList = WCA_EVENT_IDS,
-    disabled,
-    maxEvents = Infinity,
-    disabledEventIds = [],
-  } = props;
+  const { multiple, disabled, maxEvents = Infinity } = props;
   const clearable = props.clearable ?? multiple;
-  const selectableEventIds = eventList.filter(
-    (id) => !disabledEventIds.includes(id),
-  );
+  const selectAllEventIds = getSelectAllEventIds(props);
+  const canSelectAll = selectAllEventIds.length > 0;
 
   const onClearClick = () => {
     if (multiple) {
@@ -294,13 +308,10 @@ export function FormEventSelector({
           direction={showBreakBeforeButtons ? "column" : "row"}
         >
           {title}
-          <ButtonGroup
-            hideBelow={multiple ? undefined : "lg"}
-            size={{ base: "xs", lg: "sm" }}
-          >
+          <ButtonGroup hideBelow="lg" size={{ base: "xs", lg: "sm" }}>
             {multiple && props.showSelectAll !== false && (
               <Tooltip
-                disabled={!Number.isFinite(maxEvents)}
+                disabled={canSelectAll || !Number.isFinite(maxEvents)}
                 content={t(
                   "competitions.registration_v2.register.event_limit",
                   {
@@ -309,8 +320,8 @@ export function FormEventSelector({
                 )}
               >
                 <Button
-                  disabled={disabled || eventList.length >= maxEvents}
-                  onClick={() => props.onEventsChange(selectableEventIds)}
+                  disabled={disabled || !canSelectAll}
+                  onClick={() => props.onEventsChange(selectAllEventIds)}
                   colorPalette="blue"
                 >
                   {t("competitions.index.all_events")}
