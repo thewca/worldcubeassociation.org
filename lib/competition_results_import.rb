@@ -91,7 +91,6 @@ module CompetitionResultsImport
                                    format_id: inbox_res.format_id,
                                    best: inbox_res.best,
                                    average: inbox_res.average,
-                                   is_4_pad: inbox_res.is_4_pad,
                                    attempt_values: inbox_res.attempts,
                                  }
       end

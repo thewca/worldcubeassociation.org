@@ -34,17 +34,18 @@ RSpec.describe "API Rankings" do
     end
 
     context "with is_4_pad", :clean_db_with_truncation do
-      let!(:four_pad_result) { create(:result, event_id: "333", best: 900, average: 1000, is_4_pad: true) }
+      let(:four_pad_competition) { create(:competition, event_ids: %w[222]).tap { it.update!(is_4_pad: true) } }
+      let!(:four_pad_result) { create(:result, event_id: "222", best: 900, average: 1000, competition: four_pad_competition) }
 
       before do
-        create(:result, event_id: "333", best: 700, average: 800)
+        create(:result, event_id: "222", best: 700, average: 800)
         AuxiliaryDataComputation.compute_everything
         Rails.cache.clear
       end
 
       ["100 persons", "100 results", "by region"].each do |show|
         it "only returns 4-pad results when showing #{show}" do
-          get "/api/v0/results/rankings/333/single", params: { show: show, is_4_pad: true }
+          get "/api/v0/results/rankings/222/single", params: { show: show, is_4_pad: true }
 
           expect(response.parsed_body["rankings"].pluck("id").uniq).to eq [four_pad_result.id]
         end

@@ -23,7 +23,7 @@ class Api::V0::Results::RankingsController < Api::V0::Results::ResultsController
     is_average = params[:type] == @types[1]
     value = is_average ? "average" : "best"
     concise_table_name = "concise_#{params[:type]}_results#{'_4_pad' if is_4_pad}"
-    four_pad_condition = "AND results.is_4_pad" if is_4_pad
+    four_pad_condition = "AND results.competition_id IN (SELECT id FROM competitions WHERE is_4_pad)" if is_4_pad
 
     is_by_region = params[:show] == "by region"
     splitted_show_param = params[:show]&.split

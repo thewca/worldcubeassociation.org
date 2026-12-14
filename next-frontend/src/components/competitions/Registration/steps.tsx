@@ -200,11 +200,16 @@ export function StepSummary({
 }
 
 /** Whether the competitor may open this step again from the summary. */
-export function isStepEditable(step: StepConfig, registration: Registration) {
+export function isStepEditable(
+  step: StepConfig,
+  registration: Registration,
+  competitionInfo: CompetitionInfo,
+) {
   switch (step.key) {
     case "competing":
       return (
-        step.is_editable && canEditRegistration(step.parameters, registration)
+        step.is_editable &&
+        canEditRegistration(step.parameters, registration, competitionInfo)
       );
     case "payment":
       return step.is_editable && !registration.payment?.has_paid;

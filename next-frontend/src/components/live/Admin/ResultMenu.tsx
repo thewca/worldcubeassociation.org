@@ -109,6 +109,8 @@ export default function ResultMenu({
                   <Menu.Item value="registration" asChild disabled={isPending}>
                     <RailsLink
                       href={`/registrations/${competitor.id}/edit`}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       fontWeight="normal"
                     >
                       {t("competitions.live.admin.registration")}
@@ -124,6 +126,8 @@ export default function ResultMenu({
                           registrationId: competitor.id.toString(),
                         },
                       })}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       fontWeight="normal"
                     >
                       {t("competitions.live.admin.results")}

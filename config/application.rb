@@ -64,11 +64,7 @@ module WcaOnRails
     end
 
     config.default_from_address = "notifications@worldcubeassociation.org"
-    config.site_name = if EnvConfig.API_ONLY?
-                         "World Cube Association API"
-                       else
-                         "World Cube Association"
-                       end
+    config.site_name = "World Cube Association"
 
     # Setup available locales
     I18n.available_locales = AvailableLocales::ALL.keys

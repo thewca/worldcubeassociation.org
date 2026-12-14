@@ -131,6 +131,25 @@ RSpec.describe Competition do
     end
   end
 
+  describe "#is_4_pad" do
+    it "is false for competitions starting before the 4-pad introduction date" do
+      competition = create(:competition, starts: Competition::FOUR_PAD_INTRODUCTION_DATE - 1.day)
+      expect(competition.is_4_pad).to be false
+    end
+
+    it "is true for competitions starting on the 4-pad introduction date" do
+      competition = create(:competition, starts: Competition::FOUR_PAD_INTRODUCTION_DATE)
+      expect(competition.is_4_pad).to be true
+    end
+
+    it "keeps a manually set value when the start date changes after results were submitted" do
+      competition = create(:competition, starts: Competition::FOUR_PAD_INTRODUCTION_DATE)
+      competition.update_columns(is_4_pad: false, results_submitted_at: Time.now)
+      competition.update!(start_date: competition.start_date + 1.day, end_date: competition.end_date + 1.day)
+      expect(competition.reload.is_4_pad).to be false
+    end
+  end
+
   context "when there is an entry fee" do
     it "correctly identifies there is a fee when there is only a base fee" do
       competition = build(:competition, name: "Foo: Test - 2015", base_entry_fee_lowest_denomination: 10)
@@ -334,9 +353,22 @@ RSpec.describe Competition do
   it "truncates name as necessary to produce id and cell_name" do
     competition = build(:competition, name: "Alexander and the Terrible Horrible No Good 2015")
     expect(competition).to be_valid
-    expect(competition.id).to eq "AlexanderandtheTerribleHorri2015"
+    expect(competition.id).to eq "AlexanderandtheTerrib2015"
     expect(competition.name).to eq "Alexander and the Terrible Horrible No Good 2015"
     expect(competition.cell_name).to eq "Alexander and the Terrib... 2015"
+  end
+
+  it "derives id from a provided cell_name" do
+    competition = build(:competition, name: "Foo Competition 2015", cell_name: "Foo Comp 2015")
+    expect(competition).to be_valid
+    expect(competition.id).to eq "FooComp2015"
+    expect(competition.cell_name).to eq "Foo Comp 2015"
+  end
+
+  it "derives id from name if the provided cell_name is invalid" do
+    competition = build(:competition, name: "Foo Competition 2015", cell_name: "Foo Comp")
+    competition.validate
+    expect(competition.id).to eq "FooCompetition2015"
   end
 
   it "saves without losing data" do
@@ -607,13 +639,92 @@ RSpec.describe Competition do
     it "warns if competition id starts with a lowercase" do
       competition = build(:competition, id: "lowercase2021")
       expect(competition).to be_valid
-      expect(competition.warnings_for(nil)[:id]).to eq I18n.t('competitions.messages.id_starts_with_lowercase')
+      expect(competition.warnings_for(nil)[:id_casing]).to eq I18n.t('competitions.messages.id_starts_with_lowercase')
     end
 
     it "do not warn if competition id starts with a number" do
       competition = build(:competition, id: "1stNumberedComp2021")
       expect(competition).to be_valid
+      expect(competition.warnings_for(nil)[:id_casing]).to be_nil
+    end
+
+    it "warns if competition id does not match the short name" do
+      competition = build(:competition, name: "Foo Comp 2015", cell_name: "Foo Comp 2015", id: "FooCompetition2015")
+      expect(competition).to be_valid
+      expect(competition.warnings_for(nil)[:id]).to eq I18n.t('competitions.messages.id_should_be_short_name_without_spaces')
+    end
+
+    it "does not warn if competition id is generated from the short name" do
+      competition = build(:competition, name: "Foo Comp 2015")
+      expect(competition).to be_valid
       expect(competition.warnings_for(nil)[:id]).to be_nil
+    end
+
+    it "does not warn if competition id matches a custom short name" do
+      competition = build(:competition, name: "Foo Competition 2015", cell_name: "Foo Comp 2015", id: "FooComp2015")
+      expect(competition).to be_valid
+      expect(competition.warnings_for(nil)[:id]).to be_nil
+    end
+
+    it "warns if competition name does not end with the year of the start date" do
+      competition = build(:competition, name: "Foo Comp 2015", starts: Date.new(2016, 1, 1))
+      expect(competition).to be_valid
+      expect(competition.warnings_for(nil)[:year]).to eq I18n.t('competitions.messages.name_must_end_with_start_year')
+    end
+
+    it "warns if competition id does not end with the year of the start date" do
+      competition = build(:competition, name: "Foo Comp 2015", id: "FooComp2016", starts: Date.new(2015, 1, 1))
+      expect(competition).to be_valid
+      expect(competition.warnings_for(nil)[:year]).to eq I18n.t('competitions.messages.name_must_end_with_start_year')
+    end
+
+    it "does not warn if name, id and short name all end with the year of the start date" do
+      competition = build(:competition, name: "Foo Comp 2015", starts: Date.new(2015, 1, 1))
+      expect(competition).to be_valid
+      expect(competition.warnings_for(nil)[:year]).to be_nil
+    end
+
+    it "does not check the year if competition has no start date" do
+      competition = build(:competition, name: "Foo Comp 2015", starts: nil)
+      expect(competition.warnings_for(nil)[:year]).to be_nil
+    end
+
+    context "with venues" do
+      let(:competition) { create(:competition, latitude: 59_910_000, longitude: 10_750_000) }
+
+      def create_venue(latitude_microdegrees, longitude_microdegrees)
+        competition.competition_venues.create!(
+          name: "Venue",
+          wcif_id: competition.competition_venues.count + 1,
+          country_iso2: competition.country.iso2,
+          latitude_microdegrees: latitude_microdegrees,
+          longitude_microdegrees: longitude_microdegrees,
+          timezone_id: "Europe/Paris",
+        )
+      end
+
+      it "warns if a venue is more than 100 meters from the competition" do
+        # 0.001 degrees of latitude is roughly 111 meters
+        create_venue(59_911_000, 10_750_000)
+        expect(competition.reload.warnings_for(nil)[:venue_coordinates]).to eq I18n.t('competitions.messages.venue_coordinates_too_far_away')
+      end
+
+      it "warns if only one of several venues is far away" do
+        create_venue(59_910_000, 10_750_000)
+        create_venue(60_390_000, 5_320_000)
+        expect(competition.reload.warnings_for(nil)[:venue_coordinates]).to eq I18n.t('competitions.messages.venue_coordinates_too_far_away')
+      end
+
+      it "does not warn if venues are within 100 meters of the competition" do
+        create_venue(59_910_000, 10_750_000)
+        # 0.0005 degrees of latitude is roughly 56 meters
+        create_venue(59_910_500, 10_750_000)
+        expect(competition.reload.warnings_for(nil)[:venue_coordinates]).to be_nil
+      end
+
+      it "does not warn if competition has no venues" do
+        expect(competition.warnings_for(nil)[:venue_coordinates]).to be_nil
+      end
     end
 
     it "warns if participation condition isn't present for a non initial round" do
@@ -2225,6 +2336,67 @@ RSpec.describe Competition do
       cancelled_competition = create(:competition, :confirmed, :visible, :cancelled)
 
       expect(cancelled_competition.status).to eq "cancelled"
+    end
+  end
+
+  describe '#lead_organizer_enabled?' do
+    def pilot_lead_organizer_in(regions)
+      ServerSetting.create!(name: ServerSetting::LEAD_ORGANIZER_REGIONS, value: regions.to_json)
+    end
+
+    it "is enabled when the competition's country joined the pilot by its start date" do
+      pilot_lead_organizer_in({ "Canada" => { type: "Country", effective_date: "2027-01-01" } })
+      competition = build(:competition, country_id: "Canada", start_date: Date.new(2027, 1, 1))
+
+      expect(competition.lead_organizer_enabled?).to be true
+    end
+
+    it "is enabled when the competition's continent joined the pilot by its start date" do
+      pilot_lead_organizer_in({ "_Oceania" => { type: "Continent", effective_date: "2027-01-01" } })
+      competition = build(:competition, country_id: "Australia", start_date: Date.new(2027, 2, 1))
+
+      expect(competition.lead_organizer_enabled?).to be true
+    end
+
+    it "is disabled when the competition starts before its region joins the pilot" do
+      pilot_lead_organizer_in({ "Canada" => { type: "Country", effective_date: "2027-01-01" } })
+      competition = build(:competition, country_id: "Canada", start_date: Date.new(2026, 12, 31))
+
+      expect(competition.lead_organizer_enabled?).to be false
+    end
+
+    it "is disabled when neither the country nor the continent is in the pilot" do
+      pilot_lead_organizer_in({ "Canada" => { type: "Country", effective_date: "2027-01-01" } })
+      competition = build(:competition, country_id: "France", start_date: Date.new(2027, 2, 1))
+
+      expect(competition.lead_organizer_enabled?).to be false
+    end
+
+    it "does not match a country id against continents" do
+      pilot_lead_organizer_in({ "Canada" => { type: "Continent", effective_date: "2027-01-01" } })
+      competition = build(:competition, country_id: "Canada", start_date: Date.new(2027, 2, 1))
+
+      expect(competition.lead_organizer_enabled?).to be false
+    end
+
+    it "is disabled while no region is in the pilot" do
+      competition = build(:competition, country_id: "Canada", start_date: Date.new(2027, 2, 1))
+
+      expect(competition.lead_organizer_enabled?).to be false
+    end
+
+    it "is disabled while the competition has no country yet" do
+      pilot_lead_organizer_in({ "Canada" => { type: "Country", effective_date: "2027-01-01" } })
+      competition = build(:competition, country_id: nil, start_date: Date.new(2027, 2, 1))
+
+      expect(competition.lead_organizer_enabled?).to be false
+    end
+
+    it "is disabled while the competition has no start date yet" do
+      pilot_lead_organizer_in({ "Canada" => { type: "Country", effective_date: "2027-01-01" } })
+      competition = build(:competition, country_id: "Canada", start_date: nil)
+
+      expect(competition.lead_organizer_enabled?).to be false
     end
   end
 end

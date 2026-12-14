@@ -40,7 +40,6 @@ export const Announcements: CollectionConfig = {
     {
       name: "summary",
       type: "textarea",
-      maxLength: 400,
       localized: true,
       admin: {
         description:
