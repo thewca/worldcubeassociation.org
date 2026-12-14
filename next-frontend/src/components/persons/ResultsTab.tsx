@@ -5,7 +5,7 @@ import { useOnInView } from "react-intersection-observer";
 import useAPI from "@/lib/wca/useAPI";
 import { ByCompetitionTable } from "@/components/results/ResultsTable";
 import { useT } from "@/lib/i18n/useI18n";
-import { SingleEventSelector } from "@/components/EventSelector";
+import { EventSelector } from "@/components/EventSelector";
 import Loading from "@/components/ui/loading";
 
 const COMPETITIONS_PER_PAGE = 50;
@@ -23,10 +23,9 @@ const ResultsTab: React.FC<ResultsTabProps> = ({
 
   return (
     <VStack>
-      <SingleEventSelector
-        title=""
+      <EventSelector
         selectedEvent={eventId}
-        onEventClick={setEventId}
+        onEventChange={setEventId}
         eventList={eventsWithResults}
       />
       <Results wcaId={wcaId} eventId={eventId} />

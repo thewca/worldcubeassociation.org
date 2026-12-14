@@ -374,16 +374,11 @@ function CompetitionDirectory({
               <VStack gap="2" borderBottom="black">
                 <Box hideBelow="lg" width="full">
                   <FormEventSelector
+                    multiple
                     selectedEvents={filterState.selectedEvents}
                     title={t("competitions.index.event")}
-                    onEventClick={(eventId) =>
-                      dispatchFilter({ type: "toggle_event", eventId })
-                    }
-                    onClearClick={() =>
-                      dispatchFilter({ type: "clear_events" })
-                    }
-                    onAllClick={() =>
-                      dispatchFilter({ type: "select_all_events" })
+                    onEventsChange={(eventIds) =>
+                      dispatchFilter({ type: "set_events", eventIds })
                     }
                   />
                 </Box>
