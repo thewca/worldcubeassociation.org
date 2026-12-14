@@ -131,6 +131,7 @@ export function TimeField({
   return (
     <Field.Root invalid={!isValid}>
       <Input
+        inputMode="tel"
         spellCheck={false}
         placeholder={placeholder}
         disabled={disabled}
@@ -172,6 +173,7 @@ export function FmMovesField({
   return (
     <Field.Root invalid={!isValid}>
       <Input
+        inputMode="tel"
         placeholder={placeholder}
         spellCheck={false}
         onKeyDown={SUPPRESS_SPACE}
@@ -193,7 +195,12 @@ export function MbldCubesField({ value, onChange }: AttemptResultProps) {
 
   return (
     <Field.Root invalid={!isValid}>
-      <Input spellCheck={false} onKeyDown={SUPPRESS_SPACE} {...binding} />
+      <Input
+        inputMode="numeric"
+        spellCheck={false}
+        onKeyDown={SUPPRESS_SPACE}
+        {...binding}
+      />
     </Field.Root>
   );
 }
