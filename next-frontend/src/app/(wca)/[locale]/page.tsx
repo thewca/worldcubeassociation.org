@@ -640,7 +640,12 @@ export default function Homepage({
   searchParams: Promise<{ signed_out?: string }>;
 }) {
   return (
-    <Box width="full" maxWidth="8xl" mx="auto" px={HOMEPAGE_SPACING}>
+    <Box
+      width="full"
+      maxWidth="homepageMaxWidth"
+      mx="auto"
+      px={HOMEPAGE_SPACING}
+    >
       <Suspense>
         <SignedOutAlert searchParams={searchParams} />
       </Suspense>

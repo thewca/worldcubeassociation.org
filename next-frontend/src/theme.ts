@@ -436,6 +436,7 @@ const customConfig = defineConfig({
       },
       sizes: {
         avatarThumb: { value: "75px" },
+        homepageMaxWidth: { value: "1920px" },
       },
       cursor: {
         menuitem: { value: "pointer" },
