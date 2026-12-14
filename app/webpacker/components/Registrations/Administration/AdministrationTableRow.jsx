@@ -104,7 +104,7 @@ export default function TableRow({
     timestamp: dateIsExpanded,
   } = columnsExpanded;
   const {
-    id: userId, wca_id: wcaId, name, country, dob: dateOfBirth, email: emailAddress,
+    id: userId, wca_id: wcaId, name, country_iso2: countryIso2, dob: dateOfBirth, email: emailAddress,
   } = registration.user;
   const {
     registered_on: registeredOn,
@@ -189,11 +189,11 @@ export default function TableRow({
             {dobIsShown && <Table.Cell>{dateOfBirth}</Table.Cell>}
 
             <Table.Cell>
-              {country?.iso2 && (
+              {countryIso2 && (
                 <>
-                  <RegionFlag iso2={country.iso2} withoutTooltip={regionIsExpanded} />
+                  <RegionFlag iso2={countryIso2} withoutTooltip={regionIsExpanded} />
                   {' '}
-                  {regionIsExpanded && countries.byIso2?.[country.iso2]?.name}
+                  {regionIsExpanded && countries.byIso2?.[countryIso2]?.name}
                 </>
               )}
             </Table.Cell>
