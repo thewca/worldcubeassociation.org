@@ -102,7 +102,7 @@
       <h2><%= anchorable t('.incidents') %></h2>
       <% @incidents.each do |incident| %>
         <div>
-          <%= link_to incident.url do %>
+          <%= link_to incident_path(incident) do %>
             <h4><%= wca_highlight(incident.title, query_parts) %></h4>
           <% end %>
           <blockquote>
