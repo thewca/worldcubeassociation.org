@@ -139,6 +139,7 @@ RSpec.describe "WCA Live API - open_round" do
       sign_in delegate
 
       competition = create(:competition, scoretaking_software: :internal, event_ids: ["333"], delegates: [delegate])
+      # 8 competitors so Regulation 9m3 doesn't block round 2 before the advancing check is reached
       create_list(:registration, 8, :accepted, competition: competition)
       round1 = create(:round, competition: competition, event_id: "333", number: 1, total_number_of_rounds: 2)
       round2 = create(:round, competition: competition, event_id: "333", number: 2, total_number_of_rounds: 2, participation_source: round1)

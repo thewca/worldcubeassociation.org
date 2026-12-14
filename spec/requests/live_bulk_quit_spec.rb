@@ -157,8 +157,8 @@ RSpec.describe "WCA Live API" do
       round = create(:round, number: 1, total_number_of_rounds: 2, event_id: "333", competition: competition)
       final = create(:round, number: 2, total_number_of_rounds: 2, event_id: "333", competition: competition, participation_condition: percent_condition, participation_source: round)
 
-      5.times do |i|
-        create(:live_result, registration: registrations[i], round: round, average: (i + 1) * 100)
+      registrations.each_with_index do |registration, i|
+        create(:live_result, registration: registration, round: round, average: (i + 1) * 100)
       end
 
       final.open_and_lock_previous(User.first)
