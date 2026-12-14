@@ -7,6 +7,7 @@ import { getT } from "@/lib/i18n/get18n";
 import OpenapiError from "@/components/ui/openapiError";
 import Loading from "@/components/ui/loading";
 import { Heading, VStack } from "@chakra-ui/react";
+import { FOUR_PAD_EVENT_IDS } from "@/lib/wca/data/events";
 
 const GENDER_ALL = "All";
 const SHOW_100_PERSONS = "100 persons";
@@ -51,7 +52,7 @@ async function Rankings({ searchParams }: RankingsPageProps) {
     is_4_pad: is4PadParam,
   } = await searchParams;
 
-  const is4Pad = is4PadParam === "true";
+  const is4Pad = is4PadParam === "true" && FOUR_PAD_EVENT_IDS.includes(eventId);
 
   const { data, error, response } = await getRankings({
     gender,

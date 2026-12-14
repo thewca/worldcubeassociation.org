@@ -12,7 +12,7 @@ import {
 import { useT } from "@/lib/i18n/useI18n";
 import RegionSelector from "@/components/RegionSelector";
 import { SingleEventSelector } from "@/components/EventSelector";
-import events from "@/lib/wca/data/events";
+import events, { FOUR_PAD_EVENT_IDS } from "@/lib/wca/data/events";
 
 type FilterState = {
   event: string;
@@ -230,18 +230,20 @@ export function RankingsFilterBox({
           ]}
           onChange={filterActions.setShow}
         />
-        <Switch.Root
-          checked={filterState.is4Pad}
-          onCheckedChange={(e) => filterActions.setIs4Pad(e.checked)}
-        >
-          <Switch.HiddenInput />
-          <Switch.Control>
-            <Switch.Thumb />
-          </Switch.Control>
-          <Switch.Label>
-            {t("results.selector_elements.four_pad_selector.four_pad_only")}
-          </Switch.Label>
-        </Switch.Root>
+        {FOUR_PAD_EVENT_IDS.includes(filterState.event) && (
+          <Switch.Root
+            checked={filterState.is4Pad}
+            onCheckedChange={(e) => filterActions.setIs4Pad(e.checked)}
+          >
+            <Switch.HiddenInput />
+            <Switch.Control>
+              <Switch.Thumb />
+            </Switch.Control>
+            <Switch.Label>
+              {t("results.selector_elements.four_pad_selector.four_pad_only")}
+            </Switch.Label>
+          </Switch.Root>
+        )}
       </Stack>
     </FilterBox>
   );
