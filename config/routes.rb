@@ -526,6 +526,10 @@ Rails.application.routes.draw do
         resources :xero_users, only: %i[index create update]
         resources :dues_redirects, only: %i[index create destroy]
       end
+      namespace :weat do
+        # Region ids are country names or continent ids, so allow dots and spaces in them
+        resources :lead_organizer_regions, only: %i[index create destroy], constraints: { id: %r{[^/]+} }
+      end
     end
   end
 
