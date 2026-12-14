@@ -2709,6 +2709,8 @@ en:
         leader: "%{team} Leader"
         senior_member: "%{team} Senior Member"
         member: "%{team} Member"
+      #context: role badge on a profile for a WCA translator; %{language} is the language name, like "Portuguese (Brazil)"
+      translator_badge: "Translator (%{language})"
       #context: levels of records a person has broken, shown next to the number of records
       record_levels:
         world: "World"

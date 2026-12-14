@@ -689,6 +689,7 @@ const customConfig = defineConfig({
             board: { colorPalette: "black" },
             team: { colorPalette: "blue" },
             delegate: { colorPalette: "red" },
+            translator: { colorPalette: "orange" },
             // Executives have individual palettes configured in Payload.
             executive: {},
           },
