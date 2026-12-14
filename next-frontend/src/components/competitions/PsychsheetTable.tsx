@@ -27,8 +27,6 @@ export default function PsychsheetTable({
   const { data: session } = useSession();
   const loggedUserId = session?.user.wcaUserId;
 
-  console.log(loggedUserId);
-
   // Multi-blind has no average ranking, so single is the only way to sort it.
   const showAverage = !events.byId[eventId]?.is_multiple_blindfolded;
   const columnCount = showAverage ? 7 : 5;
