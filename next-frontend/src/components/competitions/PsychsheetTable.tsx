@@ -1,5 +1,3 @@
-"use client";
-
 import { HStack, Link, Table, Text } from "@chakra-ui/react";
 import { route } from "nextjs-routes";
 import WcaFlag from "@/components/WcaFlag";
@@ -28,6 +26,8 @@ export default function PsychsheetTable({
   // Matched on the user id rather than the WCA ID, so newcomers see their own row too.
   const { data: session } = useSession();
   const loggedUserId = session?.user.wcaUserId;
+
+  console.log(loggedUserId);
 
   // Multi-blind has no average ranking, so single is the only way to sort it.
   const showAverage = !events.byId[eventId]?.is_multiple_blindfolded;
@@ -111,7 +111,9 @@ export default function PsychsheetTable({
                       </Text>
                     </Link>
                   ) : (
-                    <Text fontWeight="medium">{registration.name}</Text>
+                    <Text fontWeight={isLoggedUser ? "bold" : "medium"}>
+                      {registration.name}
+                    </Text>
                   )}
                 </Table.Cell>
                 <Table.Cell>
