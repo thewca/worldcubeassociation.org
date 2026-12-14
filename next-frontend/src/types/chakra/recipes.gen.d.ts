@@ -284,6 +284,16 @@ export type ColorSwatchVariantMap = {
   [K in keyof ColorSwatchVariant]: Array<ColorSwatchVariant[K]>
 }
 
+export interface EventGridVariant {}
+
+export type EventGridVariantProps = {
+  [K in keyof EventGridVariant]?: ConditionalValue<EventGridVariant[K]> | undefined
+}
+
+export type EventGridVariantMap = {
+  [K in keyof EventGridVariant]: Array<EventGridVariant[K]>
+}
+
 export interface H2hSolveVariant {
   outcome?: "win" | "loss" | "tie" | undefined
 }
@@ -326,6 +336,7 @@ export interface ConfigRecipes {
   checkmark: SystemRecipeFn<CheckmarkVariantProps, CheckmarkVariantMap>
   radiomark: SystemRecipeFn<RadiomarkVariantProps, RadiomarkVariantMap>
   colorSwatch: SystemRecipeFn<ColorSwatchVariantProps, ColorSwatchVariantMap>
+  eventGrid: SystemRecipeFn<EventGridVariantProps, EventGridVariantMap>
   h2hSolve: SystemRecipeFn<H2hSolveVariantProps, H2hSolveVariantMap>
   text: SystemRecipeFn<TextVariantProps, TextVariantMap>
 }
