@@ -20,6 +20,8 @@ import EventDropdown from "@/components/EventDropdown";
 import type { MergeExclusive } from "@/lib/types/objects";
 import type { MouseEvent, ReactNode } from "react";
 
+const MOBILE_BREAKPOINT = "md";
+
 interface CommonEventSelectorProps {
   title?: string;
   eventList?: string[];
@@ -60,7 +62,7 @@ function SingleEventGridSelector({
 
   return (
     <RadioCard.Root
-      hideBelow="lg"
+      hideBelow={MOBILE_BREAKPOINT}
       disabled={disabled}
       orientation="horizontal"
       align="center"
@@ -124,7 +126,7 @@ function MultiEventGridSelector({
 
   return (
     <CheckboxGroup
-      hideBelow="lg"
+      hideBelow={MOBILE_BREAKPOINT}
       disabled={disabled}
       value={selectedEvents}
       onValueChange={onEventsChange}
@@ -238,7 +240,7 @@ export function EventSelector(props: EventSelectorProps) {
   return (
     <>
       <EventDropdown
-        hideFrom="lg"
+        hideFrom={MOBILE_BREAKPOINT}
         title={title}
         multiple={multiple}
         placeholder={
@@ -308,7 +310,10 @@ export function FormEventSelector({
           direction={showBreakBeforeButtons ? "column" : "row"}
         >
           {title}
-          <ButtonGroup hideBelow="lg" size={{ base: "xs", lg: "sm" }}>
+          <ButtonGroup
+            hideBelow={MOBILE_BREAKPOINT}
+            size={{ base: "xs", lg: "sm" }}
+          >
             {multiple && props.showSelectAll !== false && (
               <Tooltip
                 disabled={canSelectAll || !Number.isFinite(maxEvents)}
