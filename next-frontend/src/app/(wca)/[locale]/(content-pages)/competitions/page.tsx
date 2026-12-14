@@ -80,7 +80,6 @@ import RegionSelector from "@/components/RegionSelector";
 import { getDistanceInKm } from "@/lib/math/geolocation";
 import type { GeoCoordinates } from "@/lib/types/geolocation";
 import { FormEventSelector } from "@/components/EventSelector";
-import EventDropdown from "@/components/EventDropdown";
 import { formatDateRange } from "@/lib/dates/format";
 import TabMap from "@/components/competitions/TabMap";
 import { LuMapPin, LuSearch, LuSettings2 } from "react-icons/lu";
@@ -90,7 +89,6 @@ import {
   isInProgress,
   type RegistrationStatus,
 } from "@/lib/wca/competitions/statusUtils";
-import { WCA_EVENT_IDS } from "@/lib/wca/data/events";
 import { nonFutureCompetitionYears } from "@/lib/wca/data/competitions";
 import _ from "lodash";
 import NationalChampionshipIcon from "@/components/icons/NationalChampionshipIcon";
@@ -373,34 +371,21 @@ function CompetitionDirectory({
           <Card.Body asChild pb={0} inert={isLoadingFilters}>
             <Collapsible.Root asChild lazyMount>
               <VStack gap="2" borderBottom="black">
-                <Box hideBelow="lg" width="full">
-                  <FormEventSelector
-                    multiple
-                    selectedEvents={filterState.selectedEvents}
-                    title={t("competitions.index.event")}
-                    onEventsChange={(eventIds) =>
-                      dispatchFilter({ type: "set_events", eventIds })
-                    }
-                  />
-                </Box>
+                <FormEventSelector
+                  multiple
+                  placeholder={t("competitions.index.all_events")}
+                  selectedEvents={filterState.selectedEvents}
+                  title={t("competitions.index.event")}
+                  onEventsChange={(eventIds) =>
+                    dispatchFilter({ type: "set_events", eventIds })
+                  }
+                />
                 <SimpleGrid
                   gap="2"
                   width="full"
                   columns={{ base: 1, lg: 2 }}
                   rowGap="0"
                 >
-                  <EventDropdown
-                    hideFrom="lg"
-                    title={t("competitions.index.event")}
-                    placeholder={t("competitions.index.all_events")}
-                    multiple
-                    eventList={WCA_EVENT_IDS}
-                    selectedEvents={filterState.selectedEvents}
-                    clearable
-                    onEventsChange={(eventIds) =>
-                      dispatchFilter({ type: "set_events", eventIds })
-                    }
-                  />
                   <RegionSelector
                     t={t}
                     label={t("activerecord.attributes.user.region")}

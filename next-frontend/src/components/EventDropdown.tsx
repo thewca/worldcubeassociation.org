@@ -15,6 +15,7 @@ interface EventDropdownProps {
   placeholder?: string;
   disabled?: boolean;
   disabledEventIds?: string[];
+  atLimit: boolean;
   disabledText?: (eventId: string) => string;
 }
 
@@ -29,6 +30,7 @@ export default function EventDropdown({
   placeholder,
   disabled,
   disabledEventIds = [],
+  atLimit,
   disabledText,
 }: EventDropdownProps) {
   const { t } = useT();
@@ -36,7 +38,7 @@ export default function EventDropdown({
     const eventDisabled = disabledEventIds.includes(eventId);
     return {
       value: eventId,
-      disabled: eventDisabled,
+      disabled: eventDisabled || (atLimit && !selectedEvents.includes(eventId)),
       disabledText: eventDisabled ? disabledText?.(eventId) : undefined,
       label: t(`events.${eventId}`),
     };

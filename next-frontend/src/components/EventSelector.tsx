@@ -16,6 +16,7 @@ import {
 import { useT } from "@/lib/i18n/useI18n";
 import { Tooltip } from "@/components/ui/tooltip";
 import EventIcon, { LabelledEventIcon } from "@/components/EventIcon";
+import EventDropdown from "@/components/EventDropdown";
 import type { MergeExclusive } from "@/lib/types/objects";
 import type { MouseEvent, ReactNode } from "react";
 
@@ -59,6 +60,7 @@ function SingleEventGridSelector({
 
   return (
     <RadioCard.Root
+      hideBelow="lg"
       disabled={disabled}
       orientation="horizontal"
       align="center"
@@ -103,6 +105,7 @@ interface MultiEventSelectorProps extends CommonEventSelectorProps {
   showSelectAll?: boolean;
   selectedEvents: string[];
   onEventsChange: (eventIds: string[]) => void;
+  placeholder?: string;
   maxEvents?: number;
   disabledEventIds?: string[];
   disabledText?: (eventId: string) => string;
@@ -112,28 +115,23 @@ function MultiEventGridSelector({
   eventList = WCA_EVENT_IDS,
   selectedEvents,
   onEventsChange,
-  disabled = false,
-  maxEvents = Infinity,
+  disabled,
   disabledEventIds = [],
-  disabledText = () => "",
-}: MultiEventSelectorProps) {
+  atLimit,
+  disabledText,
+}: MultiEventSelectorProps & { atLimit: boolean }) {
   const { t } = useT();
 
   return (
     <CheckboxGroup
+      hideBelow="lg"
       disabled={disabled}
       value={selectedEvents}
       onValueChange={onEventsChange}
     >
       <EventGrid>
         {eventList.map((eventId) => {
-          const currentEventSelected = selectedEvents.includes(eventId);
-          const currentEventDisabled = disabledEventIds.includes(eventId);
-
-          const isDisabled =
-            disabled ||
-            (!currentEventSelected && selectedEvents.length >= maxEvents) ||
-            currentEventDisabled;
+          const eventDisabled = disabledEventIds.includes(eventId);
 
           return (
             <CheckboxCard.Root
@@ -143,7 +141,11 @@ function MultiEventGridSelector({
               bg="bg"
               _checked={{ bg: "colorPalette.subtle" }}
               align="center"
-              disabled={isDisabled}
+              disabled={
+                disabled ||
+                eventDisabled ||
+                (atLimit && !selectedEvents.includes(eventId))
+              }
               _disabled={{ layerStyle: "disabled" }}
               value={eventId}
               w="full"
@@ -162,9 +164,9 @@ function MultiEventGridSelector({
                     eventId={eventId}
                     fontSize="2xl"
                     t={t}
-                    color={currentEventDisabled ? "#FFBBBB" : undefined}
+                    color={eventDisabled ? "#FFBBBB" : undefined}
                     disabledLabel={
-                      currentEventDisabled ? disabledText(eventId) : undefined
+                      eventDisabled ? disabledText?.(eventId) : undefined
                     }
                     p={{ base: 1, lg: 0 }}
                     fullWidth
@@ -190,10 +192,67 @@ type EventSelectorProps = MergeExclusive<
 >;
 
 export function EventSelector(props: EventSelectorProps) {
-  return props.multiple ? (
-    <MultiEventGridSelector {...props} />
-  ) : (
-    <SingleEventGridSelector {...props} />
+  const { t } = useT();
+  const {
+    title,
+    clearable,
+    multiple,
+    eventList = WCA_EVENT_IDS,
+    disabled,
+    disabledEventIds = [],
+    maxEvents = Infinity,
+    disabledText,
+  } = props;
+  const selectedEvents =
+    props.selectedEvents ??
+    (props.selectedEvent === null ? [] : [props.selectedEvent]);
+
+  const onEventsChange = (eventIds: string[]) => {
+    if (multiple) {
+      props.onEventsChange(eventIds);
+    } else if (eventIds.length > 0) {
+      props.onEventChange(eventIds[0]);
+    } else if (clearable) {
+      props.onEventChange(null);
+    }
+  };
+
+  const atLimit = selectedEvents.length >= maxEvents;
+
+  return (
+    <>
+      <EventDropdown
+        hideFrom="lg"
+        title={title}
+        multiple={multiple}
+        placeholder={
+          multiple
+            ? (props.placeholder ?? t("competitions.index.select_hint"))
+            : t("competitions.index.all_events")
+        }
+        clearable={clearable}
+        eventList={eventList}
+        selectedEvents={selectedEvents}
+        onEventsChange={onEventsChange}
+        disabled={disabled}
+        disabledEventIds={disabledEventIds}
+        atLimit={atLimit}
+        disabledText={disabledText}
+      />
+      {multiple ? (
+        <MultiEventGridSelector
+          eventList={eventList}
+          selectedEvents={props.selectedEvents}
+          onEventsChange={props.onEventsChange}
+          disabled={disabled}
+          disabledEventIds={disabledEventIds}
+          atLimit={atLimit}
+          disabledText={disabledText}
+        />
+      ) : (
+        <SingleEventGridSelector {...props} />
+      )}
+    </>
   );
 }
 
@@ -219,20 +278,6 @@ export function FormEventSelector({
     (id) => !disabledEventIds.includes(id),
   );
 
-  // Forms use checkbox cards even for a single selection. Only Clear should
-  // deselect the current event on a psych sheet.
-  const gridProps: MultiEventSelectorProps = multiple
-    ? props
-    : {
-        eventList,
-        disabled,
-        selectedEvents: props.selectedEvent ? [props.selectedEvent] : [],
-        onEventsChange: (eventIds) => {
-          const eventId = eventIds.at(-1);
-          if (eventId) props.onEventChange(eventId);
-        },
-      };
-
   const onClearClick = () => {
     if (multiple) {
       props.onEventsChange([]);
@@ -242,14 +287,17 @@ export function FormEventSelector({
   };
 
   return (
-    <Fieldset.Root>
+    <Fieldset.Root minW="0" spaceY="0" gap="4">
       <Fieldset.Legend textStyle="label" asChild>
         <Stack
           align="baseline"
           direction={showBreakBeforeButtons ? "column" : "row"}
         >
           {title}
-          <ButtonGroup size={{ base: "xs", lg: "sm" }}>
+          <ButtonGroup
+            hideBelow={multiple ? undefined : "lg"}
+            size={{ base: "xs", lg: "sm" }}
+          >
             {multiple && props.showSelectAll !== false && (
               <Tooltip
                 disabled={!Number.isFinite(maxEvents)}
@@ -282,7 +330,7 @@ export function FormEventSelector({
           </ButtonGroup>
         </Stack>
       </Fieldset.Legend>
-      <EventSelector multiple {...gridProps} />
+      <EventSelector {...props} />
     </Fieldset.Root>
   );
 }
