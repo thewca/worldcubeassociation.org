@@ -4009,13 +4009,13 @@ fr-CA:
           sur le site de la WCA ?
         content:
           '1': >-
-            Après qu'une compétition soit terminée, le Délégué WCA doit vérifier
-            la saisie de toutes les feuilles de temps ainsi que les informations
-            des participants, afin d'éliminer d'éventuelles erreurs. Une fois
-            cela fait, les résultats sont envoyés à l'équipe de résultats de la
-            WCA (WRT), qui est en charge de mettre en ligne les résultats et de
-            maintenir la base de données de la WCA. Enfin la WRT rentre les
-            résultats dans la base de données de la WCA dès que possible.
+            Après qu'une compétition soit terminée, le Délégué WCA doit vérifier la
+            saisie de toutes les feuilles de temps ainsi que les informations des
+            participants, afin d'éliminer d'éventuelles erreurs. Une fois cela fait,
+            les résultats sont envoyés à l'équipe de résultats de la WCA (WRT), qui
+            est en charge de mettre en ligne les résultats et de maintenir la base
+            de données de la WCA. Enfin le WRT rentre les résultats dans la base de
+            données de la WCA dès que possible.
           '2': >-
             En fonction de la taille de la compétition et de la disponibilité du
             Délégué, tout cela peut prendre entre un jour et une semaine. Merci
@@ -4279,15 +4279,15 @@ fr-CA:
         d'organisation régionale ?
   score_tools:
     title: Outils logiciels pour les compétitions WCA
-    wca_icon_text: Développés et maintenus par la WST
+    wca_icon_text: Développés et maintenus par le WST
     intro:
       desc: >-
         Cette page est une liste non exhaustive des outils connus et utilisés
         lors de l'organisation de compétitions WCA.
       disclaimer: >-
-        Tous les outils sur cette page ne sont pas maintenus par la WST : c'est
-        tout à fait normal ! Nous n'avons pas les moyens humains de gérer et
-        maintenir tous les logiciels existants liés à la WCA :)
+        Tous les outils sur cette page ne sont pas maintenus par le WST : c'est tout
+        à fait normal ! Nous n'avons pas les moyens humains de gérer et maintenir
+        tous les logiciels existants liés à la WCA :)
       used: >-
         Tous les logiciels sur cette liste ont été utilisés lors de compétitions
         WCA et s'intègre avec le site internet de la WCA : ils peuvent vous

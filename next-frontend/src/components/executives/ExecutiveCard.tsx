@@ -52,12 +52,13 @@ export default async function ExecutiveCard({
           <HStack wrap="wrap">
             <RoleBadge
               teamRole={executive.role}
+              staffGroup="executive"
               colorPalette={executive.colorPalette}
             />
             {isBoardMember && (
               <RoleBadge
                 teamRole={t("page.executives.board")}
-                colorPalette="black"
+                staffGroup="board"
               />
             )}
           </HStack>

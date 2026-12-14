@@ -21,6 +21,8 @@ get:
         application/json:
           schema:
             $ref: "../../../schemas/live/LiveRound.yaml"
+    '304':
+      description: The results have not changed
 post:
   summary: Adds a live result for a given round
   parameters:

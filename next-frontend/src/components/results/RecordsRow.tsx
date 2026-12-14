@@ -11,7 +11,6 @@ import _ from "lodash";
 import { TFunction } from "i18next";
 import { recordAttempts } from "@/lib/wca/results/attempts";
 import { AttemptsCells } from "@/components/results/TableCells";
-import events from "@/lib/wca/data/events";
 
 interface MixedRecordsRowProp {
   record: components["schemas"]["Record"];
@@ -35,14 +34,6 @@ interface SlimRecordsRowProp {
   t: TFunction;
 }
 
-const maxAttemptCountForEvent = (eventId: string) => {
-  const formatSolveCounts = events.byId[eventId].formats.map(
-    (fmt) => fmt.expected_solve_count,
-  );
-
-  return _.max(formatSolveCounts)!;
-};
-
 export function MixedRecordsRow({ record, t }: MixedRecordsRowProp) {
   const {
     definedAttempts: attempts,
@@ -56,7 +47,7 @@ export function MixedRecordsRow({ record, t }: MixedRecordsRowProp) {
         {t(`results.selector_elements.type_selector.${record.type}`)}
       </Table.Cell>
       <PersonCell personId={record.person_id} personName={record.person_name} />
-      <Table.Cell>
+      <Table.Cell textAlign="center">
         {formatAttemptResult(record.value, record.event_id)}
       </Table.Cell>
       <CountryCell countryId={record.country_id} filterable />
@@ -70,7 +61,6 @@ export function MixedRecordsRow({ record, t }: MixedRecordsRowProp) {
         bestResultIndex={bestResultIndex}
         worstResultIndex={worstResultIndex}
         eventId={record.event_id}
-        attemptCount={maxAttemptCountForEvent(record.event_id)}
       />
     </Table.Row>
   );
@@ -91,12 +81,12 @@ export function HistoryRow({ record, mixed = false, t }: HistoryRowProps) {
       {mixed && <EventCell eventId={record.event_id} t={t} />}
       <PersonCell personId={record.person_id} personName={record.person_name} />
       {record.type === "single" ? (
-        <Table.Cell>{formattedValue}</Table.Cell>
+        <Table.Cell textAlign="center">{formattedValue}</Table.Cell>
       ) : (
         <Table.Cell />
       )}
       {record.type === "average" ? (
-        <Table.Cell>{formattedValue}</Table.Cell>
+        <Table.Cell textAlign="center">{formattedValue}</Table.Cell>
       ) : (
         <Table.Cell />
       )}
@@ -111,7 +101,6 @@ export function HistoryRow({ record, mixed = false, t }: HistoryRowProps) {
         bestResultIndex={bestResultIndex}
         worstResultIndex={worstResultIndex}
         eventId={record.event_id}
-        attemptCount={maxAttemptCountForEvent(record.event_id)}
       />
     </Table.Row>
   );
@@ -127,7 +116,7 @@ export function SeparateRecordsRow({ record, t }: SeparateRecordsRowProp) {
   return (
     <Table.Row>
       <EventCell eventId={record.event_id} t={t} />
-      <Table.Cell>
+      <Table.Cell textAlign="center">
         {formatAttemptResult(record.value, record.event_id)}
       </Table.Cell>
       <PersonCell personId={record.person_id} personName={record.person_name} />
@@ -143,7 +132,6 @@ export function SeparateRecordsRow({ record, t }: SeparateRecordsRowProp) {
           bestResultIndex={bestResultIndex}
           worstResultIndex={worstResultIndex}
           eventId={record.event_id}
-          attemptCount={maxAttemptCountForEvent(record.event_id)}
         />
       )}
     </Table.Row>
@@ -171,7 +159,7 @@ export function SlimRecordsRow({ singles, averages, t }: SlimRecordsRowProp) {
               personId={single.person_id}
               personName={single.person_name}
             />
-            <Table.Cell>
+            <Table.Cell textAlign="center">
               {formatAttemptResult(single.value, single.event_id)}
             </Table.Cell>
           </>
@@ -188,7 +176,7 @@ export function SlimRecordsRow({ singles, averages, t }: SlimRecordsRowProp) {
               personId={average.person_id}
               personName={average.person_name}
             />
-            <Table.Cell>
+            <Table.Cell textAlign="center">
               {formatAttemptResult(average.value, average.event_id)}
             </Table.Cell>
             <AttemptsCells
@@ -196,7 +184,6 @@ export function SlimRecordsRow({ singles, averages, t }: SlimRecordsRowProp) {
               bestResultIndex={averageAttempts.bestResultIndex}
               worstResultIndex={averageAttempts.worstResultIndex}
               eventId={average.event_id}
-              attemptCount={maxAttemptCountForEvent(average.event_id)}
             />
           </>
         )}

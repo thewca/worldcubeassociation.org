@@ -71,12 +71,10 @@ export default function LinkedRoundResults({
       <ResultsTable
         results={combinedResults}
         eventId={eventId}
-        formatId={rounds[0].format_id}
         rankingMode="linked_round"
         variant="standings"
         t={t}
         isAdmin={false}
-        solveTextAlign="center"
         showLinkedRoundsView={showAll}
       />
     </>

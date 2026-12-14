@@ -117,8 +117,8 @@ export function sortRegistrations(registrations, sortColumn, sortDirection) {
       }
 
       case 'country':
-        return countries.byIso2[a.user.country.iso2].name
-          .localeCompare(countries.byIso2[b.user.country.iso2].name);
+        return countries.byIso2[a.user.country_iso2].name
+          .localeCompare(countries.byIso2[b.user.country_iso2].name);
 
       case 'events':
         return a.competing.event_ids.length - b.competing.event_ids.length;

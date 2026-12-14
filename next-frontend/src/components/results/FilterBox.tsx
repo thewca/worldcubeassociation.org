@@ -171,7 +171,7 @@ export function RankingsFilterBox({
 }: RankingsFilterBoxProps) {
   const { t } = useT();
 
-  const rankingTypes = events.byId[filterState.event].is_multiple_blindfolded
+  const rankingTypes = events.byId[filterState.event]?.is_multiple_blindfolded
     ? ["single"]
     : ["single", "average"];
   const rankingTypeItems = rankingTypes.map((value) => ({
