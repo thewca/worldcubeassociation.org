@@ -32,7 +32,7 @@ RSpec.describe "WCA Live API" do
       put api_v1_competition_live_add_competitor_to_round_path(competition.id, round1.wcif_id, late_registration.id)
 
       expect(response).to have_http_status(:bad_request)
-      expect(response.parsed_body["status"]).to eq "round is not open"
+      expect(response.parsed_body["error"]).to eq Live::ErrorCodes::ROUND_NOT_OPEN
       expect(round1.live_results.pluck(:registration_id)).to eq [registration.id]
     end
   end

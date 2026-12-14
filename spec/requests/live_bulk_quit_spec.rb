@@ -168,7 +168,7 @@ RSpec.describe "WCA Live API" do
              params: { registration_ids: final_registration_ids }, as: :json
 
       expect(response).to have_http_status(:bad_request)
-      expect(response.parsed_body["status"]).to eq "Cannot quit every competitor, close the round instead"
+      expect(response.parsed_body["error"]).to eq Live::ErrorCodes::QUITTING_EMPTIES_ROUND
       expect(final.live_results.pluck(:registration_id)).to match_array final_registration_ids
       expect(round).to be_locked
     end

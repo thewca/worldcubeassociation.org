@@ -194,6 +194,40 @@ RSpec.describe Round do
     end
   end
 
+  describe "#quitting_empties_round?" do
+    let(:competition) { create(:competition, event_ids: %w[333]) }
+    let(:registrations) { create_list(:registration, 2, :accepted, competition: competition, event_ids: %w[333]) }
+    let(:round1) { create(:round, number: 1, total_number_of_rounds: 2, competition: competition) }
+    let(:round2) { create(:round, number: 2, total_number_of_rounds: 2, competition: competition, participation_source: round1) }
+
+    it "is false for a first round even when every competitor quits" do
+      registrations.each { create(:live_result, round: round1, registration: it) }
+
+      expect(round1.quitting_empties_round?(registrations.map(&:id))).to be false
+    end
+
+    it "is true for a later round when every competitor quits" do
+      registrations.each { create(:live_result, round: round2, registration: it) }
+
+      expect(round2.quitting_empties_round?(registrations.map(&:id))).to be true
+    end
+
+    it "is false for a later round when some competitors remain" do
+      registrations.each { create(:live_result, round: round2, registration: it) }
+
+      expect(round2.quitting_empties_round?([registrations.first.id])).to be false
+    end
+
+    it "is false for the second round of a linked first round" do
+      linked = create(:linked_round)
+      round1.update!(linked_round: linked)
+      linked_round2 = create(:round, number: 2, total_number_of_rounds: 2, competition: competition, linked_round: linked, participation_source: round1.competition_event)
+      registrations.each { create(:live_result, round: linked_round2, registration: it) }
+
+      expect(linked_round2.quitting_empties_round?(registrations.map(&:id))).to be false
+    end
+  end
+
   def create_rounds(event_id, count:, format_id: 'a')
     first_round = parent_round = create(:round, number: 1, format_id: format_id, event_id: event_id, total_number_of_rounds: count)
     remaining_rounds = (2..count).map do |number|

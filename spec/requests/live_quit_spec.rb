@@ -49,7 +49,7 @@ RSpec.describe "WCA Live API" do
       delete api_v1_competition_live_quit_competitor_from_round_path(competition.id, final.wcif_id, registrations.first.id), as: :json
 
       expect(response).to have_http_status(:bad_request)
-      expect(response.parsed_body["status"]).to eq "Cannot quit every competitor, close the round instead"
+      expect(response.parsed_body["error"]).to eq Live::ErrorCodes::QUITTING_EMPTIES_ROUND
       expect(final.live_results.pluck(:registration_id)).to eq [registrations.first.id]
     end
 
