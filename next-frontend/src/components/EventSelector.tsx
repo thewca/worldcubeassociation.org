@@ -23,7 +23,6 @@ interface SingleEventSelectorProps {
   selectedEvent: string;
   onEventClick: (eventId: string) => void;
   disabled?: boolean;
-  eventButtonsCompact?: boolean;
 }
 
 const commonControlStyle = {
@@ -38,10 +37,8 @@ export function SingleEventSelector({
   selectedEvent,
   onEventClick,
   disabled,
-  eventButtonsCompact = false,
 }: SingleEventSelectorProps) {
   const { t } = useT();
-  const lgSize = eventButtonsCompact ? "16" : "14";
   const selectEvent = (e: MouseEvent<HTMLDivElement>) => {
     const { target } = e;
 
@@ -55,7 +52,6 @@ export function SingleEventSelector({
   return (
     <RadioCard.Root
       disabled={disabled}
-      size={eventButtonsCompact ? "sm" : undefined}
       orientation="horizontal"
       align="center"
       value={selectedEvent}
@@ -68,7 +64,7 @@ export function SingleEventSelector({
         justifyContent="space-evenly"
         templateColumns={{
           base: "repeat(auto-fill, {sizes.8})",
-          lg: `repeat(auto-fill, {sizes.${lgSize}})`,
+          lg: "repeat(auto-fill, {sizes.14})",
         }}
         w="full"
       >
@@ -79,7 +75,7 @@ export function SingleEventSelector({
               colorPalette="green"
               disabled={disabled}
               value={eventId}
-              maxW={{ base: "8", lg: eventButtonsCompact ? "16" : "14" }}
+              maxW={{ base: "8", lg: "14" }}
               aspectRatio="1"
             >
               <RadioCard.ItemHiddenInput />
@@ -87,7 +83,7 @@ export function SingleEventSelector({
                 <LabelledEventIcon
                   fontSize="3xl"
                   eventId={eventId}
-                  p={{ base: 1, lg: eventButtonsCompact ? 1 : 0 }}
+                  p={{ base: 1, lg: 0 }}
                   fullWidth
                   t={t}
                 />
@@ -105,7 +101,6 @@ interface MultiEventSelectorProps {
   selectedEvents: string[];
   onEventClick: (eventId: string) => void;
   disabled?: boolean;
-  eventButtonsCompact?: boolean;
   maxEvents?: number;
   eventsDisabled?: string[];
   disabledText?: (eventId: string) => string;
@@ -116,7 +111,6 @@ export function MultiEventSelector({
   selectedEvents,
   onEventClick = () => {},
   disabled = false,
-  eventButtonsCompact = false,
   maxEvents = Infinity,
   eventsDisabled = [],
   disabledText = () => "",
@@ -146,7 +140,6 @@ export function MultiEventSelector({
               colorPalette="green"
               align="center"
               disabled={isDisabled}
-              size={eventButtonsCompact ? "sm" : undefined}
               checked={currentEventSelected}
               onCheckedChange={() => onEventClick(eventId)}
               w="12"
@@ -205,7 +198,6 @@ export function FormEventSelector({
   onClearClick = undefined,
   disabled = false,
   showBreakBeforeButtons = true,
-  eventButtonsCompact = false,
   maxEvents = Infinity,
   eventsDisabled = [],
   disabledText = () => "",
@@ -258,7 +250,6 @@ export function FormEventSelector({
         selectedEvents={selectedEvents}
         onEventClick={onEventClick}
         disabled={disabled}
-        eventButtonsCompact={eventButtonsCompact}
         maxEvents={maxEvents}
         eventsDisabled={eventsDisabled}
         disabledText={disabledText}
