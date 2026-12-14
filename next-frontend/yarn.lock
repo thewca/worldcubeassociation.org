@@ -3688,9 +3688,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@maplibre/maplibre-gl-style-spec@npm:^26.11.0":
-  version: 26.11.0
-  resolution: "@maplibre/maplibre-gl-style-spec@npm:26.11.0"
+"@maplibre/maplibre-gl-style-spec@npm:^27.0.0":
+  version: 27.3.0
+  resolution: "@maplibre/maplibre-gl-style-spec@npm:27.3.0"
   dependencies:
     "@mapbox/jsonlint-lines-primitives": "npm:^2.0.3"
     "@mapbox/unitbezier": "npm:^1.0.0"
@@ -3702,16 +3702,16 @@ __metadata:
     gl-style-format: dist/gl-style-format.mjs
     gl-style-migrate: dist/gl-style-migrate.mjs
     gl-style-validate: dist/gl-style-validate.mjs
-  checksum: 10c0/65d806531b2990f6825f740c67b06c9960bfd3c69dca6cefe52804a166c0072daf7e9fde6c773af626da2d51827cb143fae7facc104ab695b53aa39edbd0023d
+  checksum: 10c0/53b85ccd70d0c580d61b58a3f73b1bc4788571e3692dc587a212f49943311f275dc043f7bc553fd7372304675b22f9c68c6259a729145f9ab3a01c8a5f6029e7
   languageName: node
   linkType: hard
 
-"@maplibre/mlt@npm:^1.3.0":
-  version: 1.3.0
-  resolution: "@maplibre/mlt@npm:1.3.0"
+"@maplibre/mlt@npm:^1.4.0":
+  version: 1.4.0
+  resolution: "@maplibre/mlt@npm:1.4.0"
   dependencies:
     "@mapbox/point-geometry": "npm:^1.1.0"
-  checksum: 10c0/b5a62767c49e56e68031d9b2b9c2284e8694946a1d6f12db361118d0c0d0a6c3961c04f0361ce44921692752c266bfe3f72b39a979db289e5479f6b511482b5a
+  checksum: 10c0/8c6c71a798afdc30ef6cd314f3e1cd7d5c977fa3593f6c3f719236305316b48fc2809f8076065fccb0da661fbb5c00928bffa65c6bad8cdf3394679b40acd7d7
   languageName: node
   linkType: hard
 
@@ -11997,17 +11997,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"maplibre-gl@npm:^6.20.0":
-  version: 6.20.0
-  resolution: "maplibre-gl@npm:6.20.0"
+"maplibre-gl@npm:^6.22.0":
+  version: 6.22.0
+  resolution: "maplibre-gl@npm:6.22.0"
   dependencies:
     "@mapbox/point-geometry": "npm:^1.1.0"
     "@mapbox/tiny-sdf": "npm:^2.3.0"
     "@mapbox/unitbezier": "npm:^1.0.0"
     "@mapbox/vector-tile": "npm:^3.0.0"
     "@maplibre/geojson-vt": "npm:^7.0.1"
-    "@maplibre/maplibre-gl-style-spec": "npm:^26.11.0"
-    "@maplibre/mlt": "npm:^1.3.0"
+    "@maplibre/maplibre-gl-style-spec": "npm:^27.0.0"
+    "@maplibre/mlt": "npm:^1.4.0"
     "@maplibre/vt-pbf": "npm:^4.3.3"
     "@types/geojson": "npm:^7946.0.16"
     bidi-js: "npm:^1.1.0"
@@ -12015,12 +12015,12 @@ __metadata:
     gl-matrix: "npm:^3.4.4"
     kdbush: "npm:^4.1.0"
     murmurhash-js: "npm:^1.0.0"
-    pbf: "npm:^5.2.0"
+    pbf: "npm:^5.2.1"
     potpack: "npm:^2.1.0"
     quickselect: "npm:^3.0.0"
     tinyqueue: "npm:^3.0.0"
     zustand: "npm:^5.1.0"
-  checksum: 10c0/db2b7fd603f39b38df7fbb55d5ce8953ba07589faeebd6ecfd581322457e0dd7081cdbf6d1cd9cb18aef47e4ddbda28a4a12fd35d087c656e55a81a995c203ba
+  checksum: 10c0/bd70f33865941babc3ac4fa9ae847c00ecd7ced8270affbb1a792ccb6e7aac3f1b193cbaebf2ff8b36d18ef1ee389583140ee1c86f8e9598cce9bd6ef0f642e4
   languageName: node
   linkType: hard
 
@@ -13140,7 +13140,7 @@ __metadata:
     jsdom: "npm:^31.0.1"
     lodash: "npm:^4.18.1"
     luxon: "npm:^3.7.2"
-    maplibre-gl: "npm:^6.20.0"
+    maplibre-gl: "npm:^6.22.0"
     newrelic: "npm:^14.13.0"
     next: "npm:16.5.1"
     nextjs-routes: "npm:^2.2.5"
@@ -13772,7 +13772,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"pbf@npm:^5.2.0":
+"pbf@npm:^5.2.1":
   version: 5.2.1
   resolution: "pbf@npm:5.2.1"
   dependencies:
