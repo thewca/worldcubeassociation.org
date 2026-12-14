@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   Button,
   Heading,
@@ -8,7 +8,9 @@ import {
   Box,
   HStack,
   Link,
-  Tabs,
+  Select,
+  Portal,
+  createListCollection,
   CheckboxGroup,
   CheckboxCard,
 } from "@chakra-ui/react";
@@ -80,23 +82,11 @@ export default function VenuesAndRooms({
   return (
     <>
       {venueCount > 1 && (
-        <Tabs.Root
-          value={`${activeVenueIndex}`}
-          onValueChange={(e) =>
-            setActiveVenueIndexAndResetRooms(Number(e.value))
-          }
-        >
-          <Tabs.List>
-            <Tabs.Trigger value="-1">
-              {t("competitions.schedule.all_venues")}
-            </Tabs.Trigger>
-            {wcifVenues.map((venue, index) => (
-              <Tabs.Trigger key={venue.id} value={`${index}`}>
-                {venue.name}
-              </Tabs.Trigger>
-            ))}
-          </Tabs.List>
-        </Tabs.Root>
+        <VenueSelector
+          wcifVenues={wcifVenues}
+          activeVenueIndex={activeVenueIndex}
+          setActiveVenueIndex={setActiveVenueIndexAndResetRooms}
+        />
       )}
 
       <VenueInfo activeVenue={activeVenue} venueCount={venueCount} />
@@ -131,6 +121,65 @@ export default function VenuesAndRooms({
         </Box>
       )}
     </>
+  );
+}
+
+interface VenueSelectorProps {
+  wcifVenues: WcifVenue[];
+  activeVenueIndex: number;
+  setActiveVenueIndex: (index: number) => void;
+}
+
+function VenueSelector({
+  wcifVenues,
+  activeVenueIndex,
+  setActiveVenueIndex,
+}: VenueSelectorProps) {
+  const { t } = useT();
+
+  const venueCollection = useMemo(
+    () =>
+      createListCollection({
+        items: [
+          { value: "-1", label: t("competitions.schedule.all_venues") },
+          ...wcifVenues.map((venue, index) => ({
+            value: `${index}`,
+            label: venue.name,
+          })),
+        ],
+      }),
+    [wcifVenues, t],
+  );
+
+  return (
+    <Select.Root
+      collection={venueCollection}
+      value={[`${activeVenueIndex}`]}
+      onValueChange={(e) => setActiveVenueIndex(Number(e.value[0]))}
+    >
+      <Select.HiddenSelect />
+      <Select.Label>{t("competitions.competition_info.venue")}</Select.Label>
+      <Select.Control>
+        <Select.Trigger>
+          <Select.ValueText />
+        </Select.Trigger>
+        <Select.IndicatorGroup>
+          <Select.Indicator />
+        </Select.IndicatorGroup>
+      </Select.Control>
+      <Portal>
+        <Select.Positioner>
+          <Select.Content>
+            {venueCollection.items.map((item) => (
+              <Select.Item key={item.value} item={item}>
+                {item.label}
+                <Select.ItemIndicator />
+              </Select.Item>
+            ))}
+          </Select.Content>
+        </Select.Positioner>
+      </Portal>
+    </Select.Root>
   );
 }
 
