@@ -6,7 +6,6 @@ import { components } from "@/types/openapi";
 import { TFunction } from "i18next";
 import { formatAttemptResult } from "@/lib/wca/wcif/attempts";
 import events from "@/lib/wca/data/events";
-import { useSession } from "@/auth.client";
 
 type PsychSheetSortBy = components["schemas"]["PsychSheet"]["sort_by"];
 
@@ -16,17 +15,15 @@ export default function PsychsheetTable({
   sortBy,
   t,
   setSortBy,
+  loggedUserId,
 }: {
   psychSheet: components["schemas"]["PsychSheet"];
   eventId: string;
   sortBy: PsychSheetSortBy;
   t: TFunction;
   setSortBy: (sortBy: PsychSheetSortBy) => void;
+  loggedUserId?: number;
 }) {
-  // Matched on the user id rather than the WCA ID, so newcomers see their own row too.
-  const { data: session } = useSession();
-  const loggedUserId = session?.user.wcaUserId;
-
   // Multi-blind has no average ranking, so single is the only way to sort it.
   const showAverage = !events.byId[eventId]?.is_multiple_blindfolded;
   const columnCount = showAverage ? 7 : 5;
@@ -81,8 +78,7 @@ export default function PsychsheetTable({
             </Table.Row>
           )}
           {psychSheet.sorted_rankings.map((registration) => {
-            const isLoggedUser =
-              loggedUserId != null && registration.user_id === loggedUserId;
+            const isLoggedUser = registration.user_id === loggedUserId;
             return (
               <Table.Row
                 key={registration.user_id}

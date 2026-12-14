@@ -127,6 +127,7 @@ export default function CompetitorTable({
   setPsychSheetEvent,
   linkToLive = false,
   competitionId,
+  loggedUserId,
 }: {
   eventIds: string[];
   registrations: Registration[];
@@ -134,6 +135,7 @@ export default function CompetitorTable({
   t: TFunction;
   linkToLive?: boolean;
   competitionId: string;
+  loggedUserId?: number;
 }) {
   const [sortColumn, setSortColumn] = useState<SortColumn>("name");
   const [sortOrder, setSortOrder] = useState<SortOrder>("asc");
@@ -198,55 +200,68 @@ export default function CompetitorTable({
         </Table.Header>
 
         <Table.Body>
-          {orderedRegistrations.map((registration) => (
-            <Table.Row key={registration.id}>
-              {linkToLive ? (
-                <Table.Cell>
-                  <Link
-                    href={route({
-                      pathname:
-                        "/competitions/[competitionId]/live/competitors/[registrationId]",
-                      query: {
-                        registrationId: registration.id.toString(),
-                        competitionId: competitionId,
-                      },
-                    })}
-                  >
-                    <Text fontWeight="medium">{registration.user.name}</Text>
-                  </Link>
-                </Table.Cell>
-              ) : (
-                <Table.Cell>
-                  {registration.user.wca_id ? (
+          {orderedRegistrations.map((registration) => {
+            const isLoggedUser = registration.user_id === loggedUserId;
+            return (
+              <Table.Row
+                key={registration.id}
+                colorPalette="blue"
+                data-selected={isLoggedUser ? "" : undefined}
+                _selected={{ "& td": { bg: "colorPalette.subtle" } }}
+                aria-current={isLoggedUser ? "true" : undefined}
+              >
+                {linkToLive ? (
+                  <Table.Cell>
                     <Link
                       href={route({
-                        pathname: "/persons/[wcaId]",
-                        query: { wcaId: registration.user.wca_id },
+                        pathname:
+                          "/competitions/[competitionId]/live/competitors/[registrationId]",
+                        query: {
+                          registrationId: registration.id.toString(),
+                          competitionId: competitionId,
+                        },
                       })}
                     >
                       <Text fontWeight="medium">{registration.user.name}</Text>
                     </Link>
-                  ) : (
-                    <Text fontWeight="medium">{registration.user.name}</Text>
-                  )}
+                  </Table.Cell>
+                ) : (
+                  <Table.Cell>
+                    {registration.user.wca_id ? (
+                      <Link
+                        href={route({
+                          pathname: "/persons/[wcaId]",
+                          query: { wcaId: registration.user.wca_id },
+                        })}
+                      >
+                        <Text fontWeight="medium">
+                          {registration.user.name}
+                        </Text>
+                      </Link>
+                    ) : (
+                      <Text fontWeight="medium">{registration.user.name}</Text>
+                    )}
+                  </Table.Cell>
+                )}
+                <Table.Cell>
+                  <Center>
+                    <RegionFlag code={registration.user.country_iso2} t={t} />
+                  </Center>
                 </Table.Cell>
-              )}
-              <Table.Cell>
-                <Center>
-                  <RegionFlag code={registration.user.country_iso2} t={t} />
-                </Center>
-              </Table.Cell>
 
-              {eventIds.map((eventId) => (
-                <Table.Cell key={eventId} textAlign="center">
-                  {registration.competing.event_ids.includes(eventId) ? (
-                    <LabelledEventIcon eventId={eventId} t={t} />
-                  ) : null}
+                {eventIds.map((eventId) => (
+                  <Table.Cell key={eventId} textAlign="center">
+                    {registration.competing.event_ids.includes(eventId) ? (
+                      <LabelledEventIcon eventId={eventId} t={t} />
+                    ) : null}
+                  </Table.Cell>
+                ))}
+                <Table.Cell>
+                  {registration.competing.event_ids.length}
                 </Table.Cell>
-              ))}
-              <Table.Cell>{registration.competing.event_ids.length}</Table.Cell>
-            </Table.Row>
-          ))}
+              </Table.Row>
+            );
+          })}
         </Table.Body>
       </Table.Root>
     </Table.ScrollArea>
