@@ -37,7 +37,7 @@ export default function LiveCompetitionSearch() {
       params: {
         query: {
           q: debouncedQuery,
-          scoretaking_software: "internal",
+          include_cancelled: false,
           sort: "-start_date",
           per_page: MAX_RESULTS,
         },
