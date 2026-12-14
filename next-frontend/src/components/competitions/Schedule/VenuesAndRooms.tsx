@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import {
   Button,
   Heading,
@@ -137,19 +137,15 @@ function VenueSelector({
 }: VenueSelectorProps) {
   const { t } = useT();
 
-  const venueCollection = useMemo(
-    () =>
-      createListCollection({
-        items: [
-          { value: "-1", label: t("competitions.schedule.all_venues") },
-          ...wcifVenues.map((venue, index) => ({
-            value: `${index}`,
-            label: venue.name,
-          })),
-        ],
-      }),
-    [wcifVenues, t],
-  );
+  const venueCollection = createListCollection({
+    items: [
+      { value: "-1", label: t("competitions.schedule.all_venues") },
+      ...wcifVenues.map((venue, index) => ({
+        value: `${index}`,
+        label: venue.name,
+      })),
+    ],
+  });
 
   return (
     <Select.Root
