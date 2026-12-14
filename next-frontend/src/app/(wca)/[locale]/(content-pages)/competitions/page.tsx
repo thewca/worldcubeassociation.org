@@ -78,7 +78,6 @@ import RegionSelector from "@/components/RegionSelector";
 import { getDistanceInKm } from "@/lib/math/geolocation";
 import type { GeoCoordinates } from "@/lib/types/geolocation";
 import { FormEventSelector } from "@/components/EventSelector";
-import EventDropdown from "@/components/EventDropdown";
 import { formatDateRange } from "@/lib/dates/format";
 import TabMap from "@/components/competitions/TabMap";
 import { LuMapPin, LuSearch, LuSettings2 } from "react-icons/lu";
@@ -346,35 +345,23 @@ export default function CompetitionsPage() {
           <Card.Body asChild pb={0}>
             <Collapsible.Root asChild>
               <VStack gap="2" borderBottom="black">
-                <Box hideBelow="lg" width="full">
-                  <FormEventSelector
-                    selectedEvents={filterState.selectedEvents}
-                    title={t("competitions.index.event")}
-                    onEventClick={(eventId) =>
-                      dispatchFilter({ type: "toggle_event", eventId })
-                    }
-                    onClearClick={() =>
-                      dispatchFilter({ type: "clear_events" })
-                    }
-                    onAllClick={() =>
-                      dispatchFilter({ type: "select_all_events" })
-                    }
-                  />
-                </Box>
+                <FormEventSelector
+                  selectedEvents={filterState.selectedEvents}
+                  title={t("competitions.index.event")}
+                  onEventClick={(eventId) =>
+                    dispatchFilter({ type: "toggle_event", eventId })
+                  }
+                  onClearClick={() => dispatchFilter({ type: "clear_events" })}
+                  onAllClick={() =>
+                    dispatchFilter({ type: "select_all_events" })
+                  }
+                />
                 <SimpleGrid
                   gap="2"
                   width="full"
                   columns={{ base: 1, lg: 2 }}
                   rowGap="0"
                 >
-                  <Box hideFrom="lg" minW="0">
-                    <EventDropdown
-                      selectedEvents={filterState.selectedEvents}
-                      onEventsChange={(eventIds) =>
-                        dispatchFilter({ type: "set_events", eventIds })
-                      }
-                    />
-                  </Box>
                   <RegionSelector
                     t={t}
                     label={t("activerecord.attributes.user.region")}
