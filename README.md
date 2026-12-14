@@ -23,7 +23,9 @@
 
 Our code is open-source, and you are free to submit changes without being part of the WCA Software Team (WST) - just leave a comment indicating interest on any issue you want to work on.
 
-If you would like to join WST, we currently have open positions on the volunteer team - please feel free to [submit an application](https://docs.google.com/document/d/1_uZzs4r8Rvjvvd9z9-IzxHqnXcpC7FKuUvKJaqVs8DY/edit?tab=t.0#heading=h.e9pxlxygjaql)!
+We are not formally seeking applicants at this stage, but always have our eyes out for developers and non-technical roles. If you're a developer looking to join WST, the best thing to do is to start making consistent, **high-quality** (thoughtful, not vibe-coded) contributions against issues that you've asked to work on. 
+
+If you would like to join in a non-technical role - communications, project management, QA, etc - then send us an email via the website (finding our email is fairly straightforward, but left as an exercise to the reader) expressing your interest, experience and what you believe you would bring to the team.
 
 ## LLM policy
 
