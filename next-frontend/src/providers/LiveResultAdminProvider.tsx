@@ -8,6 +8,7 @@ import {
   useState,
   ReactNode,
 } from "react";
+import _ from "lodash";
 import formats from "@/lib/wca/data/formats";
 import { useLiveResults } from "@/providers/LiveResultProvider";
 import useAPI from "@/lib/wca/useAPI";
@@ -26,6 +27,7 @@ type BatchEntry = components["schemas"]["SubmitLiveResult"];
 interface AdminResultsContextValue {
   registrationId: number | undefined;
   attempts: number[];
+  hasChanges: boolean;
   isPending: boolean;
   batchMode: boolean;
   setBatchMode: (value: boolean) => void;
@@ -260,6 +262,10 @@ export function LiveResultAdminProvider({
     },
   );
 
+  const hasChanges =
+    registrationId !== undefined &&
+    !_.isEqual(attempts, getAttemptsForCompetitor(registrationId));
+
   const handleAttemptChange = (index: number, value: number) => {
     const newAttempts = [...attempts];
     newAttempts[index] = value;
@@ -358,6 +364,7 @@ export function LiveResultAdminProvider({
       value={{
         registrationId,
         attempts,
+        hasChanges,
         isPending:
           isPendingUpdate ||
           isPendingClear ||

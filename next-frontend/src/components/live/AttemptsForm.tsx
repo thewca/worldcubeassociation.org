@@ -55,6 +55,7 @@ export default function AttemptsForm({ header }: AttemptsFormProps) {
     handleRegistrationIdChange,
     handleSubmit,
     attempts,
+    hasChanges,
     handleAttemptChange,
     registrationId,
     isPending,
@@ -227,7 +228,7 @@ export default function AttemptsForm({ header }: AttemptsFormProps) {
           </AttemptFieldsNav>
           <Button
             onClick={confirmSubmission}
-            disabled={isPending || attempts.length === 0}
+            disabled={isPending || !hasChanges}
           >
             {batchMode
               ? t("competitions.live.admin.add_to_batch")
