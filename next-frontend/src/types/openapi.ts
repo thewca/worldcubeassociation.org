@@ -1525,6 +1525,11 @@ export interface components {
             /** @example 123 */
             number_of_bookmarks: number;
             /**
+             * @description Number of distinct people with results. Null until results are posted.
+             * @example 112
+             */
+            competitors_with_results_count: number | null;
+            /**
              * @description The announced competitions of the series this competition belongs to, in start date order, including itself once it is announced. Empty if it is not part of a series.
              * @example [
              *       "WC2003",
@@ -2834,6 +2839,34 @@ export interface components {
                 };
             };
         };
+        /** @description The live results request was rejected */
+        LiveError: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    /**
+                     * @description Numeric live results error code:
+                     *     - `-1000`: Score taking is not finished in the previous round
+                     *     - `-1001`: The round is already open
+                     *     - `-1002`: No competitors are advancing to this round
+                     *     - `-1003`: Opening the round would violate Regulation 9m1
+                     *     - `-1004`: Opening the round would violate Regulation 9m2
+                     *     - `-1005`: Opening the round would violate Regulation 9m3
+                     *     - `-2000`: The round is not open
+                     *     - `-2001`: The competitor already has results
+                     *     - `-2002`: Competitors cannot be advanced in a first round
+                     *     - `-2003`: The competitors to advance have changed, see `should_advance`
+                     *     - `-2004`: Quitting would remove every competitor from the round
+                     * @enum {integer}
+                     */
+                    error: -1000 | -1001 | -1002 | -1003 | -1004 | -1005 | -2000 | -2001 | -2002 | -2003 | -2004;
+                    /** @description The competitors that should advance instead, only sent with error `-2003` */
+                    should_advance?: components["schemas"]["RoundLiveResult"][];
+                };
+            };
+        };
         /** @description Incident not found, or not visible to the current user */
         IncidentNotFound: {
             headers: {
@@ -3391,6 +3424,13 @@ export interface operations {
                     "application/json": components["schemas"]["LiveRound"];
                 };
             };
+            /** @description The results have not changed */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     getNextCompetitor: {
@@ -3471,6 +3511,7 @@ export interface operations {
                     };
                 };
             };
+            400: components["responses"]["LiveError"];
         };
     };
     quitCompetitor: {
@@ -3503,6 +3544,7 @@ export interface operations {
                     };
                 };
             };
+            400: components["responses"]["LiveError"];
         };
     };
     bulkQuitCompetitors: {
@@ -3535,6 +3577,7 @@ export interface operations {
                     };
                 };
             };
+            400: components["responses"]["LiveError"];
         };
     };
     clearRound: {
@@ -3576,7 +3619,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Round closed */
+            /** @description Returns the closed round and the previous round(s) it unlocked */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -3584,7 +3627,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         status: string;
-                        deleted_count: number;
+                        rounds: components["schemas"]["LiveRoundAdmin"][];
                     };
                 };
             };
@@ -3602,7 +3645,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Returns number of locked an created results */
+            /** @description Returns the opened round and the previous round(s) it locked */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -3610,24 +3653,11 @@ export interface operations {
                 content: {
                     "application/json": {
                         status: string;
-                        created_rows: number;
-                        locked_rows: number;
-                        state: components["schemas"]["RoundState"];
+                        rounds: components["schemas"]["LiveRoundAdmin"][];
                     };
                 };
             };
-            /** @description Round cannot be opened */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @enum {string} */
-                        status: "score taking is not finished in the previous round" | "round already open" | "regulation 9m3: a round with 7 or fewer competitors must not have subsequent rounds" | "regulation 9m2: a round with 15 or fewer competitors must have at most one subsequent round" | "regulation 9m1: a round with 99 or fewer competitors must have at most two subsequent rounds";
-                    };
-                };
-            };
+            400: components["responses"]["LiveError"];
             401: components["responses"]["NotLoggedIn"];
             403: components["responses"]["NotPermitted"];
             404: components["responses"]["CompetitionNotFound"];

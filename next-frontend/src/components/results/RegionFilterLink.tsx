@@ -6,6 +6,7 @@ import {
   usePathname,
   useSearchParams,
 } from "next/navigation";
+import { publicPathname } from "@/lib/i18n/publicPathname";
 
 export default function RegionFilterLink({
   iso2,
@@ -14,7 +15,7 @@ export default function RegionFilterLink({
   iso2: string;
   children: React.ReactNode;
 }) {
-  const pathname = usePathname();
+  const pathname = publicPathname(usePathname());
   const searchParams = useSearchParams();
   const params = getRegionParams(pathname, searchParams, iso2);
 

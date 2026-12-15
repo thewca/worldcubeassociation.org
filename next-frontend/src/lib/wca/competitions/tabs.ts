@@ -210,7 +210,7 @@ export const duringCompetitionTabs = (
       type: "tab-link",
       i18nKey: "competitions.nav.menu.competitors",
       href: route({
-        pathname: "/competitions/[competitionId]/competitors",
+        pathname: "/competitions/[competitionId]/live/competitors",
         query: { competitionId: competitionInfo.id },
       }),
       menuKey: "competitors",

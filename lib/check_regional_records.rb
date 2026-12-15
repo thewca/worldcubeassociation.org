@@ -9,7 +9,7 @@ module CheckRegionalRecords
 
     ActiveRecord::Base.connection.execute <<~SQL.squish
       INSERT INTO #{LOOKUP_TABLE_NAME}
-      (result_id, person_id, country_id, continent_id, event_id, competition_end_date, schedule_end_date, competition_reg_year, best, average)
+      (result_id, person_id, country_id, continent_id, event_id, competition_end_date, schedule_end_date, competition_reg_year, best, average, is_4_pad)
       WITH schedule_end_dates AS (
         SELECT schedule_activities.round_id, MAX(DATE(CONVERT_TZ(schedule_activities.end_time, 'UTC', competition_venues.timezone_id))) AS schedule_end_date
         FROM schedule_activities
@@ -18,7 +18,7 @@ module CheckRegionalRecords
         #{"WHERE competition_venues.competition_id = #{quoted_competition_id}" if competition_id.present?}
         GROUP BY schedule_activities.round_id
       )
-      SELECT results.id, results.person_id, results.country_id, countries.continent_id, results.event_id, competitions.end_date, schedule_end_dates.schedule_end_date, YEAR(competitions.start_date), results.best, results.average
+      SELECT results.id, results.person_id, results.country_id, countries.continent_id, results.event_id, competitions.end_date, schedule_end_dates.schedule_end_date, YEAR(competitions.start_date), results.best, results.average, competitions.is_4_pad
       FROM results
       INNER JOIN competitions ON results.competition_id = competitions.id
       INNER JOIN countries ON results.country_id = countries.id
@@ -33,7 +33,8 @@ module CheckRegionalRecords
         schedule_end_date = schedule_end_dates.schedule_end_date,
         competition_reg_year = YEAR(competitions.start_date),
         best = results.best,
-        average = results.average
+        average = results.average,
+        is_4_pad = competitions.is_4_pad
     SQL
   end
 

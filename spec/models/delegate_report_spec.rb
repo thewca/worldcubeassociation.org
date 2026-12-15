@@ -18,6 +18,20 @@ RSpec.describe DelegateReport do
     expect(dr).to be_invalid_with_errors discussion_url: ["must be a valid url starting with http:// or https://"]
   end
 
+  it "rejects empty setup images" do
+    dr = build(:delegate_report, :with_images)
+    expect(dr).to be_valid
+
+    dr.setup_images.attach(io: StringIO.new(""), filename: "empty.jpg", content_type: "image/jpeg")
+    expect(dr).to be_invalid_with_errors setup_images: ["File size should be greater than 1 Byte"]
+  end
+
+  it "rejects setup images over the upload limit" do
+    dr = build(:delegate_report, :with_images)
+    dr.setup_images.attach(io: StringIO.new("x" * (DelegateReport::MAX_UPLOAD_SIZE + 1)), filename: "huge.jpg", content_type: "image/jpeg")
+    expect(dr).to be_invalid_with_errors setup_images: ["File size should be less than 5 MB"]
+  end
+
   it "schedule_url is required when posted" do
     dr = build(:delegate_report, :with_images, schedule_url: nil)
     expect(dr).to be_valid

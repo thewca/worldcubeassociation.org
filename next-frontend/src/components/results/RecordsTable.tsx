@@ -11,6 +11,7 @@ import {
   SeparateRecordsRow,
   SlimRecordsRow,
 } from "@/components/results/RecordsRow";
+import { ATTEMPT_COLUMN_COUNT } from "@/components/results/TableCells";
 import { useT } from "@/lib/i18n/useI18n";
 import events, { EventId, WCA_EVENT_IDS } from "@/lib/wca/data/events";
 import EventIcon from "@/components/EventIcon";
@@ -54,7 +55,7 @@ export default function RecordsTable({ records, show }: WrapperTableProps) {
           return (
             recordsByEvent && (
               <VStack key={event} align="stretch">
-                <Heading size="2xl">
+                <Heading size="2xl" display="flex" alignItems="center" gap="2">
                   <EventIcon eventId={event} t={t} /> {events.byId[event].name}
                 </Heading>
                 <MixedRecordsTable records={recordsByEvent} />
@@ -125,10 +126,10 @@ function MixedHistoryTable({ records }: MixedHistoryTableProps) {
               <Table.ColumnHeader>
                 {t("results.table_elements.name")}
               </Table.ColumnHeader>
-              <Table.ColumnHeader>
+              <Table.ColumnHeader textAlign="center">
                 {t("results.selector_elements.type_selector.single")}
               </Table.ColumnHeader>
-              <Table.ColumnHeader>
+              <Table.ColumnHeader textAlign="center">
                 {t("results.selector_elements.type_selector.average")}
               </Table.ColumnHeader>
               <Table.ColumnHeader>
@@ -137,7 +138,10 @@ function MixedHistoryTable({ records }: MixedHistoryTableProps) {
               <Table.ColumnHeader>
                 {t("results.table_elements.competition")}
               </Table.ColumnHeader>
-              <Table.ColumnHeader colSpan={5}>
+              <Table.ColumnHeader
+                colSpan={ATTEMPT_COLUMN_COUNT}
+                textAlign="center"
+              >
                 {t("results.table_elements.solves")}
               </Table.ColumnHeader>
             </Table.Row>
@@ -178,7 +182,7 @@ function HistoryTable({ records }: HistoryTableProps) {
 
         return (
           <VStack key={eventId} align="stretch">
-            <Heading size="2xl">
+            <Heading size="2xl" display="flex" alignItems="center" gap="2">
               <EventIcon eventId={eventId} t={t} /> {events.byId[eventId].name}
             </Heading>
             <Table.ScrollArea rounded="md">
@@ -191,10 +195,10 @@ function HistoryTable({ records }: HistoryTableProps) {
                     <Table.ColumnHeader>
                       {t("results.table_elements.name")}
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader>
+                    <Table.ColumnHeader textAlign="center">
                       {t("results.selector_elements.type_selector.single")}
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader>
+                    <Table.ColumnHeader textAlign="center">
                       {t("results.selector_elements.type_selector.average")}
                     </Table.ColumnHeader>
                     <Table.ColumnHeader>
@@ -203,7 +207,10 @@ function HistoryTable({ records }: HistoryTableProps) {
                     <Table.ColumnHeader>
                       {t("results.table_elements.competition")}
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader colSpan={5}>
+                    <Table.ColumnHeader
+                      colSpan={ATTEMPT_COLUMN_COUNT}
+                      textAlign="center"
+                    >
                       {t("results.table_elements.solves")}
                     </Table.ColumnHeader>
                   </Table.Row>
@@ -236,15 +243,22 @@ function SlimRecordsTable({ records }: SlimRecordsTableProps) {
             <Table.ColumnHeader>
               {t("results.table_elements.name")}
             </Table.ColumnHeader>
-            <Table.ColumnHeader>{t("common.single")}</Table.ColumnHeader>
+            <Table.ColumnHeader textAlign="center">
+              {t("common.single")}
+            </Table.ColumnHeader>
             <Table.ColumnHeader>
               {t("results.table_elements.event")}
             </Table.ColumnHeader>
             <Table.ColumnHeader>
               {t("results.table_elements.name")}
             </Table.ColumnHeader>
-            <Table.ColumnHeader>{t("common.average")}</Table.ColumnHeader>
-            <Table.ColumnHeader colSpan={5}>
+            <Table.ColumnHeader textAlign="center">
+              {t("common.average")}
+            </Table.ColumnHeader>
+            <Table.ColumnHeader
+              colSpan={ATTEMPT_COLUMN_COUNT}
+              textAlign="center"
+            >
               {t("results.table_elements.solves")}
             </Table.ColumnHeader>
           </Table.Row>
@@ -294,7 +308,7 @@ function SeparateRecordsTable({ recordsByType }: SeparateRecordsTableProps) {
                   <Table.ColumnHeader>
                     {t("results.table_elements.event")}
                   </Table.ColumnHeader>
-                  <Table.ColumnHeader>
+                  <Table.ColumnHeader textAlign="center">
                     {t("results.table_elements.result")}
                   </Table.ColumnHeader>
                   <Table.ColumnHeader>
@@ -307,7 +321,10 @@ function SeparateRecordsTable({ recordsByType }: SeparateRecordsTableProps) {
                     {t("results.table_elements.competition")}
                   </Table.ColumnHeader>
                   {type === "average" && (
-                    <Table.ColumnHeader colSpan={5}>
+                    <Table.ColumnHeader
+                      colSpan={ATTEMPT_COLUMN_COUNT}
+                      textAlign="center"
+                    >
                       {t("results.table_elements.solves")}
                     </Table.ColumnHeader>
                   )}
@@ -349,7 +366,7 @@ function MixedRecordsTable({ records }: RecordsTableProps) {
           <Table.Column w="24" />
           <Table.Column w="32" />
           <Table.Column w="64" />
-          <Table.Column span={5} />
+          <Table.Column span={ATTEMPT_COLUMN_COUNT} />
         </Table.ColumnGroup>
         <Table.Header>
           <Table.Row>
@@ -359,7 +376,7 @@ function MixedRecordsTable({ records }: RecordsTableProps) {
             <Table.ColumnHeader>
               {t("results.table_elements.name")}
             </Table.ColumnHeader>
-            <Table.ColumnHeader>
+            <Table.ColumnHeader textAlign="center">
               {t("results.table_elements.result")}
             </Table.ColumnHeader>
             <Table.ColumnHeader>
@@ -368,7 +385,10 @@ function MixedRecordsTable({ records }: RecordsTableProps) {
             <Table.ColumnHeader>
               {t("results.table_elements.competition")}
             </Table.ColumnHeader>
-            <Table.ColumnHeader colSpan={5}>
+            <Table.ColumnHeader
+              colSpan={ATTEMPT_COLUMN_COUNT}
+              textAlign="center"
+            >
               {t("results.table_elements.solves")}
             </Table.ColumnHeader>
           </Table.Row>

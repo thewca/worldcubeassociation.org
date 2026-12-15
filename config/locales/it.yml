@@ -2051,8 +2051,6 @@ it:
       results:
         competitor: Partecipante
         mean: Media
-      errors:
-        round_closed: Il turno non è ancora aperto
       manage_rounds: Gestisci turni
       incompatible:
         external: Questa competizione utilizza software di terze parti per 

@@ -84,6 +84,9 @@ variable "shared" {
     t3_capacity_provider : object({
       name : string
     }),
+    m8g_capacity_provider : object({
+      name : string
+    }),
     cluster_security : object({
       id : string
     }),
@@ -91,9 +94,6 @@ variable "shared" {
       arn : string
     })
     anycable_staging : object({
-      arn : string
-    })
-    rails_staging-api : object({
       arn : string
     })
     nextjs_staging : object({
