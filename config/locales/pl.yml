@@ -1444,6 +1444,8 @@ pl:
         identity_error: >-
           Nie można było zaaktualizować twoich danych. Prosimy o ponowne
           potwierdzenie tożsamości przed kolejną próbą.
+      include_avatar_picture_in_email: Zawrzyj obrazek w mailu wysyłanym do 
+        użytkownika
     errors:
       not_found: nie znaleziono
       already_assigned: już przypisane do innego użytkownika
@@ -1707,7 +1709,7 @@ pl:
       wypełniony. Jeżeli się zarejestrujesz, twoja rejestracja będzie
       umieszczona na liście rezerwowej. Nie zostanie ona zaakceptowana dopóki
       nie pojawi się wolne miejsce.
-    entry_fees_fully_paid: 'Zapłaciłeś %{paid}, co w pełni pogrywa koszty wpisowego.'
+    entry_fees_fully_paid: 'Zapłaciłeś %{paid}, co w pełni pokrywa koszty wpisowego.'
     entry_fees_partially_paid: >-
       Zapłaciłeś %{paid} z %{total}. Potwierdź z organizatorem czy musisz
       dopłacić resztę.
@@ -1967,6 +1969,12 @@ pl:
         tutaj:'
       administering: Administrujesz te zawody
       back_to_public_page: Wróć do strony publicznej
+      name_must_end_with_start_year: Nazwa, ID i krótka nazwa muszą kończyć się 
+        rokiem pierwszego dnia zawodów.
+      id_should_be_short_name_without_spaces: ID zawodów powinno być takie samo 
+        jak krótka nazwa bez spacji.
+      venue_coordinates_too_far_away: Pinezka sali jest daleko od pinezki 
+        zawodów. Upewnij się, że jest to celowe.
     live:
       title: Wyniki Live
       manage_rounds: Zarządzaj Rundami
@@ -2062,6 +2070,7 @@ pl:
           scoresheet_warning: Pamiętaj, aby usuwać zawodnika tylko wtedy, gdy 
             masz fizycznie w ręku jego pustą kartę startową. Nie możesz dodać 
             zawodnika z powrotem do zamkniętej rundy.
+          failure: Nie udało się usunąć zawodnika
         add_competitor:
           single_round: Dodaj Zawodnika do Rundy
           multiple_rounds:
@@ -2076,6 +2085,9 @@ pl:
             zamknięta
           title: Dodaj zawodnika
           all_added: Wszyscy zawodnicy są już częścią rundy
+          failure: Nie udało się dodać zawodnika
+          registered_for_event: Zarejestrowany na tę konkurencję
+          not_registered_for_event: Niezarejestrowany na tę konkurencję
         first_timer: Nowicjusz
         double_check_description: Tutaj możesz przeglądać wyniki uporządkowane 
           według czasu wprowadzenia (od najnowszych). Podczas double-checku 
@@ -2092,6 +2104,7 @@ pl:
           add: Dodaj jako wprowadzającego wyniki
           remove: Usuń
           no_registrations: Nie znaleziono rejestracji.
+        open_failure: Nie udało się otworzyć rundy
       results:
         competitor: Zawodnik
         mean: Średnia
@@ -2110,6 +2123,18 @@ pl:
       projector:
         play: Odtwórz
         pause: Wstrzymaj
+      errors:
+        '-1000': Wpisywanie wyników nie jest zakończone dla poprzedniej rundy
+        '-1001': Ta runda jest już otwarta
+        '-1002': Żaden zawodnik nie awansuje do tej rundy
+        '-1003': 'Regulacja 9m1: runda z 99 lub mniej zawodnikami może mieć po sobie
+          co najwyżej dwie rundy'
+        '-1004': 'Regulacja 9m2: runda z 15 lub mniej zawodnikami może mieć po sobie
+          co najwyżej jedną rundę'
+        '-1005': 'Regulacja 9m3: runda z 7 lub mniej zawodnikami nie może mieć po
+          sobie kolejnych rund'
+        '-2000': Ta runda nie jest otwarta
+        '-2001': Nie możesz usunąć zawodnika który ma już wyniki
     my_competitions:
       title: Moje zawody
       disclaimer: >-
