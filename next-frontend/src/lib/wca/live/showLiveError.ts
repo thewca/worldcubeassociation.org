@@ -13,11 +13,15 @@ export default function showLiveError(
   // i18n-tasks-use t("competitions.live.errors.-1003")
   // i18n-tasks-use t("competitions.live.errors.-1004")
   // i18n-tasks-use t("competitions.live.errors.-1005")
+  // i18n-tasks-use t("competitions.live.errors.-1006")
+  // i18n-tasks-use t("competitions.live.errors.-1007")
   // i18n-tasks-use t("competitions.live.errors.-2000")
   // i18n-tasks-use t("competitions.live.errors.-2001")
   // i18n-tasks-use t("competitions.live.errors.-2002")
   // i18n-tasks-use t("competitions.live.errors.-2003")
   // i18n-tasks-use t("competitions.live.errors.-2004")
+  // i18n-tasks-use t("competitions.live.errors.-3000")
+  // i18n-tasks-use t("competitions.live.errors.-3001")
   toaster.create({
     type: "error",
     description: t(`competitions.live.errors.${error}`, {

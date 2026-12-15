@@ -1572,6 +1572,10 @@ en:
         clear: "Clear"
         close: "Close"
         open_failure: "Round opening failed"
+        clear_failure: "Round clearing failed"
+        close_failure: "Round closing failed"
+        update_failure: "Failed to enqueue results"
+        batch_failure: "Failed to enqueue batch"
         competitors_entered: "%{competitors_live_results_entered}/%{total_competitors} entered"
         round_locked: "locked"
         #context: tooltip on an icon next to competitors who don't have a WCA ID yet
@@ -1660,11 +1664,15 @@ en:
         '-1003': "Regulation 9m1: a round with 99 or fewer competitors can have at most two more rounds after it"
         '-1004': "Regulation 9m2: a round with 15 or fewer competitors can have at most one more round after it"
         '-1005': "Regulation 9m3: a round with 7 or fewer competitors cannot have another round after it"
+        '-1006': "This round is locked because the next round has already been opened"
+        '-1007': "This round already has results. Clear them before closing the round."
         '-2000': "This round is not open"
         '-2001': "You cannot quit a competitor who already has results"
         '-2002': "You cannot advance the next competitor in a first round"
         '-2003': "The competitors to advance have changed. Please refresh and try again."
         '-2004': "You cannot quit every competitor from this round. Clear the results and use Close instead."
+        '-3000': "This competitor is not part of this round"
+        '-3001': "Attempt values cannot be 0. Leave the attempt empty instead."
     #context: on the "My competitions" page
     my_competitions:
       title: "My Competitions"

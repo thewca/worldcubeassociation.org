@@ -159,12 +159,8 @@ export function LiveResultAdminProvider({
           setAttempts(zeroedArrayOfSize(solveCount));
         }
       },
-      onError: () => {
-        toaster.create({
-          description: "Failed to enqueue results",
-          type: "error",
-        });
-      },
+      onError: (error) =>
+        showLiveError(t, error, t("competitions.live.admin.update_failure")),
     },
   );
 
@@ -182,12 +178,8 @@ export function LiveResultAdminProvider({
           type: "success",
         });
       },
-      onError: () => {
-        toaster.create({
-          description: "Failed to enqueue batch",
-          type: "error",
-        });
-      },
+      onError: (error) =>
+        showLiveError(t, error, t("competitions.live.admin.batch_failure")),
     },
   );
 

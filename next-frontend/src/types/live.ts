@@ -11,6 +11,7 @@ export type LiveRoundAdmin = components["schemas"]["LiveRoundAdmin"]
 export type LiveRoundAdminBase = components["schemas"]["BaseAdminRound"]
 export type LiveError =
   | components["responses"]["LiveError"]["content"]["application/json"]
+  | components["responses"]["LiveResultRejected"]["content"]["application/json"]
   | components["responses"]["NotPermitted"]["content"]["application/json"];
 export type PendingLiveResult = PartialExcept<
   LiveResult,
