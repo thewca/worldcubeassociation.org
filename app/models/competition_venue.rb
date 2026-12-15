@@ -54,12 +54,7 @@ class CompetitionVenue < ApplicationRecord
   end
 
   def competition_distance_km
-    mock_venue_comp = Competition.new(
-      latitude_microdegrees: self.latitude_microdegrees,
-      longitude_microdegrees: self.longitude_microdegrees,
-    )
-
-    self.competition.kilometers_to(mock_venue_comp)
+    self.kilometers_to(self.competition)
   end
 
   def latitude_degrees
