@@ -30,6 +30,8 @@ import ResultsProjector from "@/components/live/ResultsProjector";
 import { route } from "nextjs-routes";
 import { useAllRoundsInfo, useRoundInfo } from "@/providers/RoundInfoProvider";
 import { Tooltip } from "@/components/ui/tooltip";
+import { InfoTip } from "@/components/ui/toggle-tip";
+import RoundLimits from "@/app/(wca)/[locale]/(content-pages)/competitions/[competitionId]/live/rounds/[roundId]/admin/RoundLimits";
 import { useT } from "@/lib/i18n/useI18n";
 import { forecastViewSupported } from "@/lib/live/forecastviewSupported";
 
@@ -92,12 +94,16 @@ export default function LiveUpdatingResultsTable({
   return (
     <VStack align="left">
       <HStack wrap="wrap">
-        <Heading
-          textStyle={{ sm: "h3", md: "h2", lg: "h1" }}
-          w={{ base: "full", md: "auto" }}
-        >
-          {title}
-        </Heading>
+        <HStack w={{ base: "full", md: "auto" }}>
+          <Heading textStyle={{ sm: "h3", md: "h2", lg: "h1" }}>
+            {title}
+          </Heading>
+          {!isAdminView && (
+            <InfoTip>
+              <RoundLimits />
+            </InfoTip>
+          )}
+        </HStack>
         {isAdminView && <ConnectionPulse connectionState={connectionState} />}
         <Spacer flex={1} hideBelow="md" />
         {!isAdminView && <ConnectionPulse connectionState={connectionState} />}
