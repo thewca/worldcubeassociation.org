@@ -9,6 +9,9 @@ export type LiveRound = components["schemas"]["LiveRound"];
 export type LiveRoundState = components["schemas"]["LiveRoundAdmin"]["state"];
 export type LiveRoundAdmin = components["schemas"]["LiveRoundAdmin"]
 export type LiveRoundAdminBase = components["schemas"]["BaseAdminRound"]
+export type LiveError =
+  | components["responses"]["LiveError"]["content"]["application/json"]
+  | components["responses"]["NotPermitted"]["content"]["application/json"];
 export type PendingLiveResult = PartialExcept<
   LiveResult,
   "registration_id" | "attempts"

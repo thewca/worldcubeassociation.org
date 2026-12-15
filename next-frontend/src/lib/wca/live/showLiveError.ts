@@ -1,9 +1,10 @@
 import type { TFunction } from "i18next";
 import { toaster } from "@/components/ui/toaster";
+import type { LiveError } from "@/types/live";
 
 export default function showLiveError(
   t: TFunction,
-  { error }: { error?: number | string },
+  { error }: LiveError,
   fallbackMessage: string,
 ) {
   // i18n-tasks-use t("competitions.live.errors.-1000")
