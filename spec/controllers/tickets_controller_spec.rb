@@ -123,6 +123,19 @@ RSpec.describe TicketsController do
 
       expect(response).to be_successful
       expect(response.parsed_body["person"]["wca_id"]).to eq person.wca_id
+      expect(response.parsed_body["person"]["dob"]).to eq person.dob.to_s
+    end
+
+    it 'includes user email and dob for a results team member' do
+      sign_in create(:user, :wrt_member)
+      user = create(:user)
+
+      get :details_before_anonymization, params: { userId: user.id }
+
+      expect(response).to be_successful
+      expect(response.parsed_body["user"]["id"]).to eq user.id
+      expect(response.parsed_body["user"]["email"]).to eq user.email
+      expect(response.parsed_body["user"]["dob"]).to eq user.dob.to_s
     end
 
     it 'does not show the details to a regular user' do

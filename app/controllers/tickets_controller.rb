@@ -159,6 +159,7 @@ class TicketsController < ApplicationController
   end
 
   def details_before_anonymization
+    user_private_attributes = @user&.private_attributes_for_user(current_user)
     person_private_attributes = @person&.private_attributes_for_user(current_user)
 
     user_anonymization_checks, user_message_args = @user&.anonymization_checks_with_message_args
@@ -172,7 +173,7 @@ class TicketsController < ApplicationController
                                      .map { |checks| checks.map(&:first) }
 
     render json: {
-      user: @user,
+      user: @user&.as_json(private_attributes: user_private_attributes),
       person: @person&.as_json(private_attributes: person_private_attributes),
       action_items: action_items,
       non_action_items: non_action_items,
