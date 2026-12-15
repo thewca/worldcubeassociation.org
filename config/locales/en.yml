@@ -1133,6 +1133,7 @@ en:
         claim_action: "Yes, claim my WCA ID"
         do_not_claim_action: "No, this is my first time"
         reset_success: "Thanks for informing, you won't be asked to claim WCA ID hereafter."
+        reset_error: "Something went wrong. Please try again."
 
     #context: related to editing the avatar thumbnail
     edit_avatar_thumbnail:

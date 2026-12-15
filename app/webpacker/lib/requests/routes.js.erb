@@ -328,7 +328,6 @@ export const viewUrls = {
     showForEdit: (userId) => `<%= CGI.unescape(Rails.application.routes.url_helpers.user_show_for_edit_path(id: "${userId}")) %>`,
     showForMerge: (userId) => `<%= CGI.unescape(Rails.application.routes.url_helpers.user_show_for_merge_path(id: "${userId}")) %>`,
     rolesEditPage: (userId) => `<%= CGI.unescape(Rails.application.routes.url_helpers.edit_user_path("${userId}"))%>?${jsonToQueryString({ section: "roles" })}`,
-    claimWcaIdPage: `<%= CGI.unescape(Rails.application.routes.url_helpers.profile_claim_wca_id_path) %>`,
     pendingClaims: (wcaId) => `<%= CGI.unescape(Rails.application.routes.url_helpers.person_pending_claims_path(wca_id: "${wcaId}")) %>`,
   },
   helpfulQueries: {
@@ -382,7 +381,6 @@ export const actionUrls = {
   users: {
     updateUserData: `<%= CGI.unescape(Rails.application.routes.url_helpers.users_update_user_data_path) %>`,
     merge: `<%= CGI.unescape(Rails.application.routes.url_helpers.users_merge_path) %>`,
-    resetShouldClaimWcaId: `<%= CGI.unescape(Rails.application.routes.url_helpers.users_reset_should_claim_wca_id_path) %>`,
     assignWcaId: `<%= CGI.unescape(Rails.application.routes.url_helpers.users_assign_wca_id_path) %>`,
     confirmWcaId: `<%= CGI.unescape(Rails.application.routes.url_helpers.confirm_wca_id_path) %>`,
   },

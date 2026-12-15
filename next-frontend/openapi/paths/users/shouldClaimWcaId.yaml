@@ -1,0 +1,32 @@
+get:
+  summary: Whether the current user should be prompted to claim a WCA ID
+  tags:
+    - users
+  operationId: getShouldClaimWcaId
+  security:
+    - bearerAuth: []
+  responses:
+    '200':
+      description: The current user's WCA ID claim prompt state
+      content:
+        application/json:
+          schema:
+            $ref: '../../schemas/users/ShouldClaimWcaId.yaml'
+    '401':
+      $ref: '../../errorResponses/NotLoggedIn.yaml'
+delete:
+  summary: Dismiss the WCA ID claim prompt for the current user
+  tags:
+    - users
+  operationId: resetShouldClaimWcaId
+  security:
+    - bearerAuth: []
+  responses:
+    '200':
+      description: The WCA ID claim prompt has been dismissed. Dismissing twice is a no-op.
+      content:
+        application/json:
+          schema:
+            $ref: '../../schemas/users/ShouldClaimWcaId.yaml'
+    '401':
+      $ref: '../../errorResponses/NotLoggedIn.yaml'

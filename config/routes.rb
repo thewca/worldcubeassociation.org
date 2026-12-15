@@ -53,7 +53,6 @@ Rails.application.routes.draw do
 
   get 'profile/claim_wca_id' => 'users#claim_wca_id'
   get 'profile/claim_wca_id/select_nearby_delegate' => 'users#select_nearby_delegate'
-  post 'users/reset_should_claim_wca_id' => 'users#reset_should_claim_wca_id'
 
   get 'users/:id/avatar' => 'users#avatar_data', as: :users_avatar_data
   post 'users/:id/avatar' => 'users#upload_avatar'
@@ -378,6 +377,8 @@ Rails.application.routes.draw do
       get '/persons/:wca_id/records' => 'persons#records', as: :person_records
       get '/geocoding/search' => 'geocoding#search', as: :geocoding_search
       get '/competitions/live' => 'competitions#live', as: :live_competitions
+      get '/users/me/should_claim_wca_id' => 'users#should_claim_wca_id', as: :user_should_claim_wca_id
+      delete '/users/me/should_claim_wca_id' => 'users#reset_should_claim_wca_id', as: :reset_user_should_claim_wca_id
 
       resources :competitions, only: %i[show] do
         get '/results' => 'competitions#results', as: :results
