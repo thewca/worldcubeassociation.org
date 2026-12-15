@@ -1647,6 +1647,28 @@ en:
         mean: "Mean"
         attempts: "Attempts"
         all_results: "All results"
+        #context: the card that opens when tapping a competitor's result, meant to be shared on social media
+        share_card:
+          #context: button that turns the card into an image and opens the device's share options
+          share: "Share"
+          share_failed: "Couldn't create the image. Try again."
+          #context: label read by screen readers for the competitor's placing in the round, e.g. 1
+          position: "Position"
+          #context: shown next to the attempts list. Attempts in parentheses are dropped when computing the average
+          not_counted: "( ) not counted"
+          #context: what a record was set with, e.g. "Single · United States"
+          record_with_region: "%{statistic} · %{region}"
+          #context: keyed by record tag, lowercase
+          records:
+            wr: "World record"
+            nr: "National record"
+            pr: "Personal best"
+            afr: "African record"
+            asr: "Asian record"
+            er: "European record"
+            nar: "North American record"
+            ocr: "Oceanian record"
+            sar: "South American record"
         #context: toggle that shows the results of both rounds of a Dual Round in one table
         show_combined: "Show combined results"
         forecast_view: "Forecast view"

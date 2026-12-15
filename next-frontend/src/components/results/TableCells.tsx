@@ -4,6 +4,7 @@ import _ from "lodash";
 import type { ReactNode } from "react";
 import { components } from "@/types/openapi";
 import { TFunction } from "i18next";
+import { RecordTagBadge, recordTagBadge } from "@/lib/wca/recordTags";
 
 /**
  * Which ranking a table is listing: the results of one round, or the final standing a competitor
@@ -60,39 +61,12 @@ export function RoundNameCell({
   );
 }
 
-const recordTagBadge = (tag?: string | null) => {
-  switch (tag) {
-    case "WR": {
-      return { color: "red", label: "WR" };
-    }
-    case "AfR":
-    case "AsR":
-    case "ER":
-    case "NAR":
-    case "OcR":
-    case "SAR": {
-      return { color: "yellow", label: "CR" };
-    }
-    case "NR": {
-      return { color: "green", label: "NR" };
-    }
-    case "PR": {
-      return { color: "blue", label: "PR" };
-    }
-    default: {
-      return null;
-    }
-  }
-};
-
 // Width reserved at the end of the value for the floating badge: `Float` is
 // absolutely positioned and contributes no width of its own, so without it the
 // badge overlaps whatever sits in the next column.
 const RECORD_TAG_SLOT = "7";
 
-type RecordTagBadge = NonNullable<ReturnType<typeof recordTagBadge>>;
-
-function RecordBadge({
+export function RecordBadge({
   badge,
   ...props
 }: { badge: RecordTagBadge } & BadgeProps) {

@@ -34,6 +34,7 @@ import { InfoTip } from "@/components/ui/toggle-tip";
 import RoundLimits from "@/app/(wca)/[locale]/(content-pages)/competitions/[competitionId]/live/rounds/[roundId]/admin/RoundLimits";
 import { useT } from "@/lib/i18n/useI18n";
 import { forecastViewSupported } from "@/lib/live/forecastviewSupported";
+import { getRoundName, isFinalRound } from "@/lib/wca/live/getRoundName";
 
 export default function LiveUpdatingResultsTable({
   competitionId,
@@ -73,6 +74,9 @@ export default function LiveUpdatingResultsTable({
   const { eventId } = parseActivityCode(roundWcifId);
 
   const roundFinished = state === "locked";
+
+  const roundName = getRoundName(roundWcifId, t, rounds);
+  const isFinal = isFinalRound(roundWcifId, rounds);
 
   const enableProjectorView = () => setInProjectorMode(true);
   const disableProjectorView = () => setInProjectorMode(false);
@@ -235,6 +239,8 @@ export default function LiveUpdatingResultsTable({
       <LiveResultsTable
         resultsByRegistrationId={liveResultsByRegistrationId}
         roundWcifId={roundWcifId}
+        roundName={roundName}
+        isFinalRound={isFinal}
         formatId={formatId}
         competitionId={competitionId}
         competitors={competitors}

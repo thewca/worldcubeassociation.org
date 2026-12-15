@@ -2,7 +2,7 @@ import { Heading, HStack, Separator, Text } from "@chakra-ui/react";
 import events, { WCA_EVENT_IDS } from "@/lib/wca/data/events";
 import { Fragment } from "react";
 import { getLivePodiums } from "@/lib/wca/live/getLivePodiums";
-import { parseActivityCode } from "@/lib/wca/wcif/rounds";
+import { getRoundTypeId, parseActivityCode } from "@/lib/wca/wcif/rounds";
 import EventIcon, { LabelledEventIcon } from "@/components/EventIcon";
 import LiveResultsTable from "@/components/live/LiveResultsTable";
 import _ from "lodash";
@@ -72,7 +72,14 @@ export default async function PodiumsPage({
         )
       )}
       {eventsFinished.map((finalRound) => {
-        const { eventId } = parseActivityCode(finalRound.id);
+        const { eventId, roundNumber } = parseActivityCode(finalRound.id);
+
+        // Podiums only list final rounds, so the round's number is also the event's round count.
+        const roundTypeId = getRoundTypeId(
+          roundNumber!,
+          roundNumber!,
+          !!finalRound.cutoff,
+        );
 
         const resultsByRegistrationId = _.groupBy(
           finalRound.results,
@@ -100,6 +107,8 @@ export default async function PodiumsPage({
               competitionId={competitionId}
               competitors={competitors}
               roundWcifId={finalRound.id}
+              roundName={t(`rounds.${roundTypeId}.name`)}
+              isFinalRound
               formatId={finalRound.format}
               showEmpty={false}
             />
