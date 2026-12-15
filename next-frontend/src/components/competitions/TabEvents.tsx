@@ -3,11 +3,10 @@ import { Card, Table, Text } from "@chakra-ui/react";
 import { TimeLimitCutoffFooter } from "@/components/competitions/TimeLimitCutoffFooter";
 import { getEvents } from "@/lib/wca/competitions/wcif/getEvents";
 import {
-  advancementResultCondition,
   cutoffToString,
   getRoundTypeId,
   qualificationToString,
-  resultConditionToString,
+  roundAdvancementToString,
   timeLimitToString,
 } from "@/lib/wca/wcif/rounds";
 import { getT } from "@/lib/i18n/get18n";
@@ -15,20 +14,16 @@ import OpenapiError from "@/components/ui/openapiError";
 
 interface TabEventsProps {
   competitionId: string;
-  forceQualifications?: boolean;
 }
 
-export default async function TabEvents({
-  competitionId,
-  forceQualifications = false,
-}: TabEventsProps) {
+export default async function TabEvents({ competitionId }: TabEventsProps) {
   const { t } = await getT();
   const { data: events, error, response } = await getEvents(competitionId);
 
   if (error) return <OpenapiError response={response} t={t} />;
 
   if (!events) {
-    return <Text>Competition does not exist</Text>;
+    return <Text>{t("competitions.registration_v2.errors.-1000")}</Text>;
   }
 
   const allRounds = events.flatMap((event) => event.rounds);
@@ -37,8 +32,9 @@ export default async function TabEvents({
     event.rounds.some((round) => Boolean(round.cutoff)),
   );
 
-  const showQualifications =
-    forceQualifications || events.some((event) => Boolean(event.qualification));
+  const showQualifications = events.some((event) =>
+    Boolean(event.qualification),
+  );
 
   return (
     <Card.Root>
@@ -47,23 +43,41 @@ export default async function TabEvents({
           <Table.Root striped interactive>
             <Table.Header>
               <Table.Row>
-                <Table.ColumnHeader>Event</Table.ColumnHeader>
-                <Table.ColumnHeader>Round</Table.ColumnHeader>
-                <Table.ColumnHeader>Format</Table.ColumnHeader>
-                <Table.ColumnHeader>Time Limit</Table.ColumnHeader>
-                {showCutoff && <Table.ColumnHeader>Cutoff</Table.ColumnHeader>}
-                <Table.ColumnHeader>Proceed</Table.ColumnHeader>
+                <Table.ColumnHeader>
+                  {t("results.table_elements.event")}
+                </Table.ColumnHeader>
+                <Table.ColumnHeader>
+                  {t("competitions.results_table.round")}
+                </Table.ColumnHeader>
+                <Table.ColumnHeader>
+                  {t("competitions.events.format")}
+                </Table.ColumnHeader>
+                <Table.ColumnHeader>
+                  {t("competitions.events.time_limit")}
+                </Table.ColumnHeader>
+                {showCutoff && (
+                  <Table.ColumnHeader>
+                    {t("competitions.events.cutoff")}
+                  </Table.ColumnHeader>
+                )}
+                <Table.ColumnHeader>
+                  {t("competitions.events.proceed")}
+                </Table.ColumnHeader>
                 {showQualifications && (
-                  <Table.ColumnHeader>Qualification</Table.ColumnHeader>
+                  <Table.ColumnHeader>
+                    {t("competitions.events.qualification")}
+                  </Table.ColumnHeader>
                 )}
               </Table.Row>
             </Table.Header>
             <Table.Body>
               {events.map((event) =>
                 event.rounds.map((round, idx) => {
-                  const resultCondition = advancementResultCondition(
-                    round.id,
+                  const advancement = roundAdvancementToString(
+                    t,
+                    round,
                     event.rounds,
+                    event.id,
                   );
 
                   return (
@@ -97,15 +111,7 @@ export default async function TabEvents({
                             cutoffToString(t, round.cutoff, event.id)}
                         </Table.Cell>
                       )}
-                      <Table.Cell>
-                        {resultCondition &&
-                          resultConditionToString(
-                            t,
-                            resultCondition,
-                            event.id,
-                            round.format,
-                          )}
-                      </Table.Cell>
+                      <Table.Cell>{advancement}</Table.Cell>
                       {showQualifications && (
                         <Table.Cell>
                           {idx === 0 && (
@@ -130,10 +136,7 @@ export default async function TabEvents({
         </Table.ScrollArea>
       </Card.Body>
       <Card.Footer>
-        <TimeLimitCutoffFooter
-          events={events}
-          forceQualifications={forceQualifications}
-        />
+        <TimeLimitCutoffFooter events={events} />
       </Card.Footer>
     </Card.Root>
   );

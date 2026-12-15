@@ -1,3 +1,4 @@
+import I18n from '../../lib/i18n';
 import { PANEL_PAGES } from '../../lib/wca-data.js.erb';
 import {
   countryBandsUrl,
@@ -40,162 +41,167 @@ import FixResultsPage from './pages/FixResultsPage';
 import MergeUsersPage from './pages/MergeUsersPage';
 import HelpfulQueriesPage from './pages/HelpfulQueriesPage';
 import PostingDashboard from './pages/PostingDashboard';
+import LeadOrganizerRegions from './pages/LeadOrganizerRegions';
 
 export default {
   [PANEL_PAGES.postingDashboard]: {
-    name: 'Posting Dashboard',
+    get name() { return I18n.t('panel.pages.posting_dashboard'); },
     component: PostingDashboard,
   },
   [PANEL_PAGES.editPerson]: {
-    name: 'Edit Person',
+    get name() { return I18n.t('panel.pages.edit_person'); },
     component: EditPersonPage,
   },
   [PANEL_PAGES.regionsManager]: {
-    name: 'Regions Manager',
+    get name() { return I18n.t('panel.pages.regions_manager'); },
     component: RegionManager,
   },
   [PANEL_PAGES.groupsManagerAdmin]: {
-    name: 'Groups Manager Admin',
+    get name() { return I18n.t('panel.pages.groups_manager_admin'); },
     component: GroupsManagerAdmin,
   },
   [PANEL_PAGES.bannedCompetitors]: {
-    name: 'Banned Competitors',
+    get name() { return I18n.t('panel.pages.banned_competitors'); },
     component: BannedCompetitorsPage,
   },
   [PANEL_PAGES.translators]: {
-    name: 'Translators',
+    get name() { return I18n.t('panel.pages.translators'); },
     component: Translators,
   },
   [PANEL_PAGES.duesExport]: {
-    name: 'Dues Export',
+    get name() { return I18n.t('panel.pages.dues_export'); },
     component: DuesExport,
   },
   [PANEL_PAGES.countryBands]: {
-    name: 'Country Bands',
+    get name() { return I18n.t('panel.pages.country_bands'); },
     link: countryBandsUrl,
   },
   [PANEL_PAGES.delegateProbations]: {
-    name: 'Delegate Probations',
+    get name() { return I18n.t('panel.pages.delegate_probations'); },
     component: DelegateProbations,
   },
   [PANEL_PAGES.xeroUsers]: {
-    name: 'Xero Users',
+    get name() { return I18n.t('panel.pages.xero_users'); },
     component: XeroUsers,
   },
   [PANEL_PAGES.duesRedirect]: {
-    name: 'Dues Redirect',
+    get name() { return I18n.t('panel.pages.dues_redirect'); },
     component: DuesRedirect,
   },
   [PANEL_PAGES.delegateForms]: {
-    name: 'Delegate Forms',
+    get name() { return I18n.t('panel.pages.delegate_forms'); },
     component: DelegateForms,
   },
   [PANEL_PAGES.regions]: {
-    name: 'Regions',
+    get name() { return I18n.t('panel.pages.regions'); },
     component: Regions,
   },
   [PANEL_PAGES.subordinateDelegateClaims]: {
-    name: 'Subordinate Delegate Claims',
+    get name() { return I18n.t('panel.pages.subordinate_delegate_claims'); },
     link: subordinateDelegateClaimsUrl,
   },
   [PANEL_PAGES.subordinateUpcomingCompetitions]: {
-    name: 'Subordinate Upcoming Competitions',
+    get name() { return I18n.t('panel.pages.subordinate_upcoming_competitions'); },
     link: subordinateUpcomingCompetitionsUrl,
   },
   [PANEL_PAGES.leaderForms]: {
-    name: 'Leader Forms',
+    get name() { return I18n.t('panel.pages.leader_forms'); },
     component: LeaderForms,
   },
   [PANEL_PAGES.groupsManager]: {
-    name: 'Groups Manager',
+    get name() { return I18n.t('panel.pages.groups_manager'); },
     component: GroupsManager,
   },
   [PANEL_PAGES.importantLinks]: {
-    name: 'Important Links',
+    get name() { return I18n.t('panel.pages.important_links'); },
     component: ImportantLinks,
   },
   [PANEL_PAGES.seniorDelegatesList]: {
-    name: 'Senior Delegates List',
+    get name() { return I18n.t('panel.pages.senior_delegates_list'); },
     component: SeniorDelegatesList,
   },
   [PANEL_PAGES.leadersAdmin]: {
-    name: 'Leaders Admin',
+    get name() { return I18n.t('panel.pages.leaders_admin'); },
     component: LeadersAdminPage,
   },
   [PANEL_PAGES.boardEditor]: {
-    name: 'Board Editor',
+    get name() { return I18n.t('panel.pages.board_editor'); },
     component: BoardEditorPage,
   },
   [PANEL_PAGES.officersEditor]: {
-    name: 'Officers Editor',
+    get name() { return I18n.t('panel.pages.officers_editor'); },
     component: OfficersEditor,
   },
   [PANEL_PAGES.regionsAdmin]: {
-    name: 'Regions Admin',
+    get name() { return I18n.t('panel.pages.regions_admin'); },
     component: RegionsAdmin,
   },
   [PANEL_PAGES.downloadVoters]: {
-    name: 'Download Voters',
+    get name() { return I18n.t('panel.pages.download_voters'); },
     component: DownloadVoters,
   },
   [PANEL_PAGES.generateDbToken]: {
-    name: 'Generate DB Token',
+    get name() { return I18n.t('panel.pages.generate_db_token'); },
     link: generateDbTokenUrl,
   },
   [PANEL_PAGES.sanityCheckResults]: {
-    name: 'Sanity Check Results',
+    get name() { return I18n.t('panel.pages.sanity_check_results'); },
     link: sanityCheckResultsUrl,
   },
   [PANEL_PAGES.approveAvatars]: {
-    name: 'Approve Avatars',
+    get name() { return I18n.t('panel.pages.approve_avatars'); },
     component: ApprovePictures,
   },
   [PANEL_PAGES.editPersonRequests]: {
-    name: 'Edit Person Requests',
+    get name() { return I18n.t('panel.pages.edit_person_requests'); },
     component: EditPersonRequestsPage,
   },
   [PANEL_PAGES.anonymizationScript]: {
-    name: 'Anonymization Script',
+    get name() { return I18n.t('panel.pages.anonymization_script'); },
     component: AnonymizationScriptPage,
   },
   [PANEL_PAGES.serverStatus]: {
-    name: 'Server Status',
+    get name() { return I18n.t('panel.pages.server_status'); },
     link: serverStatusPageUrl,
   },
   [PANEL_PAGES.runValidators]: {
-    name: 'Run Validators',
+    get name() { return I18n.t('panel.pages.run_validators'); },
     component: RunValidatorsForm,
   },
   [PANEL_PAGES.createNewComers]: {
-    name: 'Create Newcomers',
+    get name() { return I18n.t('panel.pages.create_new_comers'); },
     component: CreateNewcomersPage,
   },
   [PANEL_PAGES.checkRecords]: {
-    name: 'Check Records',
+    get name() { return I18n.t('panel.pages.check_records'); },
     component: CheckRecordsPage,
   },
   [PANEL_PAGES.computeAuxiliaryData]: {
-    name: 'Compute Auxiliary Data',
+    get name() { return I18n.t('panel.pages.compute_auxiliary_data'); },
     component: ComputeAuxiliaryDataPage,
   },
   [PANEL_PAGES.generateDataExports]: {
-    name: 'Generate Data Exports',
+    get name() { return I18n.t('panel.pages.generate_data_exports'); },
     component: GenerateDataExportsPage,
   },
   [PANEL_PAGES.fixResults]: {
-    name: 'Fix Results',
+    get name() { return I18n.t('panel.pages.fix_results'); },
     component: FixResultsPage,
   },
   [PANEL_PAGES.mergeProfiles]: {
-    name: 'Merge Profiles',
+    get name() { return I18n.t('panel.pages.merge_profiles'); },
     link: mergeProfilesUrl,
   },
   [PANEL_PAGES.mergeUsers]: {
-    name: 'Merge Users',
+    get name() { return I18n.t('panel.pages.merge_users'); },
     component: MergeUsersPage,
   },
   [PANEL_PAGES.helpfulQueries]: {
-    name: 'Helpful Queries',
+    get name() { return I18n.t('panel.pages.helpful_queries'); },
     component: HelpfulQueriesPage,
+  },
+  [PANEL_PAGES.leadOrganizerRegions]: {
+    name: 'Lead Organizer Regions',
+    component: LeadOrganizerRegions,
   },
 };

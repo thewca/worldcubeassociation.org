@@ -2,6 +2,7 @@ import {
   Card,
   FormatNumber,
   Heading,
+  Link,
   SimpleGrid,
   Text,
   Stat,
@@ -26,10 +27,13 @@ import { ChakraMarkdown } from "@/components/Markdown";
 import VenueIcon from "@/components/icons/VenueIcon";
 import MapIcon from "@/components/icons/MapIcon";
 import DetailsIcon from "@/components/icons/DetailsIcon";
-import LocalDateTime from "@/components/LocalDateTime";
+import DateTimeStat from "@/components/competitions/DateTimeStat";
 import RefundPolicyText from "@/components/competitions/RefundPolicyText";
 import BookmarkButton from "@/components/competitions/BookmarkButton";
 import { hasNotPassed, hasPassed } from "@/lib/wca/dates";
+import { connection } from "next/server";
+import { googleMapsPlaceUrl } from "@/lib/wca/maps";
+import type { ReactNode } from "react";
 
 function formatDateRange(start: Date, end: Date): string {
   const sameDay = start.toDateString() === end.toDateString();
@@ -64,15 +68,27 @@ function formatDateRange(start: Date, end: Date): string {
   return `${fullFormatter.format(start)} - ${fullFormatter.format(end)}`;
 }
 
-export function VenueDetailsCard({
+export async function VenueDetailsCard({
   competitionInfo,
 }: {
-  competitionInfo: components["schemas"]["CompetitionInfo"];
+  competitionInfo: components["schemas"]["V1CompetitionInfo"];
 }) {
+  const { t } = await getT();
+
+  const { address, latitude_degrees, longitude_degrees } =
+    competitionInfo.location;
+
+  const addressMapUrl =
+    latitude_degrees !== null && longitude_degrees !== null
+      ? googleMapsPlaceUrl(latitude_degrees, longitude_degrees)
+      : undefined;
+
   return (
     <Card.Root width="inherit">
       <Card.Body>
-        <Card.Title textStyle="s4">Venue Details</Card.Title>
+        <Card.Title textStyle="s4">
+          {t("competitions.competition_form.labels.venue.details")}
+        </Card.Title>
         {/* Sized against the card rather than the viewport: the card is narrow on a phone,
             but also in a narrow desktop column, and both want one column. A flex basis
             (unlike SimpleGrid's `minmax()` minimum) can still shrink below 3xs. */}
@@ -80,29 +96,41 @@ export function VenueDetailsCard({
           <Stat.Root variant="competition" flexBasis="3xs" flexGrow="1">
             <Stat.Label>
               <VenueIcon />
-              Venue
+              {t("competitions.competition_info.venue")}
             </Stat.Label>
             <ChakraMarkdown paragraphAs={Stat.ValueText}>
-              {competitionInfo.venue}
+              {competitionInfo.location.name}
             </ChakraMarkdown>
           </Stat.Root>
 
           <Stat.Root variant="competition" flexBasis="3xs" flexGrow="1">
             <Stat.Label>
               <MapIcon />
-              Address
+              {t("competitions.competition_info.address")}
             </Stat.Label>
-            <Stat.ValueText>{competitionInfo.venue_address}</Stat.ValueText>
+            <Stat.ValueText>
+              {addressMapUrl ? (
+                <Link
+                  href={addressMapUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {address}
+                </Link>
+              ) : (
+                address
+              )}
+            </Stat.ValueText>
           </Stat.Root>
 
-          {competitionInfo.venue_details && (
+          {competitionInfo.location.details && (
             <Stat.Root variant="competition" flexBasis="3xs" flexGrow="1">
               <Stat.Label>
                 <DetailsIcon />
-                Details
+                {t("competitions.competition_info.details")}
               </Stat.Label>
               <ChakraMarkdown paragraphAs={Stat.ValueText}>
-                {competitionInfo.venue_details}
+                {competitionInfo.location.details}
               </ChakraMarkdown>
             </Stat.Root>
           )}
@@ -112,15 +140,19 @@ export function VenueDetailsCard({
   );
 }
 
-export function AdditionalInformationCard({
+export async function AdditionalInformationCard({
   competitionInfo,
 }: {
-  competitionInfo: components["schemas"]["CompetitionInfo"];
+  competitionInfo: components["schemas"]["V1CompetitionInfo"];
 }) {
+  const { t } = await getT();
+
   return (
     <Card.Root>
       <Card.Body>
-        <Card.Title textStyle="s4">Information</Card.Title>
+        <Card.Title textStyle="s4">
+          {t("competitions.competition_info.information")}
+        </Card.Title>
         <ChakraMarkdown
           paragraphAs={Card.Description}
           imageProps={{ maxW: { base: "full", md: "sm" } }}
@@ -135,19 +167,27 @@ export function AdditionalInformationCard({
   );
 }
 
-export function RefundPolicyCard({
+export async function RefundPolicyCard({
   competitionInfo,
 }: {
-  competitionInfo: components["schemas"]["CompetitionInfo"];
+  competitionInfo: components["schemas"]["V1CompetitionInfo"];
 }) {
+  const { t } = await getT();
+
   return (
     <Card.Root>
       <Card.Body>
-        <Card.Title textStyle="s4">Refund Policy</Card.Title>
+        <Card.Title textStyle="s4">
+          {t("competitions.competition_info.refund_policy")}
+        </Card.Title>
         <Card.Description>
           <RefundPolicyText
-            refundPolicyPercent={competitionInfo.refund_policy_percent}
-            refundPolicyLimitDate={competitionInfo.refund_policy_limit_date}
+            refundPolicyPercent={
+              competitionInfo.registration_info.refund_policy.percent
+            }
+            refundPolicyLimitDate={
+              competitionInfo.registration_info.refund_policy.limit_date
+            }
           />
         </Card.Description>
       </Card.Body>
@@ -155,24 +195,99 @@ export function RefundPolicyCard({
   );
 }
 
+function getCompetitorStat({
+  competitionInfo,
+  registrationNotYetOpen,
+  registrationClosed,
+  t,
+}: {
+  competitionInfo: components["schemas"]["V1CompetitionInfo"];
+  registrationNotYetOpen: boolean;
+  registrationClosed: boolean;
+  t: TFunction;
+}): { label: string; value: ReactNode } {
+  const competitorsWithResultsCount =
+    competitionInfo.competitors_with_results_count;
+  const { competitor_limit: competitorLimit, spots_left: spotsLeft } =
+    competitionInfo.registration_info;
+
+  if (competitorsWithResultsCount != null) {
+    return {
+      label: t("competitions.nav.menu.competitors"),
+      value: <FormatNumber value={competitorsWithResultsCount} />,
+    };
+  }
+
+  if (spotsLeft == null || competitorLimit == null) {
+    return {
+      label: t("competitions.competition_info.competitor_limit"),
+      value: t("competitions.competition_info.no_competitor_limit"),
+    };
+  }
+
+  if (registrationNotYetOpen) {
+    return {
+      label: t("competitions.competition_info.competitor_limit"),
+      value: <FormatNumber value={competitorLimit} />,
+    };
+  }
+
+  const registeredCount = competitorLimit - Math.max(spotsLeft, 0);
+
+  if (registrationClosed) {
+    return {
+      label: t("competitions.nav.menu.competitors"),
+      value: <FormatNumber value={registeredCount} />,
+    };
+  }
+
+  return {
+    label: t("competitions.my_competitions_table.registrations"),
+    value: (
+      <>
+        <FormatNumber value={registeredCount} />
+        {/* Escape character for "/" */}
+        <span>&#47;</span>
+        <FormatNumber value={competitorLimit} />
+      </>
+    ),
+  };
+}
+
 export async function RegistrationCard({
   competitionInfo,
   columns = 2,
 }: {
-  competitionInfo: components["schemas"]["CompetitionInfo"];
+  competitionInfo: components["schemas"]["V1CompetitionInfo"];
   columns?: number;
 }) {
   const { t } = await getT();
 
-  const registrationNotYetOpen = hasNotPassed(
-    competitionInfo.registration_open,
-  );
-  const registrationClosed = hasPassed(competitionInfo.registration_close);
-  const spotsLeft = competitionInfo.spots_left;
+  const registrationInfo = competitionInfo.registration_info;
+
+  await connection();
+  const registrationNotYetOpen = hasNotPassed(registrationInfo.opens_at);
+  const registrationClosed = hasPassed(registrationInfo.closes_at);
+
+  const spotsLeft = registrationInfo.spots_left;
+  const competitorStat = getCompetitorStat({
+    competitionInfo,
+    registrationNotYetOpen,
+    registrationClosed,
+    t,
+  });
   const showWaitingList =
-    competitionInfo["registration_full?"] &&
+    spotsLeft !== null &&
+    spotsLeft <= 0 &&
     !registrationNotYetOpen &&
     !registrationClosed;
+
+  const guestEntryFee = registrationInfo.fees.guests_entry_lowest_denomination;
+  const guestEntryStatus = registrationInfo.guest_entry_status;
+  const hasPaidGuestEntry = guestEntryFee !== null && guestEntryFee > 0;
+  const showGuestEntryFee =
+    hasPaidGuestEntry ||
+    (guestEntryFee !== null && guestEntryStatus !== "unclear");
 
   return (
     <Card.Root>
@@ -191,9 +306,9 @@ export async function RegistrationCard({
             <Stat.ValueText>
               <CurrencyValue
                 lowestDenomination={
-                  competitionInfo.base_entry_fee_lowest_denomination
+                  registrationInfo.fees.base_entry_lowest_denomination
                 }
-                currencyCode={competitionInfo.currency_code}
+                currencyCode={registrationInfo.fees.currency_code}
               />
             </Stat.ValueText>
           </Stat.Root>
@@ -201,53 +316,33 @@ export async function RegistrationCard({
           <Stat.Root variant="competition">
             <Stat.Label>
               <SpotsLeftIcon />
-              {spotsLeft == null || registrationNotYetOpen
-                ? t("competitions.competition_info.competitor_limit")
-                : registrationClosed
-                  ? t("competitions.nav.menu.competitors")
-                  : t("competitions.my_competitions_table.registrations")}
+              {competitorStat.label}
             </Stat.Label>
-            <Stat.ValueText>
-              {spotsLeft == null ? (
-                t("competitions.competition_info.no_competitor_limit")
-              ) : registrationNotYetOpen ? (
-                <FormatNumber value={competitionInfo.competitor_limit} />
-              ) : (
-                <>
-                  <FormatNumber
-                    value={competitionInfo.competitor_limit - spotsLeft}
-                  />
-                  {!registrationClosed && (
-                    <>
-                      &sol;
-                      <FormatNumber value={competitionInfo.competitor_limit} />
-                    </>
-                  )}
-                </>
-              )}
-            </Stat.ValueText>
+            <Stat.ValueText>{competitorStat.value}</Stat.ValueText>
           </Stat.Root>
 
-          <Stat.Root variant="competition">
-            <Stat.Label>
-              <SpectatorsIcon />
-              {t(
-                "competitions.competition_form.labels.entry_fees.guest_entry_fee",
-              )}
-            </Stat.Label>
-            <Stat.ValueText>
-              {competitionInfo.guests_entry_fee_lowest_denomination ? (
-                <CurrencyValue
-                  lowestDenomination={
-                    competitionInfo.guests_entry_fee_lowest_denomination
-                  }
-                  currencyCode={competitionInfo.currency_code}
-                />
-              ) : (
-                t("competitions.competition_info.guests_free.free")
-              )}
-            </Stat.ValueText>
-          </Stat.Root>
+          {showGuestEntryFee && (
+            <Stat.Root variant="competition">
+              <Stat.Label>
+                <SpectatorsIcon />
+                {t(
+                  "competitions.competition_form.labels.entry_fees.guest_entry_fee",
+                )}
+              </Stat.Label>
+              <Stat.ValueText>
+                {hasPaidGuestEntry ? (
+                  <CurrencyValue
+                    lowestDenomination={guestEntryFee}
+                    currencyCode={registrationInfo.fees.currency_code}
+                  />
+                ) : (
+                  t(
+                    `competitions.competition_info.guests_free.${guestEntryStatus}`,
+                  )
+                )}
+              </Stat.ValueText>
+            </Stat.Root>
+          )}
 
           {showWaitingList ? (
             <Stat.Root variant="competition">
@@ -256,7 +351,7 @@ export async function RegistrationCard({
                 {t("competitions.competition_info.waiting_list_size")}
               </Stat.Label>
               <Stat.ValueText>
-                <FormatNumber value={competitionInfo.waiting_list_count} />
+                <FormatNumber value={registrationInfo.waiting_list_count} />
               </Stat.ValueText>
             </Stat.Root>
           ) : (
@@ -268,62 +363,83 @@ export async function RegistrationCard({
                 )}
               </Stat.Label>
               <Stat.ValueText>
-                {competitionInfo.on_the_spot_registration
+                {registrationInfo.on_the_spot_registration
                   ? t("simple_form.yes")
                   : t("simple_form.no")}
               </Stat.ValueText>
             </Stat.Root>
           )}
 
-          <Stat.Root variant="competition">
-            <Stat.Label>
-              <CompRegoOpenDateIcon />
-              {t(
-                "competitions.competition_form.labels.registration.opening_date_time",
-              )}
-            </Stat.Label>
-            <Stat.ValueText>
-              <LocalDateTime isoDateTime={competitionInfo.registration_open} />
-            </Stat.ValueText>
-          </Stat.Root>
+          <DateTimeStat
+            icon={<CompRegoOpenDateIcon />}
+            isoDateTime={registrationInfo.opens_at}
+          >
+            {t(
+              "competitions.competition_form.labels.registration.opening_date_time",
+            )}
+          </DateTimeStat>
 
-          <Stat.Root variant="competition">
-            <Stat.Label>
-              <CompRegoCloseDateIcon />
+          <DateTimeStat
+            icon={<CompRegoCloseDateIcon />}
+            isoDateTime={registrationInfo.closes_at}
+          >
+            {t(
+              "competitions.competition_form.labels.registration.closing_date_time",
+            )}
+          </DateTimeStat>
+
+          {registrationInfo.event_change_deadline && (
+            <DateTimeStat
+              icon={<CompRegoCloseDateIcon />}
+              isoDateTime={registrationInfo.event_change_deadline}
+            >
               {t(
-                "competitions.competition_form.labels.registration.closing_date_time",
+                "competitions.competition_form.labels.registration.event_change_deadline_date",
               )}
-            </Stat.Label>
-            <Stat.ValueText>
-              <LocalDateTime isoDateTime={competitionInfo.registration_close} />
-            </Stat.ValueText>
-          </Stat.Root>
+            </DateTimeStat>
+          )}
+
+          {registrationInfo.waiting_list_deadline && (
+            <DateTimeStat
+              icon={<CompRegoCloseDateIcon />}
+              isoDateTime={registrationInfo.waiting_list_deadline}
+            >
+              {t(
+                "competitions.competition_form.labels.registration.waiting_list_deadline_date",
+              )}
+            </DateTimeStat>
+          )}
         </SimpleGrid>
       </Card.Body>
     </Card.Root>
   );
 }
 
-export function EventCard({
+export async function EventCard({
   competitionInfo,
 }: {
-  competitionInfo: components["schemas"]["CompetitionInfo"];
+  competitionInfo: components["schemas"]["V1CompetitionInfo"];
 }) {
+  const { t } = await getT();
+
   return (
     <Card.Root>
       <Card.Body>
-        <Card.Title textStyle="s4">Events List</Card.Title>
+        <Card.Title textStyle="s4">
+          {t("competitions.competition_info.events")}
+        </Card.Title>
         <Wrap gap="4">
-          {competitionInfo.event_ids.map((event_id) => (
+          {competitionInfo.events.event_ids.map((event_id) => (
             <LabelledEventIcon
               key={event_id}
               eventId={event_id}
               boxSize="8"
               color={
-                event_id === competitionInfo.main_event_id && event_id !== "333"
+                event_id === competitionInfo.events.main_event_id
                   ? "green.solid"
                   : "currentColor"
               }
+              t={t}
             />
           ))}
         </Wrap>
@@ -337,19 +453,21 @@ export function InfoCard({
   bookmark,
   t,
 }: {
-  competitionInfo: components["schemas"]["CompetitionInfo"];
+  competitionInfo: components["schemas"]["V1CompetitionInfo"];
   bookmark?: components["schemas"]["CompetitionBookmark"];
   t: TFunction;
 }) {
   return (
     <Card.Root>
       <Card.Body>
-        <Heading textStyle="h2" display="flex" alignItems="center">
+        <Heading textStyle="h2" overflowWrap="anywhere">
           {competitionInfo.name}
           {bookmark && (
             <BookmarkButton
               competitionId={competitionInfo.id}
               initialBookmark={bookmark}
+              verticalAlign="20%"
+              ms="2"
             />
           )}
         </Heading>
@@ -358,13 +476,15 @@ export function InfoCard({
           <Stat.Root variant="competition">
             <Stat.Label>
               <CompRegoOpenDateIcon />
-              Date
+              {t("competitions.competition_info.date")}
             </Stat.Label>
             <Stat.ValueText>
-              {formatDateRange(
-                new Date(competitionInfo.start_date),
-                new Date(competitionInfo.end_date),
-              )}
+              {competitionInfo.start_date &&
+                competitionInfo.end_date &&
+                formatDateRange(
+                  new Date(competitionInfo.start_date),
+                  new Date(competitionInfo.end_date),
+                )}
             </Stat.ValueText>
           </Stat.Root>
 
@@ -376,9 +496,9 @@ export function InfoCard({
             {/* City and country overflowed a narrow card on one line; wrapping drops the
                 country onto its own row exactly when it no longer fits. */}
             <Stat.ValueText flexWrap="wrap">
-              <Text>{competitionInfo.city}, </Text>
+              <Text>{competitionInfo.location.city}, </Text>
               <CountryMap
-                code={competitionInfo.country_iso2}
+                code={competitionInfo.location.country_iso2}
                 t={t}
                 fontWeight="bold"
               />
@@ -388,72 +508,26 @@ export function InfoCard({
           <Stat.Root variant="competition">
             <Stat.Label>
               <CompetitorsIcon />
-              Competitor Limit
+              {t("competitions.competition_info.competitor_limit")}
             </Stat.Label>
             <Stat.ValueText>
-              <FormatNumber value={competitionInfo.competitor_limit} />
-            </Stat.ValueText>
-          </Stat.Root>
-
-          <Stat.Root variant="competition">
-            <Stat.Label>
-              <BookmarkIcon />
-              Bookmarked
-            </Stat.Label>
-            <Stat.ValueText>
-              <FormatNumber value={competitionInfo.number_of_bookmarks} /> Times
-            </Stat.ValueText>
-          </Stat.Root>
-        </SimpleGrid>
-      </Card.Body>
-    </Card.Root>
-  );
-}
-
-export function SubPageCard({
-  competitionInfo,
-  t,
-}: {
-  competitionInfo: components["schemas"]["CompetitionInfo"];
-  t: TFunction;
-}) {
-  return (
-    <Card.Root>
-      <Card.Body>
-        <Card.Title asChild>
-          <Heading textStyle="h2" display="flex" alignItems="center">
-            {competitionInfo.name}
-          </Heading>
-        </Card.Title>
-
-        <SimpleGrid columns={{ base: 1, md: 2 }} gap="4">
-          <Stat.Root variant="competition">
-            <Stat.Label>
-              <CompRegoOpenDateIcon />
-              Date
-            </Stat.Label>
-            <Stat.ValueText>
-              {formatDateRange(
-                new Date(competitionInfo.start_date),
-                new Date(competitionInfo.end_date),
+              {competitionInfo.registration_info.competitor_limit === null ? (
+                t("competitions.competition_info.no_competitor_limit")
+              ) : (
+                <FormatNumber
+                  value={competitionInfo.registration_info.competitor_limit}
+                />
               )}
             </Stat.ValueText>
           </Stat.Root>
 
           <Stat.Root variant="competition">
             <Stat.Label>
-              <LocationIcon />
-              {t("competitions.competition_info.location")}
+              <BookmarkIcon />
+              {t("competitions.competition_info.number_of_bookmarks")}
             </Stat.Label>
-            {/* City and country overflowed a narrow card on one line; wrapping drops the
-                country onto its own row exactly when it no longer fits. */}
-            <Stat.ValueText flexWrap="wrap">
-              <Text>{competitionInfo.city}, </Text>
-              <CountryMap
-                code={competitionInfo.country_iso2}
-                t={t}
-                fontWeight="bold"
-              />
+            <Stat.ValueText>
+              <FormatNumber value={competitionInfo.number_of_bookmarks} />
             </Stat.ValueText>
           </Stat.Root>
         </SimpleGrid>

@@ -12,6 +12,7 @@ import { DateTime } from "luxon";
 import {
   earliestTimeOfDayWithBuffer,
   getActivityEventId,
+  isOrphanedActivity,
   latestTimeOfDayWithBuffer,
   localizeActivityName,
 } from "@/lib/wca/wcif/activities";
@@ -64,6 +65,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
       .filter((activity) =>
         ["other", ...activeEventIds].includes(getActivityEventId(activity)),
       )
+      .filter((activity) => !isOrphanedActivity(activity, wcifEvents))
       .map((activity) => {
         const eventName = activity.activityCode.startsWith("other")
           ? activity.name

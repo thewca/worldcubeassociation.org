@@ -1,4 +1,5 @@
 import { createSystem, defaultConfig, defineConfig } from "@chakra-ui/react";
+import { badgeRecipe } from "@chakra-ui/react/theme";
 import { oklch, toGamut, formatHex, parseHex, lerp } from "culori";
 import _ from "lodash";
 import type { Rgb, Oklch } from "culori";
@@ -381,6 +382,13 @@ const brandSolid = (baseColor: keyof typeof slateRoleRungs) => ({
   solid: { value: `{colors.${baseColor}.${slateRoleRungs[baseColor]["1A"]}}` },
 });
 
+// The cube blends into subtle badges. Other fills need more space before the label.
+const staffBadgeFills = {
+  solid: { ...badgeRecipe.variants?.variant.solid, ps: "5" },
+  subtle: { ...badgeRecipe.variants?.variant.subtle, ps: "4" },
+  outline: { ...badgeRecipe.variants?.variant.outline, ps: "5" },
+};
+
 const customConfig = defineConfig({
   theme: {
     tokens: {
@@ -428,6 +436,7 @@ const customConfig = defineConfig({
       },
       sizes: {
         avatarThumb: { value: "75px" },
+        homepageMaxWidth: { value: "1920px" },
       },
       cursor: {
         menuitem: { value: "pointer" },
@@ -448,10 +457,10 @@ const customConfig = defineConfig({
           fg: { value: "{colors.link}" },
         },
         recordMarkers: {
-          personal: { value: "{colors.orange.fg}" },
+          personal: { value: "{colors.blue.fg}" },
           national: { value: "{colors.green.fg}" },
-          continental: { value: "{colors.red.fg}" },
-          world: { value: "{colors.blue.fg}" },
+          continental: { value: "{colors.yellow.fg}" },
+          world: { value: "{colors.red.fg}" },
         },
         wcaWhite: {
           // values different from Chakra's `gray` scale: They use an "almost-white" palette in dark mode
@@ -585,6 +594,15 @@ const customConfig = defineConfig({
           letterSpacing: "wider",
         },
       },
+      tableSection: {
+        value: {
+          fontSize: "sm",
+          lineHeight: "1.5",
+          fontWeight: "medium",
+          textTransform: "uppercase",
+          letterSpacing: "wider",
+        },
+      },
       body: {
         value: {
           fontSize: "0.875rem",
@@ -597,6 +615,11 @@ const customConfig = defineConfig({
           fontSize: "0.875rem",
           lineHeight: "1.5",
           fontWeight: "medium",
+        },
+      },
+      bestResult: {
+        value: {
+          fontWeight: "extrabold",
         },
       },
       annotation: {
@@ -631,6 +654,12 @@ const customConfig = defineConfig({
           color: "currentColor",
         },
       },
+      mobileTabItem: {
+        value: {
+          fontSize: "0.72rem",
+          fontWeight: "medium",
+        },
+      },
       // `fill.muted` sets `colorPalette.fg`, which is unreadable on the muted
       //   background in dark mode. Must come after `layerStyle` to override it.
       darkModeFg: {
@@ -651,6 +680,31 @@ const customConfig = defineConfig({
       },
     },
     recipes: {
+      // Role badges: the group picks the colour, the status picks the fill, so seniority
+      //   is shown by fill (most senior solid, most junior outlined).
+      badge: {
+        variants: {
+          staffGroup: {
+            officer: { colorPalette: "yellow" },
+            board: { colorPalette: "black" },
+            team: { colorPalette: "blue" },
+            delegate: { colorPalette: "red" },
+            // Executives have individual palettes configured in Payload.
+            executive: {},
+          },
+          staffStatus: {
+            unranked: staffBadgeFills.subtle,
+            leader: staffBadgeFills.solid,
+            senior_member: staffBadgeFills.subtle,
+            member: staffBadgeFills.outline,
+            senior_delegate: staffBadgeFills.solid,
+            regional_delegate: staffBadgeFills.solid,
+            delegate: staffBadgeFills.subtle,
+            junior_delegate: staffBadgeFills.outline,
+            trainee_delegate: staffBadgeFills.outline,
+          },
+        },
+      },
       // Chakra's `outline` fields are transparent, which leaves them indistinguishable
       //   from the grey page background the competition and results pages sit on.
       input: {
@@ -658,6 +712,44 @@ const customConfig = defineConfig({
           variant: {
             outline: {
               bg: "bg",
+            },
+          },
+        },
+      },
+      eventGrid: {
+        base: {
+          gap: "2",
+          justifyContent: "space-evenly",
+          gridTemplateColumns: {
+            base: "repeat(auto-fill, {sizes.8})",
+            lg: "repeat(auto-fill, {sizes.12})",
+          },
+          w: "full",
+        },
+      },
+      h2hSolve: {
+        base: {
+          rounded: "md",
+          px: "2",
+          py: "0.5",
+          textAlign: "center",
+        },
+        variants: {
+          outcome: {
+            win: {
+              bg: "bg.success",
+              color: "fg.success",
+              textStyle: "bodyEmphasis",
+            },
+            loss: {
+              bg: "bg.error",
+              color: "fg.error",
+              textStyle: "body",
+            },
+            tie: {
+              bg: "bg.emphasized",
+              color: "fg.muted",
+              textStyle: "bodyEmphasis",
             },
           },
         },
@@ -676,20 +768,6 @@ const customConfig = defineConfig({
       text: {
         base: {
           textStyle: "body",
-        },
-      },
-      badge: {
-        variants: {
-          variant: {
-            achievement: {
-              fontWeight: "inherit",
-              paddingX: 2.5,
-              gap: 3,
-              "& svg": {
-                fontSize: "4xl",
-              },
-            },
-          },
         },
       },
       button: {
@@ -849,12 +927,32 @@ const customConfig = defineConfig({
               },
             },
           },
+          textAutoContrast: {
+            true: {
+              itemValue: {
+                color: { _light: "colorPalette.contrast", _dark: "fg.muted" },
+              },
+            },
+          },
         },
       },
       stat: {
         slots: [],
         variants: {
           variant: {
+            achievement: {
+              root: {
+                justifyContent: "flex-end",
+              },
+              label: {
+                overflowWrap: "anywhere",
+              },
+              valueText: {
+                alignItems: "center",
+                gap: "2",
+                textStyle: "xl",
+              },
+            },
             competition: {
               label: {
                 alignItems: "center",
@@ -1011,6 +1109,20 @@ const customConfig = defineConfig({
       },
       table: {
         slots: [],
+        compoundVariants: [
+          {
+            variant: "competitions",
+            size: "xs",
+            css: {
+              cell: {
+                px: "1",
+                py: "1",
+                textAlign: "start",
+                verticalAlign: "middle",
+              },
+            },
+          },
+        ],
         variants: {
           variant: {
             competitions: {
@@ -1049,6 +1161,21 @@ const customConfig = defineConfig({
               cell: {
                 px: "1.5",
                 py: "1.5",
+              },
+            },
+            // Results-dense, close to the classic site's row height. Header and cells share
+            //   their horizontal padding so header labels line up with the values below.
+            "2xs": {
+              root: {
+                textStyle: "sm",
+              },
+              columnHeader: {
+                px: "1.5",
+                py: "1",
+              },
+              cell: {
+                px: "1.5",
+                py: "1",
               },
             },
           },

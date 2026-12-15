@@ -9,22 +9,31 @@ import {
   Stack,
   Text,
 } from "@chakra-ui/react";
-import RoleBadge, { StaffColor } from "@/components/RoleBadge";
+import RoleBadge, { StaffGroup, StaffStatus } from "@/components/RoleBadge";
 import Link from "next/link";
 import { route } from "nextjs-routes";
 import { components } from "@/types/openapi";
 import EmailCopyButton from "@/components/EmailCopyButton";
+import { TFunction } from "i18next";
+import missingAvatarThumb from "@/assets/missing_avatar_thumb.png";
 
 interface UserBadgeData {
+  t: TFunction;
   name: string;
   profilePicture?: components["schemas"]["UserAvatar"];
-  roles?: { teamRole: string; teamText?: string; staffColor: StaffColor }[];
+  roles?: {
+    teamRole: string;
+    teamText?: string;
+    staffGroup: StaffGroup;
+    staffStatus?: StaffStatus;
+  }[];
   wcaId: string;
   action?: React.ReactNode;
   email?: string;
 }
 
 const UserBadge: React.FC<UserBadgeData> = ({
+  t,
   name,
   profilePicture,
   roles,
@@ -48,10 +57,10 @@ const UserBadge: React.FC<UserBadgeData> = ({
           <Image
             src={
               profilePicture.is_default
-                ? "/missing_avatar_thumb.png"
+                ? missingAvatarThumb.src
                 : (profilePicture.thumb_url ?? profilePicture.url)
             }
-            alt="Profile Picture"
+            alt={t("common.user.profile_picture")}
             objectFit="cover"
             // The badge needs a fixed-width column, so a non-square photo has to
             //   be cropped; anchor the crop at the top so heads survive it.
@@ -72,6 +81,7 @@ const UserBadge: React.FC<UserBadgeData> = ({
                       pathname: "/persons/[wcaId]",
                       query: { wcaId },
                     })}
+                    prefetch={false}
                   >
                     {name}
                   </Link>
@@ -86,7 +96,8 @@ const UserBadge: React.FC<UserBadgeData> = ({
                     <Text color="fg.muted">{role.teamText}</Text>
                     <RoleBadge
                       teamRole={role.teamRole}
-                      colorPalette={role.staffColor}
+                      staffGroup={role.staffGroup}
+                      staffStatus={role.staffStatus}
                       fontSize="0.7em"
                     />
                   </Stack>

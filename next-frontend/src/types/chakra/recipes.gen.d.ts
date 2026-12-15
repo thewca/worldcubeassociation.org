@@ -3,9 +3,21 @@ import type { ConditionalValue } from "../css.types"
 
 export interface BadgeVariant {
   /** @default "subtle" */
-  variant?: "solid" | "subtle" | "outline" | "surface" | "plain" | "achievement" | undefined
+  variant?: "solid" | "subtle" | "outline" | "surface" | "plain" | undefined
   /** @default "sm" */
   size?: "xs" | "sm" | "md" | "lg" | undefined
+  staffGroup?: "officer" | "board" | "team" | "delegate" | "executive" | undefined
+  staffStatus?:
+    | "unranked"
+    | "leader"
+    | "senior_member"
+    | "member"
+    | "senior_delegate"
+    | "regional_delegate"
+    | "delegate"
+    | "junior_delegate"
+    | "trainee_delegate"
+    | undefined
 }
 
 export type BadgeVariantProps = {
@@ -272,6 +284,28 @@ export type ColorSwatchVariantMap = {
   [K in keyof ColorSwatchVariant]: Array<ColorSwatchVariant[K]>
 }
 
+export interface EventGridVariant {}
+
+export type EventGridVariantProps = {
+  [K in keyof EventGridVariant]?: ConditionalValue<EventGridVariant[K]> | undefined
+}
+
+export type EventGridVariantMap = {
+  [K in keyof EventGridVariant]: Array<EventGridVariant[K]>
+}
+
+export interface H2hSolveVariant {
+  outcome?: "win" | "loss" | "tie" | undefined
+}
+
+export type H2hSolveVariantProps = {
+  [K in keyof H2hSolveVariant]?: ConditionalValue<H2hSolveVariant[K]> | undefined
+}
+
+export type H2hSolveVariantMap = {
+  [K in keyof H2hSolveVariant]: Array<H2hSolveVariant[K]>
+}
+
 export interface TextVariant {}
 
 export type TextVariantProps = {
@@ -302,6 +336,8 @@ export interface ConfigRecipes {
   checkmark: SystemRecipeFn<CheckmarkVariantProps, CheckmarkVariantMap>
   radiomark: SystemRecipeFn<RadiomarkVariantProps, RadiomarkVariantMap>
   colorSwatch: SystemRecipeFn<ColorSwatchVariantProps, ColorSwatchVariantMap>
+  eventGrid: SystemRecipeFn<EventGridVariantProps, EventGridVariantMap>
+  h2hSolve: SystemRecipeFn<H2hSolveVariantProps, H2hSolveVariantMap>
   text: SystemRecipeFn<TextVariantProps, TextVariantMap>
 }
 
@@ -573,6 +609,7 @@ export interface DataListVariant {
   /** @default "subtle" */
   variant?: "subtle" | "bold" | undefined
   iconLabel?: boolean | undefined
+  textAutoContrast?: boolean | undefined
 }
 
 export type DataListVariantProps = {
@@ -1301,7 +1338,7 @@ export type StatSlot = "root" | "label" | "helpText" | "valueText" | "valueUnit"
 export interface StatVariant {
   /** @default "md" */
   size?: "sm" | "md" | "lg" | undefined
-  variant?: "competition" | undefined
+  variant?: "achievement" | "competition" | undefined
 }
 
 export type StatVariantProps = {
@@ -1376,7 +1413,7 @@ export interface TableVariant {
   /** @default "line" */
   variant?: "line" | "outline" | "competitions" | undefined
   /** @default "md" */
-  size?: "sm" | "md" | "lg" | "xs" | undefined
+  size?: "sm" | "md" | "lg" | "xs" | "2xs" | undefined
 }
 
 export type TableVariantProps = {

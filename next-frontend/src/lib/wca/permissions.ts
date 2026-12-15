@@ -13,6 +13,7 @@ export interface PermissionFunctions {
   canReadGroupCurrent: (group: string) => boolean;
   canReadGroupPast: (group: string) => boolean;
   canRequestToEditProfile: (profile: string) => boolean;
+  canEditUser: (userId: string) => boolean;
   // `can_manage_incidents` is granted to WRC and admins for every incident or none, so unlike its
   // siblings its scope is never a list of ids and there is nothing to pass in. The same holds for
   // `can_view_delegate_admin_page` and `can_organize_competitions`.
@@ -25,6 +26,8 @@ export interface PermissionFunctions {
   canManageRegionalOrganizations: () => boolean;
   canAccessCms: () => boolean;
   canCreateCompetitions: () => boolean;
+  canAdminCompetitions: () => boolean;
+  canSeeAdminCompetitions: () => boolean;
 }
 
 export type UserPermissions = components["schemas"]["UserPermissions"];
@@ -40,6 +43,22 @@ const allOrSpecificScope = (
   return scope === "*" || scope.includes(item);
 };
 
+/**
+ * Rails looks competitions up case-insensitively, so `/competitions/somecomp2026` renders the
+ * same competition as `/competitions/SomeComp2026`. The id taken from the URL has to match the
+ * scope the same way, or that competition's own Delegates lose their admin views.
+ * Not folded into `allOrSpecificScope`: group scopes arrive as integers at runtime.
+ */
+const competitionInScope = (
+  competitionId: string,
+  scope: components["schemas"]["CompetitionPermissions"],
+) => {
+  if (scope === "*") return true;
+
+  const normalizedId = competitionId.toLowerCase();
+  return scope.some((id) => id.toLowerCase() === normalizedId);
+};
+
 export const hydrateUserPermissions = (
   rawPermissions?: UserPermissions,
 ): PermissionFunctions => ({
@@ -50,7 +69,7 @@ export const hydrateUserPermissions = (
   canAdministerCompetition: (competition) =>
     Boolean(
       rawPermissions &&
-      allOrSpecificScope(
+      competitionInScope(
         competition,
         rawPermissions.can_administer_competitions.scope,
       ),
@@ -58,7 +77,7 @@ export const hydrateUserPermissions = (
   canScoretakeCompetition: (competition) =>
     Boolean(
       rawPermissions &&
-      allOrSpecificScope(
+      competitionInScope(
         competition,
         rawPermissions.can_scoretake_competitions.scope,
       ),
@@ -66,7 +85,7 @@ export const hydrateUserPermissions = (
   canAttendCompetition: (competition) =>
     Boolean(
       rawPermissions &&
-      allOrSpecificScope(
+      competitionInScope(
         competition,
         rawPermissions.can_attend_competitions.scope,
       ),
@@ -74,7 +93,7 @@ export const hydrateUserPermissions = (
   canOrganizeCompetitions: (competition) =>
     Boolean(
       rawPermissions &&
-      allOrSpecificScope(
+      competitionInScope(
         competition,
         rawPermissions.can_organize_competitions.scope,
       ),
@@ -82,7 +101,7 @@ export const hydrateUserPermissions = (
   canEditDelegateReport: (competition) =>
     Boolean(
       rawPermissions &&
-      allOrSpecificScope(
+      competitionInScope(
         competition,
         rawPermissions.can_edit_delegate_report.scope,
       ),
@@ -90,7 +109,7 @@ export const hydrateUserPermissions = (
   canViewDelegateReport: (competition) =>
     Boolean(
       rawPermissions &&
-      allOrSpecificScope(
+      competitionInScope(
         competition,
         rawPermissions.can_view_delegate_report.scope,
       ),
@@ -123,6 +142,11 @@ export const hydrateUserPermissions = (
         rawPermissions.can_request_to_edit_others_profile.scope,
       ),
     ),
+  canEditUser: (userId) =>
+    Boolean(
+      rawPermissions &&
+      allOrSpecificScope(userId, rawPermissions.can_edit_users.scope),
+    ),
   canManageIncidents: () => rawPermissions?.can_manage_incidents.scope === "*",
   canViewDelegateAdminPage: () =>
     rawPermissions?.can_view_delegate_admin_page.scope === "*",
@@ -135,4 +159,8 @@ export const hydrateUserPermissions = (
   canAccessCms: () => rawPermissions?.can_access_cms.scope === "*",
   canCreateCompetitions: () =>
     rawPermissions?.can_organize_competitions.scope === "*",
+  canAdminCompetitions: () =>
+    rawPermissions?.can_administer_competitions.scope === "*",
+  canSeeAdminCompetitions: () =>
+    rawPermissions?.can_see_admin_competitions.scope === "*",
 });

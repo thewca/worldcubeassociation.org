@@ -54,7 +54,7 @@ module Live
         "PR"
       else
         pr = person.public_send(:"ranks_#{type}").find { |r| r.event_id == live_result.event_id }
-        "PR" if pr.nil? || value < pr.best
+        "PR" if pr.nil? || value <= pr.best
       end
     end
 
@@ -65,7 +65,7 @@ module Live
                                    .where(tag_column => "PR")
                                    .minimum(value_column)
 
-      best_previous_pr.present? && best_previous_pr <= current_value
+      best_previous_pr.present? && best_previous_pr < current_value
     end
   end
 end
