@@ -2,14 +2,12 @@
 
 import {
   DataList,
-  HStack,
   Link,
   Table,
   useBreakpointValue,
   VStack,
 } from "@chakra-ui/react";
 import { route } from "nextjs-routes";
-import countries from "@/lib/wca/data/countries";
 import formats from "@/lib/wca/data/formats";
 import { statColumnsForFormat } from "@/lib/live/statColumnsForFormat";
 import {
@@ -262,9 +260,7 @@ export default function LiveResultsTable({
               <DataList.Item>
                 <DataList.ItemLabel>{t("common.country")}</DataList.ItemLabel>
                 <DataList.ItemValue>
-                  <HStack>
-                    {countries.byIso2[selectedRow.country_iso2].name}
-                  </HStack>
+                  {t(`countries.${selectedRow.country_iso2}`)}
                 </DataList.ItemValue>
               </DataList.Item>
             </>

@@ -65,6 +65,14 @@ function ByPersonByRoundTable({
     { fallback: "md" },
   );
 
+  const selectedRoundName =
+    selectedResult && getRoundName(selectedResult.round_wcif_id, t, rounds);
+  const selectedStats = selectedResult
+    ? statColumnsForFormat(
+        formats.byId[roundsByWcifId[selectedResult.round_wcif_id].format],
+      )
+    : [];
+
   return (
     <>
       <Table.Root mb="10" size="sm">
@@ -126,22 +134,11 @@ function ByPersonByRoundTable({
       </Table.Root>
       {isMobile && (
         <LiveResultsMobileModal
-          title={
-            selectedResult &&
-            getRoundName(selectedResult.round_wcif_id, t, rounds)
-          }
+          title={selectedRoundName}
           onClose={() => setSelectedResult(undefined)}
           results={selectedResult ? [selectedResult] : []}
           eventId={parseActivityCode(rounds[0].id).eventId}
-          stats={
-            selectedResult
-              ? statColumnsForFormat(
-                  formats.byId[
-                    roundsByWcifId[selectedResult.round_wcif_id].format
-                  ],
-                )
-              : []
-          }
+          stats={selectedStats}
           t={t}
         />
       )}
