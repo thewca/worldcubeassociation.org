@@ -262,8 +262,12 @@ export default function CompetitionsPage() {
     setRadius(DISTANCE_UNITS[value].defaultRadius.toString());
   };
 
-  const loadedCompetitions =
-    rawCompetitionData?.pages.flatMap((page) => page) ?? [];
+  // Pages can overlap when several competitions share a start date, so the same competition may
+  //   come back twice. Duplicate row keys make React leave stale rows behind when filtering.
+  const loadedCompetitions = _.uniqBy(
+    rawCompetitionData?.pages.flatMap((page) => page) ?? [],
+    (competition) => competition.id,
+  );
 
   // An empty or half-typed radius means "no limit yet" rather than "everything is too far away".
   const maxDistanceKm = Number(radius) * DISTANCE_UNITS[distanceUnit].toKm;
