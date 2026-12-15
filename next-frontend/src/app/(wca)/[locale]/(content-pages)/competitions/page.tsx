@@ -30,7 +30,10 @@ import {
   Text,
   VStack,
   Select,
+  VisuallyHidden,
+  chakra,
   createListCollection,
+  useSlotRecipe,
 } from "@chakra-ui/react";
 import { AllCompsIcon } from "@/components/icons/AllCompsIcon";
 import MapIcon from "@/components/icons/MapIcon";
@@ -147,12 +150,16 @@ const REGISTRATION_STATUS_KEY = [
   labelKey: string;
 }[];
 
+type SelectableRegistrationStatus = Exclude<RegistrationStatus, "all">;
+
 export default function CompetitionsPage() {
   const session = useSession();
   const [location, setLocation] = useState<GeoCoordinates>();
   // Purely client side: the registration key doubles as a filter over what is already loaded.
-  const [registrationStatus, setRegistrationStatus] =
-    useState<RegistrationStatus>("all");
+  // Empty means "all": no status is being filtered for.
+  const [registrationStatuses, setRegistrationStatuses] = useState<
+    SelectableRegistrationStatus[]
+  >([]);
   const [distanceUnit, setDistanceUnit] = useState(DEFAULT_DISTANCE_UNIT);
   // Held as a string because that is what NumberInput controls, and it lets the field go
   // empty while the competitor is typing.
@@ -274,11 +281,12 @@ export default function CompetitionsPage() {
       : loadedCompetitions;
 
   const competitionsFiltered =
-    registrationStatus === "all"
+    registrationStatuses.length === 0
       ? competitionsDistanceFiltered
-      : competitionsDistanceFiltered.filter(
-          (competition) =>
-            getRegistrationStatus(competition) === registrationStatus,
+      : competitionsDistanceFiltered.filter((competition) =>
+          registrationStatuses.some(
+            (status) => getRegistrationStatus(competition) === status,
+          ),
         );
 
   const showInProgressSection = debouncedFilterState.timeOrder === "present";
@@ -422,8 +430,8 @@ export default function CompetitionsPage() {
                   gap={{ base: 3, md: undefined }}
                 >
                   <RegistrationSelect
-                    registrationStatus={registrationStatus}
-                    setRegistrationStatus={setRegistrationStatus}
+                    registrationStatuses={registrationStatuses}
+                    setRegistrationStatuses={setRegistrationStatuses}
                     t={t}
                   />
 
@@ -1083,48 +1091,77 @@ function SortOrderSelect({
 }
 
 function RegistrationSelect({
-  registrationStatus,
-  setRegistrationStatus,
+  registrationStatuses,
+  setRegistrationStatuses,
   t,
 }: {
-  registrationStatus: RegistrationStatus;
-  setRegistrationStatus: Dispatch<SetStateAction<RegistrationStatus>>;
+  registrationStatuses: SelectableRegistrationStatus[];
+  setRegistrationStatuses: Dispatch<
+    SetStateAction<SelectableRegistrationStatus[]>
+  >;
   t: TFunction;
 }) {
+  // Still uses previous SegmentGroup "active" style
+  // while making it accept multiple selection
+  const segmentStyles = useSlotRecipe({ key: "segmentGroup" })();
+
+  const isChecked = (status: RegistrationStatus) =>
+    status === "all"
+      ? registrationStatuses.length === 0
+      : registrationStatuses.includes(status);
+
+  const toggleStatus = (status: RegistrationStatus) =>
+    setRegistrationStatuses((current) => {
+      if (status === "all") {
+        return [];
+      }
+
+      const next = _.xor(current, [status]);
+
+      // Ticking every individual status is the same as not filtering at all.
+      return next.length === REGISTRATION_STATUS_KEY.length - 1 ? [] : next;
+    });
+
   return (
     <Stack>
       <Text fontWeight="bold">{t("competitions.index.registration_key")}</Text>
       {/* Currently disabled until we have accepted registrations as part of the API https://github.com/thewca/worldcubeassociation.org/pull/15651 */}
       {/* full: <CompRegoFullButOpenOrangeIcon /> */}
-      <SegmentGroup.Root
-        value={registrationStatus}
-        onValueChange={(e) =>
-          setRegistrationStatus(e.value as RegistrationStatus)
-        }
-      >
-        <SegmentGroup.Indicator />
+      <chakra.div data-orientation="horizontal" css={segmentStyles.root}>
         {REGISTRATION_STATUS_KEY.map(({ status, icon, labelKey }) => (
-          <SegmentGroup.Item
+          <chakra.label
             key={status}
-            value={status}
+            data-orientation="horizontal"
+            data-state={isChecked(status) ? "checked" : "unchecked"}
+            css={{
+              ...segmentStyles.item,
+              _checked: {
+                bg: "var(--segment-indicator-bg)",
+                shadow: "var(--segment-indicator-shadow)",
+              },
+            }}
             flex="1 1 0"
             minWidth="max-content"
             justifyContent="center"
           >
-            <SegmentGroup.ItemText>
-              <Stack
-                direction="row"
-                gap={{ base: 1.5, md: 3 }}
-                fontSize={{ base: "2xs", sm: "xs", md: "sm" }}
-                align="center"
-              >
-                {icon} {t(labelKey)}
-              </Stack>
-            </SegmentGroup.ItemText>
-            <SegmentGroup.ItemHiddenInput />
-          </SegmentGroup.Item>
+            <VisuallyHidden asChild>
+              <input
+                type="checkbox"
+                checked={isChecked(status)}
+                onChange={() => toggleStatus(status)}
+              />
+            </VisuallyHidden>
+            <Stack
+              direction="row"
+              gap={{ base: 1.5, md: 3 }}
+              fontSize={{ base: "2xs", sm: "xs", md: "sm" }}
+              align="center"
+            >
+              {icon} {t(labelKey)}
+            </Stack>
+          </chakra.label>
         ))}
-      </SegmentGroup.Root>
+      </chakra.div>
     </Stack>
   );
 }
