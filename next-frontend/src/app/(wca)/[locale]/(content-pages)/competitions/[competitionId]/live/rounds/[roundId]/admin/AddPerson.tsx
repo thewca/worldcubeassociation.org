@@ -183,23 +183,23 @@ function AddPersonCombobox({
 
   const isDualRound = coLinkedStatus.length > 0;
 
-  const [registeredForEvent, notRegisteredForEvent] = _.partition(
-    collection.items,
-    (competitor) => competitor.competing.event_ids.includes(eventId),
-  );
+  const [competitorsRegisteredForEvent, competitorsNotRegisteredForEvent] =
+    _.partition(collection.items, (competitor) =>
+      competitor.competing.event_ids.includes(eventId),
+    );
 
   const itemGroups = [
     {
       key: "registered_for_event",
       label: t("competitions.live.admin.add_competitor.registered_for_event"),
-      items: registeredForEvent,
+      items: competitorsRegisteredForEvent,
     },
     {
       key: "not_registered_for_event",
       label: t(
         "competitions.live.admin.add_competitor.not_registered_for_event",
       ),
-      items: notRegisteredForEvent,
+      items: competitorsNotRegisteredForEvent,
     },
   ].filter((group) => group.items.length > 0);
 
