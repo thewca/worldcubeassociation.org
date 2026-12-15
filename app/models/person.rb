@@ -275,7 +275,7 @@ class Person < ApplicationRecord
     user&.team_roles&.map(&:v1_team_membership) || []
   end
 
-  def officer_statuses
+  def officer_roles
     user&.officer_role_metadata&.map(&:status) || []
   end
 
@@ -340,7 +340,7 @@ class Person < ApplicationRecord
   V1_SERIALIZE_OPTIONS = {
     skip_legacy_user_fields: true,
     only: %w[wca_id name gender],
-    methods: %w[url country_iso2 user_id delegate_status teams officer_statuses translator_locales competition_count event_ids_with_results medals records completed_solves_count],
+    methods: %w[url country_iso2 user_id delegate_status teams officer_roles translator_locales competition_count event_ids_with_results medals records completed_solves_count],
     include: {
       avatar: UserAvatar::V1_SERIALIZE_OPTIONS,
       previous_persons: { skip_legacy_user_fields: true, only: %w[name], methods: %w[country_iso2] },

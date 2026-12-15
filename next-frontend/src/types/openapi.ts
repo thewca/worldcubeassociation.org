@@ -2035,7 +2035,7 @@ export interface components {
              *       "executive_director"
              *     ]
              */
-            officer_statuses: ("executive_director" | "chief_operating_officer" | "chair" | "vice_chair" | "secretary" | "treasurer")[];
+            officer_roles: ("executive_director" | "chief_operating_officer" | "chair" | "vice_chair" | "secretary" | "treasurer")[];
             /**
              * @description The locales the person is currently a WCA translator for. Empty for a person without a WCA account.
              * @example [

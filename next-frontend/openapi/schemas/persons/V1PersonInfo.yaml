@@ -9,7 +9,7 @@ required:
   - delegate_status
   - url
   - teams
-  - officer_statuses
+  - officer_roles
   - translator_locales
   - avatar
   - competition_count
@@ -45,7 +45,7 @@ properties:
     type: array
     items:
       $ref: '../users/V1TeamMembership.yaml'
-  officer_statuses:
+  officer_roles:
     type: array
     description: The WCA officer positions the person currently holds. Empty for a person without a WCA account.
     items:

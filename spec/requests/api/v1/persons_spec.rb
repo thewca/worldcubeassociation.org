@@ -46,7 +46,7 @@ RSpec.describe "API v1 Persons" do
     it "serializes no officer positions or translator locales for a person without a user" do
       get api_v1_person_path(person.wca_id)
 
-      expect(response.parsed_body).to include("officer_statuses" => [], "translator_locales" => [])
+      expect(response.parsed_body).to include("officer_roles" => [], "translator_locales" => [])
     end
 
     it "serializes the officer positions and translator locales of the person's user" do
@@ -56,7 +56,7 @@ RSpec.describe "API v1 Persons" do
 
       get api_v1_person_path(user.wca_id)
 
-      expect(response.parsed_body).to include("officer_statuses" => ["executive_director"], "translator_locales" => ["ca"])
+      expect(response.parsed_body).to include("officer_roles" => ["executive_director"], "translator_locales" => ["ca"])
     end
 
     it "serializes the id of the person's user" do

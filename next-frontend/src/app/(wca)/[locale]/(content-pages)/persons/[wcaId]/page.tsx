@@ -94,7 +94,7 @@ export default async function PersonOverview({
   // i18n-tasks-use t("enums.user_roles.status.officers.vice_chair")
   // i18n-tasks-use t("enums.user_roles.status.officers.secretary")
   // i18n-tasks-use t("enums.user_roles.status.officers.treasurer")
-  const officerRoles: ProfileRole[] = personDetails.officer_statuses.map(
+  const officerRoles: ProfileRole[] = personDetails.officer_roles.map(
     (officerStatus) => ({
       label: t(`enums.user_roles.status.officers.${officerStatus}`),
       staffGroup: "officer",
