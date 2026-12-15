@@ -207,11 +207,11 @@ export function RankingsFilterBox({
         <SingleEventSelector
           title={t("competitions.competition_form.events")}
           selectedEvent={filterState.event}
-          onEventClick={(event) =>
-            event === filterState.event
-              ? filterActions.setEvent("all events")
-              : filterActions.setEvent(event)
-          }
+          onEventClick={(eventId) => {
+            if (eventId !== filterState.event) {
+              filterActions.setEvent(eventId);
+            }
+          }}
         />
       }
     >
