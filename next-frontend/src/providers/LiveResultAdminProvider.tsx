@@ -78,9 +78,15 @@ export function LiveResultAdminProvider({
 
   const solveCount = format.expected_solve_count;
 
-  const [registrationId, setRegistrationId] = useState<number | undefined>(
-    initialRegistrationId,
-  );
+  const [selectedRegistrationId, setRegistrationId] = useState<
+    number | undefined
+  >(initialRegistrationId);
+
+  const registrationId =
+    selectedRegistrationId !== undefined &&
+    competitors.has(selectedRegistrationId)
+      ? selectedRegistrationId
+      : undefined;
 
   const getAttemptsForCompetitor = useCallback(
     (registrationId?: number): number[] => {
