@@ -1479,8 +1479,6 @@ zh-CN:
         show_combined: 显示合并成绩
         forecast_view: 预测视图
         processing: 处理中
-      errors:
-        round_closed: 该轮尚未开始
       overview:
         upcoming: 即将推出
         in_progress: 现在

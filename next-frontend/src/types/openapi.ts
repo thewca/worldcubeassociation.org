@@ -2832,10 +2832,46 @@ export interface components {
             };
             content: {
                 "application/json": {
-                    /** @enum {string} */
-                    status: "round is not open" | "user is not part of this round" | "Values cannot be 0, please omit them instead";
+                    /**
+                     * @description Numeric live results error code:
+                     *     - `-2000`: The round is not open
+                     *     - `-3000`: The competitor is not part of this round
+                     *     - `-3001`: Attempt values cannot be 0, omit them instead
+                     * @enum {integer}
+                     */
+                    error: -2000 | -3000 | -3001;
                     /** @description The rejected entry of a batch submission */
                     registration_id?: number;
+                };
+            };
+        };
+        /** @description The live results request was rejected */
+        LiveError: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    /**
+                     * @description Numeric live results error code:
+                     *     - `-1000`: Score taking is not finished in the previous round
+                     *     - `-1001`: The round is already open
+                     *     - `-1002`: No competitors are advancing to this round
+                     *     - `-1003`: Opening the round would violate Regulation 9m1
+                     *     - `-1004`: Opening the round would violate Regulation 9m2
+                     *     - `-1005`: Opening the round would violate Regulation 9m3
+                     *     - `-1006`: The round is locked because the next round is open
+                     *     - `-1007`: The round already has results entered
+                     *     - `-2000`: The round is not open
+                     *     - `-2001`: The competitor already has results
+                     *     - `-2002`: Competitors cannot be advanced in a first round
+                     *     - `-2003`: The competitors to advance have changed, see `should_advance`
+                     *     - `-2004`: Quitting would remove every competitor from the round
+                     * @enum {integer}
+                     */
+                    error: -1000 | -1001 | -1002 | -1003 | -1004 | -1005 | -1006 | -1007 | -2000 | -2001 | -2002 | -2003 | -2004;
+                    /** @description The competitors that should advance instead, only sent with error `-2003` */
+                    should_advance?: components["schemas"]["RoundLiveResult"][];
                 };
             };
         };
@@ -3396,6 +3432,13 @@ export interface operations {
                     "application/json": components["schemas"]["LiveRound"];
                 };
             };
+            /** @description The results have not changed */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     getNextCompetitor: {
@@ -3476,6 +3519,7 @@ export interface operations {
                     };
                 };
             };
+            400: components["responses"]["LiveError"];
         };
     };
     quitCompetitor: {
@@ -3508,6 +3552,7 @@ export interface operations {
                     };
                 };
             };
+            400: components["responses"]["LiveError"];
         };
     };
     bulkQuitCompetitors: {
@@ -3540,6 +3585,7 @@ export interface operations {
                     };
                 };
             };
+            400: components["responses"]["LiveError"];
         };
     };
     clearRound: {
@@ -3567,6 +3613,7 @@ export interface operations {
                     };
                 };
             };
+            400: components["responses"]["LiveError"];
         };
     };
     closeRound: {
@@ -3581,7 +3628,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Round closed */
+            /** @description Returns the closed round and the previous round(s) it unlocked */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -3589,10 +3636,11 @@ export interface operations {
                 content: {
                     "application/json": {
                         status: string;
-                        deleted_count: number;
+                        rounds: components["schemas"]["LiveRoundAdmin"][];
                     };
                 };
             };
+            400: components["responses"]["LiveError"];
         };
     };
     openRound: {
@@ -3607,7 +3655,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Returns number of locked an created results */
+            /** @description Returns the opened round and the previous round(s) it locked */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -3615,24 +3663,11 @@ export interface operations {
                 content: {
                     "application/json": {
                         status: string;
-                        created_rows: number;
-                        locked_rows: number;
-                        state: components["schemas"]["RoundState"];
+                        rounds: components["schemas"]["LiveRoundAdmin"][];
                     };
                 };
             };
-            /** @description Round cannot be opened */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @enum {string} */
-                        status: "score taking is not finished in the previous round" | "round already open" | "regulation 9m3: a round with 7 or fewer competitors must not have subsequent rounds" | "regulation 9m2: a round with 15 or fewer competitors must have at most one subsequent round" | "regulation 9m1: a round with 99 or fewer competitors must have at most two subsequent rounds";
-                    };
-                };
-            };
+            400: components["responses"]["LiveError"];
             401: components["responses"]["NotLoggedIn"];
             403: components["responses"]["NotPermitted"];
             404: components["responses"]["CompetitionNotFound"];

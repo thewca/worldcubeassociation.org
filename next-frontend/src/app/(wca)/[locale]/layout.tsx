@@ -62,7 +62,11 @@ export default async function RootLayout({
                 <LocaleProvider lng={locale}>
                   <TranslationDisclaimer />
                   <Navbar />
-                  <NextTopLoader height={5} showForHashAnchor={false} />
+                  <NextTopLoader
+                    height={5}
+                    showForHashAnchor={false}
+                    showSpinner={false}
+                  />
                   {children}
                   <Footer />
                   <Toaster />

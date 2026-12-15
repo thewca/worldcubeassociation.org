@@ -43,3 +43,5 @@ delete:
             properties:
               quit:
                 type: number
+    '400':
+      $ref: '../../../errorResponses/LiveError.yaml'

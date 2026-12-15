@@ -2209,8 +2209,6 @@ fr-CA:
         show_combined: Afficher les résultats combinés
         forecast_view: Vue prévisionnelle
         processing: En cours de traitement
-      errors:
-        round_closed: Le tour n'est pas encore ouvert
       combined_title: Doubles confrontations combinées
       overview:
         upcoming: À venir

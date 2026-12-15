@@ -9,6 +9,7 @@ import TextItem from './TextItem';
 import useDebounce from '../../lib/hooks/useDebounce';
 import I18n from '../../lib/i18n';
 import { fetchJsonOrError } from '../../lib/requests/fetchWithAuthenticityToken';
+import { competitionUrl, incidentUrl, personUrl } from '../../lib/requests/routes.js.erb';
 import '../../stylesheets/search_widget/MultisearchInput.scss';
 import UserRoleItem from './UserRoleItem';
 
@@ -21,6 +22,15 @@ const classToComponent = {
   incident: IncidentItem,
   userrole: UserRoleItem,
 };
+
+const classToPath = {
+  user: (item) => item.wca_id && personUrl(item.wca_id),
+  person: (item) => personUrl(item.wca_id),
+  competition: (item) => competitionUrl(item.id),
+  incident: (item) => incidentUrl(item.id),
+};
+
+const itemPath = (item) => classToPath[item.class]?.(item) ?? item.url;
 
 function ItemFor({ item }) {
   const Component = classToComponent[item.class];
@@ -125,8 +135,9 @@ export default function MultiSearchInput({
       const newSelectedValue = map[value] ? itemToOption(map[value].item) : null;
 
       // Redirect user to actual page if needed, and do not change the state.
-      if (goToItemUrlOnClick && newSelectedValue?.item?.url) {
-        window.location.href = newSelectedValue.item.url;
+      const selectedItemPath = newSelectedValue && itemPath(newSelectedValue.item);
+      if (goToItemUrlOnClick && selectedItemPath) {
+        window.location.href = selectedItemPath;
       }
 
       const changePayload = { ...data, value: newSelectedValue };

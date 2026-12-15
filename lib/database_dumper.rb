@@ -44,6 +44,7 @@ module DatabaseDumper
           information
           start_date
           end_date
+          is_4_pad
           venue
           venue_address
           venue_details
@@ -140,7 +141,9 @@ module DatabaseDumper
       ),
     }.freeze,
     "concise_average_results" => :skip_all_rows,
+    "concise_average_results_4_pad" => :skip_all_rows,
     "concise_single_results" => :skip_all_rows,
+    "concise_single_results_4_pad" => :skip_all_rows,
     "connected_paypal_accounts" => :skip_all_rows,
     "connected_stripe_accounts" => :skip_all_rows,
     "manual_payment_integrations" => :skip_all_rows,
@@ -586,6 +589,23 @@ module DatabaseDumper
           "future_plans" => "'Plans'",
           "extra_information" => "'Extra information'",
         },
+      ),
+    }.freeze,
+    "regional_records" => {
+      column_sanitizers: actions_to_column_sanitizers(
+        copy: %w[
+          id
+          record_type
+          result_id
+          value
+          event_id
+          country_id
+          continent_id
+          record_date
+          record_scope
+          created_at
+          updated_at
+        ],
       ),
     }.freeze,
     "regional_records_lookup" => :skip_all_rows,

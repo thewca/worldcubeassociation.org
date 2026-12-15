@@ -1216,7 +1216,7 @@ eu:
         confirmation_link: Nire kontua baieztatu.
         activate: >-
           Aktibatu ondoren, World Cube Associationen webgunean saioa hasi dezakezu:
-          
+
         login_form: izena emateko formularioa
         addendum: >-
           E-mail hau automatikoki sortu da. Munduko Kuboaren Elkarteko webgunean
@@ -2086,8 +2086,6 @@ eu:
         show_combined: Emaitza konbinatuak erakutsi
         forecast_view: Iragarpen bista
         processing: Kargatzen
-      errors:
-        round_closed: Txanda ez dago zabalik oraindik
       combined_title: Txanda bikoitz konbinatuak
       overview:
         upcoming: Datozenak

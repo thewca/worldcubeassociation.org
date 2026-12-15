@@ -167,7 +167,8 @@ async function DelegateTab({
                 teamRole: t(
                   "enums.user_roles.status.delegate_regions.senior_delegate",
                 ),
-                staffColor: "yellow",
+                staffGroup: "delegate",
+                staffStatus: "senior_delegate",
               },
             ]}
           />
