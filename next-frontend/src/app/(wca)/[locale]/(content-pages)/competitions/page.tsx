@@ -3,6 +3,7 @@
 import {
   Box,
   Button,
+  ButtonGroup,
   Card,
   Checkbox,
   ClientOnly,
@@ -30,8 +31,6 @@ import {
   Text,
   VStack,
   Select,
-  VisuallyHidden,
-  chakra,
   createListCollection,
   useSlotRecipe,
 } from "@chakra-ui/react";
@@ -1127,30 +1126,31 @@ function RegistrationSelect({
       <Text fontWeight="bold">{t("competitions.index.registration_key")}</Text>
       {/* Currently disabled until we have accepted registrations as part of the API https://github.com/thewca/worldcubeassociation.org/pull/15651 */}
       {/* full: <CompRegoFullButOpenOrangeIcon /> */}
-      <chakra.div data-orientation="horizontal" css={segmentStyles.root}>
+      <ButtonGroup
+        data-orientation="horizontal"
+        css={segmentStyles.root}
+        gap="0"
+      >
         {REGISTRATION_STATUS_KEY.map(({ status, icon, labelKey }) => (
-          <chakra.label
+          <Button
             key={status}
+            unstyled
+            aria-pressed={isChecked(status)}
             data-orientation="horizontal"
             data-state={isChecked(status) ? "checked" : "unchecked"}
+            onClick={() => toggleStatus(status)}
             css={{
               ...segmentStyles.item,
               _checked: {
                 bg: "var(--segment-indicator-bg)",
                 shadow: "var(--segment-indicator-shadow)",
               },
+              _focusVisible: { focusRing: "outside" },
             }}
             flex="1 1 0"
             minWidth="max-content"
             justifyContent="center"
           >
-            <VisuallyHidden asChild>
-              <input
-                type="checkbox"
-                checked={isChecked(status)}
-                onChange={() => toggleStatus(status)}
-              />
-            </VisuallyHidden>
             <Stack
               direction="row"
               gap={{ base: 1.5, md: 3 }}
@@ -1159,9 +1159,9 @@ function RegistrationSelect({
             >
               {icon} {t(labelKey)}
             </Stack>
-          </chakra.label>
+          </Button>
         ))}
-      </chakra.div>
+      </ButtonGroup>
     </Stack>
   );
 }
