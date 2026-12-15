@@ -50,7 +50,7 @@ RSpec.describe "WCA Live API - open_round" do
 
       expect(response).to be_successful
       expect(response.parsed_body["status"]).to eq "ok"
-      expect(response.parsed_body["created_rows"]).to be > 0
+      expect(response.parsed_body["rounds"].sole["total_competitors"]).to eq 1
       expect(round.live_results.count).to eq 1
     end
 
@@ -133,6 +133,9 @@ RSpec.describe "WCA Live API - open_round" do
       expect(round2_333.live_results.count).to eq 16
       expect(round1_333_1).to be_locked
       expect(round1_333_2).to be_locked
+
+      round_states = response.parsed_body["rounds"].to_h { [it["id"], it["state"]] }
+      expect(round_states).to eq(round2_333.wcif_id => Round::STATE_OPEN, round1_333_1.wcif_id => Round::STATE_LOCKED, round1_333_2.wcif_id => Round::STATE_LOCKED)
     end
 
     describe "allows round to open per Regulation 9m" do

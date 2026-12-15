@@ -16,25 +16,21 @@ put:
         type: string
   responses:
     '200':
-      description: Returns number of locked an created results
+      description: Returns the opened round and the previous round(s) it locked
       content:
         application/json:
           schema:
             type: object
             required:
               - status
-              - created_rows
-              - locked_rows
-              - state
+              - rounds
             properties:
               status:
                 type: string
-              created_rows:
-                type: number
-              locked_rows:
-                type: number
-              state:
-                $ref: '../../../schemas/live/AdminRounds/RoundState.yaml'
+              rounds:
+                type: array
+                items:
+                  $ref: '../../../schemas/live/LiveRoundAdmin.yaml'
     '400':
       description: Round cannot be opened
       content:
