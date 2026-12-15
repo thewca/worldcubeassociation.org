@@ -38,17 +38,22 @@ import { FocusScope, useFocusManager } from "@react-aria/focus";
 
 interface AttemptsFormProps {
   header: string;
+  autoFocus?: boolean;
 }
 
 const toCompetitorString = (competitor: LiveCompetitor) =>
   `(${competitor.registrant_id}) ${competitor.name}`;
 
-export default function AttemptsForm({ header }: AttemptsFormProps) {
+export default function AttemptsForm({
+  header,
+  autoFocus = false,
+}: AttemptsFormProps) {
   const { t } = useT();
 
   const round = useRoundInfo();
   const { id, format: formatId, cutoff } = round;
-  const hasUnenteredResults =
+  const shouldAutoFocus =
+    autoFocus &&
     round.state === "open" &&
     round.completed_competitors < round.total_competitors;
   const { eventId } = parseActivityCode(id);
@@ -171,7 +176,7 @@ export default function AttemptsForm({ header }: AttemptsFormProps) {
               {(api) => (
                 <Combobox.Input
                   ref={inputRef}
-                  autoFocus={hasUnenteredResults}
+                  autoFocus={shouldAutoFocus}
                   onFocus={(e) => e.currentTarget.select()}
                   placeholder={t("competitions.live.admin.type_to_search")}
                   onKeyDown={(e) => {
