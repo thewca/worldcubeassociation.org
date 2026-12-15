@@ -9,13 +9,14 @@ import {
   Fieldset,
   RadioCard,
   VisuallyHidden,
-  Wrap,
   Stack,
+  Grid,
+  useRecipe,
 } from "@chakra-ui/react";
 import { useT } from "@/lib/i18n/useI18n";
 import { Tooltip } from "@/components/ui/tooltip";
 import EventIcon, { LabelledEventIcon } from "@/components/EventIcon";
-import { MouseEvent } from "react";
+import type { MouseEvent, ReactNode } from "react";
 
 interface SingleEventSelectorProps {
   title: string;
@@ -23,7 +24,17 @@ interface SingleEventSelectorProps {
   selectedEvent: string;
   onEventClick: (eventId: string) => void;
   disabled?: boolean;
-  eventButtonsCompact?: boolean;
+}
+
+const commonControlStyle = {
+  p: 0,
+  justifyContent: "center",
+  alignItems: "center",
+};
+
+function EventGrid({ children }: { children: ReactNode }) {
+  const recipe = useRecipe({ key: "eventGrid" });
+  return <Grid css={recipe()}>{children}</Grid>;
 }
 
 export function SingleEventSelector({
@@ -32,8 +43,8 @@ export function SingleEventSelector({
   selectedEvent,
   onEventClick,
   disabled,
-  eventButtonsCompact = false,
 }: SingleEventSelectorProps) {
+  const { t } = useT();
   const selectEvent = (e: MouseEvent<HTMLDivElement>) => {
     const { target } = e;
 
@@ -47,31 +58,40 @@ export function SingleEventSelector({
   return (
     <RadioCard.Root
       disabled={disabled}
-      size={eventButtonsCompact ? "sm" : undefined}
-      orientation="vertical"
+      orientation="horizontal"
       align="center"
       value={selectedEvent}
       onClick={selectEvent}
+      w="full"
     >
       {title && <RadioCard.Label>{title}</RadioCard.Label>}
-      <Wrap justify="center">
+      <EventGrid>
         {eventList.map((eventId) => {
           return (
             <RadioCard.Item
               key={eventId}
               colorPalette="green"
+              bg="bg"
               disabled={disabled}
+              _disabled={{ layerStyle: "disabled" }}
               value={eventId}
-              maxW="16"
+              w="full"
+              aspectRatio="1"
             >
               <RadioCard.ItemHiddenInput />
-              <RadioCard.ItemControl>
-                <LabelledEventIcon fontSize="2xl" eventId={eventId} />
+              <RadioCard.ItemControl {...commonControlStyle}>
+                <LabelledEventIcon
+                  fontSize="2xl"
+                  eventId={eventId}
+                  p={{ base: 1, lg: 0 }}
+                  fullWidth
+                  t={t}
+                />
               </RadioCard.ItemControl>
             </RadioCard.Item>
           );
         })}
-      </Wrap>
+      </EventGrid>
     </RadioCard.Root>
   );
 }
@@ -81,7 +101,6 @@ interface MultiEventSelectorProps {
   selectedEvents: string[];
   onEventClick: (eventId: string) => void;
   disabled?: boolean;
-  eventButtonsCompact?: boolean;
   maxEvents?: number;
   eventsDisabled?: string[];
   disabledText?: (eventId: string) => string;
@@ -92,7 +111,6 @@ export function MultiEventSelector({
   selectedEvents,
   onEventClick = () => {},
   disabled = false,
-  eventButtonsCompact = false,
   maxEvents = Infinity,
   eventsDisabled = [],
   disabledText = () => "",
@@ -100,56 +118,63 @@ export function MultiEventSelector({
   const { t } = useT();
 
   return (
-    <CheckboxGroup disabled={disabled} flexDirection="row" flexWrap="wrap">
-      {eventList.map((eventId) => {
-        const currentEventSelected = selectedEvents.includes(eventId);
-        const currentEventDisabled = eventsDisabled.includes(eventId);
+    <CheckboxGroup disabled={disabled}>
+      <EventGrid>
+        {eventList.map((eventId) => {
+          const currentEventSelected = selectedEvents.includes(eventId);
+          const currentEventDisabled = eventsDisabled.includes(eventId);
 
-        const isDisabled =
-          disabled ||
-          (!currentEventSelected && selectedEvents.length >= maxEvents) ||
-          currentEventDisabled;
+          const isDisabled =
+            disabled ||
+            (!currentEventSelected && selectedEvents.length >= maxEvents) ||
+            currentEventDisabled;
 
-        return (
-          <CheckboxCard.Root
-            key={eventId}
-            variant="surface"
-            colorPalette="green"
-            align="center"
-            disabled={isDisabled}
-            size={eventButtonsCompact ? "sm" : undefined}
-            checked={currentEventSelected}
-            onCheckedChange={() => onEventClick(eventId)}
-            maxW="16"
-            cursor={isDisabled ? "not-allowed" : "pointer"}
-          >
-            <CheckboxCard.HiddenInput />
-            <CheckboxCard.Control>
-              <CheckboxCard.Content>
-                <Tooltip
-                  content={
-                    currentEventDisabled
-                      ? disabledText(eventId)
-                      : t(`events.${eventId}`)
-                  }
-                  openDelay={200}
+          return (
+            <CheckboxCard.Root
+              key={eventId}
+              variant="surface"
+              colorPalette="green"
+              bg="bg"
+              _checked={{ bg: "colorPalette.subtle" }}
+              align="center"
+              disabled={isDisabled}
+              _disabled={{ layerStyle: "disabled" }}
+              checked={currentEventSelected}
+              onCheckedChange={() => onEventClick(eventId)}
+              w="full"
+              aspectRatio="1"
+            >
+              <CheckboxCard.HiddenInput />
+              <CheckboxCard.Control
+                {...commonControlStyle}
+                alignItems="stretch"
+              >
+                <CheckboxCard.Content
+                  justifyContent="center"
+                  alignItems="center"
                 >
                   <EventIcon
                     eventId={eventId}
                     fontSize="2xl"
+                    t={t}
                     color={currentEventDisabled ? "#FFBBBB" : undefined}
+                    disabledLabel={
+                      currentEventDisabled ? disabledText(eventId) : undefined
+                    }
+                    p={{ base: 1, lg: 0 }}
+                    fullWidth
                   />
-                </Tooltip>
-                <VisuallyHidden>
-                  <CheckboxCard.Label>
-                    {t(`events.${eventId}`)}
-                  </CheckboxCard.Label>
-                </VisuallyHidden>
-              </CheckboxCard.Content>
-            </CheckboxCard.Control>
-          </CheckboxCard.Root>
-        );
-      })}
+                  <VisuallyHidden>
+                    <CheckboxCard.Label>
+                      {t(`events.${eventId}`)}
+                    </CheckboxCard.Label>
+                  </VisuallyHidden>
+                </CheckboxCard.Content>
+              </CheckboxCard.Control>
+            </CheckboxCard.Root>
+          );
+        })}
+      </EventGrid>
     </CheckboxGroup>
   );
 }
@@ -170,7 +195,6 @@ export function FormEventSelector({
   onClearClick = undefined,
   disabled = false,
   showBreakBeforeButtons = true,
-  eventButtonsCompact = false,
   maxEvents = Infinity,
   eventsDisabled = [],
   disabledText = () => "",
@@ -185,7 +209,7 @@ export function FormEventSelector({
           direction={showBreakBeforeButtons ? "column" : "row"}
         >
           {title}
-          <ButtonGroup size="sm">
+          <ButtonGroup size={{ base: "xs", lg: "sm" }}>
             {onAllClick !== undefined && (
               <Tooltip
                 disabled={!Number.isFinite(maxEvents)}
@@ -223,7 +247,6 @@ export function FormEventSelector({
         selectedEvents={selectedEvents}
         onEventClick={onEventClick}
         disabled={disabled}
-        eventButtonsCompact={eventButtonsCompact}
         maxEvents={maxEvents}
         eventsDisabled={eventsDisabled}
         disabledText={disabledText}

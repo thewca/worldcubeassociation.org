@@ -341,13 +341,11 @@ es-ES:
         incidents: Incidentes
         setup_images: Imágenes de la disposición de la competición
         wrc_feedback_requested: >-
-          Me gustaría recibir retroalimentación del WRC sobre alguno de los
-          incidentes anteriores.
-        wrc_incidents: Incidentes que necesitan retroalimentación del WRC
+          Me gustaría recibir comentarios del WRC sobre alguno de los incidentes anteriores.
+        wrc_incidents: Incidentes que necesitan comentarios del WRC
         wic_feedback_requested: >-
-          Me gustaría recibir retroalimentación del WIC sobre alguno de los
-          incidentes anteriores.
-        wic_incidents: Incidentes que necesitan retroalimentación del WIC
+          Me gustaría recibir comentarios del WIC sobre alguno de los incidentes anteriores.
+        wic_incidents: Incidentes que necesitan comentarios del WIC
         remarks: Observaciones
       person:
         wca_id: Persona
@@ -543,11 +541,10 @@ es-ES:
           informe completo. Úsalos a tu discreción. ¡Por favor, elimina las
           partes sin usar!
         incidents: >-
-          Por favor, reporta todos los incidentes no genéricos. Numéralos,
-          empezando por el 1., de tal forma que otros Delegados puedan referirse
-          a ellos por su número. Si todos los incidentes han sido genéricos,
-          enumera al menos los casos más notorios. Marca las casillas apropiadas
-          si deseas retroalimentación.
+          Por favor, reporta todos los incidentes no genéricos. Numéralos, empezando
+          por el 1., de tal forma que otros Delegados puedan referirse a ellos por
+          su número. Si todos los incidentes han sido genéricos, enumera al menos
+          los casos más notorios. Marca las casillas apropiadas si deseas comentarios.
         setup_images: >-
           Tienes que incluir al menos %{image_count} imágenes que muestren las
           zonas de mezclas y de competición de la competición actual,
@@ -559,22 +556,21 @@ es-ES:
           actuales de la zona de competición y/o de la zona de mezclas mientras
           se utilizan, explica por qué.
         wrc_incidents: >-
-          Lista de números referenciando los incidentes de los cuales te
-          gustaría obtener retroalimentación del WRC.
+          Lista de números referenciando los incidentes de los cuales te gustaría
+          obtener comentarios del WRC.
         wic_incidents_html: >-
-          Lista de números referenciando los incidentes de los cuales te
-          gustaría obtener retroalimentación del WIC. <br>
-          <strong>%{wic_incident_alert}</strong>
+          Lista de números referenciando los incidentes de los cuales te gustaría
+          obtener comentarios del WIC. <br> <strong>%{wic_incident_alert}</strong>
         wic_incident_alert: >-
           Si el incidente del WIC es sensible (entre otros: crímenes, acoso, agresión,
           etc.), por favor, exclúyelo de tu informe y envíalo al WIC por correo electrónico
           por separado. Para otros incidentes para el WIC, utiliza una versión breve
           y anonimizada del mismo y ponte en contacto con el WIC por privado para
-          continuar con el desarrollo del mismo. El WIC dará retroalimentación sobre
-          el incidente anonimizado de todas formas para conocimiento general. Para
-          todos los incidentes del WIC que involucren a un Voluntario de la WCA, por
-          favor excluye todos los detalles del informe y ponte en contacto con el
-          WIC de forma privada.
+          continuar con el desarrollo del mismo. El WIC dará comentarios sobre el
+          incidente anonimizado de todas formas para conocimiento general. Para todos
+          los incidentes del WIC que involucren a un Voluntario de la WCA, por favor
+          excluye todos los detalles del informe y ponte en contacto con el WIC de
+          forma privada.
         remarks: >-
           Habla acerca de otros detalles que quieras compartir (por ejemplo,
           progreso o regresión dentro de la comunidad o planes de futuro para la
@@ -622,7 +618,7 @@ es-ES:
         dob_invalid: no tiene el formato correcto
   errors:
     next_frontend:
-      title: Ha ocurrido un error renderizando la página
+      title: Ha ocurrido un error al cargar la página
       description: >-
         Si este error persiste, informa sobre ello al WST con los detalles que
         se indican a continuación
@@ -810,11 +806,9 @@ es-ES:
         help:
           https_info: Se requiere HTTPS a no ser que el host sea «localhost»
           scopes_html: >-
-            Separa los alcances con espacios. Déjalo en blanco para usar los
-            alcances por defecto. <a
-            href="https://github.com/thewca/worldcubeassociation.org/blob/main/config/initializers/doorkeeper.rb#L4-L10"
-            target="_blank">Aquí</a> puedes consultar la lista de alcances
-            soportados.
+            Separa los alcances con espacios. Déjalo en blanco para usar los alcances
+            por defecto. <a href="https://github.com/thewca/worldcubeassociation.org/blob/main/config/initializers/doorkeeper.rb#L4-L10"
+            target="_blank">Aquí</a> puedes consultar la lista de alcances admitidos.
           confidential: La aplicación se usará en un entorno donde el secreto 
             del cliente pueda mantenerse confidencial. Las aplicaciones móviles 
             nativas y las aplicaciones de página única se consideran no 
@@ -855,7 +849,7 @@ es-ES:
       delegates: Delegados de la WCA
       organizations: Organizaciones Regionales
       translators: Traductores
-      faq: Preguntas Más Frecuentes
+      faq: Preguntas frecuentes
       forum: Foro
       teams: Equipos y Comités
       education: Recursos educativos
@@ -983,14 +977,13 @@ es-ES:
           apoyar una cultura positiva de amistad, transparencia, inclusión,
           apertura, y responsabilidad.
         wcat: >-
-          El Equipo de Anuncio de Competiciones de la WCA (WCAT) aprueba y
-          anuncia Competiciones de la WCA enviadas por Delegados de la WCA, y se
-          asegura de que dichos anuncios cumplan con todos los estándares de
-          calidad de la WCA. Este equipo también es responsable de mantener un
-          protocolo apropiado de envío de competiciones tomando como base
-          documentos como la Política de Requisitos de Competiciones de la WCA.
-          El WCAT NO es responsable de la organización de competiciones
-          individuales.
+          El Equipo de Anuncio de Competiciones de la WCA (WCAT) aprueba y anuncia
+          Competiciones de la WCA enviadas por Delegados de la WCA, y se asegura de
+          que dichos anuncios cumplan con todos los estándares de calidad de la WCA.
+          Este equipo también es responsable de mantener un protocolo apropiado de
+          envío de competiciones tomando como base documentos como la Política de
+          Requisitos de las Competiciones de la WCA. El WCAT NO es responsable de
+          la organización de competiciones individuales.
         wic: >-
           El Comité de Integridad de la WCA (WIC) realiza investigaciones
           independientes acerca de miembros de la comunidad de la WCA e
@@ -1045,20 +1038,18 @@ es-ES:
           el reconocimiento de la WCA como una organización deportiva
           internacional.
         wapc: >-
-          El Comité de Apelaciones de la WCA (WAC) revisa y resuelve apelaciones
-          contra decisiones hechas por otros Voluntarios de la WCA. El WAC
-          provee un proceso de revisión independiente e imparcial para asegurar
-          que las decisiones son justas, razonables y de acuerdo con las
-          políticas y el reglamento de la WCA.
+          El Comité de Apelaciones de la WCA (WAC) revisa y resuelve apelaciones contra
+          decisiones hechas por otros Voluntarios de la WCA. El WAC provee un proceso
+          de revisión independiente e imparcial para asegurar que las decisiones son
+          justas, razonables y de acuerdo con las políticas y reglas de la WCA.
       empty: No se han encontrado equipos o comités. Por favor, compruébalo más 
         tarde.
     contacts:
       title: Formulario de Contacto de la WCA
       faq_note_html: >-
-        Antes de hacer una pregunta, podrías echarle un vistazo a nuestras <a
-        href="/faq">Preguntas Frecuentes</a>. Si deseas contactar con un comité
-        o equipo en concreto que no se lista a continuación, busca sus detalles
-        en esta <a href="/teams-committees">página</a>.
+        Antes de hacer una pregunta, podrías echarle un vistazo a nuestras <a href="/faq">Preguntas
+        frecuentes</a>. Si deseas ponerte en contacto con un comité o equipo en concreto
+        que no se lista a continuación, busca sus detalles en esta <a href="/teams-committees">página</a>.
       success_message: Correo electrónico enviado. Nos pondremos en contacto 
         contigo en breve.
       prefilled: >-
@@ -1072,25 +1063,25 @@ es-ES:
           email:
             label: Correo electrónico
         contact_recipient:
-          label: ¿A quién quieres contactar?
+          label: ¿Con quién te quieres poner en contacto?
           competition:
             label: >-
-              Contactar con los organizadores/delegados de una competición (para
-              preguntar sobre esa competición en particular, incluyendo
-              resultados aún no publicados en la web de la WCA)
+              Ponerse en contacto con los organizadores/delegados de una competición
+              (para preguntar sobre esa competición en particular, incluyendo resultados
+              aún no publicados en la web de la WCA)
           wct:
             label: >-
-              Contactar con la WCA para consultas generales (puede incluir desde
-              ID de la WCA/perfil, organizar competiciones, reglamento, material
+              Ponerse en contacto con la WCA para consultas generales (puede incluir
+              desde ID de la WCA/perfil, organizar competiciones, reglamento, material
               audiovisual de competiciones, etc.)
           wrt:
             label: >-
-              Contactar con el Equipo de Resultados (para cualquier cosa
+              Ponerse en contacto con el Equipo de Resultados (para cualquier cosa
               relacionada con resultados o datos personales en la web de la WCA)
           wst:
             label: >-
-              Contactar con el Equipo de Software (para reportar problemas con
-              la web de la WCA o para preguntas relacionadas con software)
+              Ponerse en contacto con el Equipo de Software (para reportar problemas
+              con la web de la WCA o para preguntas relacionadas con software)
         competition:
           competition:
             label: Competición
@@ -1199,9 +1190,8 @@ es-ES:
     about_us:
       title: Sobre nosotros
       text: >-
-        La World Cube Association regula competiciones de puzzles mecánicos que
-        son operados girando grupos de piezas, comúnmente conocidos como 'twisty
-        puzzles'.
+        La World Cube Association regula competiciones de puzles mecánicos que son
+        operados girando grupos de piezas, comúnmente conocidos como «puzles giratorios».
     competitions:
       title: Competiciones
       text_html: >-
@@ -1226,18 +1216,17 @@ es-ES:
         ¡Participa! La WCA tiene vacantes para voluntarios en diferentes
         equipos. No hace falta ser speedcuber para ser voluntario.
     faq:
-      title: FAQ
+      title: Preguntas frecuentes
       text: >-
-        Échale un vistazo a nuestra lista de Preguntas Más Frecuentes si
-        necesitas ayuda con cualquier cosa. Muchas preguntas que tengas pueden
-        tener respuesta allí.
+        Échale un vistazo a nuestra lista de preguntas frecuentes si necesitas ayuda
+        con cualquier cosa. Muchas preguntas que tengas pueden tener respuesta allí.
     contact:
       title: Contacto
       text_html: >-
-        Si quieres contactarnos, puedes hacerlo a través de nuestro formulario
-        de contacto. Si tienes alguna pregunta acerca de los distintos procesos
-        de la WCA, ¡asegúrate de revisar nuestras %{faq_link}!
-      faq: Preguntas Más Frecuentes
+        Si quieres ponerte en contacto con nosotros, puedes hacerlo a través de nuestro
+        formulario de contacto. Si tienes alguna pregunta acerca de los distintos
+        procesos de la WCA, ¡asegúrate de revisar nuestras %{faq_link}!
+      faq: Preguntas frecuentes
       button: Llévame al Formulario de Contacto de la WCA
     support:
       title: Apoya a la WCA
@@ -1490,6 +1479,8 @@ es-ES:
         identity_error: >-
           No puedes editar tus datos. Por favor, confirma tu identidad a
           continuación antes de intentarlo de nuevo.
+      include_avatar_picture_in_email: Incluir la foto en el correo electrónico 
+        enviado al usuario
     errors:
       not_found: no encontrado
       already_assigned: ya ha sido asignado a otro usuario
@@ -1594,11 +1585,11 @@ es-ES:
         many: Tienes que registrarte entre una y %{count} categorías.
         other: Tienes que registrarte entre una y %{count} categorías.
       banned_html: >-
-        Estás baneado. Si crees que se trata de un error, por favor ponte en
-        contacto con el <a href='mailto:integrity@worldcubeassociation.org'
-        target='_blank'>WIC</a>.
-      banned_until: 'Tu ban termina el %{date}.'
-      undelete_banned: es un competidor baneado y no se le puede volver a añadir
+        Estás suspendido. Si crees que se trata de un error, por favor ponte en contacto
+        con el <a href='mailto:integrity@worldcubeassociation.org' target='_blank'>WIC</a>.
+      banned_until: 'Tu suspensión termina el %{date}.'
+      undelete_banned: es un competidor suspendido y no se le puede volver a 
+        añadir
       series_more_than_one_accepted: Solo puedes ser aceptado en una competición
         en serie a la vez.
       can_only_register_for_qualified_events: No puedes registrarte en 
@@ -1690,7 +1681,7 @@ es-ES:
           competition_canceled: La competición ha sido cancelada
       formerly_banned:
         ban_count: >-
-          El competidor ha sido baneado %{ban_count} veces, con los siguientes
+          El competidor ha sido suspendido %{ban_count} veces, con los siguientes
           alcances y razones:
         scope_and_reason: 'Alcance: %{ban_scope}, Razón: %{ban_reason}'
         wic_message: >-
@@ -1891,8 +1882,7 @@ es-ES:
         invalid_wcif: El archivo JSON no contiene datos validos del WCIF.
         empty_file: El archivo está vacío.
         unsupported_file_format: >-
-          Formato de archivo no soportado. Por favor, sube un archivo JSON o
-          CSV.
+          Formato de archivo no compatible. Por favor, sube un archivo JSON o CSV.
     add:
       title: 'Añadir registros para %{comp}'
       info: >-
@@ -2026,6 +2016,13 @@ es-ES:
         aquí:'
       administering: Estás administrando esta competición
       back_to_public_page: Volver a la página pública
+      name_must_end_with_start_year: El nombre, el ID y el nombre corto tienen 
+        que terminar con el año del primer día de la competición.
+      id_should_be_short_name_without_spaces: El ID de la competición debería 
+        ser igual al nombre corto sin espacios.
+      venue_coordinates_too_far_away: La ubicación de un recinto está muy lejos 
+        de la ubicación de la competición. Por favor, asegúrate de que es 
+        intencionado.
     live:
       title: Resultados en directo
       manage_rounds: Administrar rondas
@@ -2479,7 +2476,7 @@ es-ES:
         name_desc: 'Nombre: Z-A'
       date_and_city: '%{date} – %{city}'
       why_compete_title: ¿Por qué competir?
-      why_compete_image_alt: Un competidor resolviendo un puzzle en una 
+      why_compete_image_alt: Un competidor resolviendo un puzle en una 
         competición de la WCA
     my_competitions_table:
       edit: Editar
@@ -2515,8 +2512,8 @@ es-ES:
         Esta competición es visible públicamente, ¡cualquier cambio que hagas se
         mostrará al público!
       pending_confirmation_html: >-
-        Rellena todos los campos y pide a tu Delegado que pinche en 'Confirmar'
-        cuando estés listo para que el %{contact} apruebe esta competición.
+        Rellena todos los campos y pide a tu Delegado que pinche en «Confirmar» cuando
+        estés listo para que el %{contact} apruebe esta competición.
       submit_create_value: Crear competición
       submit_update_value: Actualizar competición
       submit_confirm_value: Confirmar
@@ -2584,6 +2581,7 @@ es-ES:
           organizer_ids: Organizador(es)
           contact: Contacto
           lead_delegate_id: Delegado Responsable
+          lead_organizer_id: Organizador Responsable
         championships: Campeonatos
         website:
           generate_website: >-
@@ -2630,9 +2628,9 @@ es-ES:
             reason: Razones y detalles para no permitir registrarse a debutantes
           early_puzzle_submission:
             enabled: >-
-              Me gustaría exigir a los competidores que entreguen los puzzles en
-              una hora específica antes de que comience la categoría
-            reason: Razón y detalles para entregar los puzzles pronto
+              Me gustaría exigir a los competidores que entreguen los puzles en una
+              hora específica antes de que comience la categoría
+            reason: Razón y detalles para entregar los puzles pronto
           qualification_results:
             enabled: >-
               Me gustaría utilizar resultados de clasificación para limitar
@@ -2668,10 +2666,9 @@ es-ES:
           menos de %{short_name_limit} caracteres, esto no debería ser editado y
           debería ser igual que el nombre normal.
         name_reason_html: >-
-          Una breve explicación del nombre de la competición. El nombre tiene
-          que cumplir con la <a
-          href='https://documents.worldcubeassociation.org/documents/policies/external/Competition%20Requirements.pdf'>Política
-          de Requisitos de Competiciones de la WCA</a>.
+          Una breve explicación del nombre de la competición. El nombre tiene que
+          cumplir con la <a href='https://documents.worldcubeassociation.org/documents/policies/external/Competition%20Requirements.pdf'>Política
+          de Requisitos de las Competiciones de la WCA</a>.
         venue:
           city_name: >-
             Nombre de la ciudad y provincia donde tendrá lugar la competición.
@@ -2817,9 +2814,8 @@ es-ES:
               en tu competición. ¡Por favor, rellénalo en inglés!
           early_puzzle_submission:
             reason: >-
-              Por favor, explica aquí por qué te gustaría requerir que los
-              competidores entreguen sus puzzles con antelación. ¡Por favor,
-              rellena esto en inglés!
+              Por favor, explica aquí por qué te gustaría requerir que los competidores
+              entreguen sus puzles con antelación. ¡Por favor, rellena esto en inglés!
           qualification_results:
             reason: >-
               Por favor, explica aquí por qué te gustaría usar tiempos de
@@ -3120,7 +3116,7 @@ es-ES:
         '-1001': >-
           Error al cargar los detalles de la competición, por favor inténtalo de nuevo
           más tarde
-        '-2001': Estás baneado de competir en competiciones de la WCA
+        '-2001': Estás suspendido de competir en Competiciones de la WCA
         '-2002': Tu perfil está incompleto
         '-2003': No tienes los permisos para completar esta acción
         '-2004': >-
@@ -3277,8 +3273,6 @@ es-ES:
       edited_deadline_not_in_future: >-
         Solo tienes permitido introducir fechas límite futuras, pero
         %{new_timestamp} no está en el futuro.
-      fto_requires_internal_scoretaking: tiene que establecerse en Integrated 
-        Live Results al tener FTO.
     new:
       create_competition: Crear competición
       note_clone: >-
@@ -3389,6 +3383,11 @@ es-ES:
       proceed: Avanzar
       qualification: Clasificación
       advancement_condition: Condición de avance
+      dual_round_championship_final_html: Esta competición es un campeonato, por
+        lo que la ronda %{round_number} (la final) no puede formar parte de una 
+        Ronda Dual según la <a href="%{regulation_url}" target="_blank" 
+        rel="noreferrer">Regla 9v2</a>. Añade otra ronda después de esta si 
+        quieres usar una Ronda Dual.
     schedule:
       display_as:
         table: Tabla
@@ -3628,10 +3627,10 @@ es-ES:
         acción no se puede deshacer.
       edit_account: Editar cuenta
       supported_currency_warning: >-
-        Por favor, asegúrate de que la divisa seleccionada es soportada por tu
-        integración de pagos. Las divisas soportadas dependerán del país de la
-        cuenta, las cuales puedes controlar a continuación:
-      supported_currencies: 'Divisas soportadas por %{provider}'
+        Por favor, asegúrate de que la divisa seleccionada es compatible con tu integración
+        de pagos. Las divisas admitidas dependerán del país de la cuenta, las cuales
+        puedes comprobar a continuación:
+      supported_currencies: 'Divisas compatibles con %{provider}'
       provider_heading: 'Pagos de %{provider}'
       accept_payments_header: Aceptar pagos de registros
       manual_payments_header: Configurar pagos manuales
@@ -3755,6 +3754,11 @@ es-ES:
         one: Un enfrentamiento · %{wins}V %{losses}D
         many: '%{count} de enfrentamientos · %{wins}V %{losses}D'
         other: '%{count} enfrentamientos · %{wins}V %{losses}D'
+      copy_profile_link: Copiar enlace al perfil
+      team_role_badge:
+        leader: Líder del %{team}
+        senior_member: Miembro Sénior del %{team}
+        member: Miembro del %{team}
   posts:
     confirm_delete_post: >-
       ¿Estás seguro de querer eliminar esta publicación? Esta acción no es
@@ -3927,36 +3931,31 @@ es-ES:
             correo electrónico sobre el envío de sus resultados <a
             href='%{preferences_edit_path}'>aquí</a>.
       regulations1:
-        title: ¿Es mi puzzle válido para competición?
+        title: ¿Es mi puzle válido para competición?
         content:
           '1': >-
-            Puedes encontrar el reglamento sobre puzzles en el <a
-            href='https://www.worldcubeassociation.org/regulations/#3'>Artículo
-            3</a>. Todos los puzzles tienen que ser aprobados por un Delegado de
-            la WCA. Si no estás seguro, pregunta al Delegado de tu competición.
-            Para no arriesgarte, deberías traer un puzzle de repuesto por si no
-            te permitieran usarlo.
+            Puedes encontrar el reglamento sobre puzles en el <a href='https://www.worldcubeassociation.org/regulations/#3'>Artículo
+            3</a>. Todos los puzles tienen que ser aprobados por un Delegado de la
+            WCA. Si no estás seguro, pregunta al Delegado de tu competición. Para
+            no arriesgarte, deberías traer un puzle de repuesto por si no te permitieran
+            usarlo.
       regulations2:
-        title: ¿Puedo usar un puzzle magnético en una competición oficial de la 
+        title: ¿Puedo usar un puzle magnético en una competición oficial de la 
           WCA?
         content:
           '1': >-
-            Puedes utilizar puzzles magnéticos siempre y cuando cumplan el <a
-            target='_blank'
-            href='https://www.worldcubeassociation.org/regulations/'>Reglamento
-            de la WCA</a>. Por favor, presta especial atención a la <a
-            href='https://www.worldcubeassociation.org/regulations/#3h'>Regla
+            Puedes utilizar puzles magnéticos siempre y cuando cumplan el <a target='_blank'
+            href='https://www.worldcubeassociation.org/regulations/'>Reglamento de
+            la WCA</a>. Por favor, presta especial atención a la <a href='https://www.worldcubeassociation.org/regulations/#3h'>Regla
             3h</a>.
       regulations3:
         title: >-
-          He perdido una tapa de un centro de mi puzzle. ¿Puedo usarlo de todas
-          formas?
+          He perdido una tapa de un centro de mi puzle. ¿Puedo usarlo de todas formas?
         content:
           '1': >-
-            No puedes usar ese puzzle. Los puzzles no pueden tener desperfectos
-            u otras diferencias que permitan distinguir claramente una pieza de
-            otra similar (ver la <a
-            href='https://www.worldcubeassociation.org/regulations/#3j'>Regla
+            No puedes usar ese puzle. Los puzles no pueden tener desperfectos u otras
+            diferencias que permitan distinguir claramente una pieza de otra similar
+            (ver la <a href='https://www.worldcubeassociation.org/regulations/#3j'>Regla
             3j</a>).
       regulations4:
         title: >-
@@ -3976,45 +3975,41 @@ es-ES:
     mission_footer: Declaración del Objetivo de la WCA
     who_we_are_title: Quienes somos
     who_we_are_content_html: >-
-      <p>La World Cube Association gobierna competiciones sobre puzzles
-      mecánicos que funcionan aplicando giros a grupos de piezas, comúnmente
-      conocidos como «puzzles secuenciales». El más conocido de estos puzzles es
-      el Cubo de Rubik, inventado por el profesor Rubik de Hungría. Una
-      selección de estos puzzles han sido seleccionados como categorías
-      oficiales de la WCA.</p><p>Durante la evolución de la WCA en la última
-      década, más de 245.000 personas han competido en nuestras competiciones.
-      Pese a este crecimiento, seguimos siendo una organización que funciona
-      completamente con voluntarios, desde organizadores locales a Delegados de
-      la WCA a incluso la Junta Directiva de la WCA. Estamos muy agradecidos a
-      todos los que ceden tiempo de sus vidas para permitir que la WCA funcione.
-      Con mayor soporte económico, esperamos incorporar un aún mayor nivel de
-      profesionalidad a nuestras competiciones mientras continuamos apoyando más
-      eventos a lo largo del mundo.</p>
+      <p>La World Cube Association gobierna competiciones sobre puzles mecánicos que
+      funcionan aplicando giros a grupos de piezas, comúnmente conocidos como «puzles
+      giratorios». El más conocido de estos puzles es el Cubo de Rubik, inventado
+      por el profesor Rubik de Hungría. Una selección de estos puzles han sido seleccionados
+      como categorías oficiales de la WCA.</p><p>Durante la evolución de la WCA en
+      la última década, más de 245.000 personas han competido en nuestras competiciones.
+      Pese a este crecimiento, seguimos siendo una organización que funciona completamente
+      con voluntarios, desde organizadores locales a Delegados de la WCA a incluso
+      la Junta Directiva de la WCA. Estamos muy agradecidos a todos los que ceden
+      tiempo de sus vidas para permitir que la WCA funcione. Con mayor soporte económico,
+      esperamos incorporar un aún mayor nivel de profesionalidad a nuestras competiciones
+      mientras continuamos apoyando más eventos a lo largo del mundo.</p>
     spirit: >-
       Nuestros Valores son Comunidad, Justicia, Diversión, Excelencia y
       Voluntariado.
     spirit_footer: Valores de la WCA
     our_goals_title: Nuestros objetivos
     our_goals_content_html: >-
-      <p>La World Cube Association quiere brindar oportunidades para pertenecer
-      y liderar comunidades a gente joven alrededor del mundo mediante el
-      aumento de la accesibilidad de nuestras competiciones de «puzzles
-      secuenciales». Creemos que las experiencias en las competiciones y dentro
-      de nuestra comunidad genera oportunidades de crecimiento para gente joven
-      involucrada y que introducir estos eventos a nuevos grupos de gente
-      permite fortalecerse a nuestra comunidad general. Se puede encontrar <a
-      href="https://documents.worldcubeassociation.org/documents/WCA_Strategic_Plan.pdf">aquí</a>
-      un documento que contiene el Plan Estratégico de la Junta Directiva para
-      la WCA .</p>
+      <p>La World Cube Association quiere brindar oportunidades para pertenecer y
+      liderar comunidades a gente joven alrededor del mundo mediante el aumento de
+      la accesibilidad de nuestras competiciones de «puzles giratorios». Creemos que
+      las experiencias en las competiciones y dentro de nuestra comunidad genera oportunidades
+      de crecimiento para gente joven involucrada y que introducir estos eventos a
+      nuevos grupos de gente permite fortalecerse a nuestra comunidad general. Se
+      puede encontrar <a href="https://documents.worldcubeassociation.org/documents/WCA_Strategic_Plan.pdf">aquí</a>
+      un documento que contiene el Plan Estratégico de la Junta Directiva para la
+      WCA .</p>
     whats_next_title: ¿Qué es lo próximo para la WCA?
     whats_next_content_html: >-
-      <p>La World Cube Association ha tenido más de 245.000 competidores únicos
-      de 158 regiones distintas, ¡y no pretendemos desacelerar de momento! La
-      comunidad cubera ha crecido de manera constante desde nuestra fundación en
-      2004 y queremos animar a que esto continúe en el futuro aumentando la
-      accesibilidad de competiciones a nuevas áreas. En el futuro, esperamos
-      apoyar a nuestra comunidad más aún mediante colaboraciones y contactos con
-      aquellos que se preocupan por los puzzles.</p>
+      <p>La World Cube Association ha tenido más de 245.000 competidores únicos de
+      158 regiones distintas, ¡y no pretendemos desacelerar de momento! La comunidad
+      cubera ha crecido de manera constante desde nuestra fundación en 2004 y queremos
+      animar a que esto continúe en el futuro aumentando la accesibilidad de competiciones
+      a nuevas áreas. En el futuro, esperamos apoyar a nuestra comunidad más aún mediante
+      colaboraciones y contactos con aquellos que se preocupan por los puzles.</p>
     world_championship_title: Campeonato Mundial
     world_championship_content_html: >-
       <p>Cada dos años, sancionamos la competición que determina al campeón del
@@ -4832,16 +4827,19 @@ es-ES:
         No hay resultados para la ronda %{round_id} pero está listada en la
         pestaña de categorías. Si esta ronda no se celebró, por favor elimínala
         en la página Administrar categorías de la competición.
+      regulation_9v2_warning: La ronda %{round_id} es la ronda final de un 
+        campeonato, pero se ha realizado como parte de una Ronda Dual. Esto no 
+        está permitido según la Regla 9v2. Por favor, explica al WRT lo 
+        sucedido.
     events:
       not_333_main_event_warning: >-
-        La categoría principal seleccionada es %{main_event_id}. Aunque esto fue
-        aprobado por el WCAT ANTES de la competición, el WRT tiene que
-        asegurarse DESPUÉS de la competición de que se han cumplido las
-        directrices acerca de la categoría principal de la Política de
-        Requisitos de Competiciones de la WCA. Por favor, indica al menos una
-        acción realizada para tratar a %{main_event_id} como la categoría
-        principal DURANTE la competición (ejemplos válidos: ganador anunciado de
-        la competición, mayor cantidad de rondas, mayor premio).
+        La categoría principal seleccionada es %{main_event_id}. Aunque esto fue aprobado
+        por el WCAT ANTES de la competición, el WRT tiene que asegurarse DESPUÉS de
+        la competición de que se han cumplido las directrices acerca de la categoría
+        principal de la Política de Requisitos de las Competiciones de la WCA. Por
+        favor, indica al menos una acción realizada para tratar a %{main_event_id}
+        como la categoría principal DURANTE la competición (ejemplos válidos: ganador
+        anunciado de la competición, mayor cantidad de rondas, mayor premio).
       no_main_event_warning: >-
         No hay categoría principal seleccionada para esta competición. Por
         favor, indica al WRT que esto es correcto.
@@ -4982,21 +4980,11 @@ es-ES:
       "yes": Sí
       "no": No
       submit: Enviar solicitud
-  beta_disclaimer:
-    title: Aviso de la versión beta del rediseño de la página web de la WCA
-    description_html: Estás viendo la versión beta, solo en inglés, del rediseño
-      de la página web de la WCA. Su objetivo es ofrecer a la comunidad un 
-      adelanto de la página web, para recibir comentarios y generar debate. <br 
-      /> Es de esperar que encuentres fallos y problemas al navegar por la 
-      página web; cuando eso ocurra, por favor, infórmanos a través del 
-      <a>formulario de comentarios</a>.
-    accept: Lo entiendo, ¡déjame entrar!
   regulations_viewer:
     search: Buscar en el Reglamento…
     no_matches: No hay coincidencias en el Reglamento.
   regulations_history:
-    title: Reglamento de la WCA
-    older_versions: Versiones anteriores del Reglamento
+    title: Historial del Reglamento de la WCA
     maintainers_html: Hasta 2011, del Reglamento se encargaban Ron van Bruchem y
       la Junta Directiva de la WCA. Desde entonces, el <a 
       href="mailto:wrc@worldcubeassociation.org">Comité de Reglamento de la 
@@ -5031,7 +5019,7 @@ es-ES:
         de mezcla generadas para una competición oficial y enviarlas junto con 
         los resultados (ver la <a 
         href="https://documents.worldcubeassociation.org/documents/policies/external/Competition%20Requirements.pdf">Política
-        de Requisitos de Competiciones de la WCA</a>).
+        de Requisitos de las Competiciones de la WCA</a>).
     secrecy:
       title: Secreto de las mezclas
       encrypt_html: <b>Cifra siempre</b> tus mezclas en TNoodle con una 
@@ -5103,3 +5091,56 @@ es-ES:
         quieres comprobar el comportamiento de una versión anterior.
   privacy:
     title: Declaración de privacidad de la WCA
+  translation_disclaimer:
+    title: Aviso sobre las traducciones
+    description_html: Las traducciones las realizan <a 
+      href='/translators'>voluntarios de la comunidad del speedcubing</a>. Esto 
+      significa que a veces las traducciones estarán incompletas. Si te gustaría
+      ayudar a traducir a tu idioma, por favor, ponte en contacto con tu <a 
+      href='/delegates'>delegado local</a>.
+    accept: Entendido
+  panel:
+    pages:
+      posting_dashboard: Panel de publicación
+      edit_person: Editar persona
+      regions_manager: Gestor de regiones
+      groups_manager_admin: Administrador del gestor de grupos
+      banned_competitors: Competidores suspendidos
+      translators: Traductores
+      dues_export: Exportación de Cuotas
+      country_bands: Bandas de países
+      delegate_probations: Periodos de prueba de Delegados
+      xero_users: Usuarios de Xero
+      dues_redirect: Redirección de Cuotas
+      delegate_forms: Formularios de Delegados
+      regions: Regiones
+      subordinate_delegate_claims: Solicitudes de Delegados subordinados
+      subordinate_upcoming_competitions: Próximas competiciones de subordinados
+      leader_forms: Formularios de Líderes
+      groups_manager: Gestor de grupos
+      important_links: Enlaces importantes
+      senior_delegates_list: Lista de Delegados Sénior
+      leaders_admin: Administración de Líderes
+      board_editor: Editor de la Junta Directiva
+      officers_editor: Editor de Directivos
+      regions_admin: Administración de regiones
+      download_voters: Descargar votantes
+      generate_db_token: Generar token de la base de datos
+      sanity_check_results: Resultados de la comprobación de integridad
+      approve_avatars: Aprobar avatares
+      edit_person_requests: Solicitudes de edición de personas
+      anonymization_script: Script de anonimización
+      server_status: Estado del servidor
+      run_validators: Ejecutar validadores
+      create_new_comers: Crear debutantes
+      check_records: Comprobar récords
+      compute_auxiliary_data: Calcular datos auxiliares
+      generate_data_exports: Generar exportaciones de datos
+      fix_results: Corregir resultados
+      merge_profiles: Fusionar perfiles
+      merge_users: Fusionar usuarios
+      helpful_queries: Consultas útiles
+    download_voters:
+      all_voting_members: Todos los miembros con voto de la WCA
+      leaders_and_seniors: Líderes y séniors de la WCA
+      regionals: Regionales de la WCA

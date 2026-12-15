@@ -29,7 +29,7 @@ runs:
           echo "MONOLITH_TAG=latest" >> $GITHUB_ENV
           echo "SHAKAPACKER_ASSET_HOST=https://assets.worldcubeassociation.org" >> $GITHUB_ENV
           echo "WCA_LIVE_SITE=true" >> $GITHUB_ENV
-          echo "NEXT_FRONTEND_URL=https://next.worldcubeassociation.org" >> $GITHUB_ENV
+          echo "NEXT_FRONTEND_URL=https://www.worldcubeassociation.org" >> $GITHUB_ENV
         fi
     - name: Build and push all images
       uses: docker/bake-action@v7

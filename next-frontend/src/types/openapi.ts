@@ -1525,6 +1525,11 @@ export interface components {
             /** @example 123 */
             number_of_bookmarks: number;
             /**
+             * @description Number of distinct people with results. Null until results are posted.
+             * @example 112
+             */
+            competitors_with_results_count: number | null;
+            /**
              * @description The announced competitions of the series this competition belongs to, in start date order, including itself once it is announced. Empty if it is not part of a series.
              * @example [
              *       "WC2003",
@@ -1598,6 +1603,8 @@ export interface components {
                 event_change_deadline: string | null;
                 /** Format: date-time */
                 waiting_list_deadline: string | null;
+                /** @enum {string} */
+                guest_entry_status: "unclear" | "free" | "restricted";
                 /** @enum {string} */
                 competitor_can_cancel: "not_accepted" | "always" | "unpaid";
                 fees: {
@@ -1979,6 +1986,13 @@ export interface components {
              * @example 2024-11-16
              */
             competition_start_date: string;
+            /**
+             * @description The different championship types the competition holds. Values can be: `world`, a continent ID, a country ISO2 code, or a multi-country group such as `greater_china`. Empty if not a championship.
+             * @example [
+             *       "world"
+             *     ]
+             */
+            competition_championship_types: string[];
             /** @example 222 */
             event_id: string;
             /** @example f */
@@ -3382,6 +3396,13 @@ export interface operations {
                     "application/json": components["schemas"]["LiveRound"];
                 };
             };
+            /** @description The results have not changed */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     getNextCompetitor: {
@@ -3567,7 +3588,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Round closed */
+            /** @description Returns the closed round and the previous round(s) it unlocked */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -3575,7 +3596,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         status: string;
-                        deleted_count: number;
+                        rounds: components["schemas"]["LiveRoundAdmin"][];
                     };
                 };
             };
@@ -3593,7 +3614,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Returns number of locked an created results */
+            /** @description Returns the opened round and the previous round(s) it locked */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -3601,9 +3622,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         status: string;
-                        created_rows: number;
-                        locked_rows: number;
-                        state: components["schemas"]["RoundState"];
+                        rounds: components["schemas"]["LiveRoundAdmin"][];
                     };
                 };
             };

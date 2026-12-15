@@ -16,6 +16,7 @@ import { Trans } from "react-i18next";
 import type { useSession } from "@/auth.client";
 import useStoredState from "@/lib/hooks/useStoredState";
 import { useT } from "@/lib/i18n/useI18n";
+import newcomerImage from "@/assets/newcomer.png";
 
 const MAX_VIEWS = 3;
 
@@ -59,7 +60,7 @@ export default function WhyCompeteCard({
           mb="8"
         >
           <Image
-            src="newcomer.png"
+            src={newcomerImage.src}
             alt={t("competitions.index.why_compete_image_alt")}
             // Reserve exact width/height of the image while it's loading
             htmlWidth={346}

@@ -14,9 +14,9 @@ import {
 } from "@chakra-ui/react";
 import {
   LuBox,
+  LuCalendarClock,
   LuChevronLeft,
   LuChevronUp,
-  LuClipboardList,
   LuEllipsis,
   LuFileQuestion,
   LuLock,
@@ -42,8 +42,8 @@ const groupTabsMap = new Map([
   ["general", "general"],
   ["register", "register"],
   ["competitors", "general"],
-  ["events", "general"],
   ["schedule", "general"],
+  ["events", "general"],
   ["podiums", "results"],
   ["all", "results"],
   ["scrambles", "results"],
@@ -54,7 +54,7 @@ const groupTabsMap = new Map([
 ]);
 
 const groupIcons: Record<string, React.ReactNode> = {
-  general: <LuClipboardList />,
+  general: <LuCalendarClock />,
   register: null,
   more: <LuEllipsis />,
   admin: <LuLock />,
@@ -84,6 +84,27 @@ const itemStyle: SystemStyleObject = {
     fontWeight: "bold",
   },
   _open: { bg: "colorPalette.subtle", color: "colorPalette.contrast" },
+};
+
+// Display order of tabs inside each mobile group.
+// Tabs not listed here (custom tabs, per-event tabs, …) keep their original relative order at the end.
+const TAB_ORDER = [
+  "general",
+  "schedule",
+  "competitors",
+  "events",
+  "register",
+  "podiums",
+  "all",
+  "scrambles",
+  "by-person",
+  "live",
+  "admin",
+];
+
+const tabOrderIndex = (menuKey: string): number => {
+  const index = TAB_ORDER.indexOf(menuKey);
+  return index === -1 ? Number.MAX_SAFE_INTEGER : index;
 };
 
 type GroupedTab = Record<string, CompetitionNavTab[]>;
@@ -129,6 +150,9 @@ export default function MobileTabMenu({
     .concat(_.map(customNavTabs, (tab) => ({ group: "more", tab })))
     .groupBy("group")
     .mapValues((entries) => _.map(entries, "tab"))
+    .mapValues((groupTabs) =>
+      _.sortBy(groupTabs, (tab) => tabOrderIndex(tab.menuKey)),
+    )
     .mapValues((groupTabs) =>
       groupTabs.length === 1 && groupTabs[0].type === "tab-with-children"
         ? groupTabs[0].children
@@ -182,7 +206,6 @@ export default function MobileTabMenu({
                 key={group}
                 group={group}
                 tabs={groupTabs}
-                selected={group === activeGroup}
                 activeMenuKey={activeMenuKey}
                 t={t}
                 isAdminRoute={isAdminRoute}
@@ -242,7 +265,6 @@ function LinkItem({ tab, selected, t, isAdminRoute }: ItemProps) {
 interface GroupProps {
   group: string;
   tabs: CompetitionNavTab[];
-  selected: boolean;
   activeMenuKey: string;
   t: TFunction;
   isAdminRoute: boolean;
@@ -251,7 +273,6 @@ interface GroupProps {
 function GroupItem({
   group,
   tabs,
-  selected,
   activeMenuKey,
   t,
   isAdminRoute,
@@ -260,13 +281,7 @@ function GroupItem({
   return (
     <Menu.Root positioning={{ placement: "top", gutter: 12 }}>
       <Menu.Trigger asChild>
-        <Button
-          unstyled
-          type="button"
-          css={itemStyle}
-          data-selected={selected ? "" : undefined}
-          outline="none"
-        >
+        <Button unstyled type="button" css={itemStyle} outline="none">
           <ItemLabel
             text={t(`competitions.nav.${group}`)}
             icon={<Icon boxSize="1.5em">{groupIcon}</Icon>}

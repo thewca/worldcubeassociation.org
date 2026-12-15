@@ -12,6 +12,7 @@ on:
       - '.ruby-version'
       - 'app_secrets.rb'
       - 'vault_config.rb'
+      - 'next-frontend/Dockerfile'
       - '.github/workflows/vault-smoke-test.yml'
 
 jobs:
@@ -19,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       vault:
-        image: hashicorp/vault:1.20
+        image: hashicorp/vault:1.20.4
         env:
           VAULT_DEV_ROOT_TOKEN_ID: smoke-test-token
         ports:
@@ -47,3 +48,9 @@ jobs:
             secret = Vault.logical.read("kv/data/smoke-test/SMOKE_TEST_SECRET")
             raise "Unexpected Vault response: #{secret.inspect}" unless secret&.data&.dig(:data, :value) == "vault-works"
           '
+      - name: Read the secret with the Next.js Vault CLI
+        run: |
+          image=$(grep -oP '^FROM \Khashicorp/vault:[0-9.]+' next-frontend/Dockerfile)
+          value=$(docker run --rm --network host -e VAULT_ADDR -e VAULT_TOKEN --entrypoint vault "$image" \
+            read -field=data -format=json kv/data/smoke-test/SMOKE_TEST_SECRET | jq -r '.value')
+          [ "$value" = "vault-works" ] || { echo "::error::$image CLI read '$value' instead of 'vault-works'"; exit 1; }

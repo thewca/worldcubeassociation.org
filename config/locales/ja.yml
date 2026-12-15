@@ -76,7 +76,6 @@ ja:
       '3': Bo3
       a: Ao5
       m: Mo3
-      "h": 1対1対戦
       "5": Bo5
     "5": Best of 5
   rounds:
@@ -2241,5 +2240,5 @@ ja:
     dinner: 夕食
     awards: 表彰式
     setup: 会場準備
-    teardown: 原状復帰
+    teardown: 片付け
     misc: その他
