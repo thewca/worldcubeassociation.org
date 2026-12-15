@@ -1138,10 +1138,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
     t.index ["name"], name: "index_regional_organizations_on_name"
   end
 
+  create_table "regional_records", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.string "record_type", null: false
+    t.bigint "result_id", null: false
+    t.integer "value", null: false
+    t.string "event_id"
+    t.string "country_id"
+    t.string "continent_id"
+    t.date "record_date", null: false
+    t.integer "record_scope", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["continent_id", "record_scope"], name: "index_regional_records_on_continent_id_and_record_scope"
+    t.index ["country_id", "record_scope"], name: "index_regional_records_on_country_id_and_record_scope"
+    t.index ["event_id", "record_scope"], name: "index_regional_records_on_event_id_and_record_scope"
+    t.index ["event_id", "record_type", "record_scope"], name: "idx_on_event_id_record_type_record_scope_bdec6938e0"
+    t.index ["result_id"], name: "index_regional_records_on_result_id"
+  end
+
   create_table "regional_records_lookup", primary_key: "result_id", id: :bigint, default: nil, charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
     t.integer "average", default: 0, null: false
     t.integer "best", default: 0, null: false
     t.date "competition_end_date", null: false
+    t.date "schedule_end_date"
     t.integer "competition_reg_year", null: false
     t.string "continent_id", null: false
     t.string "country_id", null: false
@@ -1770,6 +1789,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
   add_foreign_key "potential_duplicate_persons", "duplicate_checker_job_runs"
   add_foreign_key "potential_duplicate_persons", "persons", column: "duplicate_person_id", on_delete: :cascade
   add_foreign_key "potential_duplicate_persons", "users", column: "original_user_id"
+  add_foreign_key "regional_records", "continents"
+  add_foreign_key "regional_records", "countries"
+  add_foreign_key "regional_records", "events"
+  add_foreign_key "regional_records", "results", on_delete: :cascade
   add_foreign_key "regional_records_lookup", "results", on_update: :cascade, on_delete: :cascade
   add_foreign_key "registration_competition_events", "competition_events", on_delete: :cascade
   add_foreign_key "registration_competition_events", "registrations", on_delete: :cascade
