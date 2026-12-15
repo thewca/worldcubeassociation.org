@@ -2832,8 +2832,14 @@ export interface components {
             };
             content: {
                 "application/json": {
-                    /** @enum {string} */
-                    status: "round is not open" | "user is not part of this round" | "Values cannot be 0, please omit them instead";
+                    /**
+                     * @description Numeric live results error code:
+                     *     - `-2000`: The round is not open
+                     *     - `-3000`: The competitor is not part of this round
+                     *     - `-3001`: Attempt values cannot be 0, omit them instead
+                     * @enum {integer}
+                     */
+                    error: -2000 | -3000 | -3001;
                     /** @description The rejected entry of a batch submission */
                     registration_id?: number;
                 };
@@ -2854,6 +2860,8 @@ export interface components {
                      *     - `-1003`: Opening the round would violate Regulation 9m1
                      *     - `-1004`: Opening the round would violate Regulation 9m2
                      *     - `-1005`: Opening the round would violate Regulation 9m3
+                     *     - `-1006`: The round is locked because the next round is open
+                     *     - `-1007`: The round already has results entered
                      *     - `-2000`: The round is not open
                      *     - `-2001`: The competitor already has results
                      *     - `-2002`: Competitors cannot be advanced in a first round
@@ -2861,7 +2869,7 @@ export interface components {
                      *     - `-2004`: Quitting would remove every competitor from the round
                      * @enum {integer}
                      */
-                    error: -1000 | -1001 | -1002 | -1003 | -1004 | -1005 | -2000 | -2001 | -2002 | -2003 | -2004;
+                    error: -1000 | -1001 | -1002 | -1003 | -1004 | -1005 | -1006 | -1007 | -2000 | -2001 | -2002 | -2003 | -2004;
                     /** @description The competitors that should advance instead, only sent with error `-2003` */
                     should_advance?: components["schemas"]["RoundLiveResult"][];
                 };
@@ -3605,6 +3613,7 @@ export interface operations {
                     };
                 };
             };
+            400: components["responses"]["LiveError"];
         };
     };
     closeRound: {
@@ -3631,6 +3640,7 @@ export interface operations {
                     };
                 };
             };
+            400: components["responses"]["LiveError"];
         };
     };
     openRound: {

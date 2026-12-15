@@ -31,3 +31,5 @@ delete:
                 type: array
                 items:
                   $ref: '../../../schemas/live/LiveRoundAdmin.yaml'
+    '400':
+      $ref: '../../../errorResponses/LiveError.yaml'
