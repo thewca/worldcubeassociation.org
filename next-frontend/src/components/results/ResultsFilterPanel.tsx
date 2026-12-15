@@ -17,6 +17,7 @@ type ResultsFilterPanelProps = {
   timestamp?: string;
   tabs: ReactNode;
   hasActiveFilters: boolean;
+  defaultOpen?: boolean;
   children: ReactNode;
 };
 
@@ -24,6 +25,7 @@ export default function ResultsFilterPanel({
   timestamp,
   tabs,
   hasActiveFilters,
+  defaultOpen,
   children,
 }: ResultsFilterPanelProps) {
   const { t } = useT();
@@ -38,7 +40,13 @@ export default function ResultsFilterPanel({
           })}
         </Text>
       )}
-      <Collapsible.Root width="full" mb={2} overflowPadding lazyMount>
+      <Collapsible.Root
+        width="full"
+        mb={2}
+        overflowPadding
+        lazyMount
+        defaultOpen={defaultOpen}
+      >
         <HStack justify="space-between" borderBottom="sm" borderColor="border">
           {tabs}
           <FilterToggle hasActiveFilters={hasActiveFilters} />

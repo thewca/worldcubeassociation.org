@@ -88,6 +88,7 @@ export default function FilteredRankings() {
   return (
     <VStack align="left" gap={2}>
       <ResultsFilterPanel
+        defaultOpen
         timestamp={data?.timestamp}
         hasActiveFilters={hasActiveFilters}
         tabs={
