@@ -261,8 +261,8 @@ class Api::V1::Live::LiveController < Api::V1::ApiController
     require_scoretake!(@competition)
 
     results = round.live_results.includes(:live_attempts, :event, :last_scoretaker).order(last_attempt_entered_at: :desc)
-    scoretaker_id = params[:user_id]&.to_i
-    results_to_check = scoretaker_id ? results.filter { it.last_scoretaker&.id == scoretaker_id } : results
+    scoretaker_id = params[:user_id].presence&.to_i
+    results_to_check = scoretaker_id.present? ? results.filter { it.last_scoretaker&.id == scoretaker_id } : results
 
     # Built by hand because User#serializable_hash runs extra queries per user
     scoretakers = results.filter_map(&:last_scoretaker).uniq.map { { user_id: it.id, name: it.name } }
