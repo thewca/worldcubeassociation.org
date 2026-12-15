@@ -41,7 +41,8 @@ export default function ActionButtons({
           completed_competitors: 0,
         });
       },
-      onError: (error) => showLiveError(t, error, "Round opening failed."),
+      onError: (error) =>
+        showLiveError(t, error, t("competitions.live.admin.open_failure")),
     },
   );
 

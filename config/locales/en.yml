@@ -1571,6 +1571,7 @@ en:
         open: "Open"
         clear: "Clear"
         close: "Close"
+        open_failure: "Round opening failed"
         competitors_entered: "%{competitors_live_results_entered}/%{total_competitors} entered"
         round_locked: "locked"
         #context: tooltip on an icon next to competitors who don't have a WCA ID yet
@@ -1625,6 +1626,7 @@ en:
           no_next: "No next competitor to advance."
           cancel: "Cancel"
           failed_to_fetch: "Failed to fetch next advancing competitor"
+          failure: "Failed to quit competitor"
           still_processing: "Cannot execute 'Quit Competitor' actions while some results are still processing"
           in_batch: "Cannot quit a competitor whose results are part of an unsubmitted batch"
           scoresheet_warning: "Make sure to only quit a competitor when you have their empty scoresheet physically in hand. You can not add a competitor back to a closed round."
@@ -1637,6 +1639,7 @@ en:
             other: "Add Competitor to Round, as the second Round of the dual round is not open you will need to add them separately."
           event_edit_warning: "This competitor is not registered for this event, and the competition no longer allows event changes to registrations. Adding them will still work, but make sure this is intended."
           round_closed: "You cannot add a competitor to a round that is already closed"
+          failure: "Failed to add competitor"
       results:
         competitor: "Competitor"
         mean: "Mean"
@@ -1648,7 +1651,6 @@ en:
         #context: heading of the table with results that are still being saved
         processing: "Processing"
       errors:
-        round_closed: "The Round is not open yet"
         #context: These are error codes coming from the live results API
         '-1000': "Score taking is not finished in the previous round"
         '-1001': "This round is already open"

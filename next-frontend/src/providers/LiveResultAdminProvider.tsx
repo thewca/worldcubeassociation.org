@@ -202,7 +202,12 @@ export function LiveResultAdminProvider({
             type: "success",
           });
         },
-        onError: (error) => showLiveError(t, error, "Failed to add competitor"),
+        onError: (error) =>
+          showLiveError(
+            t,
+            error,
+            t("competitions.live.admin.add_competitor.failure"),
+          ),
       },
     );
 
@@ -231,7 +236,8 @@ export function LiveResultAdminProvider({
           type: "success",
         });
       },
-      onError: (error) => showLiveError(t, error, "Failed to quit competitor"),
+      onError: (error) =>
+        showLiveError(t, error, t("competitions.live.admin.quit.failure")),
     },
   );
 
