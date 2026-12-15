@@ -15,7 +15,10 @@ import {
   HStack,
   VStack,
   Stat,
+  Link,
 } from "@chakra-ui/react";
+import NextLink from "next/link";
+import type { RouteLiteral } from "nextjs-routes";
 import { Image } from "@chakra-ui/react";
 import RoleBadge, { StaffGroup, StaffStatus } from "@/components/RoleBadge";
 import MyResultsIcon from "@/components/icons/MyResultsIcon";
@@ -36,6 +39,7 @@ interface ProfileData {
     label: string;
     staffGroup: StaffGroup;
     staffStatus?: StaffStatus;
+    href?: RouteLiteral;
   }[];
   wcaId: string;
   userId: number | null;
@@ -79,6 +83,28 @@ const ProfileCard: React.FC<ProfileData> = async ({
     /\/missing_avatar_thumb(?:-[a-f0-9]+)?\.png$/.test(
       new URL(profilePicture.url).pathname,
     );
+
+  const roleBadges = roles.map((role, index) => {
+    const badge = (
+      <RoleBadge
+        teamRole={role.label}
+        staffGroup={role.staffGroup}
+        staffStatus={role.staffStatus}
+      />
+    );
+
+    if (!role.href) {
+      return <React.Fragment key={index}>{badge}</React.Fragment>;
+    }
+
+    return (
+      <Link key={index} asChild>
+        <NextLink href={role.href} prefetch={false}>
+          {badge}
+        </NextLink>
+      </Link>
+    );
+  });
 
   return (
     <Card.Root
@@ -129,14 +155,7 @@ const ProfileCard: React.FC<ProfileData> = async ({
             )}
           </HStack>
           <Flex direction="row" wrap="wrap" align="start" gap="4px 8px">
-            {roles.map((role, index) => (
-              <RoleBadge
-                key={index}
-                teamRole={role.label}
-                staffGroup={role.staffGroup}
-                staffStatus={role.staffStatus}
-              />
-            ))}
+            {roleBadges}
           </Flex>
         </Card.Title>
         <SimpleGrid columns={2} columnGap={2}>

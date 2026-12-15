@@ -14,6 +14,7 @@ import { StaffGroup, StaffStatus } from "@/components/RoleBadge";
 import _ from "lodash";
 import { Metadata } from "next";
 import { getT } from "@/lib/i18n/get18n";
+import { route, type RouteLiteral } from "nextjs-routes";
 
 type TitleProps = {
   params: Promise<{ wcaId: string }>;
@@ -54,6 +55,7 @@ export default async function PersonOverview({
     label: string;
     staffGroup: StaffGroup;
     staffStatus?: StaffStatus;
+    href?: RouteLiteral;
   };
 
   const teamRoles: ProfileRole[] = personDetails.teams.map((team) => {
@@ -73,6 +75,10 @@ export default async function PersonOverview({
       }),
       staffGroup: "team",
       staffStatus: team.status,
+      href: route({
+        pathname: "/teams-committees",
+        query: { team: team.friendly_id },
+      }),
     };
   });
 
