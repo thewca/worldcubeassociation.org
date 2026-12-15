@@ -1851,10 +1851,12 @@ class Competition < ApplicationRecord
     # Respect other `includes` associations that might have been specified ahead of time
     previous_includes = competitions.includes_values
 
+    # `id` breaks ties between equal sort values, so that paginated results
+    #   neither repeat nor skip competitions across pages
     competitions.includes(
       :events, # serialized via the `event_ids` method, one query per competition otherwise
       *previous_includes,
-    ).order(**order)
+    ).order(**order, id: :asc)
   end
 
   def competing_step_parameters(current_user)
