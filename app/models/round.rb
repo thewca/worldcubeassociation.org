@@ -691,13 +691,6 @@ class Round < ApplicationRecord
   STATE_PENDING = "pending"
   STATE_BLOCKED = "blocked"
 
-  # Keyed by the clause of https://www.worldcubeassociation.org/regulations/#9m each message describes
-  INSUFFICIENT_COMPETITORS_MESSAGES = {
-    "9m1" => "a round with 99 or fewer competitors must have at most two subsequent rounds",
-    "9m2" => "a round with 15 or fewer competitors must have at most one subsequent round",
-    "9m3" => "a round with 7 or fewer competitors must not have subsequent rounds",
-  }.freeze
-
   # Minimum number of competitors a previous round needs to satisfy each clause
   MIN_COMPETITORS_PER_CLAUSE = {
     "9m1" => 100,
@@ -834,6 +827,12 @@ class Round < ApplicationRecord
         end
       end
     end
+  end
+
+  # Emptying a later round this way would leave the previous round locked with nobody advancing,
+  #   which `close_round!` avoids by unlocking it
+  def quitting_empties_round?(registration_ids)
+    !first_round? && (live_results.pluck(:registration_id) - registration_ids).empty?
   end
 
   def bulk_quit_from_round!(registration_ids, quitting_user, to_advance: nil)
