@@ -5,6 +5,7 @@ import {
   parseActivityCode,
   timeLimitToString,
   cutoffToString,
+  roundAdvancementToString,
 } from "@/lib/wca/wcif/rounds";
 import { useT } from "@/lib/i18n/useI18n";
 import { useRoundInfo, useAllRoundsInfo } from "@/providers/RoundInfoProvider";
@@ -15,6 +16,7 @@ export default function RoundLimits() {
   const { t } = useT();
 
   const { eventId } = parseActivityCode(round.id);
+  const advancement = roundAdvancementToString(t, round, rounds, eventId);
 
   return (
     <Stack gap={1}>
@@ -28,6 +30,11 @@ export default function RoundLimits() {
           ? cutoffToString(t, round.cutoff, eventId)
           : t("competitions.live.admin.no_cutoff")}
       </Text>
+      {advancement && (
+        <Text>
+          {t("competitions.events.proceed")}: {advancement}
+        </Text>
+      )}
     </Stack>
   );
 }

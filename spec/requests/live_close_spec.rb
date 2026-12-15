@@ -50,6 +50,10 @@ RSpec.describe "WCA Live API - close_round" do
       expect(response).to be_successful
       expect(round1_1.reload.lifecycle_state).to eq Round::STATE_OPEN
       expect(round1_2.reload.lifecycle_state).to eq Round::STATE_OPEN
+
+      round_states = response.parsed_body["rounds"].to_h { [it["id"], it["state"]] }
+      expect(round_states).to include(round1_1.wcif_id => Round::STATE_OPEN, round1_2.wcif_id => Round::STATE_OPEN)
+      expect(round_states.keys).to contain_exactly(round2.wcif_id, round1_1.wcif_id, round1_2.wcif_id)
     end
   end
 end

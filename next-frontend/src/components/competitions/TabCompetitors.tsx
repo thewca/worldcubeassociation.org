@@ -7,6 +7,7 @@ import CompetitorTable from "@/components/competitions/CompetitorTable";
 import PsychSheet from "@/components/competitions/PsychSheet";
 import { FormEventSelector } from "@/components/EventSelector";
 import Loading from "@/components/ui/loading";
+import { useSession } from "@/auth.client";
 
 interface CompetitorData {
   id: string;
@@ -25,6 +26,10 @@ const TabCompetitors: React.FC<CompetitorData> = ({
 
   const api = useAPI();
   const { t } = useT();
+
+  // Matched on the user id rather than the WCA ID, so newcomers see their own row too.
+  const { data: session } = useSession();
+  const loggedUserId = session?.user.wcaUserId ?? undefined;
 
   const {
     data: registrationsQuery,
@@ -68,6 +73,7 @@ const TabCompetitors: React.FC<CompetitorData> = ({
               competitionId={id}
               eventId={psychSheetEvent}
               t={t}
+              loggedUserId={loggedUserId}
             />
           ) : (
             <CompetitorTable
@@ -77,6 +83,7 @@ const TabCompetitors: React.FC<CompetitorData> = ({
               t={t}
               linkToLive={isLiveResultsView}
               competitionId={id}
+              loggedUserId={loggedUserId}
             />
           )}
         </Table.ScrollArea>

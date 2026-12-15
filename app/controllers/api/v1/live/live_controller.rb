@@ -137,9 +137,9 @@ class Api::V1::Live::LiveController < Api::V1::ApiController
 
     return render json: { status: "round has results entered" }, status: :bad_request if round.completed_competitors.positive?
 
-    deleted_count = round.close_round!(authenticated_user)
+    round.close_round!(authenticated_user)
 
-    render json: { status: "ok", deleted_count: deleted_count }
+    render json: { status: "ok", rounds: rounds_with_participation_source(round).map(&:to_live_info_json) }
   end
 
   def clear_competitor
@@ -187,9 +187,9 @@ class Api::V1::Live::LiveController < Api::V1::ApiController
 
     return render json: { error: Live::ErrorCodes::NO_COMPETITORS_ADVANCING }, status: :bad_request if round.participation_source.advancing_competitor_ids.empty?
 
-    created_rows, locked_rows = round.open_and_lock_previous(authenticated_user)
+    round.open_and_lock_previous(authenticated_user)
 
-    render json: { status: "ok", locked_rows: locked_rows, created_rows: created_rows, state: round.lifecycle_state }
+    render json: { status: "ok", rounds: rounds_with_participation_source(round).map(&:to_live_info_json) }
   end
 
   def quit_competitor
@@ -284,9 +284,12 @@ class Api::V1::Live::LiveController < Api::V1::ApiController
 
     return render json: { error: Live::ErrorCodes::ROUND_NOT_OPEN }, status: :bad_request if open_rounds.empty?
 
-    open_rounds.each do |r|
-      Live::DiffHelper.broadcast_changes(r) do
-        r.create_empty_live_result(registration.id)
+    ActiveRecord::Base.transaction do
+      open_rounds.each do |r|
+        Live::DiffHelper.broadcast_changes(r) do
+          r.create_empty_live_result(registration.id)
+          r.recompute_live_columns
+        end
       end
     end
 
@@ -294,6 +297,14 @@ class Api::V1::Live::LiveController < Api::V1::ApiController
   end
 
   private
+
+    # Opening and closing a round also locks or unlocks the round(s) it draws its competitors from
+    def rounds_with_participation_source(round)
+      previous_rounds = round.first_round? ? [] : round.participation_source.rounds
+
+      # The lifecycle changes were written with `update_all`/`insert_all`, so loaded associations are stale
+      [round, *previous_rounds].map(&:reload)
+    end
 
     def competition_from_params
       @competition = Competition.find(params.require(:competition_id))

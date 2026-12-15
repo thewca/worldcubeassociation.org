@@ -1333,6 +1333,7 @@ th:
         identity_error: >-
           ไม่สามารถแก้ไขข้อมูลของคุณได้
           โปรดยืนยันตัวตนของคุณด้านล่างเพื่อลองอีกครั้ง
+      include_avatar_picture_in_email: แนบรูปภาพไปในอีเมลที่ส่งถึงผู้ใช้
     errors:
       not_found: ไม่พบ
       already_assigned: ได้ถูกมอบให้ผู้ใช้อื่นไปแล้ว
@@ -2108,7 +2109,7 @@ th:
       select_hint: กรุณาเลือกประเภทการแข่งขัน
       list: รายชื่อ
       map: แผนที่
-      event: ปรพเภทการแข่งขัน
+      event: ประเภทการแข่งขัน
       region: ภูมิภาค
       search: ค้นหา
       name: ชื่อ
@@ -3346,6 +3347,10 @@ th:
       h2h_summary:
         other: '%{count} คู่ · %{wins}W %{losses}L'
       copy_profile_link: คัดลอกลิงก์ไปยังโปรไฟล์
+      team_role_badge:
+        leader: หัวหน้า %{team}
+        senior_member: สมาชิกอวุโส %{team}
+        member: สมาชิก %{team}
   posts:
     confirm_delete_post: คุณแน่ใจที่จะลบโพสต์นี้หรือไม่? 
       หากลบแล้วจะไม่สามารถย้อนกลับได้
@@ -4573,3 +4578,47 @@ th:
       หากคุณต้องการมีส่วนร่วมในการแปลเป็นภาษาของคุณ โปรดติดต่อ <a 
       href='/delegates'>delegate ในพื้นที่ของคุณ</a>
     accept: ฉันเข้าใจ
+  panel:
+    pages:
+      posting_dashboard: แดชบอร์ดการโพสต์
+      edit_person: แก้ไขข้อมูลบุคคล
+      regions_manager: ผู้จัดการประจำภูมิภาค
+      groups_manager_admin: ผู้ดูแลกลุ่ม
+      banned_competitors: ผู้เข้าแข่งขันที่ถูกพักการแข่งขัน
+      translators: ผู้แปลภาษา
+      dues_export: การส่งออกข้อมูลค่าธรรมเนียม
+      country_bands: Country Bands
+      delegate_probations: Delegate Probations
+      xero_users: Xero Users
+      dues_redirect: การเปลี่ยนเส้นทางการชำระค่าธรรมเนียม
+      regions: ภูมิภาค
+      subordinate_delegate_claims: การเรียกร้องสิทธิ์ของ Delegate รอง
+      subordinate_upcoming_competitions: การแข่งขันย่อยที่กำลังจะมาถึง
+      leader_forms: แบบฟอร์มสำหรับหัวหน้า
+      groups_manager: ผู้จัดการกลุ่ม
+      important_links: ลิงก์สำคัญ
+      senior_delegates_list: รายชื่อ Senior Delegates
+      leaders_admin: หัวหน้าผู้ดูแล
+      board_editor: บรรณาธิการบอร์ด
+      officers_editor: บรรณาธิการฝ่ายเจ้าหน้าที่
+      regions_admin: ผู้ดูแลภูมิภาค
+      download_voters: ดาวน์โหลดข้อมูลผู้มีสิทธิเลือกตั้ง
+      generate_db_token: สร้างโทเค็นฐานข้อมูล
+      sanity_check_results: ผลการตรวจสอบความสมเหตุสมผล
+      approve_avatars: อนุมัติอวตาร
+      edit_person_requests: แก้ไขคำร้องเกี่ยวกับบุคคล
+      anonymization_script: สคริปต์สำหรับการทำให้ข้อมูลเป็นนิรนาม
+      server_status: สถานะเซิร์ฟเวอร์
+      run_validators: เรียกใช้ตัวตรวจสอบความถูกต้อง
+      create_new_comers: สร้างผู้เ้ข้าแข่งขันใหม่
+      check_records: ตรวจสอบผลการแข่งขัน
+      compute_auxiliary_data: คำนวณข้อมูลเสริม
+      generate_data_exports: สร้างข้อมูลส่งออก
+      fix_results: แก้ไขผลลัพธ์
+      merge_profiles: รวมโปรไฟล์
+      merge_users: รวมผู้ใช้
+      helpful_queries: คำถามที่เป็นประโยชน์
+    download_voters:
+      all_voting_members: สมาชิกที่มีสิทธิ์ออกเสียงทุกคนของ WCA
+      leaders_and_seniors: หัวหน้าและสมาชิกอาวุโสของ WCA
+      regionals: การแข่งขันระดับภูมิภาคของ WCA

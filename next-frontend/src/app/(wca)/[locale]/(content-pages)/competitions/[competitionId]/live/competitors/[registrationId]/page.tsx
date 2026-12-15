@@ -34,7 +34,12 @@ export default async function PersonResults({
             rounded="full"
             size="xs"
           >
-            <Link href={`/persons/${wcaId}`} unstyled>
+            <Link
+              href={`/persons/${wcaId}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              unstyled
+            >
               <UserIcon />
             </Link>
           </IconButton>

@@ -1640,6 +1640,8 @@ en:
           event_edit_warning: "This competitor is not registered for this event, and the competition no longer allows event changes to registrations. Adding them will still work, but make sure this is intended."
           round_closed: "You cannot add a competitor to a round that is already closed"
           failure: "Failed to add competitor"
+          registered_for_event: "Registered for this event"
+          not_registered_for_event: "Not registered for this event"
       results:
         competitor: "Competitor"
         mean: "Mean"
@@ -2606,6 +2608,7 @@ en:
     #context: On the rankings page
     rankings:
       title: "Rankings"
+      load_error: "Error fetching rankings"
       #context: Options of params to select which kind of rankings to show
       unknown_type: "Unknown type parameter, must be either \"single\" or \"average\""
       unknown_show: "Unknown show parameter, must be either \"N persons\", \"N results\", or \"by region\""
