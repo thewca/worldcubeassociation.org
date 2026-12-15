@@ -4,6 +4,13 @@ class Round < ApplicationRecord
   belongs_to :competition_event
   belongs_to :linked_round, optional: true, validate: true, touch: true
 
+  # see https://www.worldcubeassociation.org/regulations/#9v2
+  #   Checked on the round rather than on its LinkedRound, because a link is saved together with its first round,
+  #   before the final round has joined it.
+  #   `linked_round?` in the `if:` only saves a DB query for rounds outside a Dual Round
+  #   (`final_round_of_championship?` looks up the championships). The validation means the same without it.
+  validates :linked_round, absence: { message: "cannot include the final round of any championship" }, if: %i[linked_round? final_round_of_championship?]
+
   has_one :competition, through: :competition_event
   delegate :competition_id, to: :competition_event
 
@@ -160,6 +167,10 @@ class Round < ApplicationRecord
 
   def final_round?
     number == total_number_of_rounds
+  end
+
+  def final_round_of_championship?
+    final_round? && competition.any_championship?
   end
 
   def linked_round?
@@ -326,50 +337,24 @@ class Round < ApplicationRecord
   def recompute_local_pos
     return if format_id == "h"
 
-    rank_by = ActiveRecord::Base.connection.quote_column_name(format.rank_by_column)
-    # We only want to decide ties by single in events decided by average
-    secondary_rank_by = ActiveRecord::Base.connection.quote_column_name(format.secondary_rank_by_column) if format.secondary_rank_by_column
-    # The following query uses an `ORDER BY best <= 0, best ASC` trick. The idea is:
-    #   1. The first part of the `ORDER BY` evaluates to a boolean. Booleans are just
-    #     `TINYINT` in MySQL with TRUE=1 and FALSE=0, so that FALSE < TRUE.
-    #     This means that valid attempts where `best <= 0` is FALSE come first, and
-    #     invalid attempts where `best <= 0` is TRUE come last.
-    #   2. The attempts are then sorted among themselves using their normal numeric value.
-    #     This works in particular because sorting in MySQL is stable, i.e. the sorting
-    #     based on the second part won't destroy the order established by the first part.
-    #
     # For non-linked rounds global_pos equals local_pos, so we set both here to avoid
     # a second UPDATE in recompute_global_pos.
+    query = Live::Advancing.recompute_local_pos_query(format, id, set_global_pos: linked_round.blank?)
 
-    # For average-ranked formats, within the invalid-average group we further separate results
-    # by whether their best single is also invalid (all DNF/DNS), pushing those to the very bottom.
-    # Then sort by best single so e.g. incomplete (average=0, best=39) ranks above DNF mean
-    # (average=-1, best=40), and both rank above all-DNF (average=-1, best=-1).
-    order_clause = if secondary_rank_by
-                     primary_sort = "IF(#{rank_by} > 0, #{rank_by}, #{secondary_rank_by})"
-                     "#{rank_by} <= 0, #{secondary_rank_by} <= 0, #{primary_sort} ASC, #{secondary_rank_by} ASC"
-                   else
-                     "#{rank_by} <= 0, #{rank_by} ASC"
-                   end
-
-    ActiveRecord::Base.connection.exec_query <<~SQL.squish
-      UPDATE live_results r
-      LEFT JOIN (
-          SELECT id,
-                 RANK() OVER (
-                     ORDER BY #{order_clause}
-                 ) AS `rank`
-          FROM live_results
-          WHERE round_id = #{id} AND best != 0
-      ) ranked
-      ON r.id = ranked.id
-      SET r.local_pos = ranked.rank#{', r.global_pos = ranked.rank' if linked_round.blank?}
-      WHERE r.round_id = #{id};
-    SQL
+    ActiveRecord::Base.connection.exec_query query
   end
 
-  def to_live_state
-    live_results.includes(:live_attempts).map(&:to_live_state)
+  # The results are deliberately re-`includes`d even when the caller has already loaded
+  # them: DiffHelper diffs this before and after a mutation, so the second call has to go
+  # back to the database to see it. Read-only callers that preloaded the attempts
+  # themselves can skip the extra queries with `reload: false`.
+  def to_live_state(reload: true)
+    results = reload ? live_results.includes(:live_attempts) : live_results
+    results.map(&:to_live_state)
+  end
+
+  def current_state_hash(reload: true)
+    Live::DiffHelper.state_hash(to_live_state(reload: reload))
   end
 
   def completed_competitors
@@ -710,13 +695,6 @@ class Round < ApplicationRecord
   STATE_PENDING = "pending"
   STATE_BLOCKED = "blocked"
 
-  # Keyed by the clause of https://www.worldcubeassociation.org/regulations/#9m each message describes
-  INSUFFICIENT_COMPETITORS_MESSAGES = {
-    "9m1" => "a round with 99 or fewer competitors must have at most two subsequent rounds",
-    "9m2" => "a round with 15 or fewer competitors must have at most one subsequent round",
-    "9m3" => "a round with 7 or fewer competitors must not have subsequent rounds",
-  }.freeze
-
   # Minimum number of competitors a previous round needs to satisfy each clause
   MIN_COMPETITORS_PER_CLAUSE = {
     "9m1" => 100,
@@ -855,6 +833,12 @@ class Round < ApplicationRecord
     end
   end
 
+  # Emptying a later round this way would leave the previous round locked with nobody advancing,
+  #   which `close_round!` avoids by unlocking it
+  def quitting_empties_round?(registration_ids)
+    !first_round? && (live_results.pluck(:registration_id) - registration_ids).empty?
+  end
+
   def bulk_quit_from_round!(registration_ids, quitting_user, to_advance: nil)
     with_lock do
       Live::DiffHelper.broadcast_changes(self) do
@@ -964,7 +948,7 @@ class Round < ApplicationRecord
         .compact
   end
 
-  def to_live_results_json(only_podiums: false)
+  def to_live_results_json(only_podiums: false, state_hash: current_state_hash)
     # For podiums we need the combined competitor set of the whole linked round
     #   (live_podium spans every linked round). For regular round views we only
     #   want this round's own competitors; the frontend merges the linked rounds
@@ -975,7 +959,7 @@ class Round < ApplicationRecord
       "round_id" => id,
       "competitors" => competitors.includes(:user).map(&:to_live_json),
       "results" => only_podiums ? live_podium : live_results,
-      "state_hash" => Live::DiffHelper.state_hash(to_live_state),
+      "state_hash" => state_hash,
       "linked_round_ids" => linked_round&.wcif_ids,
       "completed_competitors" => completed_competitors,
     }.compact

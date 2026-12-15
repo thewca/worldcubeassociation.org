@@ -9,6 +9,6 @@ FactoryBot.define do
     event_id { result.event_id }
     country_id { result.country_id }
     continent_id { Country.c_find(country_id).continent_id }
-    record_timestamp { Date.today }
+    record_date { Date.today }
   end
 end

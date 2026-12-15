@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     environment: production
     permissions:
       id-token: write
@@ -28,7 +28,7 @@ jobs:
         uses: ./.github/actions/build-js-image
         with:
           registry: ${{ steps.login-ecr.outputs.registry }}/wca-nextjs
-          tag: nextjs-production
+          tag: nextjs-production-arm64
           asset_bucket: assets.worldcubeassociation.org
           base_url: www.worldcubeassociation.org
       - name: Deploy new nextjs Image

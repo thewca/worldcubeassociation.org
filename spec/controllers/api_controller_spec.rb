@@ -470,7 +470,7 @@ RSpec.describe Api::V0::ApiController, :clean_db_with_truncation do
     it 'returns information about latest public export' do
       export_timestamp = DateTime.current.utc
       DumpPublicResultsDatabase.cronjob_statistics.update!(successful_run_start: export_timestamp)
-      request.host = "rails.local"
+      request.host = "rails.local:3000"
 
       get :export_public
       expect(response).to have_http_status :ok

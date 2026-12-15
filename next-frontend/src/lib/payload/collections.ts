@@ -6,6 +6,7 @@ import {
   type FindOptions,
   type SelectType,
 } from "payload";
+import { getLocale } from "@/lib/i18n/getLocale";
 import {
   collectionCacheTag,
   payloadCacheLife,
@@ -14,20 +15,12 @@ import {
 
 type FindCachedOptions<TSlug extends CollectionSlug> = Pick<
   FindOptions<TSlug, SelectType>,
-  "locale" | "depth" | "sort" | "where" | "limit" | "page" | "pagination"
+  "depth" | "sort" | "where" | "limit" | "page" | "pagination"
 >;
 
 export async function findCached<TSlug extends CollectionSlug>(
   collection: TSlug,
-  {
-    locale,
-    depth,
-    sort,
-    where,
-    limit,
-    page,
-    pagination,
-  }: FindCachedOptions<TSlug> = {},
+  options: FindCachedOptions<TSlug> = {},
   // Use "minutes" when the options contain visitor input, so that arbitrary
   //   input cannot fill the shared cache with long-lived entries.
   runtimeCacheLife?: RuntimeCacheLife,
@@ -36,16 +29,8 @@ export async function findCached<TSlug extends CollectionSlug>(
   cacheTag(collectionCacheTag(collection));
   payloadCacheLife(runtimeCacheLife);
 
+  const locale = await getLocale();
   const payload = await getPayload({ config });
 
-  return payload.find({
-    collection,
-    locale,
-    depth,
-    sort,
-    where,
-    limit,
-    page,
-    pagination,
-  });
+  return payload.find({ collection, locale, ...options });
 }
