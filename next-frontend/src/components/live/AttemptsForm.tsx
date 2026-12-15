@@ -41,12 +41,16 @@ interface AttemptsFormProps {
 }
 
 const toCompetitorString = (competitor: LiveCompetitor) =>
-  `${competitor.name} (${competitor.registrant_id})`;
+  `(${competitor.registrant_id}) ${competitor.name}`;
 
 export default function AttemptsForm({ header }: AttemptsFormProps) {
   const { t } = useT();
 
-  const { id, format: formatId, cutoff } = useRoundInfo();
+  const round = useRoundInfo();
+  const { id, format: formatId, cutoff } = round;
+  const hasUnenteredResults =
+    round.state === "open" &&
+    round.completed_competitors < round.total_competitors;
   const { eventId } = parseActivityCode(id);
   const format = formats.byId[formatId];
   const solveCount = format.expected_solve_count;
@@ -167,6 +171,8 @@ export default function AttemptsForm({ header }: AttemptsFormProps) {
               {(api) => (
                 <Combobox.Input
                   ref={inputRef}
+                  autoFocus={hasUnenteredResults}
+                  onFocus={(e) => e.currentTarget.select()}
                   placeholder={t("competitions.live.admin.type_to_search")}
                   onKeyDown={(e) => {
                     // Backspace at the end of the field clears the whole name,
