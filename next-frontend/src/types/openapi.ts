@@ -2846,8 +2846,24 @@ export interface components {
             };
             content: {
                 "application/json": {
-                    /** @description Numeric live results error code */
-                    error: number;
+                    /**
+                     * @description Numeric live results error code:
+                     *     - `-1000`: Score taking is not finished in the previous round
+                     *     - `-1001`: The round is already open
+                     *     - `-1002`: No competitors are advancing to this round
+                     *     - `-1003`: Opening the round would violate Regulation 9m1
+                     *     - `-1004`: Opening the round would violate Regulation 9m2
+                     *     - `-1005`: Opening the round would violate Regulation 9m3
+                     *     - `-2000`: The round is not open
+                     *     - `-2001`: The competitor already has results
+                     *     - `-2002`: Competitors cannot be advanced in a first round
+                     *     - `-2003`: The competitors to advance have changed, see `should_advance`
+                     *     - `-2004`: Quitting would remove every competitor from the round
+                     * @enum {integer}
+                     */
+                    error: -1000 | -1001 | -1002 | -1003 | -1004 | -1005 | -2000 | -2001 | -2002 | -2003 | -2004;
+                    /** @description The competitors that should advance instead, only sent with error `-2003` */
+                    should_advance?: components["schemas"]["RoundLiveResult"][];
                 };
             };
         };
