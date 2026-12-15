@@ -7,7 +7,6 @@ import {
   Portal,
   createListCollection,
   SegmentGroup,
-  Switch,
 } from "@chakra-ui/react";
 import { useT } from "@/lib/i18n/useI18n";
 import RegionSelector from "@/components/RegionSelector";
@@ -231,18 +230,25 @@ export function RankingsFilterBox({
           onChange={filterActions.setShow}
         />
         {FOUR_PAD_EVENT_IDS.includes(filterState.event) && (
-          <Switch.Root
-            checked={filterState.is4Pad}
-            onCheckedChange={(e) => filterActions.setIs4Pad(e.checked)}
-          >
-            <Switch.HiddenInput />
-            <Switch.Control>
-              <Switch.Thumb />
-            </Switch.Control>
-            <Switch.Label>
-              {t("results.selector_elements.four_pad_selector.four_pad_only")}
-            </Switch.Label>
-          </Switch.Root>
+          <SegmentedField
+            label={t(
+              "results.selector_elements.timer_type_selector.timer_type",
+            )}
+            value={filterState.is4Pad ? "4pad" : "all"}
+            items={[
+              {
+                value: "all",
+                label: t("results.selector_elements.timer_type_selector.all"),
+              },
+              {
+                value: "4pad",
+                label: t(
+                  "results.selector_elements.timer_type_selector.four_pad_only",
+                ),
+              },
+            ]}
+            onChange={(value) => filterActions.setIs4Pad(value === "4pad")}
+          />
         )}
       </Stack>
     </FilterBox>
