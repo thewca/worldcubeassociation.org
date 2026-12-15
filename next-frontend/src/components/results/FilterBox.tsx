@@ -199,6 +199,12 @@ export function RankingsFilterBox({
     label: t(`results.selector_elements.type_selector.${value}`),
   }));
 
+  const handleEventClick = (eventId: string) => {
+    if (eventId !== filterState.event) {
+      filterActions.setEvent(eventId);
+    }
+  };
+
   return (
     <FilterBox
       filterState={filterState}
@@ -207,11 +213,7 @@ export function RankingsFilterBox({
         <SingleEventSelector
           title={t("competitions.competition_form.events")}
           selectedEvent={filterState.event}
-          onEventClick={(eventId) => {
-            if (eventId !== filterState.event) {
-              filterActions.setEvent(eventId);
-            }
-          }}
+          onEventClick={handleEventClick}
         />
       }
     >
