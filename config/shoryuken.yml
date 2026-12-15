@@ -1,4 +1,9 @@
-queues:
-  - <%= EnvConfig.REGISTRATION_QUEUE %>
-delay: 1
-concurrency: 2
+groups:
+  registrations:
+    concurrency: 2
+    queues:
+      - <%= EnvConfig.REGISTRATION_QUEUE %>
+  live_results:
+    concurrency: 1
+    queues:
+      - <%= EnvConfig.LIVE_QUEUE %>

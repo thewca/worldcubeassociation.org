@@ -3,11 +3,11 @@ resource "aws_lambda_function" "registration_status_lambda" {
   function_name    = "${var.name_prefix}-poller-lambda"
   role             = aws_iam_role.lambda_role.arn
   handler          = "processing_status.lambda_handler"
-  runtime          = "ruby3.4"
+  runtime          = "ruby4.0"
   source_code_hash = filebase64sha256("./lambda/processing_status.zip")
   vpc_config {
     security_group_ids = [var.shared.cluster_security.id]
-    subnet_ids = var.shared.private_subnets[*].id
+    subnet_ids         = var.shared.private_subnets[*].id
   }
   timeout = 10
   environment {
@@ -93,7 +93,7 @@ resource "aws_api_gateway_method_response" "registration_status_method" {
   status_code = "200"
 
   response_parameters = {
-    "method.response.header.Content-Type" = true
+    "method.response.header.Content-Type"                = true
     "method.response.header.Access-Control-Allow-Origin" = false
   }
 }
@@ -106,7 +106,7 @@ resource "aws_api_gateway_integration_response" "registration_status_integration
 
   response_templates = {
     "application/json" = jsonencode({
-      processing = "Processing Status"
+      processing  = "Processing Status"
       queue_count = "Queue Count"
     })
   }

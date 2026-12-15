@@ -19,16 +19,19 @@ interface MixedRecordsRowProp {
 
 interface SeparateRecordsRowProp {
   record: components["schemas"]["Record"];
+  t: TFunction;
 }
 
 interface HistoryRowProps {
   record: components["schemas"]["Record"];
   mixed?: boolean;
+  t: TFunction;
 }
 
 interface SlimRecordsRowProp {
   singles: components["schemas"]["Record"][];
   averages: components["schemas"]["Record"][];
+  t: TFunction;
 }
 
 export function MixedRecordsRow({ record, t }: MixedRecordsRowProp) {
@@ -44,10 +47,10 @@ export function MixedRecordsRow({ record, t }: MixedRecordsRowProp) {
         {t(`results.selector_elements.type_selector.${record.type}`)}
       </Table.Cell>
       <PersonCell personId={record.person_id} personName={record.person_name} />
-      <Table.Cell>
+      <Table.Cell textAlign="center">
         {formatAttemptResult(record.value, record.event_id)}
       </Table.Cell>
-      <CountryCell countryId={record.country_id} />
+      <CountryCell countryId={record.country_id} filterable />
       <CompetitionCell
         competitionId={record.competition_id}
         competitionName={record.competition_name}
@@ -63,7 +66,7 @@ export function MixedRecordsRow({ record, t }: MixedRecordsRowProp) {
   );
 }
 
-export function HistoryRow({ record, mixed = false }: HistoryRowProps) {
+export function HistoryRow({ record, mixed = false, t }: HistoryRowProps) {
   const {
     definedAttempts: attempts,
     bestResultIndex,
@@ -75,19 +78,19 @@ export function HistoryRow({ record, mixed = false }: HistoryRowProps) {
   return (
     <Table.Row>
       <Table.Cell>{record.start_date}</Table.Cell>
-      {mixed && <EventCell eventId={record.event_id} />}
+      {mixed && <EventCell eventId={record.event_id} t={t} />}
       <PersonCell personId={record.person_id} personName={record.person_name} />
       {record.type === "single" ? (
-        <Table.Cell>{formattedValue}</Table.Cell>
+        <Table.Cell textAlign="center">{formattedValue}</Table.Cell>
       ) : (
         <Table.Cell />
       )}
       {record.type === "average" ? (
-        <Table.Cell>{formattedValue}</Table.Cell>
+        <Table.Cell textAlign="center">{formattedValue}</Table.Cell>
       ) : (
         <Table.Cell />
       )}
-      <CountryCell countryId={record.country_id} />
+      <CountryCell countryId={record.country_id} filterable />
       <CompetitionCell
         competitionId={record.competition_id}
         competitionName={record.competition_name}
@@ -103,7 +106,7 @@ export function HistoryRow({ record, mixed = false }: HistoryRowProps) {
   );
 }
 
-export function SeparateRecordsRow({ record }: SeparateRecordsRowProp) {
+export function SeparateRecordsRow({ record, t }: SeparateRecordsRowProp) {
   const {
     definedAttempts: attempts,
     bestResultIndex,
@@ -112,12 +115,12 @@ export function SeparateRecordsRow({ record }: SeparateRecordsRowProp) {
 
   return (
     <Table.Row>
-      <EventCell eventId={record.event_id} />
-      <Table.Cell>
+      <EventCell eventId={record.event_id} t={t} />
+      <Table.Cell textAlign="center">
         {formatAttemptResult(record.value, record.event_id)}
       </Table.Cell>
       <PersonCell personId={record.person_id} personName={record.person_name} />
-      <CountryCell countryId={record.country_id} />
+      <CountryCell countryId={record.country_id} filterable />
       <CompetitionCell
         competitionId={record.competition_id}
         competitionName={record.competition_name}
@@ -135,46 +138,51 @@ export function SeparateRecordsRow({ record }: SeparateRecordsRowProp) {
   );
 }
 
-export function SlimRecordsRow({ singles, averages }: SlimRecordsRowProp) {
+export function SlimRecordsRow({ singles, averages, t }: SlimRecordsRowProp) {
   const rowLengths = Math.max(singles.length, averages.length);
 
   return _.range(rowLengths).map((i) => {
     const single = singles[i];
     const average = averages[i];
+    // The row count is the longer of the two lists, so either side can be missing: multi-blind
+    //   holds a single record but no average at all.
+    const rowRecord = single ?? average;
+    const averageAttempts = average && recordAttempts(average);
 
-    const {
-      definedAttempts: attempts,
-      bestResultIndex,
-      worstResultIndex,
-    } = recordAttempts(average);
+    if (!rowRecord) return null;
 
     return (
       <Table.Row key={`${single?.id}-${average?.id}`}>
-        {single && (
+        {single ? (
           <>
             <PersonCell
               personId={single.person_id}
               personName={single.person_name}
             />
-            <Table.Cell>
+            <Table.Cell textAlign="center">
               {formatAttemptResult(single.value, single.event_id)}
             </Table.Cell>
           </>
+        ) : (
+          <>
+            <Table.Cell />
+            <Table.Cell />
+          </>
         )}
-        <EventCell eventId={single.event_id} />
-        {average && (
+        <EventCell eventId={rowRecord.event_id} t={t} />
+        {average && averageAttempts && (
           <>
             <PersonCell
               personId={average.person_id}
               personName={average.person_name}
             />
-            <Table.Cell>
+            <Table.Cell textAlign="center">
               {formatAttemptResult(average.value, average.event_id)}
             </Table.Cell>
             <AttemptsCells
-              attempts={attempts}
-              bestResultIndex={bestResultIndex}
-              worstResultIndex={worstResultIndex}
+              attempts={averageAttempts.definedAttempts}
+              bestResultIndex={averageAttempts.bestResultIndex}
+              worstResultIndex={averageAttempts.worstResultIndex}
               eventId={average.event_id}
             />
           </>

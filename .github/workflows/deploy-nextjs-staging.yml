@@ -1,0 +1,36 @@
+name: Deploy Nextjs to Staging
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    environment: staging
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+        with:
+          # The image build prerenders against a MongoDB on the runner, see build-js-image
+          driver-opts: network=host
+          buildkitd-flags: --allow-insecure-entitlement network.host
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::285938427530:role/wca-on-rails-github-deploy-staging
+          aws-region: ${{ secrets.AWS_DEFAULT_REGION }}
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - name: Build and push nextjs Image
+        uses: ./.github/actions/build-js-image
+        with:
+          registry: ${{ steps.login-ecr.outputs.registry }}/wca-nextjs
+          tag: nextjs-staging-arm64
+          asset_bucket: assets-staging.worldcubeassociation.org
+          base_url: staging.worldcubeassociation.org
+      - name: Deploy new nextjs Image
+        run: |
+          aws ecs update-service --cluster wca-on-rails --service wca-on-rails-staging-nextjs --force-new-deployment

@@ -8,6 +8,14 @@ RSpec.describe Result do
     expect(result).to be_valid
   end
 
+  it "belongs to newcomer_registration" do
+    competition = create(:competition)
+    registration = create(:registration, competition: competition)
+    result = create(:result, competition: competition, person_id: registration.registrant_id.to_s)
+    expect(result.newcomer_registration).to eq registration
+    expect(registration.reload.newcomer_results).to include(result)
+  end
+
   context "with previous light_result methods" do
     let(:competition) { create(:competition) }
     let(:format_id) { "a" }
@@ -159,7 +167,7 @@ RSpec.describe Result do
 
             result.average = 33
             expect(result.compute_correct_average).to eq 4401
-            expect(result).to be_invalid_with_errors(average: ["should be 4401"])
+            expect(result).to be_invalid_with_errors(average: ["must be equal to 4401"])
           end
 
           it "all solves with average above 10 minutes" do
@@ -169,7 +177,7 @@ RSpec.describe Result do
 
             result.average = 33
             expect(result.compute_correct_average).to eq 60_100
-            expect(result).to be_invalid_with_errors(average: ["should be 60100"])
+            expect(result).to be_invalid_with_errors(average: ["must be equal to 60100"])
           end
 
           it "DNF average" do
@@ -178,7 +186,7 @@ RSpec.describe Result do
 
             result.average = 33
             expect(result.compute_correct_average).to eq SolveTime::DNF_VALUE
-            expect(result).to be_invalid_with_errors(average: ["should be -1"])
+            expect(result).to be_invalid_with_errors(average: ["must be equal to -1"])
           end
 
           it "missing solves" do
@@ -205,7 +213,7 @@ RSpec.describe Result do
 
               result.average = 33
               expect(result.compute_correct_average).to eq 43
-              expect(result).to be_invalid_with_errors(average: ["should be 43"])
+              expect(result).to be_invalid_with_errors(average: ["must be equal to 43"])
             end
 
             it "missing solves" do
@@ -214,7 +222,7 @@ RSpec.describe Result do
 
               result.average = 33
               expect(result.compute_correct_average).to eq 0
-              expect(result).to be_invalid_with_errors(average: ["should be 0"])
+              expect(result).to be_invalid_with_errors(average: ["must be equal to 0"])
             end
 
             it "too many solves" do
@@ -235,7 +243,7 @@ RSpec.describe Result do
 
               result.average = 33
               expect(result.compute_correct_average).to eq 4401
-              expect(result).to be_invalid_with_errors(average: ["should be 4401"])
+              expect(result).to be_invalid_with_errors(average: ["must be equal to 4401"])
             end
 
             it "all solves with average above 10 minutes" do
@@ -245,7 +253,7 @@ RSpec.describe Result do
 
               result.average = 33
               expect(result.compute_correct_average).to eq 60_100
-              expect(result).to be_invalid_with_errors(average: ["should be 60100"])
+              expect(result).to be_invalid_with_errors(average: ["must be equal to 60100"])
             end
 
             it "rounds instead of truncates" do
@@ -254,7 +262,7 @@ RSpec.describe Result do
 
               result.average = 33
               expect(result.compute_correct_average).to eq 4
-              expect(result).to be_invalid_with_errors(average: ["should be 4"])
+              expect(result).to be_invalid_with_errors(average: ["must be equal to 4"])
             end
 
             it "missing solves" do
@@ -283,7 +291,7 @@ RSpec.describe Result do
 
             result.average = 4200
             expect(result.compute_correct_average).to eq 4233
-            expect(result).to be_invalid_with_errors(average: ["should be 4233"])
+            expect(result).to be_invalid_with_errors(average: ["must be equal to 4233"])
           end
 
           it "correctly computes DNF average" do
@@ -292,7 +300,7 @@ RSpec.describe Result do
 
             result.average = 33
             expect(result.compute_correct_average).to eq(-1)
-            expect(result).to be_invalid_with_errors(average: ["should be -1"])
+            expect(result).to be_invalid_with_errors(average: ["must be equal to -1"])
           end
         end
       end
@@ -302,37 +310,37 @@ RSpec.describe Result do
         let(:competition) { create(:competition, event_ids: %w[333bf 444bf 555bf 333mbf 333ft 333fm]) }
 
         context "333bf" do
-          let(:format_id) { "3" }
+          let(:format_id) { "5" }
           let(:event_id) { "333bf" }
-          let!(:round) { create(:round, competition: competition, event_id: "333bf", format_id: "3") }
+          let!(:round) { create(:round, competition: competition, event_id: "333bf", format_id: "5") }
 
           it "does compute average" do
-            result = build_result(value1: 999, value2: 1000, value3: 1001, value4: 0, value5: 0, best: 999, average: 1000, round: round)
+            result = build_result(value1: 999, value2: 1000, value3: 1001, value4: 1000, value5: 1000, best: 999, average: 1000, round: round)
             expect(result).to be_valid
 
             result.average = 33
             expect(result.compute_correct_average).to eq 1000
-            expect(result).to be_invalid_with_errors(average: ["should be 1000"])
+            expect(result).to be_invalid_with_errors(average: ["must be equal to 1000"])
           end
 
-          it "leaves average for 333bf as skipped if one of three solves is skipped" do
+          it "leaves average for 333bf as skipped if two of five solves is skipped" do
             result = build_result(value1: 3000, value2: 3000,
-                                  value3: SolveTime::SKIPPED_VALUE,
+                                  value3: 3000,
                                   value4: SolveTime::SKIPPED_VALUE,
                                   value5: SolveTime::SKIPPED_VALUE,
                                   round: round)
             expect(result.compute_correct_average).to eq SolveTime::SKIPPED_VALUE
           end
 
-          it "sets DNF average for 333bf if one of three solves is either DNF or DNS" do
+          it "sets DNF average for 333bf if two of five solves is either DNF or DNS" do
             result_dns = build_result(value1: 3000, value2: 3000,
                                       value3: SolveTime::DNS_VALUE,
-                                      value4: SolveTime::SKIPPED_VALUE,
-                                      value5: SolveTime::SKIPPED_VALUE, round: round)
+                                      value4: SolveTime::DNS_VALUE,
+                                      value5: 3000, round: round)
             result_dnf = build_result(value1: 3000, value2: 3000,
                                       value3: SolveTime::DNF_VALUE,
-                                      value4: SolveTime::SKIPPED_VALUE,
-                                      value5: SolveTime::SKIPPED_VALUE, round: round)
+                                      value4: SolveTime::DNF_VALUE,
+                                      value5: 3000, round: round)
             expect(result_dnf.compute_correct_average).to eq SolveTime::DNF_VALUE
             expect(result_dns.compute_correct_average).to eq SolveTime::DNF_VALUE
           end
@@ -343,8 +351,8 @@ RSpec.describe Result do
             result = build_result(value1: over10,
                                   value2: over10,
                                   value3: over10,
-                                  value4: SolveTime::SKIPPED_VALUE,
-                                  value5: SolveTime::SKIPPED_VALUE, round: round)
+                                  value4: over10,
+                                  value5: over10, round: round)
             expect(result.compute_correct_average).to eq((10.minutes + 10.seconds) * 100)
           end
 
@@ -354,8 +362,8 @@ RSpec.describe Result do
             result = build_result(value1: over10,
                                   value2: over10,
                                   value3: over10,
-                                  value4: SolveTime::SKIPPED_VALUE,
-                                  value5: SolveTime::SKIPPED_VALUE, round: round)
+                                  value4: over10,
+                                  value5: over10, round: round)
             expect(result.compute_correct_average).to eq((10.minutes + 11.seconds) * 100)
           end
         end
@@ -371,7 +379,7 @@ RSpec.describe Result do
 
             result.average = 33
             expect(result.compute_correct_average).to eq 1000
-            expect(result).to be_invalid_with_errors(average: ["should be 1000"])
+            expect(result).to be_invalid_with_errors(average: ["must be equal to 1000"])
           end
         end
 
@@ -386,7 +394,7 @@ RSpec.describe Result do
 
             result.average = 33
             expect(result.compute_correct_average).to eq 1000
-            expect(result).to be_invalid_with_errors(average: ["should be 1000"])
+            expect(result).to be_invalid_with_errors(average: ["must be equal to 1000"])
           end
         end
 
@@ -401,7 +409,7 @@ RSpec.describe Result do
 
             result.average = 33
             expect(result.compute_correct_average).to eq 2500
-            expect(result).to be_invalid_with_errors(average: ["should be 2500"])
+            expect(result).to be_invalid_with_errors(average: ["must be equal to 2500"])
           end
         end
 
@@ -422,19 +430,18 @@ RSpec.describe Result do
 
             result.average = 33
             expect(result.compute_correct_average).to eq 0
-            expect(result).to be_invalid_with_errors(average: ["should be 0"])
+            expect(result).to be_invalid_with_errors(average: ["must be equal to 0"])
           end
         end
       end
     end
 
     context "check number of non-zero solves" do
-      def result_with_n_solves(n, options)
-        result = build(:result, options)
-        (1..5).each do |i|
-          result.send :"value#{i}=", i <= n ? 42 : 0
+      def result_with_n_solves(n, **)
+        result_attempts = (1..5).to_h do |i|
+          [:"value#{i}", i <= n ? 42 : 0]
         end
-        result
+        build(:result, **, **result_attempts)
       end
 
       context "non-cutoff rounds" do
@@ -507,6 +514,78 @@ RSpec.describe Result do
 
         result = build(:result, event_id: "333mbf", value1: solve_time.wca_value, format_id: "1")
         expect(result).to be_invalid_with_errors(value1: ["should be less than or equal to 30 minutes"])
+      end
+    end
+  end
+
+  describe ".personal_best_ids_by_type" do
+    let(:person) { create(:person) }
+    let!(:result) { create(:result, person: person, best: 1000, average: 2000) }
+
+    def create_later_result(weeks_later, **)
+      competition = create(:competition, starts: result.competition.start_date + weeks_later.weeks)
+      create(:result, person: person, competition: competition, **)
+    end
+
+    it "counts a tie as a personal best" do
+      tied_result = create_later_result(1, best: 1000, average: 2000)
+
+      personal_best_ids = person.results.personal_best_ids_by_type
+
+      expect(personal_best_ids[:best]).to contain_exactly(result.id, tied_result.id)
+      expect(personal_best_ids[:average]).to contain_exactly(result.id, tied_result.id)
+    end
+
+    it "never counts a DNF and keeps judging later results against the last valid one" do
+      create_later_result(1, best: SolveTime::DNF_VALUE, average: SolveTime::DNF_VALUE)
+      create_later_result(2, best: 1100, average: 2100)
+
+      personal_best_ids = person.results.personal_best_ids_by_type
+
+      expect(personal_best_ids[:best]).to contain_exactly(result.id)
+      expect(personal_best_ids[:average]).to contain_exactly(result.id)
+    end
+
+    it "judges each event separately" do
+      other_event_result = create_later_result(1, event_id: "222", format_id: "a", best: 5000, average: 6000)
+
+      personal_best_ids = person.results.personal_best_ids_by_type
+
+      expect(personal_best_ids[:best]).to contain_exactly(result.id, other_event_result.id)
+      expect(personal_best_ids[:average]).to contain_exactly(result.id, other_event_result.id)
+    end
+
+    context "with several rounds" do
+      let(:competition) { create(:competition, starts: result.competition.start_date + 1.week) }
+      let(:first_round) { create(:round, competition: competition, event_id: "333oh", number: 1, total_number_of_rounds: 2) }
+      let(:final) { create(:round, competition: competition, event_id: "333oh", number: 2, total_number_of_rounds: 2) }
+
+      def create_round_result(round, **)
+        create(:result, person: person, competition: round.competition, round: round, round_type_id: round.round_type_id, **)
+      end
+
+      it "judges a first round before the final, even if the final's result was created first" do
+        final_result = create_round_result(final, best: 800, average: 1800)
+        first_round_result = create_round_result(first_round, best: 900, average: 1900)
+
+        personal_best_ids = person.results.personal_best_ids_by_type
+
+        expect(personal_best_ids[:best]).to contain_exactly(result.id, first_round_result.id, final_result.id)
+        expect(personal_best_ids[:average]).to contain_exactly(result.id, first_round_result.id, final_result.id)
+      end
+
+      it "does not interleave the rounds of competitions starting on the same day" do
+        later_id_competition = create(:competition, id: "#{competition.id}Z", starts: competition.start_date)
+        later_id_first_round = create(:round, competition: later_id_competition, event_id: "333oh", number: 1, total_number_of_rounds: 2)
+
+        first_round_result = create_round_result(first_round, best: 900, average: 1900)
+        create_round_result(later_id_first_round, best: 800, average: 1800)
+        final_result = create_round_result(final, best: 700, average: 1700)
+
+        personal_best_ids = person.results.personal_best_ids_by_type
+
+        expect(personal_best_ids[:best]).to contain_exactly(result.id, first_round_result.id, final_result.id)
+        expect(personal_best_ids[:average]).to contain_exactly(result.id, first_round_result.id, final_result.id)
       end
     end
   end

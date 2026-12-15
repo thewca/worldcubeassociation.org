@@ -19,6 +19,7 @@ config/credentials/*.key
 !/tmp/pids/.keep
 
 node_modules
+.yarn
 
 # Don't add the .git folder
 /.git
@@ -28,3 +29,6 @@ node_modules
 
 # Don't add the git frontend (yet)
 /next-frontend
+
+# Assets exported by the `assets` bake target for the S3 sync
+/assets

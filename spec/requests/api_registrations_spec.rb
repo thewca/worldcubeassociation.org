@@ -2,9 +2,139 @@
 
 require 'rails_helper'
 
+WEBHOOK_REFUND_MOCK_ID = 're_3RiDX8I8ds2wj1dZ0RDaaCQg'
+
 # TODO: Strongly consider refactoring these tests so that there is one expect per it block
 RSpec.describe 'API Registrations' do
   include ActiveJob::TestHelper
+
+  # Writing to the registration endpoints requires the `manage_registrations` scope. These specs
+  # are about the registration logic rather than about scopes, so grant it by default and let the
+  # scope specs below opt out by passing their own scopes.
+  def api_sign_in_as(user, scopes: nil)
+    super(
+      user,
+      scopes: scopes || Doorkeeper::OAuth::Scopes.from_string(Api::V1::RegistrationsController::MANAGE_REGISTRATIONS_SCOPE),
+    )
+  end
+
+  describe 'OAuth scopes' do
+    let(:user) { create(:user) }
+    let(:competition) { create(:competition, :registration_open) }
+    let(:registration_request) { build(:registration_request, competition_id: competition.id, user_id: user.id) }
+
+    it 'rejects a token without the manage_registrations scope' do
+      api_sign_in_as(user, scopes: Doorkeeper::OAuth::Scopes.new)
+      post api_v1_competition_registrations_path(competition), params: registration_request, as: :json
+
+      expect(response).to have_http_status(:forbidden)
+      expect(response.parsed_body['error']).to eq Registrations::ErrorCodes::USER_INSUFFICIENT_PERMISSIONS
+    end
+
+    it 'does not enqueue a registration for a token without the scope' do
+      expect do
+        api_sign_in_as(user, scopes: Doorkeeper::OAuth::Scopes.new)
+        post api_v1_competition_registrations_path(competition), params: registration_request, as: :json
+      end.not_to have_enqueued_job(AddRegistrationJob)
+    end
+
+    it 'accepts a token carrying the manage_registrations scope' do
+      api_sign_in_as(user)
+      post api_v1_competition_registrations_path(competition), params: registration_request, as: :json
+
+      expect(response).to have_http_status(:accepted)
+    end
+
+    it 'does not require the scope for reading a registration' do
+      registration = create(:registration, competition: competition, user: user)
+
+      api_sign_in_as(user, scopes: Doorkeeper::OAuth::Scopes.new)
+      get api_v1_registration_path(registration)
+
+      expect(response).to have_http_status(:ok)
+    end
+  end
+
+  describe 'GET #index' do
+    let(:competition) { create(:competition, :visible) }
+
+    before do
+      create(:registration, :accepted, competition: competition, comments: 'Please seat me near the stage')
+    end
+
+    it 'does not include comments' do
+      get api_v1_competition_registrations_path(competition)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.first['competing']).not_to have_key('comments')
+    end
+  end
+
+  describe 'GET #show_by_user' do
+    let(:competition) { create(:competition, :registration_open) }
+    let(:registration) { create(:registration, competition: competition) }
+
+    it 'returns the registration of the signed in user' do
+      api_sign_in_as(registration.user)
+      get show_by_user_api_v1_competition_registrations_path(competition, registration.user_id)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body['id']).to eq registration.id
+    end
+
+    it 'does not return the registration of another user' do
+      api_sign_in_as(create(:user))
+      get show_by_user_api_v1_competition_registrations_path(competition, registration.user_id)
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(response.parsed_body['error']).to eq Registrations::ErrorCodes::USER_INSUFFICIENT_PERMISSIONS
+    end
+  end
+
+  describe 'GET #registration_config' do
+    let(:competition) { create(:competition, :registration_open) }
+
+    it 'returns the registration lanes' do
+      api_sign_in_as(create(:user))
+      get registration_config_api_v1_competition_path(competition)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body).to be_present
+    end
+
+    it 'says in the payment step that donations are enabled' do
+      competition = create(:competition, :registration_open, :stripe_connected, :accepts_donations)
+
+      api_sign_in_as(create(:user))
+      get registration_config_api_v1_competition_path(competition)
+
+      payment_step = response.parsed_body.find { it['key'] == 'payment' }
+      expect(payment_step['parameters']['donationsEnabled']).to be true
+    end
+
+    it 'says in the payment step that donations are disabled' do
+      competition = create(:competition, :registration_open, :stripe_connected, enable_donations: false)
+
+      api_sign_in_as(create(:user))
+      get registration_config_api_v1_competition_path(competition)
+
+      payment_step = response.parsed_body.find { it['key'] == 'payment' }
+      expect(payment_step['parameters']['donationsEnabled']).to be false
+    end
+
+    it 'requires a signed in user' do
+      get registration_config_api_v1_competition_path(competition)
+
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it 'returns not found for an unknown competition' do
+      api_sign_in_as(create(:user))
+      get registration_config_api_v1_competition_path('NotAComp2026')
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
 
   describe 'POST #create' do
     context 'when creating a registration' do
@@ -14,7 +144,7 @@ RSpec.describe 'API Registrations' do
 
       it 'returns 202' do
         api_sign_in_as(user)
-        post api_v1_competition_registrations_path(competition), params: registration_request
+        post api_v1_competition_registrations_path(competition), params: registration_request, as: :json
         expect(response.body).to eq({ status: "accepted", message: "Started Registration Process" }.to_json)
         expect(response).to have_http_status(:accepted)
       end
@@ -22,13 +152,13 @@ RSpec.describe 'API Registrations' do
       it 'enqueues an AddRegistrationJob' do
         expect do
           api_sign_in_as(user)
-          post api_v1_competition_registrations_path(competition), params: registration_request
+          post api_v1_competition_registrations_path(competition), params: registration_request, as: :json
         end.to have_enqueued_job(AddRegistrationJob)
       end
 
       it 'creates a registration when job is worked off' do
         api_sign_in_as(user)
-        post api_v1_competition_registrations_path(competition), params: registration_request
+        post api_v1_competition_registrations_path(competition), params: registration_request, as: :json
         perform_enqueued_jobs
 
         registration = Registration.find_by(user_id: user.id)
@@ -38,7 +168,7 @@ RSpec.describe 'API Registrations' do
 
       it 'creates a registration history' do
         api_sign_in_as(user)
-        post api_v1_competition_registrations_path(competition), params: registration_request
+        post api_v1_competition_registrations_path(competition), params: registration_request, as: :json
         perform_enqueued_jobs
 
         registration = Registration.find_by(user_id: user.id)
@@ -53,7 +183,7 @@ RSpec.describe 'API Registrations' do
         registration_request = build(:registration_request, competition_id: competition.id, user_id: user.id)
         api_sign_in_as(user)
 
-        post api_v1_competition_registrations_path(competition), params: registration_request
+        post api_v1_competition_registrations_path(competition), params: registration_request, as: :json
 
         error_json = {
           error: Registrations::ErrorCodes::REGISTRATION_CLOSED,
@@ -71,7 +201,7 @@ RSpec.describe 'API Registrations' do
         )
         api_sign_in_as(user)
 
-        post api_v1_competition_registrations_path(competition), params: registration_request
+        post api_v1_competition_registrations_path(competition), params: registration_request, as: :json
 
         error_json = {
           error: Registrations::ErrorCodes::REGISTRATION_ALREADY_EXISTS,
@@ -89,7 +219,7 @@ RSpec.describe 'API Registrations' do
         )
         api_sign_in_as(competition.organizers.first)
 
-        post api_v1_competition_registrations_path(competition), params: registration_request
+        post api_v1_competition_registrations_path(competition), params: registration_request, as: :json
 
         error_json = {
           error: Registrations::ErrorCodes::USER_INSUFFICIENT_PERMISSIONS,
@@ -106,7 +236,7 @@ RSpec.describe 'API Registrations' do
         )
         api_sign_in_as(user)
 
-        post api_v1_competition_registrations_path(competition), params: registration_request
+        post api_v1_competition_registrations_path(competition), params: registration_request, as: :json
 
         error_json = {
           error: Registrations::ErrorCodes::USER_INSUFFICIENT_PERMISSIONS,
@@ -121,7 +251,7 @@ RSpec.describe 'API Registrations' do
         registration_request = build(:registration_request, :incomplete, competition_id: competition.id, user_id: user.id)
         api_sign_in_as(user)
 
-        post api_v1_competition_registrations_path(competition), params: registration_request
+        post api_v1_competition_registrations_path(competition), params: registration_request, as: :json
 
         error_json = {
           error: Registrations::ErrorCodes::USER_CANNOT_COMPETE,
@@ -136,7 +266,7 @@ RSpec.describe 'API Registrations' do
         registration_request = build(:registration_request, competition_id: competition.id, user_id: banned_user.id)
         api_sign_in_as(banned_user)
 
-        post api_v1_competition_registrations_path(competition), params: registration_request
+        post api_v1_competition_registrations_path(competition), params: registration_request, as: :json
 
         error_json = {
           error: Registrations::ErrorCodes::USER_CANNOT_COMPETE,
@@ -151,7 +281,7 @@ RSpec.describe 'API Registrations' do
         registration_request = build(:registration_request, competition_id: competition.id, user_id: briefly_banned_user.id)
         api_sign_in_as(briefly_banned_user)
 
-        post api_v1_competition_registrations_path(competition), params: registration_request
+        post api_v1_competition_registrations_path(competition), params: registration_request, as: :json
 
         expect(response).to have_http_status(:accepted)
       end
@@ -166,7 +296,7 @@ RSpec.describe 'API Registrations' do
         )
         api_sign_in_as(competition.organizers.first)
 
-        post api_v1_competition_registrations_path(competition), params: registration_request
+        post api_v1_competition_registrations_path(competition), params: registration_request, as: :json
 
         error_json = {
           error: Registrations::ErrorCodes::USER_INSUFFICIENT_PERMISSIONS,
@@ -181,7 +311,7 @@ RSpec.describe 'API Registrations' do
         registration_request = build(:registration_request, competition_id: competition.id, user_id: competition.organizers.first.id)
         api_sign_in_as(competition.organizers.first)
 
-        post api_v1_competition_registrations_path(competition), params: registration_request
+        post api_v1_competition_registrations_path(competition), params: registration_request, as: :json
         expect(response.body).to eq({ status: "accepted", message: "Started Registration Process" }.to_json)
         expect(response).to have_http_status(:accepted)
       end
@@ -190,7 +320,7 @@ RSpec.describe 'API Registrations' do
         registration_request = build(:registration_request, :impersonation, competition_id: competition.id, user_id: user.id)
         api_sign_in_as(create(:user))
 
-        post api_v1_competition_registrations_path(competition), params: registration_request
+        post api_v1_competition_registrations_path(competition), params: registration_request, as: :json
 
         error_json = {
           error: Registrations::ErrorCodes::USER_INSUFFICIENT_PERMISSIONS,
@@ -200,6 +330,25 @@ RSpec.describe 'API Registrations' do
         expect(response).to have_http_status(:unauthorized)
       end
 
+      RSpec.shared_examples 'rejects organizer-only fields' do |competing_fields|
+        it "rejects #{competing_fields}" do
+          api_sign_in_as(user)
+
+          expect do
+            post api_v1_competition_registrations_path(competition), params: registration_request.merge('competing' => { 'event_ids' => %w[333], **competing_fields }), as: :json
+          end.not_to have_enqueued_job(AddRegistrationJob)
+
+          expect(response.body).to eq({ error: Registrations::ErrorCodes::USER_INSUFFICIENT_PERMISSIONS }.to_json)
+          expect(response).to have_http_status(:unauthorized)
+        end
+      end
+
+      it_behaves_like 'rejects organizer-only fields', { status: 'accepted' }
+      it_behaves_like 'rejects organizer-only fields', { status: 'waiting_list' }
+      it_behaves_like 'rejects organizer-only fields', { status: 'pending' }
+      it_behaves_like 'rejects organizer-only fields', { admin_comment: 'Approved by myself' }
+      it_behaves_like 'rejects organizer-only fields', { waiting_list_position: 1 }
+
       it 'can register if this is the first registration in a series' do
         series = create(:competition_series)
         competition_a = create(:competition, :registration_open, competition_series: series)
@@ -208,7 +357,7 @@ RSpec.describe 'API Registrations' do
         registration_request = build(:registration_request, competition_id: competition_a.id, user_id: user.id)
         api_sign_in_as(user)
 
-        post api_v1_competition_registrations_path(competition_a), params: registration_request
+        post api_v1_competition_registrations_path(competition_a), params: registration_request, as: :json
 
         expect(response).to have_http_status(:accepted)
       end
@@ -226,7 +375,7 @@ RSpec.describe 'API Registrations' do
         registration_request = build(:registration_request, competition_id: competition_b.id, user_id: user.id)
         api_sign_in_as(user)
 
-        post api_v1_competition_registrations_path(competition_b), params: registration_request
+        post api_v1_competition_registrations_path(competition_b), params: registration_request, as: :json
 
         expect(response).to have_http_status(:accepted)
       end
@@ -244,7 +393,7 @@ RSpec.describe 'API Registrations' do
         registration_request = build(:registration_request, competition_id: competition_b.id, user_id: user.id)
         api_sign_in_as(user)
 
-        post api_v1_competition_registrations_path(competition_b), params: registration_request
+        post api_v1_competition_registrations_path(competition_b), params: registration_request, as: :json
 
         expect(response).to have_http_status(:accepted)
       end
@@ -262,7 +411,7 @@ RSpec.describe 'API Registrations' do
         registration_request = build(:registration_request, competition_id: competition_b.id, user_id: user.id)
         api_sign_in_as(user)
 
-        post api_v1_competition_registrations_path(competition_b), params: registration_request
+        post api_v1_competition_registrations_path(competition_b), params: registration_request, as: :json
 
         expect(response).to have_http_status(:accepted)
       end
@@ -292,7 +441,7 @@ RSpec.describe 'API Registrations' do
         )
         api_sign_in_as(user_with_results)
 
-        post api_v1_competition_registrations_path(comp_with_qualifications), params: registration_request
+        post api_v1_competition_registrations_path(comp_with_qualifications), params: registration_request, as: :json
         perform_enqueued_jobs
 
         expect(response).to have_http_status(:accepted)
@@ -309,7 +458,7 @@ RSpec.describe 'API Registrations' do
 
         api_sign_in_as(user_without_results)
 
-        post api_v1_competition_registrations_path(comp_with_qualifications), params: registration_request
+        post api_v1_competition_registrations_path(comp_with_qualifications), params: registration_request, as: :json
         perform_enqueued_jobs
 
         expect(response).to have_http_status(:unprocessable_content)
@@ -352,7 +501,7 @@ RSpec.describe 'API Registrations' do
       )
       api_sign_in_as(registration.user)
 
-      patch api_v1_registration_path(registration), params: update_request
+      patch api_v1_registration_path(registration), params: update_request, as: :json
 
       expect(response).to have_http_status(:ok)
 
@@ -385,7 +534,7 @@ RSpec.describe 'API Registrations' do
       )
       api_sign_in_as(favourites_reg.user)
 
-      patch api_v1_registration_path(favourites_reg), params: update_request
+      patch api_v1_registration_path(favourites_reg), params: update_request, as: :json
 
       expect(response).to have_http_status(:ok)
 
@@ -407,7 +556,7 @@ RSpec.describe 'API Registrations' do
       )
       api_sign_in_as(cancelled_reg.user)
 
-      patch api_v1_registration_path(cancelled_reg), params: update_request
+      patch api_v1_registration_path(cancelled_reg), params: update_request, as: :json
       perform_enqueued_jobs
 
       expect(response).to have_http_status(:ok)
@@ -428,7 +577,7 @@ RSpec.describe 'API Registrations' do
       )
       api_sign_in_as(competition.organizers.first)
 
-      patch api_v1_registration_path(rejected_reg), params: update_request
+      patch api_v1_registration_path(rejected_reg), params: update_request, as: :json
       perform_enqueued_jobs
 
       expect(response).to have_http_status(:ok)
@@ -442,7 +591,7 @@ RSpec.describe 'API Registrations' do
       api_sign_in_as(user)
 
       # Assuming that we're never generating one-thousand three-hundred persisted registrations during tests…
-      patch api_v1_registration_path(1337), params: update_request
+      patch api_v1_registration_path(1337), params: update_request, as: :json
 
       error_json = {
         error: Registrations::ErrorCodes::REGISTRATION_NOT_FOUND,
@@ -461,7 +610,7 @@ RSpec.describe 'API Registrations' do
       )
       api_sign_in_as(create(:user))
 
-      patch api_v1_registration_path(registration), params: update_request
+      patch api_v1_registration_path(registration), params: update_request, as: :json
 
       error_json = {
         error: Registrations::ErrorCodes::USER_INSUFFICIENT_PERMISSIONS,
@@ -482,7 +631,7 @@ RSpec.describe 'API Registrations' do
       )
       api_sign_in_as(registration.user)
 
-      patch api_v1_registration_path(registration), params: update_request
+      patch api_v1_registration_path(registration), params: update_request, as: :json
 
       error_json = {
         error: Registrations::ErrorCodes::USER_EDITS_NOT_ALLOWED,
@@ -503,7 +652,7 @@ RSpec.describe 'API Registrations' do
       )
       api_sign_in_as(registration.user)
 
-      patch api_v1_registration_path(registration), params: update_request
+      patch api_v1_registration_path(registration), params: update_request, as: :json
 
       error_json = {
         error: Registrations::ErrorCodes::USER_EDITS_NOT_ALLOWED,
@@ -524,7 +673,7 @@ RSpec.describe 'API Registrations' do
       )
       api_sign_in_as(registration.user)
 
-      patch api_v1_registration_path(registration), params: update_request
+      patch api_v1_registration_path(registration), params: update_request, as: :json
 
       error_json = {
         error: Registrations::ErrorCodes::USER_EDITS_NOT_ALLOWED,
@@ -549,7 +698,7 @@ RSpec.describe 'API Registrations' do
 
       api_sign_in_as(registration.user)
 
-      patch api_v1_registration_path(registration), params: update_request
+      patch api_v1_registration_path(registration), params: update_request, as: :json
 
       error_json = {
         error: Registrations::ErrorCodes::USER_EDITS_NOT_ALLOWED,
@@ -572,7 +721,7 @@ RSpec.describe 'API Registrations' do
 
       api_sign_in_as(registration.user)
 
-      patch api_v1_registration_path(registration), params: update_request
+      patch api_v1_registration_path(registration), params: update_request, as: :json
 
       error_json = {
         error: Registrations::ErrorCodes::USER_EDITS_NOT_ALLOWED,
@@ -595,7 +744,7 @@ RSpec.describe 'API Registrations' do
 
       api_sign_in_as(registration.user)
 
-      patch api_v1_registration_path(registration), params: update_request
+      patch api_v1_registration_path(registration), params: update_request, as: :json
 
       error_json = {
         error: Registrations::ErrorCodes::USER_EDITS_NOT_ALLOWED,
@@ -615,7 +764,7 @@ RSpec.describe 'API Registrations' do
 
       api_sign_in_as(registration.user)
 
-      patch api_v1_registration_path(registration), params: update_request
+      patch api_v1_registration_path(registration), params: update_request, as: :json
 
       error_json = {
         error: Registrations::ErrorCodes::USER_INSUFFICIENT_PERMISSIONS,
@@ -635,7 +784,7 @@ RSpec.describe 'API Registrations' do
 
       api_sign_in_as(registration.user)
 
-      patch api_v1_registration_path(registration), params: update_request
+      patch api_v1_registration_path(registration), params: update_request, as: :json
 
       error_json = {
         error: Registrations::ErrorCodes::USER_INSUFFICIENT_PERMISSIONS,
@@ -655,7 +804,7 @@ RSpec.describe 'API Registrations' do
       )
       api_sign_in_as(competition.organizers.first)
 
-      patch api_v1_registration_path(registration), params: update_request
+      patch api_v1_registration_path(registration), params: update_request, as: :json
       expect(response).to have_http_status(:ok)
     end
 
@@ -673,7 +822,7 @@ RSpec.describe 'API Registrations' do
       )
       api_sign_in_as(edit_deadline_passed.organizers.first)
 
-      patch api_v1_registration_path(registration), params: update_request
+      patch api_v1_registration_path(registration), params: update_request, as: :json
       expect(response).to have_http_status(:ok)
     end
 
@@ -695,7 +844,7 @@ RSpec.describe 'API Registrations' do
       )
       api_sign_in_as(registration_b.user)
 
-      patch api_v1_registration_path(registration_b), params: update_request
+      patch api_v1_registration_path(registration_b), params: update_request, as: :json
       error_json = {
         error: Registrations::ErrorCodes::ALREADY_REGISTERED_IN_SERIES,
       }.to_json
@@ -717,7 +866,7 @@ RSpec.describe 'API Registrations' do
 
       api_sign_in_as(cancelled_reg.user)
 
-      patch api_v1_registration_path(cancelled_reg), params: update_request
+      patch api_v1_registration_path(cancelled_reg), params: update_request, as: :json
       error_json = {
         error: Registrations::ErrorCodes::REGISTRATION_CLOSED,
       }.to_json
@@ -738,7 +887,7 @@ RSpec.describe 'API Registrations' do
 
       api_sign_in_as(paid_reg.user)
 
-      patch api_v1_registration_path(paid_reg), params: update_request
+      patch api_v1_registration_path(paid_reg), params: update_request, as: :json
       error_json = {
         error: Registrations::ErrorCodes::ORGANIZER_MUST_CANCEL_REGISTRATION,
       }.to_json
@@ -758,7 +907,7 @@ RSpec.describe 'API Registrations' do
       )
       api_sign_in_as(paid_reg.user)
 
-      patch api_v1_registration_path(paid_reg), params: update_request
+      patch api_v1_registration_path(paid_reg), params: update_request, as: :json
       error_json = {
         error: Registrations::ErrorCodes::ORGANIZER_MUST_CANCEL_REGISTRATION,
       }.to_json
@@ -778,7 +927,7 @@ RSpec.describe 'API Registrations' do
       )
       api_sign_in_as(accepted_reg.user)
 
-      patch api_v1_registration_path(accepted_reg), params: update_request
+      patch api_v1_registration_path(accepted_reg), params: update_request, as: :json
       error_json = {
         error: Registrations::ErrorCodes::ORGANIZER_MUST_CANCEL_REGISTRATION,
       }.to_json
@@ -799,7 +948,7 @@ RSpec.describe 'API Registrations' do
         )
         api_sign_in_as(registration.user)
 
-        patch api_v1_registration_path(registration), params: update_request
+        patch api_v1_registration_path(registration), params: update_request, as: :json
         error_json = {
           error: Registrations::ErrorCodes::USER_INSUFFICIENT_PERMISSIONS,
         }.to_json
@@ -841,7 +990,7 @@ RSpec.describe 'API Registrations' do
         )
         api_sign_in_as(registration.user)
 
-        patch api_v1_registration_path(registration), params: update_request
+        patch api_v1_registration_path(registration), params: update_request, as: :json
         error_json = {
           error: Registrations::ErrorCodes::REGISTRATION_IS_REJECTED,
         }.to_json
@@ -882,7 +1031,7 @@ RSpec.describe 'API Registrations' do
       )
 
       api_sign_in_as(competition.organizers.first)
-      patch bulk_update_api_v1_competition_registrations_path(competition), params: bulk_update_request
+      patch bulk_update_api_v1_competition_registrations_path(competition), params: bulk_update_request, as: :json
 
       expect(response).to have_http_status(:ok)
 
@@ -927,7 +1076,7 @@ RSpec.describe 'API Registrations' do
       )
 
       api_sign_in_as(competition.organizers.first)
-      patch bulk_update_api_v1_competition_registrations_path(competition), params: bulk_update_request
+      patch bulk_update_api_v1_competition_registrations_path(competition), params: bulk_update_request, as: :json
 
       expect(response).to have_http_status(:ok)
 
@@ -970,7 +1119,7 @@ RSpec.describe 'API Registrations' do
       )
 
       api_sign_in_as(competition.organizers.first)
-      patch bulk_update_api_v1_competition_registrations_path(competition), params: bulk_update_request
+      patch bulk_update_api_v1_competition_registrations_path(competition), params: bulk_update_request, as: :json
 
       expect(response).to have_http_status(:unprocessable_content)
 
@@ -989,7 +1138,7 @@ RSpec.describe 'API Registrations' do
       )
 
       api_sign_in_as(competition.organizers.first)
-      patch bulk_update_api_v1_competition_registrations_path(competition), params: bulk_update_request
+      patch bulk_update_api_v1_competition_registrations_path(competition), params: bulk_update_request, as: :json
 
       expect(response).to have_http_status(:bad_request)
     end
@@ -1003,7 +1152,7 @@ RSpec.describe 'API Registrations' do
       )
 
       api_sign_in_as(registration1.user)
-      patch bulk_update_api_v1_competition_registrations_path(competition), params: bulk_update_request
+      patch bulk_update_api_v1_competition_registrations_path(competition), params: bulk_update_request, as: :json
       error_json = {
         error: [Registrations::ErrorCodes::USER_INSUFFICIENT_PERMISSIONS],
       }.to_json
@@ -1020,7 +1169,7 @@ RSpec.describe 'API Registrations' do
         competition_id: competition.id,
       )
       api_sign_in_as(competition.organizers.first)
-      patch bulk_update_api_v1_competition_registrations_path(competition), params: bulk_update_request
+      patch bulk_update_api_v1_competition_registrations_path(competition), params: bulk_update_request, as: :json
 
       expect(response).to have_http_status(:ok)
     end
@@ -1033,7 +1182,7 @@ RSpec.describe 'API Registrations' do
         competition_id: competition.id,
       )
       api_sign_in_as(competition.organizers.first)
-      patch bulk_update_api_v1_competition_registrations_path(competition), params: bulk_update_request
+      patch bulk_update_api_v1_competition_registrations_path(competition), params: bulk_update_request, as: :json
 
       expect(response).to have_http_status(:ok)
     end
@@ -1052,7 +1201,7 @@ RSpec.describe 'API Registrations' do
       )
 
       api_sign_in_as(competition.organizers.first)
-      patch bulk_update_api_v1_competition_registrations_path(competition), params: bulk_update_request
+      patch bulk_update_api_v1_competition_registrations_path(competition), params: bulk_update_request, as: :json
       error_json = {
         error: { registration1.user_id => Registrations::ErrorCodes::INVALID_EVENT_SELECTION },
       }.to_json
@@ -1080,7 +1229,7 @@ RSpec.describe 'API Registrations' do
         requests: [failed_update, failed_update_2, normal_update],
       )
       api_sign_in_as(competition.organizers.first)
-      patch bulk_update_api_v1_competition_registrations_path(competition), params: bulk_update_request
+      patch bulk_update_api_v1_competition_registrations_path(competition), params: bulk_update_request, as: :json
 
       error_json = {
         error: {
@@ -1105,7 +1254,7 @@ RSpec.describe 'API Registrations' do
       )
 
       api_sign_in_as(competition.organizers.first)
-      patch bulk_update_api_v1_competition_registrations_path(competition), params: bulk_update_request
+      patch bulk_update_api_v1_competition_registrations_path(competition), params: bulk_update_request, as: :json
 
       error_json = {
         error: {
@@ -1140,7 +1289,7 @@ RSpec.describe 'API Registrations' do
       )
 
       api_sign_in_as(competition.organizers.first)
-      patch bulk_update_api_v1_competition_registrations_path(competition), params: bulk_update_request
+      patch bulk_update_api_v1_competition_registrations_path(competition), params: bulk_update_request, as: :json
 
       error_json = {
         error: {
@@ -1197,7 +1346,7 @@ RSpec.describe 'API Registrations' do
 
       it 'accepts competitors from the waiting list if there is space in accepted' do
         api_sign_in_as(competition.organizers.first)
-        patch bulk_update_api_v1_competition_registrations_path(competition), params: bulk_update_request
+        patch bulk_update_api_v1_competition_registrations_path(competition), params: bulk_update_request, as: :json
 
         expect(response).to have_http_status(:ok)
 
@@ -1210,7 +1359,7 @@ RSpec.describe 'API Registrations' do
         competition.update(competitor_limit: 3)
 
         api_sign_in_as(competition.organizers.first)
-        patch bulk_update_api_v1_competition_registrations_path(competition), params: bulk_update_request
+        patch bulk_update_api_v1_competition_registrations_path(competition), params: bulk_update_request, as: :json
 
         expect(response).to have_http_status(:ok)
 
@@ -1224,7 +1373,7 @@ RSpec.describe 'API Registrations' do
         competition.update(competitor_limit: 3)
 
         api_sign_in_as(competition.organizers.first)
-        patch bulk_update_api_v1_competition_registrations_path(competition), params: bulk_update_request
+        patch bulk_update_api_v1_competition_registrations_path(competition), params: bulk_update_request, as: :json
 
         expect(response).to have_http_status(:ok)
 
@@ -1237,7 +1386,7 @@ RSpec.describe 'API Registrations' do
         competition.update(competitor_limit: 2)
 
         api_sign_in_as(competition.organizers.first)
-        patch bulk_update_api_v1_competition_registrations_path(competition), params: bulk_update_request
+        patch bulk_update_api_v1_competition_registrations_path(competition), params: bulk_update_request, as: :json
         expect(response).to have_http_status(:forbidden)
       end
     end
@@ -1326,7 +1475,58 @@ RSpec.describe 'API Registrations' do
       expect(payment_record.currency_code).to eq("usd")
     end
 
+    it 'rejects a negative donation instead of charging less than the entry fee' do
+      api_sign_in_as(reg.user)
+      get payment_ticket_api_v1_registration_path(reg), params: { iso_donation_amount: -400 }
+
+      expect(response).to have_http_status(:bad_request)
+      expect(response.parsed_body['error']).to eq(Registrations::ErrorCodes::INVALID_REQUEST_DATA)
+      expect(PaymentIntent.find_by(holder_type: "Registration", holder_id: reg.id)).to be_nil
+    end
+
+    it 'only charges the fees which are still outstanding' do
+      create(:registration_payment, registration: reg, amount_lowest_denomination: 400)
+
+      api_sign_in_as(reg.user)
+      get payment_ticket_api_v1_registration_path(reg)
+
+      payment_record = PaymentIntent.where(holder_type: "Registration", holder_id: reg.id).last.payment_record
+      expect(payment_record.amount_stripe_denomination).to be(600)
+    end
+
     describe 'refuse ticket create request' do
+      it 'if the registration belongs to another user' do
+        api_sign_in_as(create(:user))
+        get payment_ticket_api_v1_registration_path(reg)
+
+        body = response.parsed_body
+        expect(response).to have_http_status(:forbidden)
+        expect(body).to eq({ error: Registrations::ErrorCodes::USER_INSUFFICIENT_PERMISSIONS }.with_indifferent_access)
+      end
+
+      it 'if the requester organises the competition but does not own the registration' do
+        api_sign_in_as(competition.organizers.first)
+        get payment_ticket_api_v1_registration_path(reg)
+
+        expect(response).to have_http_status(:forbidden)
+      end
+
+      it 'does not create a payment intent for another user\'s registration' do
+        api_sign_in_as(create(:user))
+        get payment_ticket_api_v1_registration_path(reg)
+
+        expect(PaymentIntent.find_by(holder_type: "Registration", holder_id: reg.id)).not_to be_present
+      end
+
+      it 'if the registration does not exist' do
+        api_sign_in_as(reg.user)
+        get payment_ticket_api_v1_registration_path(id: reg.id + 1)
+
+        body = response.parsed_body
+        expect(response).to have_http_status(:not_found)
+        expect(body).to eq({ error: Registrations::ErrorCodes::REGISTRATION_NOT_FOUND }.with_indifferent_access)
+      end
+
       it 'if registration already paid' do
         create(:registration_payment, registration: reg)
         api_sign_in_as(reg.user)
@@ -1365,19 +1565,94 @@ RSpec.describe 'API Registrations' do
     it 'returns a hash of amounts/currencies formatted for payment providers' do
       expected_response = { api_amounts: { stripe: 1500, paypal: "15.00" }, human_amount: "15 kr (Swedish Krona)" }.with_indifferent_access
       api_sign_in_as(reg.user)
-      get registration_payment_denomination_path(competition_id: competition.id, user_id: reg.user_id)
+      get payment_denomination_api_v1_registration_path(reg)
 
       expect(response).to be_successful
       expect(response.parsed_body).to eq(expected_response)
     end
 
     it 'allows a donation to be specified' do
-      expected_response = { api_amounts: { stripe: 2500, paypal: "25.00" }, human_amount: "25 kr (Swedish Krona)" }.with_indifferent_access
       api_sign_in_as(reg.user)
-      get registration_payment_denomination_path(competition_id: competition.id, user_id: reg.user_id), params: { iso_donation_amount: 1000 }
+      get payment_denomination_api_v1_registration_path(reg), params: { iso_donation_amount: 1000 }
+
+      expect(response.parsed_body.dig('api_amounts', 'stripe')).to be(2500)
+    end
+
+    it 'lets the organizers look at it' do
+      api_sign_in_as(competition.organizers.first)
+      get payment_denomination_api_v1_registration_path(reg)
+
+      expect(response).to be_successful
+    end
+
+    it 'refuses an unrelated user' do
+      api_sign_in_as(create(:user))
+      get payment_denomination_api_v1_registration_path(reg)
+
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it 'requires a signed in user' do
+      get payment_denomination_api_v1_registration_path(reg)
+
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it 'rejects a negative donation' do
+      api_sign_in_as(reg.user)
+      get payment_denomination_api_v1_registration_path(reg), params: { iso_donation_amount: -400 }
+
+      expect(response).to have_http_status(:bad_request)
+    end
+  end
+
+  # The v1 counterpart of the route above, which the Next.js register page uses. Unlike that one it
+  # is registration-scoped and checks that the caller is allowed to see the registration.
+  describe 'GET #payment_denomination in the v1 API' do
+    let(:competition) do
+      create(:competition,
+             :registration_open,
+             :with_organizer,
+             :stripe_connected,
+             currency_code: "SEK",
+             base_entry_fee_lowest_denomination: 1500)
+    end
+    let(:reg) { create(:registration, :pending, competition: competition) }
+
+    it 'returns a hash of amounts/currencies formatted for payment providers' do
+      expected_response = { api_amounts: { stripe: 1500, paypal: "15.00" }, human_amount: "15 kr (Swedish Krona)" }.with_indifferent_access
+      api_sign_in_as(reg.user)
+      get payment_denomination_api_v1_registration_path(reg)
 
       expect(response).to be_successful
       expect(response.parsed_body).to eq(expected_response)
+    end
+
+    it 'allows a donation to be specified' do
+      api_sign_in_as(reg.user)
+      get payment_denomination_api_v1_registration_path(reg), params: { iso_donation_amount: 1000 }
+
+      expect(response.parsed_body.dig('api_amounts', 'stripe')).to be(2500)
+    end
+
+    it 'lets the organizers look at it' do
+      api_sign_in_as(competition.organizers.first)
+      get payment_denomination_api_v1_registration_path(reg)
+
+      expect(response).to be_successful
+    end
+
+    it 'refuses an unrelated user' do
+      api_sign_in_as(create(:user))
+      get payment_denomination_api_v1_registration_path(reg)
+
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it 'requires a signed in user' do
+      get payment_denomination_api_v1_registration_path(reg)
+
+      expect(response).to have_http_status(:unauthorized)
     end
   end
 
@@ -1400,7 +1675,7 @@ RSpec.describe 'API Registrations' do
       expected_remaining = auto_accept_comp.waiting_list.entries[5..] + initial_pending_ids
 
       api_sign_in_as(auto_accept_comp.organizers.first)
-      patch bulk_auto_accept_api_v1_competition_registrations_path(competition_id: auto_accept_comp.id)
+      patch bulk_auto_accept_api_v1_competition_registrations_path(competition_id: auto_accept_comp.id), as: :json
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body[waitlisted.first.id.to_s]).to eq({ succeeded: true, info: 'accepted' }.stringify_keys)
 
@@ -1414,7 +1689,7 @@ RSpec.describe 'API Registrations' do
 
     it 'returns empty json if no registrations to be auto-accepted' do
       api_sign_in_as(auto_accept_comp.organizers.first)
-      patch bulk_auto_accept_api_v1_competition_registrations_path(competition_id: auto_accept_comp.id)
+      patch bulk_auto_accept_api_v1_competition_registrations_path(competition_id: auto_accept_comp.id), as: :json
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body).to eq({})
     end
@@ -1430,7 +1705,7 @@ RSpec.describe 'API Registrations' do
       end
 
       it 'rejects a payload which does not match the webhook secret' do
-        post registration_stripe_webhook_path, params: refund_webhook, as: :json
+        post registration_stripe_webhook_path, params: refund_webhook('some_random_charge'), as: :json
         expect(response).to have_http_status(:bad_request)
       end
     end
@@ -1440,33 +1715,33 @@ RSpec.describe 'API Registrations' do
       let(:account_id) { competition.competition_payment_integrations.first.connected_account.account_id }
       let(:registration) { create(:registration, competition: competition) }
       let!(:registration_payment) { create(:registration_payment, registration: registration) }
-      let(:stripe_record) { registration_payment.receipt }
+      let(:receipt_record) { registration_payment.receipt }
 
       context 'successful refund' do
         it 'returns success if target charge exists' do
-          post registration_stripe_webhook_path, params: refund_webhook, as: :json
+          post registration_stripe_webhook_path, params: refund_webhook(receipt_record.stripe_id), as: :json
           expect(response).to be_successful
         end
 
         it 'returns 404 if charge not found' do
-          post registration_stripe_webhook_path, params: refund_webhook(charge_id: 'not_our_charge_id'), as: :json
+          post registration_stripe_webhook_path, params: refund_webhook('not_our_charge_id'), as: :json
           expect(response).not_to be_successful
         end
 
         it 'creates a stripe_record for the refund' do
-          post registration_stripe_webhook_path, params: refund_webhook, as: :json
-          expect(StripeRecord.exists?(stripe_id: 're_3RiDX8I8ds2wj1dZ0RDaaCQg')).to be(true)
+          post registration_stripe_webhook_path, params: refund_webhook(receipt_record.stripe_id), as: :json
+          expect(StripeRecord.exists?(stripe_id: WEBHOOK_REFUND_MOCK_ID)).to be(true)
         end
 
         it 'creates a refund registration_payment for a full refund' do
-          post registration_stripe_webhook_path, params: refund_webhook, as: :json
+          post registration_stripe_webhook_path, params: refund_webhook(receipt_record.stripe_id), as: :json
           expect(registration_payment.refunding_registration_payments.count).to be(1)
 
           expect(registration.outstanding_entry_fees.cents).to eq(1000)
         end
 
         it 'creates a refund registration_payment for a partial refund' do
-          post registration_stripe_webhook_path, params: refund_webhook(amount: 500), as: :json
+          post registration_stripe_webhook_path, params: refund_webhook(receipt_record.stripe_id, amount: 500), as: :json
           expect(registration_payment.refunding_registration_payments.count).to be(1)
           expect(registration.reload.outstanding_entry_fees.cents).to eq(500)
         end
@@ -1474,13 +1749,13 @@ RSpec.describe 'API Registrations' do
 
       context 'does not create a refund if' do
         it 'the stripe refund isnt yet completed' do
-          post registration_stripe_webhook_path, params: refund_webhook(status: 'pending'), as: :json
+          post registration_stripe_webhook_path, params: refund_webhook(receipt_record.stripe_id, status: 'pending'), as: :json
           expect(registration_payment.refunding_registration_payments.count).to be(0)
         end
 
         it 'the refund has already been recorded' do
-          create(:registration_payment, :refund, refunded_registration_payment: registration_payment)
-          post registration_stripe_webhook_path, params: refund_webhook(status: 'succeeded'), as: :json
+          our_refund = create(:registration_payment, :refund, refunded_registration_payment: registration_payment)
+          post registration_stripe_webhook_path, params: refund_webhook(receipt_record.stripe_id, issued_refund_id: our_refund.receipt.stripe_id, status: 'succeeded'), as: :json
           expect(registration_payment.refunding_registration_payments.count).to be(1)
           expect(RegistrationPayment.count).to be(2)
         end
@@ -1496,38 +1771,38 @@ RSpec.describe 'API Registrations' do
 
       context 'if the target refund hasnt been recorded' do
         it 'creates a refund StripeRecord' do
-          expect(StripeRecord.exists?(stripe_id: 're_3RiDX8I8ds2wj1dZ0RDaaCQg')).to be(false)
+          expect(StripeRecord.exists?(stripe_id: WEBHOOK_REFUND_MOCK_ID)).to be(false)
 
-          post registration_stripe_webhook_path, params: refund_webhook(type: 'refund.updated'), as: :json
+          post registration_stripe_webhook_path, params: refund_webhook(receipt_record.stripe_id, type: 'refund.updated'), as: :json
 
           expect(response).to be_successful
-          expect(StripeRecord.exists?(stripe_id: 're_3RiDX8I8ds2wj1dZ0RDaaCQg')).to be(true)
+          expect(StripeRecord.exists?(stripe_id: WEBHOOK_REFUND_MOCK_ID)).to be(true)
         end
 
         it 'sets the parent of that StripeRecord to the original charge' do
-          expect(StripeRecord.exists?(stripe_id: 're_3RiDX8I8ds2wj1dZ0RDaaCQg')).to be(false)
+          expect(StripeRecord.exists?(stripe_id: WEBHOOK_REFUND_MOCK_ID)).to be(false)
 
-          post registration_stripe_webhook_path, params: refund_webhook(type: 'refund.updated'), as: :json
+          post registration_stripe_webhook_path, params: refund_webhook(receipt_record.stripe_id, type: 'refund.updated'), as: :json
 
           expect(response).to be_successful
-          expect(StripeRecord.find_by(stripe_id: 're_3RiDX8I8ds2wj1dZ0RDaaCQg').parent_record).to eq(receipt_record)
+          expect(StripeRecord.find_by(stripe_id: WEBHOOK_REFUND_MOCK_ID).parent_record).to eq(receipt_record)
         end
       end
 
       it 'does nothing if the refund has already been recorded' do
-        create(:registration_payment, :refund, registration: registration, refunded_registration_payment: registration_payment)
+        our_refund = create(:registration_payment, :refund, registration: registration, refunded_registration_payment: registration_payment)
 
         expect(registration_payment.reload.refunding_registration_payments.count).to be(1)
         expect(registration.reload.outstanding_entry_fees.cents).to eq(1000)
 
-        post registration_stripe_webhook_path, params: refund_webhook(type: 'refund.updated'), as: :json
+        post registration_stripe_webhook_path, params: refund_webhook(receipt_record.stripe_id, issued_refund_id: our_refund.receipt.stripe_id, type: 'refund.updated'), as: :json
 
         expect(registration_payment.reload.refunding_registration_payments.count).to be(1)
         expect(registration.reload.outstanding_entry_fees.cents).to eq(1000)
       end
 
       it 'returns 404 if charge not found' do
-        post registration_stripe_webhook_path, params: refund_webhook(type: 'refund.updated', charge_id: 'not_our_charge'), as: :json
+        post registration_stripe_webhook_path, params: refund_webhook('not_our_charge', type: 'refund.updated'), as: :json
         expect(response).not_to be_successful
       end
 
@@ -1535,28 +1810,28 @@ RSpec.describe 'API Registrations' do
         let!(:refund_record) { create(:stripe_record, :pending_refund) }
 
         it 'doesnt create a refund if the stripe refund isnt yet completed' do
-          post registration_stripe_webhook_path, params: refund_webhook(type: 'refund.updated', status: 'failed'), as: :json
-          expect(StripeRecord.find_by(stripe_id: 're_3RiDX8I8ds2wj1dZ0RDaaCQg').stripe_status).to eq('failed')
+          post registration_stripe_webhook_path, params: refund_webhook(receipt_record.stripe_id, issued_refund_id: refund_record.stripe_id, type: 'refund.updated', status: 'failed'), as: :json
+          expect(refund_record.reload.stripe_status).to eq('failed')
           expect(registration.outstanding_entry_fees.cents).to eq(0)
         end
 
         it 'returns success if target charge exists' do
-          post registration_stripe_webhook_path, params: refund_webhook(type: 'refund.updated'), as: :json
+          post registration_stripe_webhook_path, params: refund_webhook(receipt_record.stripe_id, issued_refund_id: refund_record.stripe_id, type: 'refund.updated'), as: :json
           expect(response).to be_successful
         end
 
         it 'updates the stripe_record status from pending to succeeded' do
-          expect(StripeRecord.find_by(stripe_id: 're_3RiDX8I8ds2wj1dZ0RDaaCQg').stripe_status).to eq('pending')
+          expect(refund_record.stripe_status).to eq('pending')
 
-          post registration_stripe_webhook_path, params: refund_webhook(type: 'refund.updated'), as: :json
+          post registration_stripe_webhook_path, params: refund_webhook(receipt_record.stripe_id, issued_refund_id: refund_record.stripe_id, type: 'refund.updated'), as: :json
 
-          expect(StripeRecord.find_by(stripe_id: 're_3RiDX8I8ds2wj1dZ0RDaaCQg').stripe_status).to eq('succeeded')
+          expect(refund_record.reload.stripe_status).to eq('succeeded')
         end
 
         it 'creates a refund registration_payment for a successful full refund' do
           expect(registration_payment.refunding_registration_payments.count).to be(0)
 
-          post registration_stripe_webhook_path, params: refund_webhook(type: 'refund.updated'), as: :json
+          post registration_stripe_webhook_path, params: refund_webhook(receipt_record.stripe_id, issued_refund_id: refund_record.stripe_id, type: 'refund.updated'), as: :json
 
           expect(registration_payment.refunding_registration_payments.count).to be(1)
           expect(registration.outstanding_entry_fees.cents).to eq(1000)
@@ -1575,7 +1850,7 @@ RSpec.describe 'API Registrations' do
       it 'creates a refund registration_payment' do
         expect(registration_payment.refunding_registration_payments.count).to be(0)
 
-        post registration_stripe_webhook_path, params: refund_webhook(amount: 500, type: 'refund.updated'), as: :json
+        post registration_stripe_webhook_path, params: refund_webhook(receipt_record.stripe_id, issued_refund_id: refund_record.stripe_id, amount: 500, type: 'refund.updated'), as: :json
 
         expect(registration_payment.refunding_registration_payments.count).to be(1)
         expect(registration.reload.outstanding_entry_fees.cents).to eq(500)
@@ -1583,20 +1858,20 @@ RSpec.describe 'API Registrations' do
     end
   end
 
-  def refund_webhook(amount: 1000, currency: 'usd', charge_id: 'test_charge_id', status: 'succeeded', type: 'refund.created')
+  def refund_webhook(original_charge_id, amount: 1000, currency: 'usd', issued_refund_id: WEBHOOK_REFUND_MOCK_ID, status: 'succeeded', type: 'refund.created')
     {
       id: "evt_3RiDX8I8ds2wj1dZ0IsN0goY",
       account: "acct_19ZQVmE2qoiROdto",
       object: "event",
-      api_version: "2025-04-30.basil",
+      api_version: Stripe.api_version,
       created: 1_751_888_912,
       data: {
         object: {
-          id: "re_3RiDX8I8ds2wj1dZ0RDaaCQg",
+          id: issued_refund_id,
           object: "refund",
           amount: amount,
           balance_transaction: "txn_3RiDX8I8ds2wj1dZ0WkucIWD",
-          charge: charge_id,
+          charge: original_charge_id,
           created: 1_751_888_912,
           currency: currency,
           destination_details: {

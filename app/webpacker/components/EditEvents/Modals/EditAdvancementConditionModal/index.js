@@ -1,15 +1,18 @@
 import React, { useState } from 'react';
 import _ from 'lodash';
-import { Label } from 'semantic-ui-react';
+import { Form, Label, Message } from 'semantic-ui-react';
 import useInputState from '../../../../lib/hooks/useInputState';
 import { roundIdToString } from '../../../../lib/utils/wcif';
 import ButtonActivatedModal from '../ButtonActivatedModal';
-import { useDispatch } from '../../../../lib/providers/StoreProvider';
+import { useDispatch, useStore } from '../../../../lib/providers/StoreProvider';
 import { updateAdvancementCondition } from '../../store/actions';
 import AttemptResultField from '../../../EditResult/WCALive/AttemptResultField/AttemptResultField';
 import { matchResult } from '../../../../lib/utils/edit-events';
 import AdvancementTypeField from './AdvancementTypeInput';
 import MbldPointsField from '../../../EditResult/WCALive/AttemptResultField/MbldPointsField';
+import { v2RulesetToV1Condition } from '../../utils';
+import { regulationsUrl } from '../../../../lib/requests/routes.js.erb';
+import I18nHTMLTranslate from '../../../I18nHTMLTranslate';
 
 const MIN_ADVANCE_PERCENT = 1;
 const MAX_ADVANCE_PERCENT = 75;
@@ -33,6 +36,8 @@ function advanceReqToStrShort(eventId, advancementCondition) {
       return matchResult(advancementCondition.level, eventId, {
         short: true,
       });
+    case 'dual':
+      return 'Dual Round';
     default:
       throw new Error(
         `Unrecognized advancementCondition type: ${advancementCondition.type}`,
@@ -53,6 +58,8 @@ const advanceReqToExplanationText = (wcifEvent, roundNumber, { type, level }) =>
     case 'attemptResult':
       return `Everyone in round ${roundNumber} with a result ${matchResult(level, wcifEvent.id)
       } will advance to round ${roundNumber + 1}.`;
+    case 'dual':
+      return `Rounds ${roundNumber} and ${roundNumber + 1} will be run as a Dual Round.`;
     default:
       return '';
   }
@@ -127,8 +134,15 @@ const defaultValueAdvancementValue = (type) => (type === 'percent' ? 75 : 0);
 export default function EditAdvancementConditionModal({
   wcifEvent, wcifRound, roundNumber, disabled,
 }) {
-  const { advancementCondition } = wcifRound;
   const dispatch = useDispatch();
+  const { isChampionship } = useStore();
+
+  // Choosing "Dual Round" here links this round with the next one
+  //   (see `advanceReqToExplanationText`)
+  const isNextRoundFinal = roundNumber + 1 === wcifEvent.rounds.length;
+  const dualRoundWouldIncludeChampionshipFinal = isChampionship && isNextRoundFinal;
+
+  const advancementCondition = v2RulesetToV1Condition(wcifRound, wcifEvent, roundNumber);
 
   const [type, setType] = useInputState(advancementCondition?.type ?? '');
   const [level, setLevel] = useState(advancementCondition?.level
@@ -165,11 +179,38 @@ export default function EditAdvancementConditionModal({
       <AdvancementTypeField
         advancementType={type}
         onChange={setType}
+        roundNumber={roundNumber}
+        dualRoundWouldIncludeChampionshipFinal={dualRoundWouldIncludeChampionshipFinal}
       />
+      {dualRoundWouldIncludeChampionshipFinal && (
+        <Message warning={type === 'dual'} visible>
+          <I18nHTMLTranslate
+            i18nKey="competitions.events.dual_round_championship_final_html"
+            options={{ round_number: roundNumber + 1, regulation_url: `${regulationsUrl}#9v2` }}
+          />
+        </Message>
+      )}
+      <p>
+        If you would like to use Dual Rounds, please make sure that
+        the scoretaking software is configured as &apos;Integrated Live Results&apos;
+        or as an external tool. It is
+        {' '}
+        <b>not</b>
+        {' '}
+        supported by the old WCA Live website!
+      </p>
       {!!type && (
         <>
-          <AdvancementInput eventId={wcifEvent.id} type={type} level={level} onChange={setLevel} />
-          <br />
+          {type !== 'dual' && (
+            <Form.Field>
+              <AdvancementInput
+                eventId={wcifEvent.id}
+                type={type}
+                level={level}
+                onChange={setLevel}
+              />
+            </Form.Field>
+          )}
           <p>
             {advanceReqToExplanationText(wcifEvent, roundNumber, { type, level })}
           </p>

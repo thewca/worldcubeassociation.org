@@ -1,5 +1,9 @@
 import { cache } from "react";
 import { serverClient } from "@/lib/wca/wcaAPI";
+import {
+  delegatesInGroupQuery,
+  delegatesInSubgroupsQuery,
+} from "@/lib/wca/roles/userRolesQuery";
 
 export const getDelegateRegions = cache(async () => {
   return await serverClient.GET("/v0/user_groups", {
@@ -12,14 +16,14 @@ export const getDelegateRegions = cache(async () => {
   });
 });
 
-export const getDelegatesInGroups = cache(async (groupId: number) => {
+export const getDelegatesInGroup = async (groupId: number) => {
   return await serverClient.GET("/v0/user_roles", {
-    params: {
-      query: {
-        parentGroupId: groupId,
-        isActive: true,
-        sort: "location,name",
-      },
-    },
+    params: { query: delegatesInGroupQuery(groupId) },
   });
-});
+};
+
+export const getDelegatesInSubgroups = async (groupId: number) => {
+  return await serverClient.GET("/v0/user_roles", {
+    params: { query: delegatesInSubgroupsQuery(groupId) },
+  });
+};

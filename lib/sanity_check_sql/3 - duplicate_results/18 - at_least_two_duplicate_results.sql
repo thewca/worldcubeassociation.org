@@ -1,17 +1,23 @@
-SELECT value1,
-       value2,
-       value3,
-       value4,
-       value5,
-       count(*)                              as num_rows,
-       GROUP_CONCAT(id ORDER BY id)          as result_ids,
-       GROUP_CONCAT(person_id)               as people,
-       GROUP_CONCAT(distinct event_id)       as events,
-       GROUP_CONCAT(distinct competition_id) as competitions
-FROM results
-WHERE event_id not in ('333mbo', '333fm')
-  AND
-  IF(value1 > 0, 1, 0) + IF(value2 > 0, 1, 0) + IF(value3 > 0, 1, 0) + IF(value4 > 0, 1, 0) + IF(value5 > 0, 1, 0) > 1
-GROUP BY value1, value2, value3, value4, value5
+WITH attempt_sequences AS (
+  SELECT
+    result_id,
+    GROUP_CONCAT(value ORDER BY attempt_number) AS attempt_sequence,
+    COUNT(IF(value > 0, 1, NULL)) AS num_solves
+  FROM result_attempts
+  GROUP BY result_id
+  HAVING num_solves > 1
+)
+SELECT
+  attempt_sequence,
+  COUNT(*) AS num_rows,
+  GROUP_CONCAT(t1.id ORDER BY t1.id) AS result_ids,
+  GROUP_CONCAT(DISTINCT person_id ORDER BY person_id) AS people,
+  GROUP_CONCAT(DISTINCT event_id ORDER BY event_id) AS events,
+  GROUP_CONCAT(DISTINCT competition_id ORDER BY competition_id) AS competitions
+FROM results AS t1
+JOIN attempt_sequences AS t2
+ON t2.result_id = t1.id
+WHERE t1.event_id NOT IN ('333mbo', '333fm')
+GROUP BY attempt_sequence
 HAVING num_rows > 1
-   AND count(distinct competition_id) = 1
+  AND COUNT(DISTINCT competition_id) = 1;

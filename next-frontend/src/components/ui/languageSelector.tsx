@@ -1,15 +1,21 @@
 "use client";
 
-import { Menu, Button, ClientOnly, Skeleton } from "@chakra-ui/react";
+import {
+  Box,
+  Button,
+  ClientOnly,
+  Collapsible,
+  Menu,
+  Skeleton,
+  VStack,
+} from "@chakra-ui/react";
 import React from "react";
 import { LuChevronDown } from "react-icons/lu";
-import {
-  coerceLanguageCode,
-  fallbackLng,
-  storageKey,
-} from "@/lib/i18n/settings";
-import availableLocales from "@/lib/i18n/locales/available.json";
+import { coerceLanguageCode, storageKey } from "@/lib/i18n/settings";
+import { availableLocales } from "@/lib/i18n/settings";
 import Cookies from "js-cookie";
+import { MobileNavButton } from "@/components/MobileNav";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 
 export default function Wrapper() {
   return (
@@ -20,8 +26,7 @@ export default function Wrapper() {
 }
 
 const LanguageSelector = () => {
-  const currentLocaleRaw = Cookies.get(storageKey) ?? fallbackLng;
-  const currentLocale = coerceLanguageCode(currentLocaleRaw);
+  const currentLocale = coerceLanguageCode(useLocale());
 
   const handleChangeLocale = (code: string) => {
     Cookies.set(storageKey, code, { expires: 365, path: "/" });
@@ -31,29 +36,64 @@ const LanguageSelector = () => {
 
   const currentLanguageLabel = availableLocales[currentLocale]?.name;
 
+  const localeEntries = Object.entries(availableLocales);
+
   return (
-    <Menu.Root>
-      <Menu.Trigger asChild>
-        <Button variant="ghost" size="sm">
-          {currentLanguageLabel}
-          <LuChevronDown />
-        </Button>
-      </Menu.Trigger>
-      <Menu.Positioner>
-        <Menu.Content>
-          <Menu.ItemGroup>
-            {Object.entries(availableLocales).map(([lang, config]) => (
-              <Menu.Item
-                value={lang}
-                key={lang}
-                onClick={() => handleChangeLocale(lang)}
-              >
-                {config.name}
-              </Menu.Item>
-            ))}
-          </Menu.ItemGroup>
-        </Menu.Content>
-      </Menu.Positioner>
-    </Menu.Root>
+    <>
+      {/* Desktop: popup dropdown */}
+      <Box hideBelow="md">
+        <Menu.Root>
+          <Menu.Trigger asChild>
+            <Button variant="ghost" size="sm" px={2}>
+              {currentLanguageLabel}
+              <LuChevronDown />
+            </Button>
+          </Menu.Trigger>
+          <Menu.Positioner>
+            <Menu.Content>
+              <Menu.ItemGroup>
+                {localeEntries.map(([lang, cfg]) => (
+                  <Menu.Item
+                    value={lang}
+                    key={lang}
+                    onClick={() => handleChangeLocale(lang)}
+                  >
+                    {cfg.name}
+                  </Menu.Item>
+                ))}
+              </Menu.ItemGroup>
+            </Menu.Content>
+          </Menu.Positioner>
+        </Menu.Root>
+      </Box>
+
+      {/* Mobile: inline collapsible */}
+      <Box hideFrom="md" width="full">
+        <Collapsible.Root overflowPadding display="flex" flexDirection="column">
+          <Collapsible.Trigger asChild>
+            <MobileNavButton>
+              {currentLanguageLabel}
+              <Collapsible.Indicator ms="auto">
+                <LuChevronDown />
+              </Collapsible.Indicator>
+            </MobileNavButton>
+          </Collapsible.Trigger>
+          <Collapsible.Content>
+            <VStack align="stretch" ps={2} gap={1} py={1}>
+              {localeEntries.map(([lang, cfg]) => (
+                <MobileNavButton
+                  key={lang}
+                  aria-current={lang === currentLocale ? true : undefined}
+                  variant={lang === currentLocale ? "subtle" : "ghost"}
+                  onClick={() => handleChangeLocale(lang)}
+                >
+                  {cfg.name}
+                </MobileNavButton>
+              ))}
+            </VStack>
+          </Collapsible.Content>
+        </Collapsible.Root>
+      </Box>
+    </>
   );
 };

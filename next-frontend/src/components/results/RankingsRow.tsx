@@ -11,14 +11,14 @@ import { AttemptsCells } from "@/components/results/TableCells";
 
 interface RankingsRowProps {
   ranking: components["schemas"]["ExtendedResult"];
-  index: number;
+  rank: number;
   isAverage?: boolean;
   isByRegion?: boolean;
 }
 
 export function RankingsRow({
   ranking,
-  index,
+  rank,
   isAverage = false,
   isByRegion = false,
 }: RankingsRowProps) {
@@ -31,18 +31,18 @@ export function RankingsRow({
   return (
     <Table.Row>
       {isByRegion ? (
-        <CountryCell countryId={ranking.country_id} />
+        <CountryCell countryId={ranking.country_id} filterable />
       ) : (
-        <Table.Cell>{index + 1}</Table.Cell>
+        <Table.Cell>{rank}</Table.Cell>
       )}
       <PersonCell
         personId={ranking.person_id}
         personName={ranking.person_name}
       />
-      <Table.Cell>
+      <Table.Cell textAlign="center">
         {formatAttemptResult(ranking.value, ranking.event_id)}
       </Table.Cell>
-      {!isByRegion && <CountryCell countryId={ranking.country_id} />}
+      {!isByRegion && <CountryCell countryId={ranking.country_id} filterable />}
       <CompetitionCell
         competitionId={ranking.competition_id}
         competitionName={ranking.competition_name}

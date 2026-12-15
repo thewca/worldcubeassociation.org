@@ -135,11 +135,13 @@ class CompetitionsMailer < ApplicationMailer
 
   def submit_report_reminder(competition)
     @competition = competition
-    senior_and_regional_delegates = delegates_to_senior_and_regional_delegates_email(competition.delegates)
+    @regional_delegate_emails = regional_delegate_emails(competition.delegates)
+    senior_and_regional_delegate_emails = (senior_delegate_emails(competition.delegates) + @regional_delegate_emails).uniq
     mail(
       from: UserGroup.teams_committees_group_weat.metadata.email,
       to: competition.delegates.pluck(:email),
-      reply_to: senior_and_regional_delegates,
+      cc: @regional_delegate_emails,
+      reply_to: senior_and_regional_delegate_emails,
       subject: "Friendly reminder to submit #{competition.name} Delegate Report",
     )
   end
@@ -150,11 +152,25 @@ class CompetitionsMailer < ApplicationMailer
     @message = message
     @submitter_user = submitter_user
     last_uploaded_json = @competition.uploaded_jsons.order(:id).last
-    if last_uploaded_json
+    if last_uploaded_json.present?
       attachments["Results for #{@competition.id}.json"] = {
         mime_type: "application/json",
         content: last_uploaded_json.json_str,
       }
+      # If the upload type is the classic "Results JSON", then *everything* is contained
+      #   within the file that was uploaded by the Delegate, including scrambles.
+      # If the WCA Live sync was used, it means that scrambles were uploaded separately,
+      #   so we have to add them as attachments for record keeping.
+      if last_uploaded_json.wca_live?
+        @competition.scramble_file_uploads.each_with_index do |scr_file_upload, i|
+          deduplicated_filename = "[Scrambles #{i}] #{scr_file_upload.original_filename}"
+
+          attachments[deduplicated_filename] = {
+            mime_type: "application/json",
+            content: scr_file_upload.tnoodle_interchange_data.to_json,
+          }
+        end
+      end
     end
     mail(
       from: "results@worldcubeassociation.org",
@@ -178,9 +194,15 @@ class CompetitionsMailer < ApplicationMailer
   end
 
   private def delegates_to_senior_and_regional_delegates_email(delegates)
-    seniors = delegates.flat_map { |delegate| delegate.senior_delegates.map(&:email) }
-    regionals = delegates.flat_map { |delegate| delegate.regional_delegates.map(&:email) }
-    (seniors + regionals).uniq.compact
+    (senior_delegate_emails(delegates) + regional_delegate_emails(delegates)).uniq
+  end
+
+  private def senior_delegate_emails(delegates)
+    delegates.flat_map(&:senior_delegates).compact.map(&:email).uniq
+  end
+
+  private def regional_delegate_emails(delegates)
+    delegates.flat_map(&:regional_delegates).compact.map(&:email).uniq
   end
 
   private def delegate_report_email_subject(competition)

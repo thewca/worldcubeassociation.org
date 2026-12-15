@@ -6,18 +6,24 @@ import {
   Heading,
   Alert,
   Box,
-  Tabs,
+  HStack,
+  Link,
+  Select,
+  Portal,
+  createListCollection,
   CheckboxGroup,
   CheckboxCard,
 } from "@chakra-ui/react";
 import { getTextColor } from "@/lib/wca/calendar";
 import { useT } from "@/lib/i18n/useI18n";
+import { Trans } from "react-i18next";
 
 import {
   toDegrees,
   type WcifRoom,
   type WcifVenue,
 } from "@/lib/wca/wcif/activities";
+import { googleMapsPlaceUrl } from "@/lib/wca/maps";
 import { LuGlobe } from "react-icons/lu";
 
 interface VenuesAndRoomsProps {
@@ -76,31 +82,21 @@ export default function VenuesAndRooms({
   return (
     <>
       {venueCount > 1 && (
-        <Tabs.Root
-          value={`${activeVenueIndex}`}
-          onValueChange={(e) =>
-            setActiveVenueIndexAndResetRooms(Number(e.value))
-          }
-        >
-          <Tabs.List>
-            <Tabs.Trigger value="-1">
-              {t("competitions.schedule.all_venues")}
-            </Tabs.Trigger>
-            {wcifVenues.map((venue, index) => (
-              <Tabs.Trigger key={venue.id} value={`${index}`}>
-                {venue.name}
-              </Tabs.Trigger>
-            ))}
-          </Tabs.List>
-        </Tabs.Root>
+        <VenueSelector
+          wcifVenues={wcifVenues}
+          activeVenueIndex={activeVenueIndex}
+          setActiveVenueIndex={setActiveVenueIndexAndResetRooms}
+        />
       )}
 
       <VenueInfo activeVenue={activeVenue} venueCount={venueCount} />
 
       {rooms.length > 1 && (
         <Box>
-          <Heading size="sm">
-            {t("competitions.schedule.rooms_panel.title")}{" "}
+          <HStack gap="2" marginBottom="2" wrap="wrap">
+            <Heading size="sm">
+              {t("competitions.schedule.rooms_panel.title")}
+            </Heading>
             <Button onClick={() => updateRooms(rooms.map((room) => room.id))}>
               {t("competitions.schedule.rooms_panel.all")}
             </Button>
@@ -114,7 +110,7 @@ export default function VenuesAndRooms({
             >
               {t("competitions.schedule.rooms_panel.show_buttons")}
             </Button>
-          </Heading>
+          </HStack>
           <RoomSelector
             rooms={rooms}
             activeRoomIds={activeRoomIds}
@@ -125,6 +121,61 @@ export default function VenuesAndRooms({
         </Box>
       )}
     </>
+  );
+}
+
+interface VenueSelectorProps {
+  wcifVenues: WcifVenue[];
+  activeVenueIndex: number;
+  setActiveVenueIndex: (index: number) => void;
+}
+
+function VenueSelector({
+  wcifVenues,
+  activeVenueIndex,
+  setActiveVenueIndex,
+}: VenueSelectorProps) {
+  const { t } = useT();
+
+  const venueCollection = createListCollection({
+    items: [
+      { value: "-1", label: t("competitions.schedule.all_venues") },
+      ...wcifVenues.map((venue, index) => ({
+        value: `${index}`,
+        label: venue.name,
+      })),
+    ],
+  });
+
+  return (
+    <Select.Root
+      collection={venueCollection}
+      value={[`${activeVenueIndex}`]}
+      onValueChange={(e) => setActiveVenueIndex(Number(e.value[0]))}
+    >
+      <Select.HiddenSelect />
+      <Select.Label>{t("competitions.competition_info.venue")}</Select.Label>
+      <Select.Control>
+        <Select.Trigger>
+          <Select.ValueText />
+        </Select.Trigger>
+        <Select.IndicatorGroup>
+          <Select.Indicator />
+        </Select.IndicatorGroup>
+      </Select.Control>
+      <Portal>
+        <Select.Positioner>
+          <Select.Content>
+            {venueCollection.items.map((item) => (
+              <Select.Item key={item.value} item={item}>
+                {item.label}
+                <Select.ItemIndicator />
+              </Select.Item>
+            ))}
+          </Select.Content>
+        </Select.Positioner>
+      </Portal>
+    </Select.Root>
   );
 }
 
@@ -205,21 +256,31 @@ function VenueInfo({ activeVenue, venueCount }: VenueInfoProps) {
   const latitude = toDegrees(activeVenue?.latitudeMicrodegrees);
   const longitude = toDegrees(activeVenue?.longitudeMicrodegrees);
 
-  const mapLink = `https://google.com/maps/place/${latitude},${longitude}`;
+  const mapLink = googleMapsPlaceUrl(latitude, longitude);
 
   return (
     <Alert.Root status="info" colorPalette="gray">
       <Alert.Content>
         <Alert.Title>
-          <p
-            dangerouslySetInnerHTML={{
-              __html: t("competitions.schedule.venue_selection_html", {
-                venue_name: `<a target="_blank" href=${mapLink} rel="noreferrer">
-                  ${name}
-                </a>`,
-                count: venueCount,
-                interpolation: { escapeValue: false },
-              }),
+          {/* `Trans` parses the interpolated string as markup, so the venue name (user input)
+              stays in its own variable and only gets filled into the link text afterwards. */}
+          <Trans
+            t={t}
+            i18nKey="competitions.schedule.venue_selection_html"
+            count={venueCount}
+            values={{
+              venue_name: "<venueLink>%{venueLinkText}</venueLink>",
+              venueLinkText: name,
+            }}
+            components={{
+              venueLink: (
+                <Link
+                  href={mapLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  display="inline"
+                />
+              ),
             }}
           />
         </Alert.Title>

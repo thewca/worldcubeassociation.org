@@ -6,7 +6,7 @@ import { attemptResultToString, attemptResultToMbPoints } from './edit-events';
 import useSaveAction from '../hooks/useSaveAction';
 import { centisecondsToClockFormat } from '../wca-live/attempts';
 
-export function useSaveWcifAction() {
+export function useSaveWcifAction(formatVersion = '1.1') {
   const { save, saving } = useSaveAction();
 
   const alertWcifError = (err) => {
@@ -23,10 +23,11 @@ export function useSaveWcifAction() {
       onError = alertWcifError,
     ) => {
       const url = `/api/v0/competitions/${competitionId}/wcif`;
+      const wcifWithFormat = { formatVersion, ...wcifData };
 
-      save(url, wcifData, onSuccess, options, onError);
+      save(url, wcifWithFormat, onSuccess, options, onError);
     },
-    [save],
+    [save, formatVersion],
   );
 
   return {
@@ -146,7 +147,7 @@ export function timeLimitToString(wcifRound, wcifEvents) {
   // From WCIF specification:
   // For events with unchangeable time limit (3x3x3 MBLD, 3x3x3 FM) the value is null.
   if (wcifTimeLimit === null) {
-    return I18n.t(`time_limit.${eventId}`);
+    return I18n.tOptional(`time_limit.${eventId}`);
   }
 
   const timeStr = centisecondsToClockFormat(wcifTimeLimit.centiseconds);
@@ -222,43 +223,74 @@ export function getMatchingActivities(scheduleWcif, activity) {
   ).filter((act) => doActivitiesMatch(act, activity));
 }
 
-export function eventQualificationToString(wcifEvent, qualification, { short } = {}) {
+// Qualification results only carry a date, not a precise time.
+//   So we *want* to show this as a local timestamp if you're living west of Greenwich
+//   as a "best estimate" of when you can still achieve qualification results.
+const parseUtcAsLocal = (dateString) => DateTime
+  .fromISO(dateString, { zone: 'UTC' })
+  .setZone('local');
+
+const qualificationDateString = (qualification, { isV2 = false } = {}) => {
+  const wcifWhenDate = isV2 ? qualification.latestResultDate : qualification.whenDate;
+
+  if (!wcifWhenDate) {
+    // This can happen when the "Edit Qualification" modal UI is still work in progress.
+    //   A clean WCIF spec will never allow this to be null, but while the user is still
+    //   building up certain data we allow it to be null temporarily.
+    return '';
+  }
+
+  const localLatestDate = parseUtcAsLocal(wcifWhenDate).toString().substring(0, 10);
+  const latestDateDesc = I18n.t('qualification.deadline.by_date', { date: localLatestDate });
+
+  if (isV2 && qualification.earliestResultDate) {
+    const localEarliestDate = parseUtcAsLocal(qualification.earliestResultDate)
+      .toString().substring(0, 10);
+
+    const earliestDateDesc = I18n.t('qualification.earliest_date.from_date', { date: localEarliestDate });
+
+    return [earliestDateDesc, latestDateDesc].join(' ');
+  }
+
+  return latestDateDesc;
+};
+
+export function eventQualificationToString(wcifEvent, qualification, { short, isV2 = false } = {}) {
   if (!qualification) {
     return '-';
   }
-  let dateString = '-';
-  if (qualification.whenDate) {
-    const whenDate = DateTime
-      .fromISO(qualification.whenDate, { zone: 'UTC' })
-      .setZone('local'); // We *want* to show this as a local timestamp if you're living west of Greenwich
-
-    dateString = whenDate.toString().substring(0, 10);
-  }
-  const deadlineString = I18n.t('qualification.deadline.by_date', { date: dateString });
+  const dateString = qualificationDateString(qualification, { isV2 });
+  // The date part may be empty (see above), so avoid leaving a dangling space.
+  const withDate = (description) => [description, dateString].filter(Boolean).join(' ');
   const event = events.byId[wcifEvent.id];
-  switch (qualification.resultType) {
+  const wcifResultType = isV2 ? qualification.resultCondition.scope : qualification.resultType;
+  const wcifQualificationType = isV2 ? qualification.resultCondition.type : qualification.type;
+  const wcifQualificationLevel = isV2 ? qualification.resultCondition.value : qualification.level;
+  switch (wcifResultType) {
     case 'single':
     case 'average':
-      if (qualification.type === 'ranking') {
-        const messageName = `qualification.${qualification.resultType}.ranking`;
-        return `${I18n.t(messageName, { ranking: qualification.level })} ${deadlineString}`;
+      if (wcifQualificationType === 'ranking') {
+        const messageName = `qualification.${wcifResultType}.ranking`;
+        return withDate(I18n.t(messageName, { ranking: wcifQualificationLevel }));
       }
-      if (qualification.type === 'anyResult') {
-        const messageName = `qualification.${qualification.resultType}.any_result`;
-        return `${I18n.t(messageName)} ${deadlineString}`;
+      if (wcifQualificationType === 'anyResult' || (wcifQualificationType === 'resultAchieved' && wcifQualificationLevel === null)) {
+        const messageName = `qualification.${wcifResultType}.any_result`;
+        return withDate(I18n.t(messageName));
       }
       if (event.isTimedEvent) {
-        const messageName = `qualification.${qualification.resultType}.time`;
-        return `${I18n.t(messageName, { time: attemptResultToString(qualification.level, wcifEvent.id, short) })} ${deadlineString}`;
+        const messageName = `qualification.${wcifResultType}.time`;
+        const time = attemptResultToString(wcifQualificationLevel, wcifEvent.id, short);
+        return withDate(I18n.t(messageName, { time }));
       }
       if (event.isFewestMoves) {
-        const messageName = `qualification.${qualification.resultType}.moves`;
-        const moves = qualification.resultType === 'average' ? qualification.level / 100 : qualification.level;
-        return `${I18n.t(messageName, { moves })} ${deadlineString}`;
+        const messageName = `qualification.${wcifResultType}.moves`;
+        const moves = wcifResultType === 'average' ? wcifQualificationLevel / 100 : wcifQualificationLevel;
+        return withDate(I18n.t(messageName, { moves }));
       }
       if (event.isMultipleBlindfolded) {
-        const messageName = `qualification.${qualification.resultType}.points`;
-        return `${I18n.t(messageName, { points: attemptResultToMbPoints(qualification.level) })} ${deadlineString}`;
+        const messageName = `qualification.${wcifResultType}.points`;
+        const points = attemptResultToMbPoints(wcifQualificationLevel);
+        return withDate(I18n.t(messageName, { points }));
       }
       return '-';
     default:
@@ -303,22 +335,62 @@ export function advancementConditionToString(wcifRound, { short } = {}) {
   }
 }
 
-export function cutoffToString(wcifRound, { short } = {}) {
+// WCIF v2 dropped per-round `advancementCondition`: a round's advancement is now
+// derived from the *next* round's participationRuleset. Dual Rounds have no real
+// advancement out of their first round — everyone proceeds to the colinked round.
+export function roundAdvancementToString(wcifRound, wcifEvents, { short } = {}) {
+  const { eventId, roundNumber } = parseActivityCode(wcifRound.id);
+  const allRounds = wcifEvents.find((event) => event.id === eventId).rounds;
+
+  // The final round never advances anywhere.
+  if (roundNumber === allRounds.length) {
+    return null;
+  }
+
+  if (wcifRound.linkedRounds) {
+    const lastLinkedRoundId = wcifRound.linkedRounds
+      .toSorted((a, b) => parseActivityCode(a).roundNumber - parseActivityCode(b).roundNumber)
+      .at(-1);
+
+    // First round of a Dual Round: all competitors advance to the colinked round.
+    if (wcifRound.id !== lastLinkedRoundId) {
+      return I18n.t(`advancement_condition${short ? '.short' : ''}.all_advance`);
+    }
+  }
+
+  // WCIF round numbers are 1-based, so the next round sits at index `roundNumber`.
+  const nextSource = allRounds[roundNumber]?.participationRuleset?.participationSource;
+  const condition = nextSource?.resultCondition;
+  if (!condition) {
+    return null;
+  }
+
+  return advancementConditionToString({
+    ...wcifRound,
+    advancementCondition: {
+      type: condition.type === 'resultAchieved' ? 'attemptResult' : condition.type,
+      level: condition.value,
+    },
+  }, { short });
+}
+
+export function cutoffToString(wcifRound, { short, isV2 } = {}) {
   const { eventId } = parseActivityCode(wcifRound.id);
   const wcaEvent = events.byId[eventId];
+  const value = isV2 ? wcifRound.cutoff.resultValue : wcifRound.cutoff.attemptResult;
 
   if (wcaEvent.isTimedEvent) {
-    const time = centisecondsToClockFormat(wcifRound.cutoff.attemptResult);
+    const time = centisecondsToClockFormat(value);
     return short ? time : I18n.t('cutoff.time', { count: wcifRound.cutoff.numberOfAttempts, time });
   }
 
   if (wcaEvent.isFewestMoves) {
-    const moves = wcifRound.cutoff.attemptResult;
+    const moves = value;
     return short ? moves : I18n.t('cutoff.moves', { count: wcifRound.cutoff.numberOfAttempts, moves });
   }
 
   if (wcaEvent.isMultipleBlindfolded) {
-    const points = attemptResultToMbPoints(wcifRound.cutoff.attemptResult);
+    const points = attemptResultToMbPoints(value);
     return short ? points : I18n.t('cutoff.points', { count: wcifRound.cutoff.numberOfAttempts, points });
   }
 

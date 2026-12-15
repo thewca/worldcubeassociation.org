@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html <%= tag.attributes(data: { theme: yield(:theme).presence }) %>>
 <head>
   <meta name="viewport" content="width=device-width,initial-scale=1">
 
@@ -9,8 +9,6 @@
   <link rel="apple-touch-icon" href='<%= asset_path("apple-touch-icon.png") %>'/>
 
   <meta name="og:image" content='<%= asset_url("og-wca_logo.png") %>'/>
-
-  <%= action_cable_meta_tag %>
 
   <meta name="description" content="The World Cube Association governs competitions for mechanical puzzles that are operated by twisting groups of pieces, commonly known as 'twisty puzzles'. The most famous of these puzzles is the Rubik's Cube, invented by professor Rubik from Hungary. A selection of these puzzles are chosen as official events of the WCA.">
 
@@ -65,6 +63,10 @@
 
   <% if content_for? :robots_head %>
     <%= yield :robots_head %>
+  <% end %>
+
+  <% if content_for? :signin_fonts_head %>
+    <%= yield :signin_fonts_head %>
   <% end %>
 
   <%= csrf_meta_tags %>

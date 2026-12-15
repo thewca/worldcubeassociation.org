@@ -6,6 +6,7 @@ class Event < ApplicationRecord
 
   OFFICIAL = self.all_raw.select { |e| e[:is_official] }.freeze
   OFFICIAL_IDS = OFFICIAL.pluck(:id).freeze
+  FOUR_PAD_EVENT_IDS = %w[222 clock pyram skewb].freeze
 
   has_many :competition_events
   has_many :competitions, through: :competition_events
@@ -28,7 +29,8 @@ class Event < ApplicationRecord
 
   # Pay special attention to the difference between .. (two dots) and ... (three dots)
   # which map to different operators < and <= in SQL (inclusive VS exclusive range)
-  scope :official, -> { where(rank: ...990) }
+  scope :official, -> { where(rank: ...800) }
+  scope :official_with_future, -> { where(rank: ...990) }
   scope :deprecated, -> { where(rank: 990..999) }
 
   def recommended_format

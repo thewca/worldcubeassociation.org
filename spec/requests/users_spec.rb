@@ -20,7 +20,7 @@ RSpec.describe "users" do
     post user_confirmation_path, params: { 'user[email]' => user.email }
     follow_redirect!
     expect(response).to be_successful
-    expect(response.body).to include(I18n.t('devise.confirmations.send_instructions'))
+    expect(response.body).to include(I18n.t('devise.confirmations.send_paranoid_instructions'))
   end
 
   it 'cannot change password when not recently authenticated' do
@@ -80,13 +80,41 @@ RSpec.describe "users" do
     expect(response.body).to include "It looks like you have not created a WCA website account yet"
   end
 
-  it 'reset password shows conversion message for competitors missing accounts' do
+  it 'reset password does not reveal that a competitor is missing an account' do
     person = create(:person)
 
-    # attempt to reset password
-    post user_password_path, params: { 'user[login]' => person.wca_id, 'user[password]' => "a password" }
+    post user_password_path, params: { 'user[login]' => person.wca_id }
+    follow_redirect!
     expect(response).to be_successful
-    expect(response.body).to include "It looks like you have not created a WCA website account yet"
+    expect(response.body).to include I18n.t('devise.passwords.send_paranoid_instructions')
+    expect(response.body).not_to include "It looks like you have not created a WCA website account yet"
+  end
+
+  context "when the captcha is not solved" do
+    let(:user) { create(:user) }
+
+    around do |example|
+      Recaptcha.with_configuration(skip_verify_env: []) { example.run }
+    end
+
+    it 'does not send reset password instructions' do
+      expect do
+        post user_password_path, params: { 'user[login]' => user.email }
+      end.not_to(change { user.reload.reset_password_token })
+
+      expect(response).to redirect_to new_user_password_path
+      follow_redirect!
+      expect(response.body).to include "reCAPTCHA verification failed"
+      expect(response.body).to include "g-recaptcha"
+    end
+
+    it 'does not reveal that a competitor is missing an account' do
+      person = create(:person)
+
+      post user_password_path, params: { 'user[login]' => person.wca_id }
+      follow_redirect!
+      expect(response.body).not_to include "It looks like you have not created a WCA website account yet"
+    end
   end
 
   context "user without 2FA" do

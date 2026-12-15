@@ -1,76 +1,62 @@
 "use client";
-import React, { useMemo, useState } from "react";
-import { Card, Text, Center, Spinner, Table } from "@chakra-ui/react";
+import React, { useState } from "react";
+import { Card, Text, Table } from "@chakra-ui/react";
 import useAPI from "@/lib/wca/useAPI";
 import { useT } from "@/lib/i18n/useI18n";
 import CompetitorTable from "@/components/competitions/CompetitorTable";
-import PsychsheetTable from "@/components/competitions/PsychsheetTable";
+import PsychSheet from "@/components/competitions/PsychSheet";
 import { FormEventSelector } from "@/components/EventSelector";
+import Loading from "@/components/ui/loading";
+import { useSession } from "@/auth.client";
 
 interface CompetitorData {
   id: string;
+  eventIds: string[];
+  isLiveResultsView?: boolean;
+  addOnTheSpotSlot?: React.ReactNode;
 }
 
-const TabCompetitors: React.FC<CompetitorData> = ({ id }) => {
+const TabCompetitors: React.FC<CompetitorData> = ({
+  id,
+  eventIds,
+  isLiveResultsView = false,
+  addOnTheSpotSlot,
+}) => {
   const [psychSheetEvent, setPsychSheetEvent] = useState<string | null>(null);
-  const [sortBy, setSortBy] = useState<string>("average");
 
   const api = useAPI();
   const { t } = useT();
 
-  const { data: registrationsQuery, isFetching } = api.useQuery(
-    "get",
-    "/v1/competitions/{competitionId}/registrations",
-    {
-      params: { path: { competitionId: id } },
-    },
-  );
+  // Matched on the user id rather than the WCA ID, so newcomers see their own row too.
+  const { data: session } = useSession();
+  const loggedUserId = session?.user.wcaUserId ?? undefined;
 
-  const { data: psychSheetQuery, isFetching: isFetchingPsychsheets } =
-    api.useQuery(
-      "get",
-      "/v0/competitions/{competitionId}/psych-sheet/{eventId}",
-      {
-        params: {
-          path: { competitionId: id, eventId: psychSheetEvent! },
-          query: { sort_by: sortBy },
-        },
-      },
-      {
-        enabled: psychSheetEvent !== null,
-      },
-    );
+  const {
+    data: registrationsQuery,
+    isPending,
+    isError,
+  } = api.useQuery("get", "/v1/competitions/{competitionId}/registrations", {
+    params: { path: { competitionId: id } },
+  });
 
-  const eventIds = useMemo(() => {
-    const flatEventList = registrationsQuery?.flatMap(
-      (reg) => reg.competing.event_ids,
-    );
-
-    const eventSet = new Set(flatEventList);
-    return Array.from(eventSet);
-  }, [registrationsQuery]);
-
-  if (isFetching || isFetchingPsychsheets) {
-    return (
-      <Center py={10}>
-        <Spinner size="xl" />
-      </Center>
-    );
+  if (isError) {
+    return <Text>{t("competitions.registration_v2.errors.-1001")}</Text>;
   }
 
-  if (!registrationsQuery) {
-    return <Text>{t("competitions.registration_v2.errors.-1001")}</Text>;
+  if (isPending) {
+    return <Loading />;
   }
 
   return (
     <Card.Root>
       <Card.Body>
+        {addOnTheSpotSlot}
         <Card.Title>
           <FormEventSelector
-            title="Events"
+            title={t("competitions.competition_info.events")}
             selectedEvents={psychSheetEvent ? [psychSheetEvent] : []}
             eventList={eventIds}
-            onEventClick={(event) => setPsychSheetEvent(event)}
+            onEventClick={setPsychSheetEvent}
             onClearClick={
               psychSheetEvent === null
                 ? undefined
@@ -79,19 +65,25 @@ const TabCompetitors: React.FC<CompetitorData> = ({ id }) => {
           />
         </Card.Title>
         <Table.ScrollArea borderWidth="1px" maxW="full">
-          {psychSheetEvent && (
-            <PsychsheetTable
-              pychsheet={psychSheetQuery!}
+          {psychSheetEvent ? (
+            // Remounting per event keeps one event's rows from ever being
+            // rendered with another event's result formatting.
+            <PsychSheet
+              key={psychSheetEvent}
+              competitionId={id}
+              eventId={psychSheetEvent}
               t={t}
-              setSortBy={setSortBy}
+              loggedUserId={loggedUserId}
             />
-          )}
-          {!psychSheetEvent && (
+          ) : (
             <CompetitorTable
               eventIds={eventIds}
               registrations={registrationsQuery}
               setPsychSheetEvent={setPsychSheetEvent}
               t={t}
+              linkToLive={isLiveResultsView}
+              competitionId={id}
+              loggedUserId={loggedUserId}
             />
           )}
         </Table.ScrollArea>

@@ -1,32 +1,34 @@
 resource "aws_cloudwatch_log_group" "nextjs" {
-  name = "${var.name_prefix}-next"
+  name              = "${var.name_prefix}-next"
+  retention_in_days = 30
 }
 
 locals {
-  # Most of these are placeholders, as secrets will be in stored in vault
+  payload_database_uri = "mongodb://payload-database-prod.cluster-comp2du1hpno.us-west-2.docdb.amazonaws.com:27017/payload?retryWrites=false"
+
   nextjs_environment = [
     {
       name  = "WCA_LIVE_SITE"
       value = var.WCA_LIVE_SITE
     },
     {
-      name = "VAULT_ADDR",
+      name  = "VAULT_ADDR",
       value = var.VAULT_ADDR
     },
     {
-      name = "VAULT_APPLICATION"
+      name  = "VAULT_APPLICATION"
       value = "wca-nextjs-production"
     },
     {
-      name = "AWS_REGION"
+      name  = "AWS_REGION"
       value = var.region
     },
     {
-      name = "MEDIA_BUCKET"
+      name  = "MEDIA_BUCKET"
       value = aws_s3_bucket.next-media.id
     },
     {
-      name = "MEDIA_BUCKET_CDN"
+      name  = "MEDIA_BUCKET_CDN"
       value = "https://assets-nextjs.worldcubeassociation.org"
     },
     {
@@ -34,28 +36,46 @@ locals {
       value = "https://www.worldcubeassociation.org/"
     },
     {
+      name  = "NEW_RELIC_APP_NAME"
+      value = "next-js-production"
+    },
+    {
       name  = "DATABASE_URI"
-      value = "mongodb://payload-database-prod.cluster-comp2du1hpno.us-west-2.docdb.amazonaws.com:27017/payload?retryWrites=false"
+      value = local.payload_database_uri
     },
     {
       name  = "WCA_BACKEND_API_URL"
-      value = "https://www.worldcubeassociation.org/api/"
+      value = "http://rails.local:3000/api/"
     },
     {
       name  = "WCA_FRONTEND_API_URL"
       value = "https://www.worldcubeassociation.org/api/"
     },
     {
+      name  = "WEBLATE_URL"
+      value = "http://weblate.internal:8080"
+    },
+    {
       name  = "PROPRIETARY_FONT"
       value = "TTNormsPro"
     },
     {
-      name = "NEXTAUTH_URL"
-      value = "https://${var.shared.next_url}"
+      name  = "BETTER_AUTH_URL"
+      value = var.ROOT_URL
     },
     {
-      name = "TASK_ROLE",
+      name  = "TASK_ROLE",
       value = aws_iam_role.nextjs_role.name
+    },
+    {
+      name  = "REDIS_URL"
+      value = "redis://${aws_elasticache_replication_group.cache.primary_endpoint_address}:6379"
+    },
+    {
+      # nextjs-turbo-redis-cache verifies `notify-keyspace-events` via CONFIG GET on startup, which ElastiCache blocks.
+      #   The setting itself is applied through the `valkey8allkeyslfu` parameter group in shared/redis.tf instead.
+      name  = "SKIP_KEYSPACE_CONFIG_CHECK"
+      value = "true"
     }
   ]
 }
@@ -87,7 +107,7 @@ data "aws_iam_policy_document" "nextjs_task_policy" {
     resources = [aws_s3_bucket.next-media.arn,
       "${aws_s3_bucket.next-media.arn}/*",
       aws_s3_bucket.assets.arn,
-      "${aws_s3_bucket.assets.arn}/*",]
+    "${aws_s3_bucket.assets.arn}/*", ]
   }
 }
 
@@ -106,15 +126,19 @@ resource "aws_ecs_task_definition" "nextjs" {
   execution_role_arn = aws_iam_role.task_execution_role.arn
   task_role_arn      = aws_iam_role.nextjs_role.arn
 
-  cpu = "1024"
-  memory = "3910"
+  memory = "3850"
+
+  runtime_platform {
+    cpu_architecture        = "ARM64"
+    operating_system_family = "LINUX"
+  }
 
   container_definitions = jsonencode([
     {
-      name              = "nextjs-production"
-      image             = "${var.shared.next_repository_url}:nextjs-production"
+      name   = "nextjs-production"
+      image  = "${var.shared.next_repository_url}:nextjs-production-arm64"
       cpu    = 1024
-      memory = 3910
+      memory = 3850
       portMappings = [
         {
           # The hostPort is automatically set for awsvpc network mode,
@@ -126,48 +150,39 @@ resource "aws_ecs_task_definition" "nextjs" {
       logConfiguration = {
         logDriver = "awslogs"
         options = {
-          awslogs-group         = aws_cloudwatch_log_group.this.name
+          awslogs-group         = aws_cloudwatch_log_group.nextjs.name
           awslogs-region        = var.region
           awslogs-stream-prefix = var.name_prefix
         }
       }
       environment = local.nextjs_environment
-      healthCheck       = {
-        command            = ["CMD-SHELL", "wget --spider -q http://localhost:3000/ || exit 1"]
-        interval           = 30
-        retries            = 3
-        startPeriod        = 5
-        timeout            = 5
-      }
     }
-    ])
+  ])
 
   tags = {
     Name = "${var.name_prefix}-nextjs"
   }
 }
 
-
-
 data "aws_ecs_task_definition" "nextjs" {
   task_definition = aws_ecs_task_definition.nextjs.family
 }
 
 resource "aws_ecs_service" "nextjs" {
-  name                               = "${var.name_prefix}-nextjs-production"
-  cluster                            = var.shared.ecs_cluster.id
+  name    = "${var.name_prefix}-nextjs-production"
+  cluster = var.shared.ecs_cluster.id
   # During deployment a new task revision is created with modified
   # container image, so we want use data.aws_ecs_task_definition to
   # always point to the active task definition
   task_definition                    = data.aws_ecs_task_definition.nextjs.arn
-  desired_count                      = 1
+  desired_count                      = 3
   scheduling_strategy                = "REPLICA"
   deployment_maximum_percent         = 200
-  deployment_minimum_healthy_percent = 50
-  health_check_grace_period_seconds  = 30
+  deployment_minimum_healthy_percent = 100
+  health_check_grace_period_seconds  = 60
 
   capacity_provider_strategy {
-    capacity_provider = var.shared.t3_capacity_provider.name
+    capacity_provider = var.shared.m8g_capacity_provider.name
     weight            = 1
   }
 
@@ -177,6 +192,11 @@ resource "aws_ecs_service" "nextjs" {
   }
 
   enable_execute_command = true
+
+  ordered_placement_strategy {
+    type  = "spread"
+    field = "attribute:ecs.availability-zone"
+  }
 
   ordered_placement_strategy {
     type  = "binpack"
@@ -189,11 +209,46 @@ resource "aws_ecs_service" "nextjs" {
     container_port   = 3000
   }
 
+  service_connect_configuration {
+    enabled   = true
+    namespace = aws_service_discovery_private_dns_namespace.this.name
+  }
+
   network_configuration {
     security_groups = [var.shared.cluster_security.id]
     subnets         = var.shared.private_subnets[*].id
   }
   tags = {
     Name = var.name_prefix
+  }
+
+  lifecycle {
+    # The desired count is modified by Application Auto Scaling
+    ignore_changes = [desired_count]
+  }
+}
+
+resource "aws_appautoscaling_target" "nextjs" {
+  service_namespace  = "ecs"
+  resource_id        = "service/${var.shared.ecs_cluster.name}/${aws_ecs_service.nextjs.name}"
+  scalable_dimension = "ecs:service:DesiredCount"
+  min_capacity       = 3
+  max_capacity       = 20
+}
+
+resource "aws_appautoscaling_policy" "nextjs_cpu" {
+  name               = "${var.name_prefix}-nextjs-cpu"
+  policy_type        = "TargetTrackingScaling"
+  service_namespace  = aws_appautoscaling_target.nextjs.service_namespace
+  resource_id        = aws_appautoscaling_target.nextjs.resource_id
+  scalable_dimension = aws_appautoscaling_target.nextjs.scalable_dimension
+
+  target_tracking_scaling_policy_configuration {
+    predefined_metric_specification {
+      predefined_metric_type = "ECSServiceAverageCPUUtilization"
+    }
+    target_value       = 50
+    scale_out_cooldown = 180
+    scale_in_cooldown  = 300
   }
 }

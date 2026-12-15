@@ -36,6 +36,120 @@ RSpec.describe Competition do
     expect(build(:competition, country_id: "USA", city_name: city)).to be_valid
   end
 
+  context "with Face Turning Octahedron" do
+    let(:fto_error) { "Face Turning Octahedron cannot be held at competitions starting before January 02, 2027." }
+
+    it "rejects a competition starting before the introduction date" do
+      competition = build(:competition, starts: Date.new(2027, 1, 1), event_ids: %w[333 fto], scoretaking_software: :wca_live)
+      expect(competition).to be_invalid_with_errors(competition_events: [fto_error])
+    end
+
+    it "accepts a competition starting on the introduction date" do
+      competition = build(:competition, starts: Competition::FTO_INTRODUCTION_DATE, event_ids: %w[333 fto], scoretaking_software: :internal)
+      expect(competition).to be_valid
+    end
+
+    it "accepts the event with WCA Live scoretaking" do
+      competition = build(:competition, starts: Competition::FTO_INTRODUCTION_DATE, event_ids: %w[333 fto], scoretaking_software: :wca_live)
+      expect(competition).to be_valid
+    end
+
+    it "accepts the event with external scoretaking" do
+      competition = build(:competition, starts: Competition::FTO_INTRODUCTION_DATE, event_ids: %w[333 fto], scoretaking_software: :external)
+      expect(competition).to be_valid
+    end
+
+    it "accepts adding the event through the WCIF with WCA Live scoretaking" do
+      competition = create(:competition, starts: Competition::FTO_INTRODUCTION_DATE, event_ids: %w[333], scoretaking_software: :wca_live)
+      admin = create(:admin)
+
+      wcif = competition.to_wcif
+      updated_wcif = wcif.merge("events" => wcif["events"] + [{ "id" => "fto", "rounds" => [] }])
+
+      competition.set_wcif!(updated_wcif, admin)
+
+      expect(competition.reload.event_ids).to include("fto")
+    end
+
+    it "accepts adding the event through the WCIF with external scoretaking" do
+      competition = create(:competition, starts: Competition::FTO_INTRODUCTION_DATE, event_ids: %w[333], scoretaking_software: :external)
+      admin = create(:admin)
+
+      wcif = competition.to_wcif
+      updated_wcif = wcif.merge("events" => wcif["events"] + [{ "id" => "fto", "rounds" => [] }])
+
+      competition.set_wcif!(updated_wcif, admin)
+
+      expect(competition.reload.event_ids).to include("fto")
+    end
+
+    shared_examples "FTO WCIF result synchronization" do |scoretaking_software|
+      it "imports and exports FTO results through WCIF with #{scoretaking_software} scoretaking" do
+        competition = create(:competition, starts: Competition::FTO_INTRODUCTION_DATE, event_ids: %w[fto], scoretaking_software: scoretaking_software)
+        round = create(:round, competition: competition, event_id: "fto")
+        registration = create(:registration, :accepted, competition: competition, event_ids: %w[fto])
+        admin = create(:admin)
+
+        result = {
+          "personId" => registration.registrant_id,
+          "ranking" => 1,
+          "attempts" => [3000, 3100, 3200, 3300, -1].map { { "value" => it, "reconstruction" => nil } },
+          "best" => 3000,
+          "average" => 3200,
+        }
+        wcif = competition.reload.to_wcif(authorized: true, version: "2.2")
+        updated_wcif = wcif.merge(
+          "events" => [{ "id" => "fto", "rounds" => [round.to_wcif(version: "2.2").merge("results" => [result])] }],
+        )
+
+        competition.set_wcif!(updated_wcif, admin)
+
+        expect(round.reload.live_results.sole.registration_id).to eq(registration.id)
+        exported = competition.reload.to_wcif(authorized: true, version: "2.2")
+        expect(exported["events"].sole["rounds"].sole["results"]).to eq([result])
+      end
+    end
+
+    it_behaves_like "FTO WCIF result synchronization", :wca_live
+    it_behaves_like "FTO WCIF result synchronization", :external
+
+    it "accepts a competition starting before the introduction date without the event" do
+      competition = build(:competition, starts: Date.new(2027, 1, 1), event_ids: %w[333])
+      expect(competition).to be_valid
+    end
+
+    it "rejects adding the event to an early competition through the WCIF" do
+      competition = create(:competition, starts: Date.new(2027, 1, 1), event_ids: %w[333])
+      admin = create(:admin)
+
+      wcif = competition.to_wcif
+      wcif['events'] += [{ 'id' => 'fto', 'rounds' => [] }]
+
+      expect { competition.set_wcif!(wcif, admin) }
+        .to raise_error(ActiveRecord::RecordInvalid, /#{Regexp.escape(fto_error)}/)
+      expect(competition.reload.event_ids).not_to include('fto')
+    end
+  end
+
+  describe "#is_4_pad" do
+    it "is false for competitions starting before the 4-pad introduction date" do
+      competition = create(:competition, starts: Competition::FOUR_PAD_INTRODUCTION_DATE - 1.day)
+      expect(competition.is_4_pad).to be false
+    end
+
+    it "is true for competitions starting on the 4-pad introduction date" do
+      competition = create(:competition, starts: Competition::FOUR_PAD_INTRODUCTION_DATE)
+      expect(competition.is_4_pad).to be true
+    end
+
+    it "keeps a manually set value when the start date changes after results were submitted" do
+      competition = create(:competition, starts: Competition::FOUR_PAD_INTRODUCTION_DATE)
+      competition.update_columns(is_4_pad: false, results_submitted_at: Time.now)
+      competition.update!(start_date: competition.start_date + 1.day, end_date: competition.end_date + 1.day)
+      expect(competition.reload.is_4_pad).to be false
+    end
+  end
+
   context "when there is an entry fee" do
     it "correctly identifies there is a fee when there is only a base fee" do
       competition = build(:competition, name: "Foo: Test - 2015", base_entry_fee_lowest_denomination: 10)
@@ -69,6 +183,14 @@ RSpec.describe Competition do
     competition.country_id = nil
     expect(competition.entry_fee_required?).to be false
     expect(competition.guests_entry_fee_required?).to be false
+  end
+
+  it "does not require a guest entry fee when guests are not enabled" do
+    competition = create(:competition, :confirmed, country_id: "USA", guests_enabled: false, guests_entry_fee_lowest_denomination: nil)
+
+    expect(competition.guests_entry_fee_required?).to be false
+
+    expect(competition).to be_valid
   end
 
   it "handles free guest entry status" do
@@ -231,9 +353,22 @@ RSpec.describe Competition do
   it "truncates name as necessary to produce id and cell_name" do
     competition = build(:competition, name: "Alexander and the Terrible Horrible No Good 2015")
     expect(competition).to be_valid
-    expect(competition.id).to eq "AlexanderandtheTerribleHorri2015"
+    expect(competition.id).to eq "AlexanderandtheTerrib2015"
     expect(competition.name).to eq "Alexander and the Terrible Horrible No Good 2015"
     expect(competition.cell_name).to eq "Alexander and the Terrib... 2015"
+  end
+
+  it "derives id from a provided cell_name" do
+    competition = build(:competition, name: "Foo Competition 2015", cell_name: "Foo Comp 2015")
+    expect(competition).to be_valid
+    expect(competition.id).to eq "FooComp2015"
+    expect(competition.cell_name).to eq "Foo Comp 2015"
+  end
+
+  it "derives id from name if the provided cell_name is invalid" do
+    competition = build(:competition, name: "Foo Competition 2015", cell_name: "Foo Comp")
+    competition.validate
+    expect(competition.id).to eq "FooCompetition2015"
   end
 
   it "saves without losing data" do
@@ -504,21 +639,100 @@ RSpec.describe Competition do
     it "warns if competition id starts with a lowercase" do
       competition = build(:competition, id: "lowercase2021")
       expect(competition).to be_valid
-      expect(competition.warnings_for(nil)[:id]).to eq I18n.t('competitions.messages.id_starts_with_lowercase')
+      expect(competition.warnings_for(nil)[:id_casing]).to eq I18n.t('competitions.messages.id_starts_with_lowercase')
     end
 
     it "do not warn if competition id starts with a number" do
       competition = build(:competition, id: "1stNumberedComp2021")
       expect(competition).to be_valid
+      expect(competition.warnings_for(nil)[:id_casing]).to be_nil
+    end
+
+    it "warns if competition id does not match the short name" do
+      competition = build(:competition, name: "Foo Comp 2015", cell_name: "Foo Comp 2015", id: "FooCompetition2015")
+      expect(competition).to be_valid
+      expect(competition.warnings_for(nil)[:id]).to eq I18n.t('competitions.messages.id_should_be_short_name_without_spaces')
+    end
+
+    it "does not warn if competition id is generated from the short name" do
+      competition = build(:competition, name: "Foo Comp 2015")
+      expect(competition).to be_valid
       expect(competition.warnings_for(nil)[:id]).to be_nil
     end
 
-    it "warns if advancement condition isn't present for a non final round" do
-      create(:round, competition: competition, event_id: "333", number: 1, total_number_of_rounds: 2)
-      create(:round, competition: competition, event_id: "333", number: 2, total_number_of_rounds: 2)
+    it "does not warn if competition id matches a custom short name" do
+      competition = build(:competition, name: "Foo Competition 2015", cell_name: "Foo Comp 2015", id: "FooComp2015")
+      expect(competition).to be_valid
+      expect(competition.warnings_for(nil)[:id]).to be_nil
+    end
+
+    it "warns if competition name does not end with the year of the start date" do
+      competition = build(:competition, name: "Foo Comp 2015", starts: Date.new(2016, 1, 1))
+      expect(competition).to be_valid
+      expect(competition.warnings_for(nil)[:year]).to eq I18n.t('competitions.messages.name_must_end_with_start_year')
+    end
+
+    it "warns if competition id does not end with the year of the start date" do
+      competition = build(:competition, name: "Foo Comp 2015", id: "FooComp2016", starts: Date.new(2015, 1, 1))
+      expect(competition).to be_valid
+      expect(competition.warnings_for(nil)[:year]).to eq I18n.t('competitions.messages.name_must_end_with_start_year')
+    end
+
+    it "does not warn if name, id and short name all end with the year of the start date" do
+      competition = build(:competition, name: "Foo Comp 2015", starts: Date.new(2015, 1, 1))
+      expect(competition).to be_valid
+      expect(competition.warnings_for(nil)[:year]).to be_nil
+    end
+
+    it "does not check the year if competition has no start date" do
+      competition = build(:competition, name: "Foo Comp 2015", starts: nil)
+      expect(competition.warnings_for(nil)[:year]).to be_nil
+    end
+
+    context "with venues" do
+      let(:competition) { create(:competition, latitude: 59_910_000, longitude: 10_750_000) }
+
+      def create_venue(latitude_microdegrees, longitude_microdegrees)
+        competition.competition_venues.create!(
+          name: "Venue",
+          wcif_id: competition.competition_venues.count + 1,
+          country_iso2: competition.country.iso2,
+          latitude_microdegrees: latitude_microdegrees,
+          longitude_microdegrees: longitude_microdegrees,
+          timezone_id: "Europe/Paris",
+        )
+      end
+
+      it "warns if a venue is more than 100 meters from the competition" do
+        # 0.001 degrees of latitude is roughly 111 meters
+        create_venue(59_911_000, 10_750_000)
+        expect(competition.reload.warnings_for(nil)[:venue_coordinates]).to eq I18n.t('competitions.messages.venue_coordinates_too_far_away')
+      end
+
+      it "warns if only one of several venues is far away" do
+        create_venue(59_910_000, 10_750_000)
+        create_venue(60_390_000, 5_320_000)
+        expect(competition.reload.warnings_for(nil)[:venue_coordinates]).to eq I18n.t('competitions.messages.venue_coordinates_too_far_away')
+      end
+
+      it "does not warn if venues are within 100 meters of the competition" do
+        create_venue(59_910_000, 10_750_000)
+        # 0.0005 degrees of latitude is roughly 56 meters
+        create_venue(59_910_500, 10_750_000)
+        expect(competition.reload.warnings_for(nil)[:venue_coordinates]).to be_nil
+      end
+
+      it "does not warn if competition has no venues" do
+        expect(competition.warnings_for(nil)[:venue_coordinates]).to be_nil
+      end
+    end
+
+    it "warns if participation condition isn't present for a non initial round" do
+      initial_round = create(:round, competition: competition, event_id: "333", number: 1, total_number_of_rounds: 2)
+      create(:round, competition: competition, event_id: "333", number: 2, total_number_of_rounds: 2, participation_source: initial_round)
 
       expect(competition).to be_valid
-      expect(competition.warnings_for(nil)[:advancement_conditions]).to eq I18n.t('competitions.messages.advancement_condition_must_be_present_for_all_non_final_rounds')
+      expect(competition.warnings_for(nil)[:participation_conditions]).to eq I18n.t('competitions.messages.advancement_condition_must_be_present_for_all_non_final_rounds')
     end
 
     it "warns if the cutoff is greater than the time limit for any round" do
@@ -572,7 +786,7 @@ RSpec.describe Competition do
       expect(competition.in_progress?).to be true
       expect(competition.info_messages[:in_progress]).to eq "This competition is ongoing. Come back after #{I18n.l(competition.end_date, format: :long)} to see the results!"
 
-      competition.use_wca_live_for_scoretaking = true
+      competition.scoretaking_software = :wca_live
       expect(competition.info_messages[:in_progress]).to eq "This competition is ongoing. You can check the live results <a href='https://live.worldcubeassociation.org/link/competitions/#{competition.id}'>here</a>!"
 
       competition.results_posted_at = Time.now
@@ -658,7 +872,7 @@ RSpec.describe Competition do
     delegate1 = create(:delegate, name: "Daniel", email: "daniel@d.com")
     delegate2 = create(:delegate, name: "Chris", email: "chris@c.com")
     delegates = [delegate1, delegate2]
-    staff_delegate_ids = delegates.map(&:id).join(",")
+    staff_delegate_ids = delegates.map(&:id)
     competition = create(:competition, staff_delegate_ids: staff_delegate_ids)
     expect(competition.delegates.sort_by(&:name)).to eq delegates.sort_by(&:name)
   end
@@ -667,7 +881,7 @@ RSpec.describe Competition do
     organizer1 = create(:user, name: "Bob", email: "bob@b.com")
     organizer2 = create(:user, name: "Jane", email: "jane@j.com")
     organizers = [organizer1, organizer2]
-    organizer_ids = organizers.map(&:id).join(",")
+    organizer_ids = organizers.map(&:id)
     competition = create(:competition, organizer_ids: organizer_ids)
     expect(competition.organizers.sort_by(&:name)).to eq organizers.sort_by(&:name)
   end
@@ -707,29 +921,19 @@ RSpec.describe Competition do
       expect(r2.reload.competition_id).to eq "NewID2015"
     end
 
-    it "changes the competitionId of scrambles" do
+    it "changes the competition_id of scrambles" do
       scramble1 = create(:scramble, competition: competition)
       competition.update_attribute(:id, "NewID2015")
       expect(scramble1.reload.competition_id).to eq "NewID2015"
     end
 
-    it "can set competition_events_attributes" do
-      comp_events = competition.competition_events
+    it "changes the competition_id of competition_events" do
+      old_comp_events = competition.competition_events
 
-      # Force ActiveRecord to do database queries for the associated competition_events
-      # with the new competition id.
-      competition.reload
+      competition.update_attribute(:id, "NewID2015")
+      new_comp_events = old_comp_events.reload
 
-      old_events = competition.events
-      competition.update!(
-        id: "MyerComp2016",
-        competition_events_attributes: [
-          { "id" => comp_events[0].id, "event_id" => comp_events[0].event_id, "_destroy" => "0" },
-          { "id" => comp_events[1].id, "event_id" => comp_events[1].event_id, "_destroy" => "0" },
-        ],
-      )
-      new_events = competition.events
-      expect(new_events).to eq old_events
+      expect(new_comp_events.pluck(:competition_id)).to eq Array.new(old_comp_events.count, "NewID2015")
     end
 
     it "updates the competition_id of competition_delegates and competition_organizers" do
@@ -744,9 +948,7 @@ RSpec.describe Competition do
       co = CompetitionOrganizer.find_by(organizer_id: organizer.id)
       expect(co).not_to be_nil
 
-      c = Competition.find(competition.id)
-      c.id = "NewID2015"
-      c.save!
+      competition.update_attribute(:id, "NewID2015")
 
       expect(CompetitionDelegate.where(delegate_id: delegate.id).count).to eq 1
       expect(CompetitionOrganizer.where(organizer_id: organizer.id).count).to eq 1
@@ -786,7 +988,7 @@ RSpec.describe Competition do
   end
 
   describe "when confirming or making visible" do
-    let(:competition_with_delegate) { build(:competition, :with_delegate, :with_organizer, generate_website: false) }
+    let(:competition_with_delegate) { build(:competition, :with_lead_delegate, :with_organizer, generate_website: false) }
     let(:competition_without_delegate) { build(:competition) }
 
     %i[confirmed show_at_all].each do |action|
@@ -819,7 +1021,7 @@ RSpec.describe Competition do
     end
 
     it "sets confirmed_at when setting confirmed true" do
-      competition = create(:competition, :future, :with_delegate, :with_organizer, :with_valid_schedule)
+      competition = create(:competition, :future, :with_lead_delegate, :with_organizer, :with_valid_schedule)
       expect(competition.confirmed_at).to be_nil
 
       now = Time.at(Time.now.to_i)
@@ -939,10 +1141,10 @@ RSpec.describe Competition do
       result = competition.events_with_podium_results
       expect(result.size).to eq 2
       expect(result.first.first).to eq three_by_three
-      expect(result.first.last.map(&:value1)).to eq [3000] * 3
+      expect(result.first.last.map { it.attempts.first }).to eq [3000] * 3
 
       expect(result.last.first).to eq two_by_two
-      expect(result.last.last.map(&:value1)).to eq [3000, 3000]
+      expect(result.last.last.map { it.attempts.first }).to eq [3000, 3000]
     end
 
     it "winning_results" do
@@ -969,13 +1171,13 @@ RSpec.describe Competition do
       expect(results.size).to eq 2
       expect(results[0].first).to eq three_by_three
       expect(results[0].second.first.first).to eq RoundType.find("f")
-      expect(results[0].second.first.last.map(&:value1)).to eq [3000] * 3
+      expect(results[0].second.first.last.map { it.attempts.first }).to eq [3000] * 3
       expect(results[0].second.first.last.map(&:event_id)).to eq ["333"] * 3
-      expect(results[0].second.second.last.map(&:value1)).to eq [3000] * 4
+      expect(results[0].second.second.last.map { it.attempts.first }).to eq [3000] * 4
 
       expect(results[1].first).to eq two_by_two
       expect(results[1].second.first.first).to eq RoundType.find("c")
-      expect(results[1].second.first.last.map(&:value1)).to eq [3000, 3000]
+      expect(results[1].second.first.last.map { it.attempts.first }).to eq [3000, 3000]
 
       # Orders results which tied by person name.
       expect(results[1].second.first.last.map(&:person_name)).to eq %w[One Two]
@@ -1239,6 +1441,7 @@ RSpec.describe Competition do
   describe "is exempt from dues" do
     let(:four_by_four) { Event.find "444" }
     let(:fmc) { Event.find "333fm" }
+    let!(:initial_competitions) { create_list(:competition, 5, country_id: "Canada", city_name: "Vancouver, British Columbia", start_date: 2.years.ago, end_date: 2.years.ago + 2.days) }
 
     it "is false when competition has no championships" do
       competition = create(:competition, events: [four_by_four], championship_types: [], country_id: "Canada", city_name: "Vancouver, British Columbia")
@@ -1278,6 +1481,44 @@ RSpec.describe Competition do
     it "is true when competition is a world championship" do
       competition = create(:competition, events: Event.official, championship_types: ["world"], country_id: "Korea")
       expect(competition.exempt_from_wca_dues?).to be true
+    end
+
+    it "is true for the very first competition in a country" do
+      competition = create(:competition, country_id: "Australia", city_name: "Melbourne, Victoria", start_date: Date.today, end_date: Date.today + 2.days)
+      expect(competition.exempt_from_wca_dues?).to be true
+    end
+
+    it "is true for both 5th and 6th competitions if they start on the same date" do
+      create_list(:competition, 4, country_id: "Germany", start_date: 2.months.ago, end_date: 2.months.ago + 2.days)
+
+      comp_5 = create(:competition, country_id: "Germany", start_date: 1.month.ago, end_date: 1.month.ago + 2.days)
+      comp_6 = create(:competition, country_id: "Germany", start_date: 1.month.ago, end_date: 1.month.ago + 3.days)
+
+      expect(comp_5.exempt_from_wca_dues?).to be true
+      expect(comp_6.exempt_from_wca_dues?).to be true
+    end
+
+    it "is false for the 6th competition if it starts after the first 5 and true for the first 5 competitions" do
+      comp_6 = create(:competition, country_id: "Canada", city_name: "Vancouver, British Columbia", start_date: Date.today, end_date: Date.today + 2.days)
+
+      expect(comp_6.exempt_from_wca_dues?).to be false
+      expect(initial_competitions).to all(be_exempt_from_wca_dues)
+    end
+
+    it "is false if 6th competition is happening after many years and true for first 5 competitions" do
+      first_competitions = create_list(:competition, 5, country_id: "Korea", start_date: 7.years.ago, end_date: 7.years.ago + 2.days)
+      comp_6 = create(:competition, country_id: "Korea", start_date: Date.today, end_date: Date.today + 2.days)
+
+      expect(comp_6.exempt_from_wca_dues?).to be false
+      expect(first_competitions).to all(be_exempt_from_wca_dues)
+    end
+
+    it "is true for 6th competition if one of the first 5 competitions are multi-national FMC competition" do
+      create(:competition, events: [fmc], championship_types: [], country_id: "XW")
+      create_list(:competition, 4, country_id: "Korea", start_date: 2.months.ago, end_date: 2.months.ago + 2.days)
+      comp_6 = create(:competition, country_id: "Korea", start_date: Date.today, end_date: Date.today + 2.days)
+
+      expect(comp_6.exempt_from_wca_dues?).to be true
     end
   end
 
@@ -1433,6 +1674,17 @@ RSpec.describe Competition do
     it "ics export includes all rounds" do
       competition.rounds.map(&:name).each do |r|
         expect(competition.to_ics.events.map { |e| e.summary.to_s }).to include(r)
+      end
+    end
+
+    it "ics export encodes datetimes as UTC with Zulu suffix" do
+      ical = competition.to_ics.to_ical
+      expect(ical).not_to include("TZID")
+
+      lines = ical.split("\r\n")
+      competition.all_activities.each do |activity|
+        expect(lines).to include("DTSTART:#{activity.start_time.utc.strftime('%Y%m%dT%H%M%SZ')}")
+        expect(lines).to include("DTEND:#{activity.end_time.utc.strftime('%Y%m%dT%H%M%SZ')}")
       end
     end
   end
@@ -1653,7 +1905,7 @@ RSpec.describe Competition do
         it 'integrated payment not enabled when competition is confirmed' do
           confirmed_comp = build(:competition, :confirmed, :bulk_auto_accept, :future)
           expect(confirmed_comp).not_to be_valid
-          expect(confirmed_comp.errors[:auto_accept_preference]).to include("You must enable a payment integration (eg, Stripe) in order to use auto-accept")
+          expect(confirmed_comp.errors[:auto_accept_preference]).to include("You must enable a payment integration (e.g., Stripe) in order to use auto-accept")
         end
 
         it 'any paid-pending registrations exist' do
@@ -1717,7 +1969,7 @@ RSpec.describe Competition do
         it 'integrated payment not enabled when competition is confirmed' do
           confirmed_comp = build(:competition, :confirmed, :live_auto_accept, :future)
           expect(confirmed_comp).not_to be_valid
-          expect(confirmed_comp.errors[:auto_accept_preference]).to include("You must enable a payment integration (eg, Stripe) in order to use auto-accept")
+          expect(confirmed_comp.errors[:auto_accept_preference]).to include("You must enable a payment integration (e.g., Stripe) in order to use auto-accept")
         end
 
         it 'any paid-pending registrations exist' do
@@ -2034,6 +2286,117 @@ RSpec.describe Competition do
         create(:registration, :accepted, competition: not_open)
         expect(not_open.can_show_competitors_page?).to be(true)
       end
+    end
+  end
+
+  describe '#status' do
+    it "is unconfirmed for a draft" do
+      draft = create(:competition, :not_visible)
+
+      expect(draft.status).to eq "unconfirmed"
+    end
+
+    it "is confirmed once confirmed but not yet announced" do
+      confirmed_competition = create(:competition, :confirmed, :not_visible)
+
+      expect(confirmed_competition.status).to eq "confirmed"
+    end
+
+    it "stays confirmed when it is over without ever being announced" do
+      unannounced_past_competition = create(:competition, :confirmed, :not_visible, :past)
+
+      expect(unannounced_past_competition.status).to eq "confirmed"
+    end
+
+    it "is announced once visible" do
+      announced_competition = create(:competition, :confirmed, :visible, :announced, :future)
+
+      expect(announced_competition.status).to eq "announced"
+    end
+
+    it "is results_pending once over without results" do
+      over_competition = create(:competition, :confirmed, :visible, :announced, :past)
+
+      expect(over_competition.status).to eq "results_pending"
+    end
+
+    it "is results_posted once results are posted" do
+      posted_competition = create(:competition, :confirmed, :visible, :announced, :past, :results_posted)
+
+      expect(posted_competition.status).to eq "results_posted"
+    end
+
+    it "is hidden when it was announced but is no longer visible" do
+      hidden_competition = create(:competition, :confirmed, :announced, :not_visible)
+
+      expect(hidden_competition.status).to eq "hidden"
+    end
+
+    it "stays cancelled even though it was announced" do
+      cancelled_competition = create(:competition, :confirmed, :visible, :cancelled)
+
+      expect(cancelled_competition.status).to eq "cancelled"
+    end
+  end
+
+  describe '#lead_organizer_enabled?' do
+    def pilot_lead_organizer_in(regions)
+      ServerSetting.create!(name: ServerSetting::LEAD_ORGANIZER_REGIONS, value: regions.to_json)
+    end
+
+    it "is enabled when the competition's country joined the pilot by its start date" do
+      pilot_lead_organizer_in({ "Canada" => { type: "Country", effective_date: "2027-01-01" } })
+      competition = build(:competition, country_id: "Canada", start_date: Date.new(2027, 1, 1))
+
+      expect(competition.lead_organizer_enabled?).to be true
+    end
+
+    it "is enabled when the competition's continent joined the pilot by its start date" do
+      pilot_lead_organizer_in({ "_Oceania" => { type: "Continent", effective_date: "2027-01-01" } })
+      competition = build(:competition, country_id: "Australia", start_date: Date.new(2027, 2, 1))
+
+      expect(competition.lead_organizer_enabled?).to be true
+    end
+
+    it "is disabled when the competition starts before its region joins the pilot" do
+      pilot_lead_organizer_in({ "Canada" => { type: "Country", effective_date: "2027-01-01" } })
+      competition = build(:competition, country_id: "Canada", start_date: Date.new(2026, 12, 31))
+
+      expect(competition.lead_organizer_enabled?).to be false
+    end
+
+    it "is disabled when neither the country nor the continent is in the pilot" do
+      pilot_lead_organizer_in({ "Canada" => { type: "Country", effective_date: "2027-01-01" } })
+      competition = build(:competition, country_id: "France", start_date: Date.new(2027, 2, 1))
+
+      expect(competition.lead_organizer_enabled?).to be false
+    end
+
+    it "does not match a country id against continents" do
+      pilot_lead_organizer_in({ "Canada" => { type: "Continent", effective_date: "2027-01-01" } })
+      competition = build(:competition, country_id: "Canada", start_date: Date.new(2027, 2, 1))
+
+      expect(competition.lead_organizer_enabled?).to be false
+    end
+
+    it "is disabled while no region is in the pilot" do
+      competition = build(:competition, country_id: "Canada", start_date: Date.new(2027, 2, 1))
+
+      expect(competition.lead_organizer_enabled?).to be false
+    end
+
+    it "is disabled while the competition has no country yet" do
+      pilot_lead_organizer_in({ "Canada" => { type: "Country", effective_date: "2027-01-01" } })
+      competition = build(:competition, country_id: nil, start_date: Date.new(2027, 2, 1))
+
+      expect(competition.lead_organizer_enabled?).to be false
+    end
+
+    it "is disabled while the competition has no start date yet" do
+      pilot_lead_organizer_in({ "Canada" => { type: "Country", effective_date: "2027-01-01" } })
+      competition = build(:competition, country_id: "Canada", start_date: nil)
+
+      expect(competition.lead_organizer_enabled?).to be false
     end
   end
 end

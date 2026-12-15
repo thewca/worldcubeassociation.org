@@ -1,0 +1,21 @@
+allOf:
+  - $ref: './BaseLiveResult.yaml'
+  - type: object
+    required:
+      - round_wcif_id
+      - global_pos
+      - local_pos
+      - event_id
+    properties:
+      round_wcif_id:
+        type: string
+      global_pos:
+        type:
+          - integer
+          - "null"
+      local_pos:
+        type:
+          - integer
+          - "null"
+      event_id:
+        type: string

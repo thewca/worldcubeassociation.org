@@ -30,7 +30,7 @@ EnvConfig = SuperConfig.new(raise_exception: !is_compiling_assets) do
     mandatory :TASK_ROLE, :string
     mandatory :WCA_REGISTRATIONS_URL, :string
     mandatory :ASSET_HOST, :string
-    mandatory :CDN_ASSETS_DISTRIBUTION_ID, :string
+    mandatory :CDN_EXPORTS_DISTRIBUTION_ID, :string
     mandatory :REGISTRATION_QUEUE, :string
     mandatory :LIVE_QUEUE, :string
 
@@ -67,6 +67,7 @@ EnvConfig = SuperConfig.new(raise_exception: !is_compiling_assets) do
 
     # Local-specific stuff
     optional :DISABLE_BULLET, :bool, false
+    optional :ENABLE_QUERY_TRACES, :bool, false
     optional :MAILCATCHER_SMTP_HOST, :string, ''
     optional :ASSET_HOST, :string, ''
     optional :RUNNING_IN_DOCKER, :bool, false
@@ -103,6 +104,11 @@ EnvConfig = SuperConfig.new(raise_exception: !is_compiling_assets) do
 
   optional :ROOT_URL, :string, default_root_url
   optional :OIDC_ISSUER, :string, default_root_url
+  # Where the Next frontend is served. The redesigned sign in and sign up pages
+  # send people onwards to it, and it serves its own /persons and /delegates.
+  # Defaults to this app so that development and tests stay self-contained.
+  optional :NEXT_FRONTEND_URL, :string, default_root_url
+  optional :PAYLOAD_DATABASE_URI, :string, ''
   mandatory :OIDC_ALGORITHM, :string
 
   # For server status
@@ -114,6 +120,9 @@ EnvConfig = SuperConfig.new(raise_exception: !is_compiling_assets) do
   # For Asset Compilation
   optional :ASSETS_COMPILATION, :bool, false
 
+  # For ActionCable, currently optional
+  optional :ANYCABLE_REDIS_URL, :string, ''
+
   # For local Playwright instances
   optional :PLAYWRIGHT_SERVER_SOCKET_URL, :string, ''
   optional :PLAYWRIGHT_BROWSERS_PATH, :string, ''
@@ -122,9 +131,6 @@ EnvConfig = SuperConfig.new(raise_exception: !is_compiling_assets) do
   # For developer setups who have a local Ruby runtime
   optional :CAPYBARA_RUN_ON_HOST, :bool, false
   optional :CAPYBARA_APP_HOST, :string, ''
-
-  # For API Only Server
-  optional :API_ONLY, :bool, false
 
   # For cronjob fine-tuning. Default value is recommended by sidekiq-cron.
   # Setting this value to 0 disables cron jobs altogether (for example, very useful to have on local)

@@ -4,11 +4,17 @@ class Person < ApplicationRecord
   # for some reason, the ActiveRecord plural for "Person" is "people"…
   self.table_name = 'persons'
 
-  has_one :user, primary_key: "wca_id", foreign_key: "wca_id"
+  has_one :user, primary_key: "wca_id", foreign_key: "wca_id", inverse_of: :person
+  has_one :unconfirmed_user, primary_key: "wca_id", foreign_key: "unconfirmed_wca_id", class_name: "User", inverse_of: :unconfirmed_person
   has_many :results, primary_key: "wca_id"
+  has_many :result_attempts, through: :results
   has_many :competitions, -> { distinct }, through: :results
   has_many :ranks_average, primary_key: "wca_id", class_name: "RanksAverage"
   has_many :ranks_single, primary_key: "wca_id", class_name: "RanksSingle"
+  has_many :previous_persons, -> { where.not(sub_id: 1).order(:sub_id) }, class_name: "Person", primary_key: "wca_id", foreign_key: "wca_id", inverse_of: false
+  has_many :inbox_persons, primary_key: "wca_id", foreign_key: "wca_id", inverse_of: :person
+  has_many :tickets_edit_person, primary_key: "wca_id", foreign_key: "wca_id", class_name: "TicketsEditPerson", inverse_of: :person
+  has_many :potential_duplicate_persons, foreign_key: :duplicate_person_id, class_name: "PotentialDuplicatePerson", dependent: :destroy, inverse_of: :duplicate_person
 
   enum :gender, User::ALLOWABLE_GENDERS.index_with(&:to_s)
 
@@ -75,6 +81,7 @@ class Person < ApplicationRecord
   end
 
   delegate :id, to: :user, prefix: true, allow_nil: true
+  delegate :delegate_status, to: :user, allow_nil: true
 
   def update_using_sub_id!(attributes)
     raise unless update_using_sub_id(attributes)
@@ -114,7 +121,7 @@ class Person < ApplicationRecord
     all_delegates = competitions.order(:start_date).flat_map(&:staff_delegates).select(&:any_kind_of_delegate?)
     return [] if all_delegates.empty?
 
-    counts_by_delegate = all_delegates.group_by(&:itself).transform_values(&:count)
+    counts_by_delegate = all_delegates.tally
     most_frequent_delegate, _count = counts_by_delegate.max_by { |_delegate, count| count }
     most_recent_delegate = all_delegates.last
 
@@ -163,46 +170,51 @@ class Person < ApplicationRecord
            .joins(:event, competition: [:championships])
            .where("championships.championship_type = 'world'")
            .order("YEAR(start_date) DESC, events.rank")
-           .includes(:competition, :format)
+           .includes(:competition, :format, :result_attempts, round: :linked_round)
+           .preload(competition: :championships)
   end
 
   def championship_podiums_with_condition(championship_type)
-    # Get all championship competitions of the given type where the person made it to the finals.
-    # For each of these competitions, get final results only for people eligible for the championship
-    # and reassign their positions. If a result belongs to the person, add it to the array.
-    [].tap do |championship_podium_results|
-      yield(results)
-        .final
-        .succeeded
-        .order("YEAR(start_date) DESC")
-        .includes(:competition)
-        .map(&:competition)
-        .uniq
-        .each do |competition|
-          yield(competition.results)
-            .final
-            .succeeded
-            .joins(:event)
-            .order("events.rank, pos")
-            .includes(:format, :competition)
-            .group_by do |results|
-              # Group by country_id in the case of a national championship to cover the case of a comp acting as multiple national championships
-              championship_type == :national ? { event_id: results.event_id, country_id: results.country_id } : { event_id: results.event_id }
-            end
-            .each_value do |final_results|
-              previous_old_pos = nil
-              previous_new_pos = nil
-              final_results.each_with_index do |result, index|
-                old_pos = result.pos
-                result.pos = (result.pos == previous_old_pos ? previous_new_pos : index + 1)
-                previous_old_pos = old_pos
-                previous_new_pos = result.pos
-                break if result.pos > 3
+    # Positions are reassigned among the finalists eligible for the championship.
+    championship_competition_ids = yield(results)
+                                   .final
+                                   .succeeded
+                                   .order("YEAR(start_date) DESC")
+                                   .pluck(:competition_id)
+                                   .uniq
 
-                championship_podium_results.push result if result.person_id == self.wca_id
-              end
+    eligible_finalists_by_competition = yield(Result.where(competition_id: championship_competition_ids))
+                                        .final
+                                        .succeeded
+                                        .joins(:event)
+                                        .order("events.rank, pos")
+                                        .includes(:format, :competition)
+                                        .group_by(&:competition_id)
+
+    [].tap do |championship_podium_results|
+      championship_competition_ids.each do |competition_id|
+        eligible_finalists_by_competition[competition_id]
+          .group_by do |results|
+            # Group by country_id in the case of a national championship to cover the case of a comp acting as multiple national championships
+            championship_type == :national ? { event_id: results.event_id, country_id: results.country_id } : { event_id: results.event_id }
+          end
+          .each_value do |final_results|
+            previous_old_pos = nil
+            previous_new_pos = nil
+            final_results.each_with_index do |result, index|
+              old_pos = result.pos
+              result.pos = (result.pos == previous_old_pos ? previous_new_pos : index + 1)
+              previous_old_pos = old_pos
+              previous_new_pos = result.pos
+              break if result.pos > 3
+
+              championship_podium_results.push result if result.person_id == self.wca_id
             end
-        end
+          end
+      end
+
+      # Preloaded here rather than above, so it only covers the person's own podiums and not every finalist.
+      ActiveRecord::Associations::Preloader.new(records: championship_podium_results, associations: [:result_attempts, { round: :linked_round, competition: :championships }]).call
     end
   end
 
@@ -227,7 +239,7 @@ class Person < ApplicationRecord
   end
 
   def medals
-    positions = results.podium.pluck(:pos)
+    positions = results.podium.pluck(:global_pos)
     {
       gold: positions.count(1),
       silver: positions.count(2),
@@ -247,7 +259,47 @@ class Person < ApplicationRecord
   end
 
   def completed_solves_count
-    results.pluck("value1, value2, value3, value4, value5").flatten.count(&:positive?)
+    result_attempts.completed.count
+  end
+
+  def competition_count
+    competitions.size
+  end
+
+  # Persons can exist with undefined users. In this case, we want to display the default avatar instead of nothing.
+  def avatar
+    (user || User.new).avatar
+  end
+
+  def teams
+    user&.team_roles&.map(&:v1_team_membership) || []
+  end
+
+  # Singles are the base because there is never an average without a single.
+  def ranks_by_event
+    ranks_average_by_event = ranks_average.index_by(&:event_id)
+
+    ranks_single.select { Event::OFFICIAL_IDS.include?(it.event_id) }.index_by(&:event_id).transform_values do |rank_single|
+      {
+        single: rank_single,
+        average: ranks_average_by_event[rank_single.event_id],
+      }.compact
+    end
+  end
+
+  def event_ids_with_results
+    Event.where(id: results.select(:event_id)).ids
+  end
+
+  def to_v1_json
+    serializable_hash(V1_SERIALIZE_OPTIONS).merge(
+      "ranks_by_event" => ranks_by_event.transform_values do |ranks|
+        ranks.transform_values { it.serializable_hash(PersonalBest::V1_SERIALIZE_OPTIONS) }
+      end,
+      "championship_podium_results" => championship_podiums.transform_values do |podium|
+        podium.as_json(Result::V1_STANDALONE_SERIALIZE_OPTIONS)
+      end,
+    )
   end
 
   def gender_visible?
@@ -255,7 +307,9 @@ class Person < ApplicationRecord
   end
 
   def self.search(query, params: {})
-    persons = Person.current.includes(:user)
+    # `serializable_hash` serializes the associated user, so eager load the associations
+    # `User#serializable_hash` touches to avoid an N+1 per person.
+    persons = Person.current.includes(user: User::SERIALIZATION_INCLUDES)
     query.split.each do |part|
       persons = persons.where("name LIKE :part OR wca_id LIKE :part", part: "%#{part}%")
     end
@@ -273,6 +327,16 @@ class Person < ApplicationRecord
   DEFAULT_SERIALIZE_OPTIONS = {
     only: %w[wca_id name gender],
     methods: %w[url country_iso2],
+  }.freeze
+
+  V1_SERIALIZE_OPTIONS = {
+    skip_legacy_user_fields: true,
+    only: %w[wca_id name gender],
+    methods: %w[url country_iso2 user_id delegate_status teams competition_count event_ids_with_results medals records completed_solves_count],
+    include: {
+      avatar: UserAvatar::V1_SERIALIZE_OPTIONS,
+      previous_persons: { skip_legacy_user_fields: true, only: %w[name], methods: %w[country_iso2] },
+    },
   }.freeze
 
   USER_COMMON_SERIALIZE_OPTIONS = {
@@ -362,6 +426,16 @@ class Person < ApplicationRecord
     new_wca_id
   end
 
+  def execute_edit_person_request(change_type, edit_params)
+    if change_type == "fix"
+      update!(edit_params)
+    elsif change_type == "update"
+      update_using_sub_id!(edit_params)
+    else
+      raise "Unknown change_type #{change_type}"
+    end
+  end
+
   def private_attributes_for_user(user)
     return [] if user.nil?
 
@@ -375,6 +449,9 @@ class Person < ApplicationRecord
   end
 
   def serializable_hash(options = nil)
+    # v1 does not need the additional information that is being added to the v0 endpoint by this function
+    return super if options&.dig(:skip_legacy_user_fields)
+
     json = super(DEFAULT_SERIALIZE_OPTIONS.merge(options || {}))
     json[:class] = self.class.to_s.downcase
     json[:id] = self.wca_id

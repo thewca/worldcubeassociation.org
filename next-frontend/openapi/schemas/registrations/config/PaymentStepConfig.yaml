@@ -2,6 +2,9 @@ allOf:
   - $ref: './BaseRegistrationConfig.yaml'
   - type: object
     properties:
+      deadline:
+        type: string
+        format: datetime
       parameters:
         type: object
         properties:
@@ -9,8 +12,11 @@ allOf:
             type: string
           connectedAccountId:
             type: string
+          donationsEnabled:
+            type: boolean
         required:
           - stripePublishableKey
           - connectedAccountId
+          - donationsEnabled
     required:
       - parameters

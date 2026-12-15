@@ -44,6 +44,7 @@ module DatabaseDumper
           information
           start_date
           end_date
+          is_4_pad
           venue
           venue_address
           venue_details
@@ -92,6 +93,7 @@ module DatabaseDumper
           results_posted_by
           posting_by
           main_event_id
+          lead_delegate_id
           cancelled_at
           cancelled_by
           waiting_list_deadline_date
@@ -99,7 +101,7 @@ module DatabaseDumper
           force_comment_in_registration
           allow_registration_edits
           competition_series_id
-          use_wca_live_for_scoretaking
+          scoretaking_software
           allow_registration_without_qualification
           forbid_newcomers
           forbid_newcomers_reason
@@ -138,38 +140,10 @@ module DatabaseDumper
         },
       ),
     }.freeze,
-    "concise_average_results" => {
-      column_sanitizers: actions_to_column_sanitizers(
-        copy: %w[
-          average
-          continent_id
-          country_id
-          day
-          event_id
-          id
-          month
-          person_id
-          value_and_id
-          year
-        ],
-      ),
-    }.freeze,
-    "concise_single_results" => {
-      column_sanitizers: actions_to_column_sanitizers(
-        copy: %w[
-          best
-          continent_id
-          country_id
-          day
-          event_id
-          id
-          month
-          person_id
-          value_and_id
-          year
-        ],
-      ),
-    }.freeze,
+    "concise_average_results" => :skip_all_rows,
+    "concise_average_results_4_pad" => :skip_all_rows,
+    "concise_single_results" => :skip_all_rows,
+    "concise_single_results_4_pad" => :skip_all_rows,
     "connected_paypal_accounts" => :skip_all_rows,
     "connected_stripe_accounts" => :skip_all_rows,
     "manual_payment_integrations" => :skip_all_rows,
@@ -205,6 +179,10 @@ module DatabaseDumper
         ],
       ),
     }.freeze,
+    "external_scramble_sets" => :skip_all_rows,
+    "external_scrambles" => :skip_all_rows,
+    "matched_scramble_sets" => :skip_all_rows,
+    "matched_scrambles" => :skip_all_rows,
     "formats" => {
       column_sanitizers: actions_to_column_sanitizers(
         copy: %w[
@@ -218,10 +196,55 @@ module DatabaseDumper
         ],
       ),
     }.freeze,
+    "h2h_attempts" => {
+      column_sanitizers: actions_to_column_sanitizers(
+        copy: %w[
+          id
+          h2h_match_competitor_id
+          h2h_set_id
+          live_attempt_id
+          result_attempt_id
+          set_attempt_number
+          created_at
+          updated_at
+        ],
+      ),
+    }.freeze,
+    "h2h_match_competitors" => {
+      column_sanitizers: actions_to_column_sanitizers(
+        copy: %w[
+          id
+          h2h_match_id
+          user_id
+          created_at
+          updated_at
+        ],
+      ),
+    }.freeze,
+    "h2h_matches" => {
+      column_sanitizers: actions_to_column_sanitizers(
+        copy: %w[
+          id
+          round_id
+          match_number
+          created_at
+          updated_at
+        ],
+      ),
+    }.freeze,
+    "h2h_sets" => {
+      column_sanitizers: actions_to_column_sanitizers(
+        copy: %w[
+          id
+          h2h_match_id
+          set_number
+          created_at
+          updated_at
+        ],
+      ),
+    }.freeze,
     "inbox_persons" => :skip_all_rows,
     "inbox_results" => :skip_all_rows,
-    "inbox_scramble_sets" => :skip_all_rows,
-    "inbox_scrambles" => :skip_all_rows,
     "persons" => {
       column_sanitizers: actions_to_column_sanitizers(
         copy: %w[
@@ -242,32 +265,8 @@ module DatabaseDumper
         },
       ),
     }.freeze,
-    "ranks_average" => {
-      column_sanitizers: actions_to_column_sanitizers(
-        copy: %w[
-          id
-          best
-          continent_rank
-          country_rank
-          event_id
-          person_id
-          world_rank
-        ],
-      ),
-    }.freeze,
-    "ranks_single" => {
-      column_sanitizers: actions_to_column_sanitizers(
-        copy: %w[
-          id
-          best
-          continent_rank
-          country_rank
-          event_id
-          person_id
-          world_rank
-        ],
-      ),
-    }.freeze,
+    "ranks_average" => :skip_all_rows,
+    "ranks_single" => :skip_all_rows,
     "results" => {
       column_sanitizers: actions_to_column_sanitizers(
         copy: %w[
@@ -281,16 +280,12 @@ module DatabaseDumper
           person_id
           person_name
           pos
+          global_pos
           regional_average_record
           regional_single_record
           round_type_id
           round_id
           updated_at
-          value1
-          value2
-          value3
-          value4
-          value5
         ],
       ),
     }.freeze,
@@ -306,13 +301,18 @@ module DatabaseDumper
           time_limit
           cutoff
           advancement_condition
+          participation_condition
+          participation_source_id
+          participation_source_type
           scramble_set_count
-          round_results
           created_at
           updated_at
           old_type
           linked_round_id
           is_h2h_mock
+        ],
+        db_default: %w[
+          round_results
         ],
       ),
     }.freeze,
@@ -320,7 +320,6 @@ module DatabaseDumper
       column_sanitizers: actions_to_column_sanitizers(
         copy: %w[
           id
-          wcif_id
           created_at
           updated_at
         ],
@@ -349,12 +348,14 @@ module DatabaseDumper
           scramble
           id
           scramble_num
+          external_scramble_id
         ],
       ),
     }.freeze,
     "active_storage_attachments" => :skip_all_rows,
     "active_storage_blobs" => :skip_all_rows,
     "active_storage_variant_records" => :skip_all_rows,
+    "markdown_images" => :skip_all_rows,
     "ar_internal_metadata" => :skip_all_rows,
     "result_attempts" => {
       column_sanitizers: actions_to_column_sanitizers(
@@ -390,6 +391,9 @@ module DatabaseDumper
           event_id
           fee_lowest_denomination
           qualification
+          qualification_latest_date
+          qualification_earliest_date
+          qualification_condition
         ],
       ),
     }.freeze,
@@ -406,6 +410,7 @@ module DatabaseDumper
         ],
       ),
     }.freeze,
+    "competition_scoretakers" => :skip_all_rows,
     "competition_series" => {
       # One Series can be associated with many competitions, so any JOIN will inherently produce duplicates. Get rid of them by using GROUP BY.
       where_clause: "LEFT JOIN competitions ON competitions.competition_series_id=competition_series.id #{WHERE_VISIBLE_COMP} GROUP BY competition_series.id",
@@ -464,8 +469,8 @@ module DatabaseDumper
       ),
     }.freeze,
     "live_results" => :skip_all_rows,
+    "live_result_history_entries" => :skip_all_rows,
     "live_attempts" => :skip_all_rows,
-    "live_attempt_history_entries" => :skip_all_rows,
     "schedule_activities" => {
       where_clause: "JOIN venue_rooms ON venue_rooms.id = venue_room_id JOIN competition_venues ON competition_venues.id = venue_rooms.competition_venue_id #{JOIN_WHERE_VISIBLE_COMP}",
       column_sanitizers: actions_to_column_sanitizers(
@@ -588,6 +593,7 @@ module DatabaseDumper
     }.freeze,
     "regional_records_lookup" => :skip_all_rows,
     "registration_competition_events" => {
+      where_clause: "JOIN registrations ON registrations.id = registration_id #{JOIN_WHERE_VISIBLE_COMP}",
       column_sanitizers: actions_to_column_sanitizers(
         copy: %w[
           id
@@ -627,6 +633,7 @@ module DatabaseDumper
     "registration_history_changes" => :skip_all_rows,
     "registration_history_entries" => :skip_all_rows,
     "waiting_lists" => {
+      where_clause: "JOIN competitions ON competitions.id = holder_id AND holder_type = 'Competition' #{WHERE_VISIBLE_COMP}",
       column_sanitizers: actions_to_column_sanitizers(
         copy: %w[
           id
@@ -641,6 +648,7 @@ module DatabaseDumper
     "sanity_checks" => :skip_all_rows,
     "sanity_check_categories" => :skip_all_rows,
     "sanity_check_exclusions" => :skip_all_rows,
+    "sanity_check_results" => :skip_all_rows,
     "cached_results" => :skip_all_rows,
     "schema_migrations" => :skip_all_rows, # This is populated when loading our schema dump
     "user_preferred_events" => {
@@ -822,7 +830,6 @@ module DatabaseDumper
     "vote_options" => :skip_all_rows,
     "votes" => :skip_all_rows,
     "server_settings" => {
-      where_clause: "WHERE name NOT IN (#{ServerSetting::HIDDEN_SETTINGS.map { "'#{it}'" }.join(',')})",
       column_sanitizers: actions_to_column_sanitizers(
         copy: %w[
           name
@@ -852,18 +859,7 @@ module DatabaseDumper
       ),
     }.freeze,
     "wcif_extensions" => :skip_all_rows,
-    "assignments" => {
-      column_sanitizers: actions_to_column_sanitizers(
-        copy: %w[
-          id
-          registration_id
-          registration_type
-          schedule_activity_id
-          station_number
-          assignment_code
-        ],
-      ),
-    }.freeze,
+    "assignments" => :skip_all_rows,
     "paypal_records" => :skip_all_rows,
     "stripe_records" => :skip_all_rows,
     "payment_intents" => :skip_all_rows,
@@ -928,6 +924,7 @@ module DatabaseDumper
           first_delegated
           last_delegated
           total_delegated
+          lead_delegated
           created_at
           updated_at
         ],
@@ -976,6 +973,9 @@ module DatabaseDumper
     "duplicate_checker_job_runs" => :skip_all_rows,
     "potential_duplicate_persons" => :skip_all_rows,
     "tickets_competition_result" => :skip_all_rows,
+    "trainee_delegate_applications" => :skip_all_rows,
+    "trainee_delegate_conversations" => :skip_all_rows,
+    "trainee_delegate_recommendations" => :skip_all_rows,
   }.freeze
 
   RESULTS_SANITIZERS = {
@@ -986,6 +986,8 @@ module DatabaseDumper
           pos
           best
           average
+        ],
+        db_default: %w[
           value1
           value2
           value3

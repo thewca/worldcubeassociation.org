@@ -174,8 +174,42 @@ RSpec.describe CompetitionsMailer do
     end
 
     it "renders the body" do
-      expect(mail.body.encoded).to match(/Peculiar Comp 2016 took place 3 days ago/)
-      expect(mail.body.encoded).to match(/Delegate report/)
+      expect(mail.body.encoded).to include('Peculiar Comp 2016 took place 3 days ago')
+      expect(mail.body.encoded).to include('Delegate report')
+    end
+  end
+
+  describe "submit_report_reminder" do
+    let(:subregion) { GroupsMetadataDelegateRegions.find_by!(friendly_id: 'asia-east').user_group }
+    let!(:senior_delegate_role) { create(:senior_delegate_role, group: subregion.parent_group) }
+    let!(:regional_delegate_role) { create(:regional_delegate_role, group: subregion) }
+    let(:delegate_role) { create(:delegate_role, group: subregion) }
+    let(:trainee_delegate_role) { create(:trainee_delegate_role, group: subregion) }
+    let(:competition) { create(:competition, name: "Peculiar Comp 2016", delegates: [delegate_role.user, trainee_delegate_role.user], starts: 7.days.ago, ends: 6.days.ago) }
+    let(:mail) { CompetitionsMailer.submit_report_reminder(competition) }
+
+    it "renders the headers" do
+      expect(mail.subject).to eq "Friendly reminder to submit Peculiar Comp 2016 Delegate Report"
+      expect(mail.to).to match_array competition.delegates.pluck(:email)
+      expect(mail.from).to eq ["assistants@worldcubeassociation.org"]
+      expect(mail.cc).to eq [regional_delegate_role.user.email]
+      expect(mail.reply_to).to contain_exactly(senior_delegate_role.user.email, regional_delegate_role.user.email)
+    end
+
+    context "when the Delegates' region is not a subregion" do
+      let(:delegate_role) { create(:delegate_role) }
+      let(:trainee_delegate_role) { create(:trainee_delegate_role) }
+
+      it "CCs the Senior Delegate leading the region" do
+        expect(mail.cc).to eq [delegate_role.group.senior_delegate.email]
+      end
+    end
+
+    it "renders the body" do
+      expect(mail.body.encoded).to include('Delegate Reports must be submitted within one week of the end of the competition')
+      expect(mail.body.encoded).to include('The report for Peculiar Comp 2016 is due in 48 hours')
+      expect(mail.body.encoded).not_to include('days ago')
+      expect(mail.body.encoded).to include('Regional Delegate: please follow up with the Delegates of this competition')
     end
   end
 
@@ -214,9 +248,9 @@ RSpec.describe CompetitionsMailer do
       end
 
       it "renders the body" do
-        expect(mail.body.encoded).to match(/@WRC: Feedback requested on incidents: 1, 2, 3/)
-        expect(mail.body.encoded).to match(/@WIC: Feedback requested on incidents: 4, 5, 6/)
-        expect(mail.body.encoded).to match(/This was a great competition/)
+        expect(mail.body.encoded).to include('@WRC: Feedback requested on incidents: 1, 2, 3')
+        expect(mail.body.encoded).to include('@WIC: Feedback requested on incidents: 4, 5, 6')
+        expect(mail.body.encoded).to include('This was a great competition')
       end
     end
 
@@ -234,9 +268,9 @@ RSpec.describe CompetitionsMailer do
       end
 
       it "renders the body" do
-        expect(mail.body.encoded).not_to match(/@WRC/)
-        expect(mail.body.encoded).to match(/@WIC: Feedback requested on incidents: 4, 5, 6/)
-        expect(mail.body.encoded).to match(/This was a great competition/)
+        expect(mail.body.encoded).not_to include('@WRC')
+        expect(mail.body.encoded).to include('@WIC: Feedback requested on incidents: 4, 5, 6')
+        expect(mail.body.encoded).to include('This was a great competition')
       end
     end
 
@@ -254,9 +288,9 @@ RSpec.describe CompetitionsMailer do
       end
 
       it "renders the body" do
-        expect(mail.body.encoded).to match(/@WRC: Feedback requested on incidents: 1, 2, 3/)
-        expect(mail.body.encoded).not_to match(/@WIC/)
-        expect(mail.body.encoded).to match(/This was a great competition/)
+        expect(mail.body.encoded).to include('@WRC: Feedback requested on incidents: 1, 2, 3')
+        expect(mail.body.encoded).not_to include('@WIC')
+        expect(mail.body.encoded).to include('This was a great competition')
       end
     end
 
@@ -270,9 +304,9 @@ RSpec.describe CompetitionsMailer do
       end
 
       it "renders the body" do
-        expect(mail.body.encoded).not_to match(/@WRC/)
-        expect(mail.body.encoded).not_to match(/@WIC/)
-        expect(mail.body.encoded).to match(/This was a great competition/)
+        expect(mail.body.encoded).not_to include('@WRC')
+        expect(mail.body.encoded).not_to include('@WIC')
+        expect(mail.body.encoded).to include('This was a great competition')
       end
     end
 
@@ -335,7 +369,7 @@ RSpec.describe CompetitionsMailer do
 
     it "is sent in English" do
       # Will fail if the date is localized, in French it will be "fév. 1"
-      expect(mail.body.encoded).to match(/Feb 1/)
+      expect(mail.body.encoded).to include('Feb 1')
     end
   end
 
@@ -360,7 +394,7 @@ RSpec.describe CompetitionsMailer do
       expect(followup_mail.subject).to eq(main_mail.subject)
 
       # Check content
-      expect(followup_mail.body.encoded).to match(/Hello WRC members/)
+      expect(followup_mail.body.encoded).to include('Hello WRC members')
       expect(followup_mail.body.encoded).to match(competition.delegate_report.wrc_primary_user.name)
       expect(followup_mail.body.encoded).to match(competition.delegate_report.wrc_secondary_user.name)
     end
@@ -388,7 +422,7 @@ RSpec.describe CompetitionsMailer do
     end
 
     it "renders the body" do
-      expect(mail.body.encoded).to match(/Hello, here are the results/)
+      expect(mail.body.encoded).to include('Hello, here are the results')
       expect(mail.body.encoded).to include(link_to_competition_schedule_tab(competition))
     end
   end
@@ -407,8 +441,8 @@ RSpec.describe CompetitionsMailer do
       end
 
       it "renders the body" do
-        expect(mail.body.encoded).to match(/This is a reminder that registration/)
-        expect(mail.body.encoded).not_to match(/You have registered/)
+        expect(mail.body.encoded).to include('This is a reminder that registration')
+        expect(mail.body.encoded).not_to include('You have registered')
         expect(mail.body.encoded).to include(competition_url(competition))
       end
     end
@@ -417,8 +451,8 @@ RSpec.describe CompetitionsMailer do
       let(:mail) { CompetitionsMailer.registration_reminder(competition, competitor, true) }
 
       it "says the user is registered" do
-        expect(mail.body.encoded).to match(/This is a reminder that registration/)
-        expect(mail.body.encoded).to match(/You have registered/)
+        expect(mail.body.encoded).to include('This is a reminder that registration')
+        expect(mail.body.encoded).to include('You have registered')
         expect(mail.body.encoded).to include(competition_url(competition))
       end
     end

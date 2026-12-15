@@ -13,11 +13,7 @@ required:
   - round_type_id
   - round_id
   - format_id
-  - value1
-  - value2
-  - value3
-  - value4
-  - value5
+  - attempts
   - best
   - average
   - regional_single_record
@@ -58,27 +54,18 @@ properties:
     type: string
     example: "2"
   round_id:
-    type: string
-    nullable: true
+    type:
+      - string
+      - "null"
     example: null
   format_id:
     type: string
     example: "a"
-  value1:
-    type: integer
-    example: 126
-  value2:
-    type: integer
-    example: 84
-  value3:
-    type: integer
-    example: 91
-  value4:
-    type: integer
-    example: 89
-  value5:
-    type: integer
-    example: 85
+  attempts:
+    type: array
+    items:
+      type: integer
+      example: 566
   best:
     type: integer
     example: 84
@@ -86,12 +73,14 @@ properties:
     type: integer
     example: 88
   regional_single_record:
-    type: string
-    nullable: true
+    type:
+      - string
+      - "null"
     example: null
   regional_average_record:
-    type: string
-    nullable: true
+    type:
+      - string
+      - "null"
     example: "WR"
   updated_at:
     type: string

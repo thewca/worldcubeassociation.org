@@ -32,7 +32,7 @@ RSpec.feature "Sign up" do
 
       click_button "Sign up"
 
-      expect(page).to have_content "A message with a confirmation link has been sent to your email address."
+      expect(page).to have_text "A message with a confirmation link has been sent to your email address."
 
       u = User.find_by!(email: "jack@example.com")
       expect(u.gender).to eq "m"
@@ -54,7 +54,7 @@ RSpec.feature "Sign up" do
 
       click_button "Sign up"
 
-      expect(page).to have_content "A message with a confirmation link has been sent to your email address."
+      expect(page).to have_text "A message with a confirmation link has been sent to your email address."
 
       u = User.find_by!(email: "jack@example.com")
       expect(u.gender).to eq "m"

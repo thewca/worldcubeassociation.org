@@ -1,5 +1,6 @@
 resource "aws_cloudwatch_log_group" "auxiliary" {
-  name = "${var.name_prefix}-auxiliary"
+  name              = "${var.name_prefix}-auxiliary"
+  retention_in_days = 30
 }
 
 resource "aws_ecs_task_definition" "auxiliary" {
@@ -13,37 +14,37 @@ resource "aws_ecs_task_definition" "auxiliary" {
   execution_role_arn = aws_iam_role.task_execution_role.arn
   task_role_arn      = aws_iam_role.task_role.arn
 
-  cpu = "1536"
+  cpu    = "1536"
   memory = "3910"
 
   container_definitions = jsonencode([
 
     {
-      name              = "sidekiq-main"
-      image             = "${var.shared.ecr_repository.repository_url}:sidekiq-production"
-      cpu    = 1024
-      memory = 3398
+      name         = "sidekiq-main"
+      image        = "${var.shared.ecr_repository.repository_url}:sidekiq-production"
+      cpu          = 1024
+      memory       = 3398
       portMappings = []
       logConfiguration = {
         logDriver = "awslogs"
         options = {
-          awslogs-group         = aws_cloudwatch_log_group.this.name
+          awslogs-group         = aws_cloudwatch_log_group.auxiliary.name
           awslogs-region        = var.region
           awslogs-stream-prefix = var.name_prefix
         }
       }
       environment = concat(local.rails_environment, local.sidekiq_environment)
-      healthCheck       = {
-        command            = ["CMD-SHELL", "pgrep ruby || exit 1"]
-        interval           = 30
-        retries            = 3
-        startPeriod        = 60
-        timeout            = 5
+      healthCheck = {
+        command     = ["CMD-SHELL", "pgrep ruby || exit 1"]
+        interval    = 30
+        retries     = 3
+        startPeriod = 60
+        timeout     = 5
       }
     },
     {
-      name              = "pma-production"
-      image             = "${var.shared.ecr_repository.repository_url}:pma"
+      name   = "pma-production"
+      image  = "${var.shared.ecr_repository.repository_url}:pma"
       cpu    = 512
       memory = 512
       portMappings = [{
@@ -55,21 +56,21 @@ resource "aws_ecs_task_definition" "auxiliary" {
       logConfiguration = {
         logDriver = "awslogs"
         options = {
-          awslogs-group         = aws_cloudwatch_log_group.this.name
+          awslogs-group         = aws_cloudwatch_log_group.auxiliary.name
           awslogs-region        = var.region
           awslogs-stream-prefix = var.name_prefix
         }
       }
       environment = local.pma_environment
-      healthCheck       = {
-        command            = ["CMD-SHELL", "curl -f http://localhost/LICENSE || exit 1"]
-        interval           = 30
-        retries            = 3
-        startPeriod        = 60
-        timeout            = 5
+      healthCheck = {
+        command     = ["CMD-SHELL", "curl -f http://localhost/LICENSE || exit 1"]
+        interval    = 30
+        retries     = 3
+        startPeriod = 60
+        timeout     = 5
       }
     }
-    ])
+  ])
 
   tags = {
     Name = var.name_prefix
@@ -81,8 +82,8 @@ data "aws_ecs_task_definition" "auxiliary" {
 }
 
 resource "aws_ecs_service" "auxiliary" {
-  name                               = "${var.name_prefix}-auxiliary-services"
-  cluster                            = var.shared.ecs_cluster.id
+  name    = "${var.name_prefix}-auxiliary-services"
+  cluster = var.shared.ecs_cluster.id
   # During deployment a new task revision is created with modified
   # container image, so we want use data.aws_ecs_task_definition to
   # always point to the active task definition
@@ -101,13 +102,8 @@ resource "aws_ecs_service" "auxiliary" {
   enable_execute_command = true
 
   ordered_placement_strategy {
-    type  = "spread"
-    field = "attribute:ecs.availability-zone"
-  }
-
-  ordered_placement_strategy {
-    type  = "spread"
-    field = "instanceId"
+    type  = "binpack"
+    field = "memory"
   }
 
   load_balancer {

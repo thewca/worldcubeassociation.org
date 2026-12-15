@@ -88,9 +88,88 @@ RSpec.describe TicketsController do
       expect(user.dob).to eq User::ANONYMOUS_DOB.to_date
       expect(user.gender).to eq User::ANONYMOUS_GENDER
     end
+
+    context 'when signed in as a regular user' do
+      before { sign_in create :user }
+
+      it 'cannot anonymize a person' do
+        person = create(:person_who_has_competed_once)
+        name = person.name
+
+        post :anonymize, params: { wcaId: person.wca_id }
+
+        expect(response).to redirect_to root_url
+        expect(person.reload.name).to eq name
+      end
+
+      it 'cannot anonymize an account' do
+        user = create(:user)
+        email = user.email
+
+        post :anonymize, params: { userId: user.id }
+
+        expect(response).to redirect_to root_url
+        expect(user.reload.email).to eq email
+      end
+    end
+  end
+
+  describe "GET #details_before_anonymization" do
+    it 'shows the details to a results team member' do
+      sign_in create(:user, :wrt_member)
+      person = create(:person_who_has_competed_once)
+
+      get :details_before_anonymization, params: { wcaId: person.wca_id }
+
+      expect(response).to be_successful
+      expect(response.parsed_body["person"]["wca_id"]).to eq person.wca_id
+    end
+
+    it 'does not show the details to a regular user' do
+      sign_in create :user
+      person = create(:person_who_has_competed_once)
+
+      get :details_before_anonymization, params: { wcaId: person.wca_id }
+
+      expect(response).to redirect_to root_url
+    end
   end
 
   describe 'POST #post_results' do
+    context 'when signed in as a regular user' do
+      let(:results_ticket) { create(:competition_result_ticket) }
+
+      before { sign_in create :user }
+
+      it 'does not post the results' do
+        competition = results_ticket.competition
+        round = create(:round, competition: competition, number: 2)
+        create(:result, competition: competition, event_id: "333", round: round)
+
+        post :post_results, params: { ticket_id: results_ticket.ticket.id }
+
+        expect(response).to redirect_to root_url
+        expect(competition.reload.results_posted_at).to be_nil
+      end
+    end
+
+    context 'when signed in as a delegate of the competition' do
+      let(:results_ticket) { create(:competition_result_ticket) }
+
+      before { sign_in results_ticket.competition.delegates.first }
+
+      it 'does not post the results' do
+        competition = results_ticket.competition
+        round = create(:round, competition: competition, number: 2)
+        create(:result, competition: competition, event_id: "333", round: round)
+
+        post :post_results, params: { ticket_id: results_ticket.ticket.id }
+
+        expect(response).to redirect_to root_url
+        expect(competition.reload.results_posted_at).to be_nil
+      end
+    end
+
     context 'when signed in as results team member' do
       let(:results_ticket) { create(:competition_result_ticket) }
       let(:wrt_member) { create(:user, :wrt_member) }
@@ -115,6 +194,31 @@ RSpec.describe TicketsController do
         competition.reload
         expect(competition.results_posted_at.to_f).to be < Time.now.to_f
         expect(competition.results_posted_by).to eq wrt_member.id
+      end
+
+      it "sends notifications of locked account creation to locked users" do
+        competition = results_ticket.competition
+        round = create(:round, competition: competition, number: 2)
+
+        person = create(:person)
+        locked_user = User.new_locked_account(
+          name: person.name,
+          email: "test@example.com",
+          wca_id: person.wca_id,
+          country_iso2: person.country_iso2,
+          gender: person.gender,
+          dob: person.dob,
+        )
+        locked_user.save!
+
+        # Add result so they show up in comp.competitor_users
+        create(:result, person: locked_user.person, competition_id: competition.id, event_id: "333", round: round)
+
+        expect(RegistrationsMailer).to receive(:notify_registrant_of_locked_account_creation).with(locked_user, competition).and_call_original
+
+        expect do
+          post :post_results, params: { ticket_id: results_ticket.ticket.id }
+        end.to change(enqueued_jobs, :size).by(1)
       end
 
       it "sends notifications of id claim possibility to newcomers" do
@@ -179,6 +283,98 @@ RSpec.describe TicketsController do
         post :post_results, params: { ticket_id: results_ticket.ticket.id }
 
         expect(user.reload.wca_id).to be_nil
+      end
+    end
+  end
+
+  describe 'POST #create_wca_ids' do
+    let(:results_ticket) { create(:competition_result_ticket) }
+    let(:wrt_member) { create(:user, :wrt_member) }
+
+    before :each do
+      sign_in wrt_member
+    end
+
+    it 'returns not_found status if a registration is not found' do
+      post :create_wca_ids, params: {
+        ticket_id: results_ticket.ticket.id,
+        acting_stakeholder_id: results_ticket.ticket.user_stakeholders(wrt_member)[0].id,
+        unfinished_persons: [{ "personId" => 99_999, "editedSemiId" => "2026TEST01" }],
+      }
+
+      expect(response).to have_http_status :not_found
+      expect(response.parsed_body["error"]).to include("Registration with registrant ID 99999 not found")
+    end
+  end
+
+  describe "POST #approve_edit_person_request" do
+    let(:wrt_member) { create(:user, :wrt_member) }
+
+    before do
+      sign_in wrt_member
+    end
+
+    context "when the person's data is out of sync" do
+      let(:edit_name_ticket) { create(:edit_name_ticket) }
+
+      before do
+        edit_name_ticket.person.update!(name: "John Doe")
+      end
+
+      it "returns unprocessable content with an error message" do
+        post :approve_edit_person_request, params: {
+          ticket_id: edit_name_ticket.ticket.id,
+          acting_stakeholder_id: edit_name_ticket.ticket.user_stakeholders(wrt_member)[0].id,
+          change_type: "update",
+        }
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body["error"]).to include("The person's data has changed")
+      end
+    end
+
+    context "when the request is valid" do
+      %w[fix update].each do |change_type|
+        [
+          {
+            edit_field: "name",
+            factory: :edit_name_ticket,
+          },
+          {
+            edit_field: "dob",
+            factory: :edit_dob_ticket,
+          },
+          {
+            edit_field: "country",
+            factory: :edit_country_ticket,
+          },
+          {
+            edit_field: "gender",
+            factory: :edit_gender_ticket,
+          },
+        ].each do |data|
+          it "executes the request for #{data[:edit_field]} #{change_type}" do
+            edit_person_ticket = create(data[:factory])
+
+            field = edit_person_ticket.tickets_edit_person_fields.first
+            expected_params = { field.field_name.to_sym => field.new_value }
+
+            if field.field_name.to_sym == :country_iso2
+              # Temporary hack till we migrate to using country_iso2 everywhere
+              expected_params = { country_id: Country.find_by(iso2: field.new_value).id }
+            end
+
+            expect_any_instance_of(Person).to receive(:execute_edit_person_request).with(change_type, expected_params)
+
+            post :approve_edit_person_request, params: {
+              ticket_id: edit_person_ticket.ticket.id,
+              acting_stakeholder_id: edit_person_ticket.ticket.user_stakeholders(wrt_member)[0].id,
+              change_type: change_type,
+            }
+
+            expect(response).to have_http_status(:ok)
+          end
+        end
       end
     end
   end

@@ -1,0 +1,41 @@
+# frozen_string_literal: true
+
+module ResultConditions
+  module Utils
+    ALL_RESULT_CONDITIONS = [
+      ResultAchieved,
+      Ranking,
+      Percent,
+    ].freeze
+
+    def self.result_condition_class_from_wcif_type(wcif_type)
+      ALL_RESULT_CONDITIONS.find { it.wcif_type == wcif_type }
+    end
+
+    def self.upcycle_advancement_condition(advancement_condition_json, format)
+      return if advancement_condition_json.blank?
+
+      case advancement_condition_json["type"]
+      when 'attemptResult'
+        ResultAchieved.new(scope: format.sort_by, value: advancement_condition_json["level"])
+      when 'percent'
+        Percent.new(scope: format.sort_by, value: advancement_condition_json["level"])
+      when 'ranking'
+        Ranking.new(scope: format.sort_by, value: advancement_condition_json["level"])
+      end
+    end
+
+    def self.upcycle_v1_qualification(v1_qualification_json)
+      return if v1_qualification_json.blank?
+
+      case v1_qualification_json["type"]
+      when 'attemptResult'
+        ResultAchieved.new(scope: v1_qualification_json["resultType"], value: v1_qualification_json["level"])
+      when 'ranking'
+        Ranking.new(scope: v1_qualification_json["resultType"], value: v1_qualification_json["level"])
+      when 'anyResult'
+        ResultAchieved.new(scope: v1_qualification_json["resultType"], value: nil)
+      end
+    end
+  end
+end

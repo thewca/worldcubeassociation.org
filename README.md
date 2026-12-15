@@ -1,4 +1,4 @@
-<h1 align="center">WorldCubeAssociation Website</h1>
+<h1 align="center">World Cube Association Website</h1>
 <div align="center">
   <img height="120" src="public/files/wca_icon_only.png" />
 </div>
@@ -18,6 +18,29 @@
 </div>
 
 ----
+
+## Joining WST
+
+Our code is open-source, and you are free to submit changes without being part of the WCA Software Team (WST) - just leave a comment indicating interest on any issue you want to work on.
+
+We are not formally seeking applicants at this stage, but always have our eyes out for developers and non-technical roles. If you're a developer looking to join WST, the best thing to do is to start making consistent, **high-quality** (thoughtful, not vibe-coded) contributions against issues that you've asked to work on.
+
+If you would like to join in a non-technical role - communications, project management, QA, etc - then send us an email via the website (finding our email is fairly straightforward, but left as an exercise to the reader) expressing your interest, experience and what you believe you would bring to the team.
+
+## LLM policy
+
+All repositories and code managed by WST follow a few simple rules of thumb when it comes to AI and the usage of LLMs for contributions.
+
+**TL;DR**: Please disclose LLM usage in code contributions, if any. We reserve the right to discard PRs which are not properly understood by the person submitting them (so-called "AI slop").
+For more detailed guidance on how we recommend to use AI in our open-source environment, please refer to the following overview:
+
+- You are free and welcome to use LLMs to explore, analyze, answer questions you have about our code, check ideas or suggest improvements.
+- When using LLMs to **create code**, you (the human) still carry full responsibility for the submission you're making. Specifically:
+    1. You fully understand **every single line** of changes in your PR.
+    2. You are fully confident that the solution proposed by the AI/LLM is viable. It does not violate best practices, does not hijack undocumented private methods, and it runs smooth and fast.
+    3. You are ready to debate and explain any part or aspect of your code, your design and justify the choices that were made to solve your problem/improve your feature/address the issue.
+- Usage of LLMs for actively created code must be disclosed in corresponding PRs. Passive usage, for example understanding the existing code before writing new code by hand, does not need to be disclosed.
+- WST reserves the right for this and any other repository to immediately close without discussion any PR which is under strong suspicion of not following the guidelines laid out above. This includes cases where you prompt an LLM very specifically to "cover up" the fact that you used an LLM.
 
 ## Common Queries
 - [Overview of the WCA's software ecosystem](https://docs.worldcubeassociation.org/)

@@ -4,7 +4,8 @@ class Api::V0::ApiController < ApplicationController
   include Rails::Pagination
 
   include NewRelic::Agent::Instrumentation::ControllerInstrumentation if Rails.env.production?
-  rate_limit to: 60, within: 1.minute if Rails.env.production?
+  include ApiRateLimiting
+
   protect_from_forgery with: :null_session
   before_action :doorkeeper_authorize!, only: [:me]
   rescue_from WcaExceptions::ApiException do |e|
@@ -23,7 +24,7 @@ class Api::V0::ApiController < ApplicationController
   end
 
   def healthcheck
-    render json: { status: "ok", api_instance: EnvConfig.API_ONLY? }
+    render json: { status: "ok" }
   end
 
   def auth_results
@@ -35,6 +36,7 @@ class Api::V0::ApiController < ApplicationController
 
   def user_qualification_data
     date = cutoff_date
+
     return render json: { error: 'Invalid date format. Please provide an iso8601 date string.' }, status: :bad_request if date.blank?
     return render json: { error: 'You cannot request qualification data for a future date.' }, status: :bad_request if date > Date.current
 
@@ -123,14 +125,15 @@ class Api::V0::ApiController < ApplicationController
     end
 
     concise_results_date = ComputeAuxiliaryData.end_date || Date.current
-    cache_key = ["search", *models, concise_results_date.iso8601, query]
+    can_manage_incidents = authenticated_user&.can_manage_incidents? || false
+    cache_key = ["search", *models, concise_results_date.iso8601, query, can_manage_incidents]
 
     # Temporary fix to skip cache if this is requested from Edit Person script. Long term fix would
     # be to have an API which gives an option to force cache miss, but this API cannot be public,
     # instead should be private to the corresponding microservice.
     result = Rails.cache.fetch(cache_key, force: current_user&.results_team?) do
       ActiveRecord::Base.connected_to(role: :read_replica) do
-        models.flat_map { |model| model.search(query, params: params).limit(DEFAULT_API_RESULT_LIMIT) }
+        models.flat_map { |model| search_scope_for(model, query, authenticated_user).limit(DEFAULT_API_RESULT_LIMIT) }
       end
     end
 
@@ -145,6 +148,14 @@ class Api::V0::ApiController < ApplicationController
     render status: :ok, json: { result: result.as_json(options) }
   end
 
+  # These results are rendered through each model's default `as_json`, so preload whatever that
+  # serialization walks. `Regulation` is not an ActiveRecord model and has no associations at all.
+  private def search_scope_for(model, query, user)
+    scope = model.try(:with_serialization_preloads) || model
+    filtered_scope = scope.try(:filter_by_permissions, user) || scope
+    filtered_scope.search(query, params: params)
+  end
+
   def posts_search
     search(Post)
   end
@@ -152,6 +163,13 @@ class Api::V0::ApiController < ApplicationController
   def competitions_search
     search(Competition)
   end
+
+  private def email_search_requested?
+    %i[email adminSearch].any? { ActiveRecord::Type::Boolean.new.cast(params[it]) }
+  end
+
+  before_action -> { render status: :forbidden, json: { error: "Searching by email requires permission to administer results" } if email_search_requested? && !current_user&.can_admin_results? },
+                only: %i[users_search omni_search]
 
   def users_search
     search(User)
@@ -196,7 +214,7 @@ class Api::V0::ApiController < ApplicationController
     concise_results_date = ComputeAuxiliaryData.end_date || Date.current
     cache_key = ["records", concise_results_date.iso8601]
     json = Rails.cache.fetch(cache_key) do
-      records = ActiveRecord::Base.connection.exec_query <<-SQL.squish
+      records = ActiveRecord::Base.connection.exec_query <<~SQL.squish
         SELECT 'single' type, MIN(best) value, country_id, event_id
         FROM concise_single_results
         GROUP BY country_id, event_id
@@ -226,9 +244,9 @@ class Api::V0::ApiController < ApplicationController
     render json: {
       export_date: timestamp&.iso8601,
       export_version: current_version_number,
-      sql_url: results_permalink_url(:v2, 'sql'),
+      sql_url: Rails.application.routes.url_helpers.results_permalink_url(:v2, 'sql'),
       sql_filesize_bytes: sql_filesize,
-      tsv_url: results_permalink_url(:v2, 'tsv'),
+      tsv_url: Rails.application.routes.url_helpers.results_permalink_url(:v2, 'tsv'),
       tsv_filesize_bytes: tsv_filesize,
       developer_url: DbDumpHelper.public_s3_path(DbDumpHelper::DEVELOPER_EXPORT_SQL_PERMALINK),
       readme: DatabaseController.render_readme(self, DateTime.now, current_version_key),

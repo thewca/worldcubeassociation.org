@@ -2,6 +2,7 @@
 
 source 'https://rubygems.org'
 
+gem 'bundler', '4.0.23'
 gem 'rails'
 gem 'rails-i18n'
 gem 'i18n-js'
@@ -35,23 +36,21 @@ gem 'doorkeeper'
 gem 'doorkeeper-openid_connect'
 gem 'doorkeeper-i18n'
 gem 'strip_attributes'
-gem 'time_will_tell', github: 'thewca/time_will_tell'
 gem 'redcarpet'
 gem 'bootstrap-table-rails'
 gem 'money-rails'
 gem 'money-currencylayer-bank'
-gem 'octokit'
 gem 'stripe'
 gem 'oauth2'
 gem 'openssl'
 gem "vault"
-gem 'wca_i18n'
 gem 'cookies_eu'
 gem 'superconfig'
 gem 'eu_central_bank'
 gem 'jwt'
 gem 'iso', github: 'thewca/ruby-iso'
 gem 'csv'
+gem 'json', '~> 2'
 
 # Pointing to jfly/selectize-rails which has a workaround for
 #  https://github.com/selectize/selectize.js/issues/953
@@ -65,7 +64,7 @@ gem 'aws-sdk-cloudfront'
 gem 'redis'
 # Faster Redis library
 gem 'hiredis'
-gem 'mini_magick'
+gem 'ruby-vips', require: false
 gem 'mysql2'
 gem 'premailer-rails'
 gem 'nokogiri'
@@ -80,7 +79,7 @@ gem 'i18n-country-translations', github: 'thewca/i18n-country-translations'
 gem 'http_accept_language'
 gem 'twitter_cldr'
 # version explicitly specified because Shakapacker wants to keep Gemfile and package.json in sync
-gem 'shakapacker', '9.4.0'
+gem 'shakapacker', '10.3.2'
 gem 'json-schema'
 gem 'translighterate'
 gem 'enum_help'
@@ -89,7 +88,7 @@ gem 'activestorage-validator'
 gem 'image_processing'
 gem 'rest-client'
 gem 'icalendar'
-gem 'react-rails'
+gem 'react_on_rails', '17.2.1'
 gem 'sprockets-rails'
 gem 'jaro_winkler'
 gem 'sidekiq'
@@ -103,6 +102,7 @@ gem 'hash_diff'
 gem 'tsort'
 gem 'html_safe_flash'
 gem 'benchmark'
+gem 'anycable-rails-core'
 
 group :development, :test do
   gem 'spring'
@@ -133,10 +133,12 @@ group :development do
   gem 'rubocop-factory_bot', require: false
   gem 'rubocop-capybara', require: false
   gem 'rubocop-rake', require: false
+  gem 'brakeman', require: false
   gem 'better_errors'
   gem 'binding_of_caller'
   gem 'bullet'
   gem 'web-console'
+  gem 'active_record_query_trace'
 end
 
 group :test do
@@ -146,6 +148,7 @@ group :test do
   gem 'launchy'
   gem 'capybara'
   gem 'oga' # XML parsing library introduced for testing RSS feed
+  gem 'openapi_first'
   gem 'database_cleaner'
   gem 'rails-controller-testing'
   gem 'capybara-playwright-driver'

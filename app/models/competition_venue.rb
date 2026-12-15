@@ -5,18 +5,16 @@ class CompetitionVenue < ApplicationRecord
   has_many :venue_rooms, dependent: :destroy
   has_many :wcif_extensions, as: :extendable, dependent: :delete_all
 
-  belongs_to :country, foreign_key: :country_iso2, primary_key: :iso2
+  belongs_to :country, foreign_key: :country_iso2, primary_key: :iso2, inverse_of: :competition_venues
   has_one :continent, through: :country
 
   delegate :continent, to: :country, allow_nil: true
-
-  VALID_TIMEZONES = TZInfo::Timezone.all_identifiers.freeze
 
   validates :name, presence: true
   validates :wcif_id, numericality: { only_integer: true }
   validates :latitude_microdegrees, presence: true
   validates :longitude_microdegrees, presence: true
-  validates :timezone_id, inclusion: { in: VALID_TIMEZONES }
+  validates :timezone_id, inclusion: { in: Country::SUPPORTED_TIMEZONES }
 
   def country
     Country.c_find_by_iso2(self.country_iso2)
@@ -37,8 +35,16 @@ class CompetitionVenue < ApplicationRecord
     latitude_microdegrees / 1e6
   end
 
+  def latitude_radians
+    GeoCalculation.to_radians latitude_degrees
+  end
+
   def longitude_degrees
     longitude_microdegrees / 1e6
+  end
+
+  def longitude_radians
+    GeoCalculation.to_radians longitude_degrees
   end
 
   def all_activities
@@ -47,6 +53,15 @@ class CompetitionVenue < ApplicationRecord
 
   def top_level_activities
     venue_rooms.flat_map(&:schedule_activities)
+  end
+
+  def kilometers_to(competition)
+    GeoCalculation.haversine_distance_km(
+      self.latitude_radians,
+      self.longitude_radians,
+      competition.latitude_radians,
+      competition.longitude_radians,
+    )
   end
 
   def to_wcif
@@ -71,7 +86,7 @@ class CompetitionVenue < ApplicationRecord
         "latitudeMicrodegrees" => { "type" => "integer" },
         "longitudeMicrodegrees" => { "type" => "integer" },
         "countryIso2" => { "type" => "string" },
-        "timezone" => { "type" => "string", "enum" => VALID_TIMEZONES },
+        "timezone" => { "type" => "string", "enum" => Country::SUPPORTED_TIMEZONES },
         "rooms" => { "type" => "array", "items" => VenueRoom.wcif_json_schema },
         "extensions" => { "type" => "array", "items" => WcifExtension.wcif_json_schema },
       },

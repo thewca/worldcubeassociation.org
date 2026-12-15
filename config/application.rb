@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require_relative 'boot'
-require_relative 'locales/locales'
+require_relative '../lib/available_locales'
 
 require 'rails/all'
 
@@ -38,6 +38,8 @@ module WcaOnRails
 
     config.load_defaults 8.1
 
+    config.silence_healthcheck_path = "/api/v0/healthcheck"
+
     # Force belongs_to validations even on empty/unset keys.
     #   This is potentially a Rails bug (?!?) and has been reported at https://github.com/rails/rails/issues/52614
     config.active_record.belongs_to_required_validates_foreign_key = true
@@ -62,14 +64,10 @@ module WcaOnRails
     end
 
     config.default_from_address = "notifications@worldcubeassociation.org"
-    config.site_name = if EnvConfig.API_ONLY?
-                         "World Cube Association API"
-                       else
-                         "World Cube Association"
-                       end
+    config.site_name = "World Cube Association"
 
     # Setup available locales
-    I18n.available_locales = Locales::AVAILABLE.keys
+    I18n.available_locales = AvailableLocales::ALL.keys
 
     # Enable locale fallbacks for I18n (makes lookups for any locale fall back to
     # the I18n.default_locale when a translation cannot be found).
@@ -87,7 +85,6 @@ module WcaOnRails
     }
 
     config.action_view.preload_links_header = false
-    config.active_storage.variant_processor = :mini_magick
 
     # Move the mailers into a separate queue for us to control
     config.action_mailer.deliver_later_queue_name = :mailers

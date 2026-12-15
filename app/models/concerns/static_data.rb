@@ -5,20 +5,22 @@ module StaticData
 
   DATA_FOLDER = Rails.root.join('lib/static_data')
 
+  def self.parse_json_file(file_path, symbolize_names: true)
+    ::JSON.parse(File.read(file_path), symbolize_names: symbolize_names)
+  end
+
+  def self.write_json_file(file_path, hash_data)
+    json_output = ::JSON.pretty_generate(hash_data.as_json)
+
+    # Don't rewrite the file if it already exists and has the same content.
+    # It helps the asset pipeline or webpack understand that file wasn't changed.
+    return if File.exist?(file_path) && File.read(file_path) == json_output
+
+    File.write(file_path, json_output)
+  end
+
   class_methods do
-    def parse_json_file(file_path, symbolize_names: true)
-      ::JSON.parse(File.read(file_path), symbolize_names: symbolize_names)
-    end
-
-    def write_json_file(file_path, hash_data)
-      json_output = ::JSON.pretty_generate(hash_data.as_json)
-
-      # Don't rewrite the file if it already exists and has the same content.
-      # It helps the asset pipeline or webpack understand that file wasn't changed.
-      return if File.exist?(file_path) && File.read(file_path) == json_output
-
-      File.write(file_path, json_output)
-    end
+    delegate :parse_json_file, :write_json_file, to: :StaticData
   end
 
   included do
@@ -54,7 +56,17 @@ module StaticData
     end
 
     def self.load_json_data!
-      self.upsert_all(self.all_raw_sanitized)
+      # Upsert everything we know about. New stuff gets inserted, updated stuff gets updated.
+      insertion_data = self.all_raw_sanitized
+      self.upsert_all(insertion_data)
+
+      # Deleted stuff will stick around in the database when doing `upsert_all`.
+      # If possible, try to delete it. If the table doesn't even have a primary key, then ¯\_(ツ)_/¯
+      return if self.primary_key.blank?
+
+      # Clean up by removing any old IDs that shouldn't be there
+      ids_to_retain = insertion_data.pluck(self.primary_key.to_sym)
+      self.where.not(self.primary_key => ids_to_retain).delete_all
     end
 
     def self.write_json_data!

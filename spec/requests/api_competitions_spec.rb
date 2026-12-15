@@ -89,26 +89,113 @@ RSpec.describe "API Competitions" do
     end
   end
 
+  describe "GET #event_psych_sheet", :clean_db_with_truncation do
+    let!(:competition) { create(:competition, :visible, :registration_open, event_ids: %w[333 444]) }
+
+    let!(:slow_user) { create(:user, :wca_id, name: "Slow Cuber") }
+    let!(:fast_user) { create(:user, :wca_id, name: "Fast Cuber") }
+    let!(:newcomer) { create(:user, name: "New Cuber") }
+
+    before do
+      [slow_user, newcomer, fast_user].each do |competitor|
+        create(:registration, :accepted, competition: competition, user: competitor, event_ids: %w[333])
+      end
+
+      create(:ranks_single, person_id: fast_user.wca_id, rank: 20, event: "333")
+      create(:ranks_average, person_id: fast_user.wca_id, rank: 10, event: "333")
+      create(:ranks_single, person_id: slow_user.wca_id, rank: 5, event: "333")
+      create(:ranks_average, person_id: slow_user.wca_id, rank: 50, event: "333")
+
+      # Ranks in other events must not influence the 333 psych sheet
+      create(:ranks_single, person_id: slow_user.wca_id, rank: 1, event: "444")
+      create(:ranks_average, person_id: slow_user.wca_id, rank: 1, event: "444")
+    end
+
+    it "sorts by the recommended format with unranked competitors last" do
+      get api_v0_competition_event_psych_sheet_path(competition, "333")
+      expect(response).to be_successful
+
+      psych_sheet = response.parsed_body
+      expect(psych_sheet["sort_by"]).to eq "average"
+
+      rankings = psych_sheet["sorted_rankings"]
+      expect(rankings.pluck("user_id")).to eq [fast_user, slow_user, newcomer].map(&:id)
+      expect(rankings.pluck("average_rank")).to eq [10, 50, nil]
+      expect(rankings.pluck("single_rank")).to eq [20, 5, nil]
+      expect(rankings.pluck("pos")).to eq [1, 2, nil]
+    end
+
+    it "supports sorting by the secondary result type" do
+      get api_v0_competition_event_psych_sheet_path(competition, "333"), params: { sort_by: "single" }
+      expect(response).to be_successful
+
+      rankings = response.parsed_body["sorted_rankings"]
+      expect(rankings.pluck("user_id")).to eq [slow_user, fast_user, newcomer].map(&:id)
+    end
+  end
+
   describe "GET #show_wcif" do
     let!(:competition) { create(:competition, :visible) }
 
-    context "when not signed in" do
-      it "does not allow access" do
-        patch api_v0_competition_wcif_path(competition)
-        expect(response).to have_http_status(:unauthorized)
+    context "versioned access" do
+      it "returns stable version by default" do
+        get api_v0_competition_wcif_path(competition)
+        expect(response).to have_http_status(:ok)
         response_json = response.parsed_body
-        expect(response_json["error"]).to eq "Please log in"
+        expect(response_json["formatVersion"]).to eq Competition::WCIF_STABLE_VERSION
+      end
+
+      it "resolves lifecycle tags" do
+        get api_v0_competition_wcif_lifecycle_path(competition, "latest")
+        expect(response).to have_http_status(:ok)
+        response_json = response.parsed_body
+        expect(response_json["formatVersion"]).to eq Competition::WCIF_VERSION_CATALOGUE[:latest]
+      end
+
+      it "complains about non-existent lifecycle tag" do
+        get api_v0_competition_wcif_lifecycle_path(competition, "newest")
+        expect(response).to have_http_status(:bad_request)
+      end
+
+      it "gives newest major version" do
+        get api_v0_competition_wcif_version_path(competition, "1")
+        expect(response).to have_http_status(:ok)
+        response_json = response.parsed_body
+        expect(response_json["formatVersion"]).to eq "1.1"
+      end
+
+      it "gives specific SemVer version" do
+        get api_v0_competition_wcif_version_path(competition, "1.1")
+        expect(response).to have_http_status(:ok)
+        response_json = response.parsed_body
+        expect(response_json["formatVersion"]).to eq "1.1"
+      end
+
+      it "complains about non-existent version" do
+        get api_v0_competition_wcif_version_path(competition, "3")
+        expect(response).to have_http_status(:bad_request)
+      end
+    end
+
+    context "when not signed in" do
+      it "allows access without confidential information" do
+        get api_v0_competition_wcif_path(competition)
+        expect(response).to have_http_status(:ok)
+        response_json = response.parsed_body
+        expect(response_json["persons"][0].keys).not_to include "email"
+        expect(response_json["persons"][0].keys).not_to include "birthdate"
       end
     end
 
     context "when signed in as not a competition manager" do
       before { sign_in create :user }
 
-      it "does not allow access" do
-        patch api_v0_competition_update_wcif_path(competition)
-        expect(response).to have_http_status(:forbidden)
+      it "allows access without confidential information" do
+        get api_v0_competition_wcif_path(competition)
+        expect(response).to have_http_status(:ok)
         response_json = response.parsed_body
-        expect(response_json["error"]).to eq "Not authorized to manage competition"
+        expect(response_json["persons"][0].keys).not_to include "email"
+        expect(response_json["persons"][0].keys).not_to include "birthdate"
       end
     end
 
@@ -143,7 +230,7 @@ RSpec.describe "API Competitions" do
     end
 
     it "does not return confidential person data" do
-      get api_v0_competition_wcif_public_path(competition)
+      get api_v0_competition_wcif_lifecycle_path(competition, lifecycle_name: "public")
       response_json = response.parsed_body
       expect(response_json["persons"][0].keys).not_to include "email"
       expect(response_json["persons"][0].keys).not_to include "birthdate"
@@ -152,10 +239,30 @@ RSpec.describe "API Competitions" do
     it "returns people with accepted registrations only" do
       create(:registration, :cancelled, competition: competition)
       create(:registration, :pending, competition: competition)
-      get api_v0_competition_wcif_public_path(competition)
+      get api_v0_competition_wcif_lifecycle_path(competition, lifecycle_name: "public")
       response_json = response.parsed_body
       expect(response_json["persons"].length).to eq 2
       expect(response_json["persons"][0]["registration"]["status"]).to eq "accepted"
+    end
+
+    context "even when signed in as a competition manager" do
+      before { sign_in competition.delegates.first }
+
+      it "does not return confidential person data" do
+        get api_v0_competition_wcif_lifecycle_path(competition, lifecycle_name: "public")
+        response_json = response.parsed_body
+        expect(response_json["persons"][0].keys).not_to include "email"
+        expect(response_json["persons"][0].keys).not_to include "birthdate"
+      end
+
+      it "returns people with accepted registrations only" do
+        create(:registration, :cancelled, competition: competition)
+        create(:registration, :pending, competition: competition)
+        get api_v0_competition_wcif_lifecycle_path(competition, lifecycle_name: "public")
+        response_json = response.parsed_body
+        expect(response_json["persons"].length).to eq 2
+        expect(response_json["persons"][0]["registration"]["status"]).to eq "accepted"
+      end
     end
   end
 
@@ -208,7 +315,7 @@ RSpec.describe "API Competitions" do
           patch api_v0_competition_update_wcif_path(competition), params: wcif.to_json, headers: headers
           expect(response).to have_http_status(:bad_request)
           response_json = response.parsed_body
-          expect(response_json["error"]).to eq "The property '#/events/0/rounds/0/format' value \"invalidformat\" did not match one of the following values: 1, 2, 3, 5, a, m"
+          expect(response_json["error"]).to eq "The property '#/events/0/rounds/0/format' value \"invalidformat\" did not match one of the following values: 1, 2, 3, 5, a, h, m"
           expect(competition.reload.competition_events.find_by(event_id: "333").rounds.length).to eq 2
         end
 
@@ -307,13 +414,13 @@ RSpec.describe "API Competitions" do
 
         it "can change roles for a person" do
           persons = [{ wcaUserId: registration.user.id, roles: %w[scrambler dataentry] }]
-          patch api_v0_competition_update_wcif_path(competition), params: { persons: persons }.to_json, headers: headers
+          patch api_v0_competition_update_wcif_path(competition), params: { formatVersion: Competition::WCIF_STABLE_VERSION, persons: persons }.to_json, headers: headers
           expect(registration.reload.roles).to eq %w[scrambler dataentry]
         end
 
         it "cannot override organizer role" do
           persons = [{ wcaUserId: organizer_registration.user.id, roles: ["scrambler"] }]
-          patch api_v0_competition_update_wcif_path(competition), params: { persons: persons }.to_json, headers: headers
+          patch api_v0_competition_update_wcif_path(competition), params: { formatVersion: Competition::WCIF_STABLE_VERSION, persons: persons }.to_json, headers: headers
           expect(organizer_registration.reload.roles).to eq ["scrambler"]
           person_wcif = competition.reload.to_wcif["persons"].find { |person| person["wcaUserId"] == organizer_registration.user.id }
           expect(person_wcif["roles"]).to match_array %w[scrambler organizer]
@@ -328,7 +435,7 @@ RSpec.describe "API Competitions" do
             { "activityId" => 2, "assignmentCode" => "staff-judge", "stationNumber" => 3 },
           ]
           persons = [{ wcaUserId: registration.user.id, assignments: assignments }]
-          patch api_v0_competition_update_wcif_path(competition), params: { persons: persons }.to_json, headers: headers
+          patch api_v0_competition_update_wcif_path(competition), params: { formatVersion: Competition::WCIF_STABLE_VERSION, persons: persons }.to_json, headers: headers
           expect(registration.reload.assignments.map(&:to_wcif)).to match_array assignments
         end
 
@@ -345,7 +452,7 @@ RSpec.describe "API Competitions" do
             personalBests: [],
           }]
           expect do
-            patch api_v0_competition_update_wcif_path(competition), params: { persons: persons }.to_json, headers: headers
+            patch api_v0_competition_update_wcif_path(competition), params: { formatVersion: Competition::WCIF_STABLE_VERSION, persons: persons }.to_json, headers: headers
           end.not_to(change { competition.reload.to_wcif["persons"] })
         end
       end
@@ -353,7 +460,7 @@ RSpec.describe "API Competitions" do
 
     describe "schedule" do
       let!(:competition) { create(:competition, :with_delegate, :with_organizer, :visible, :registration_open, :with_valid_schedule, schedule_only_one_venue: true, event_ids: ["333"], rounds_per_event: 2, groups_per_round: 2) }
-      let!(:wcif) { competition.to_wcif.slice("schedule") }
+      let!(:wcif) { competition.to_wcif.slice("formatVersion", "schedule") }
 
       context "when signed in as a competition manager" do
         before { sign_in competition.organizers.first }
@@ -474,7 +581,7 @@ RSpec.describe "API Competitions" do
               "logoUrl" => "https://example.com/logo.jpg",
             },
           }]
-          patch api_v0_competition_update_wcif_path(competition), params: { extensions: extensions }.to_json, headers: headers
+          patch api_v0_competition_update_wcif_path(competition), params: { formatVersion: Competition::WCIF_STABLE_VERSION, extensions: extensions }.to_json, headers: headers
           expect(competition.wcif_extensions.first.to_wcif).to eq extensions.first
         end
       end
@@ -492,14 +599,15 @@ RSpec.describe "API Competitions" do
         end
 
         it "can update wcif" do
+          competitor = create(:registration, :accepted, competition: competition)
           wcif = create_wcif_with_events(%w[333])
           round333_first = wcif[:events][0][:rounds][0]
           round333_first[:scrambleSetCount] = 2
           round333_first[:results] = [
             {
-              personId: 1,
+              personId: competitor.registrant_id,
               ranking: 10,
-              attempts: [{ result: 456 }, { result: 745 }, { result: 657 }, { result: 465 }, { result: 835 }],
+              attempts: [{ value: 456 }, { value: 745 }, { value: 657 }, { value: 465 }, { value: 835 }],
               best: 456,
               average: 622,
             },
@@ -509,8 +617,9 @@ RSpec.describe "API Competitions" do
           rounds = competition.reload.competition_events.find_by(event_id: "333").rounds
           expect(rounds.length).to eq 1
           expect(rounds.first.scramble_set_count).to eq 2
-          expect(rounds.first.round_results.length).to eq 1
-          expect(rounds.first.round_results.first.attempts.map(&:result)).to eq [456, 745, 657, 465, 835]
+          expect(rounds.first.live_results.length).to eq 1
+          expect(rounds.first.live_results.first.live_attempts.pluck(:value)).to eq [456, 745, 657, 465, 835]
+          expect(rounds.first.live_results.first.live_attempts.count).to eq 5
         end
       end
 
@@ -594,11 +703,28 @@ RSpec.describe "API Competitions" do
       response_json = response.parsed_body
       expect(response_json.length).to eq(6)
     end
+
+    it 'takes parameter to filter by scoretaking software' do
+      create_list(:competition, 3, :visible, scoretaking_software: :internal)
+      create_list(:competition, 2, :visible, scoretaking_software: :wca_live)
+
+      get api_v0_competition_index_path, params: { scoretaking_software: 'internal' }
+      expect(response).to be_successful
+
+      response_json = response.parsed_body
+      expect(response_json.length).to eq(3)
+    end
+
+    it 'rejects an unknown scoretaking software' do
+      get api_v0_competition_index_path, params: { scoretaking_software: 'pen_and_paper' }
+      expect(response).to have_http_status(:unprocessable_content)
+    end
   end
 end
 
 def create_wcif_with_events(event_ids)
   {
+    formatVersion: '2.1.1',
     events: event_ids.map do |event_id|
       {
         id: event_id,
@@ -608,7 +734,10 @@ def create_wcif_with_events(event_ids)
             format: "a",
             timeLimit: nil,
             cutoff: nil,
-            advancementCondition: nil,
+            participationRuleset: {
+              participationSource: { type: "registrations" },
+              reservedPlaces: nil,
+            },
             scrambleSetCount: 1,
           },
         ],

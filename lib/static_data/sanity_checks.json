@@ -142,8 +142,8 @@
   {
     "id": "21",
     "sanity_check_category_id": "5",
-    "topic": "Duplicates across multiple competitions (ignoring 222 and skewb)",
-    "comments": "222 and skewb are excluded as there would be many duplicates otherwise (scramble space for these events is so small that duplicate across multiple competitions are expected, see discussion links for more detailed math). pyram may also have very few legit duplicates, but everything else should definitely be looked into further.",
+    "topic": "Duplicates across multiple competitions (222 and skewb only if at least 3 are shared)",
+    "comments": "222 and skewb are only reported if the same two competitions share at least 3 scrambles of that event, as there would be many duplicates otherwise (scramble space for these events is so small that duplicate across multiple competitions are expected, see discussion links for more detailed math). Several shared scrambles point to a scramble set uploaded from the wrong competition. pyram may also have very few legit duplicates, but everything else should definitely be looked into further.",
     "query_file": "duplicate_across_competitions.sql"
   },
   {
@@ -353,7 +353,7 @@
     "id": "51",
     "sanity_check_category_id": "13",
     "topic": "Banned competitors registered for upcoming competitions during their ban period",
-    "comments": null,
+    "comments": "Covers both accepted and waiting list registrations.",
     "query_file": "banned_competitor_registered.sql"
   },
   {
@@ -406,20 +406,6 @@
     "query_file": "dummy_delegate_accounts_reassigned.sql"
   },
   {
-    "id": "59",
-    "sanity_check_category_id": "12",
-    "topic": "Ranking-based advancement conditions in violation with <= 75% proceed",
-    "comments": null,
-    "query_file": "ranking_based_advanced_condition_violated.sql"
-  },
-  {
-    "id": "60",
-    "sanity_check_category_id": "12",
-    "topic": "Result-based advancement conditions in violation with the given results",
-    "comments": null,
-    "query_file": "result_based_advancement_condition_violated.sql"
-  },
-  {
     "id": "61",
     "sanity_check_category_id": "1",
     "topic": "Names with abbreviation in first name",
@@ -460,5 +446,61 @@
     "topic": "Names with dots followed by no space",
     "comments": null,
     "query_file": "names_with_dots_but_no_space.sql"
+  },
+  {
+    "id": "68",
+    "sanity_check_category_id": "2",
+    "topic": "Attempt Number Gaps",
+    "comments": null,
+    "query_file": "attempt_number_gaps.sql"
+  },
+  {
+    "id": "69",
+    "sanity_check_category_id": "2",
+    "topic": "Invalid Attempt Result Values",
+    "comments": null,
+    "query_file": "invalid_attempt_result_values.sql"
+  },
+  {
+    "id": "70",
+    "sanity_check_category_id": "9",
+    "topic": "Invalid Cumulative Time Limit",
+    "comments": null,
+    "query_file": "invalid_cumulative_limit.sql"
+  },
+  {
+    "id": "71",
+    "sanity_check_category_id": "12",
+    "topic": "Participation condition violations (too permissive or over-advancement)",
+    "comments": null,
+    "query_file": "participation_condition_violated.sql"
+  },
+  {
+    "id": "72",
+    "sanity_check_category_id": "8",
+    "topic": "Suspiciously short-lived user role (same or consecutive day start/end)",
+    "comments": null,
+    "query_file": "user_role_short_lived.sql"
+  },
+  {
+    "id": "73",
+    "sanity_check_category_id": "9",
+    "topic": "Schedule activities outside competition date range",
+    "comments": null,
+    "query_file": "consistency_of_schedule_activities_with_competition_days.sql"
+  },
+  {
+    "id": "74",
+    "sanity_check_category_id": "12",
+    "topic": "Competitors advancing without a valid result in the source round",
+    "comments": null,
+    "query_file": "advanced_without_valid_source_result.sql"
+  },
+  {
+    "id": "75",
+    "sanity_check_category_id": "9",
+    "topic": "Dual Rounds that include the final round of a championship (Regulation 9v2)",
+    "comments": null,
+    "query_file": "dual_round_includes_championship_final.sql"
   }
 ]
