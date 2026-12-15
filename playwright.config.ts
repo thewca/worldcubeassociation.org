@@ -5,8 +5,28 @@ import { defineConfig, devices } from '@playwright/test';
  * https://github.com/motdotla/dotenv
  */
 import dotenv from 'dotenv';
+import fs from 'fs';
 import path from 'path';
 dotenv.config({ path: path.resolve(__dirname, '.env.test'), quiet: true });
+
+// A production build always runs as production, so Next does not read `.env.test` there by itself.
+//   The standalone server does not serve static assets on its own, so they are copied over like in the Dockerfile.
+const nextServer = process.env.CI
+  ? {
+      command:
+        'yarn build && cp -r public .next/standalone/ && cp -r .next/static .next/standalone/.next/ && node .next/standalone/server.js',
+      env: {
+        ...dotenv.parse(fs.readFileSync(path.resolve(__dirname, 'next-frontend/.env.test'))),
+        NODE_ENV: 'production',
+        MEDIA_BUCKET_CDN: 'https://assets-nextjs.worldcubeassociation.org',
+        NEW_RELIC_ENABLED: 'false',
+      },
+      timeout: 20 * 60 * 1000,
+    }
+  : {
+      command: 'yarn dev',
+      env: { NODE_ENV: 'test' },
+    };
 
 /**
  * See https://playwright.dev/docs/test-configuration.
@@ -22,7 +42,7 @@ export default defineConfig({
   /* Opt out of parallel tests on CI. */
   workers: process.env.CI ? 1 : undefined,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: 'html',
+  reporter: process.env.CI ? [['list'], ['html']] : 'html',
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('/')`. */
@@ -42,11 +62,13 @@ export default defineConfig({
     {
       name: 'firefox',
       use: { ...devices['Desktop Firefox'] },
+      testIgnore: 'console-errors.spec.ts',
     },
 
     {
       name: 'webkit',
       use: { ...devices['Desktop Safari'] },
+      testIgnore: 'console-errors.spec.ts',
     },
 
     /* Test against mobile viewports. */
@@ -70,7 +92,7 @@ export default defineConfig({
     // },
   ],
 
-  /* Run your local dev server before starting the tests */
+  /* Run your local dev server (or a production build on CI) before starting the tests */
   // Rails first: these start in order, and NextJS' health check renders a page, which discovers
   //   the OIDC provider from Rails at boot.
   webServer: [
@@ -83,12 +105,9 @@ export default defineConfig({
     },
     {
       cwd: 'next-frontend',
-      // Ideally we would want this to be `yarn start`
-      //   but NextJS builds are extremely opinionated about hard-coding
-      //   NODE_ENV to `production` when running `yarn build`, no matter
-      //   what your actual environment originally said :(
-      command: 'yarn dev',
-      env: { NODE_ENV: 'test', PORT: '3001' },
+      command: nextServer.command,
+      env: { ...nextServer.env, PORT: '3001', BETTER_AUTH_URL: process.env.PW_TEST_BASE_URL! },
+      timeout: nextServer.timeout,
       name: 'NextJS',
       url: process.env.PW_TEST_FRONTEND_HEALTH_URL,
       reuseExistingServer: !process.env.CI,

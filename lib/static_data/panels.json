@@ -163,6 +163,10 @@
     "helpful-queries": {
       "key": "helpfulQueries",
       "labelKey": "panel.pages.helpful_queries"
+    },
+    "lead-organizer-regions": {
+      "key": "leadOrganizerRegions",
+      "labelKey": "panel.pages.lead_organizer_regions"
     }
   },
   "panels": {
@@ -268,7 +272,12 @@
     "weat": {
       "name": "WEAT panel",
       "labelKey": "layouts.navigation.panels.weat",
-      "pages": ["banned-competitors", "delegate-probations", "helpful-queries"]
+      "pages": [
+        "banned-competitors",
+        "delegate-probations",
+        "helpful-queries",
+        "lead-organizer-regions"
+      ]
     },
     "wqac": {
       "name": "WQAC panel",

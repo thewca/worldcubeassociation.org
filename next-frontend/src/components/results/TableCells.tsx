@@ -114,6 +114,7 @@ function RecordBadge({
 export function WithRecordTag({
   recordTag,
   hanging = false,
+  centered = false,
   children,
 }: {
   recordTag?: string | null;
@@ -121,6 +122,9 @@ export function WithRecordTag({
   //   it, so tagged and untagged values stay aligned. The badge then sits in
   //   the cell padding, which must be wide enough for it.
   hanging?: boolean;
+  // For a centred value: reserve the badge's space on both sides, so the value
+  //   stays in the middle of the cell, level with untagged values in the column.
+  centered?: boolean;
   children: ReactNode;
 }) {
   const badge = recordTagBadge(recordTag);
@@ -147,6 +151,7 @@ export function WithRecordTag({
       as="span"
       position="relative"
       display={hanging ? undefined : "inline-block"}
+      paddingStart={centered ? RECORD_TAG_SLOT : undefined}
       paddingEnd={hanging ? undefined : RECORD_TAG_SLOT}
     >
       {children}
@@ -155,13 +160,17 @@ export function WithRecordTag({
   );
 }
 
+// Every Solves column holds five attempts, the most any format has, so the times of a
+//   Mean of 3 line up with the first three of an Average of 5 and leave the rest blank.
+export const ATTEMPT_COLUMN_COUNT = 5;
+
 interface AttemptsCellProps {
   attempts: number[];
   bestResultIndex: number;
   worstResultIndex: number;
   eventId: string;
-  recordTag?: string | null;
-  attemptCount: number;
+  // Only head-to-head tables need more, when a set holds more than five attempts.
+  attemptCount?: number;
 }
 
 export function AttemptsCells({
@@ -169,25 +178,32 @@ export function AttemptsCells({
   bestResultIndex,
   worstResultIndex,
   eventId,
-  recordTag,
-  attemptCount,
+  attemptCount = ATTEMPT_COLUMN_COUNT,
 }: AttemptsCellProps) {
   return _.times(attemptCount).map((a) => {
     const attempt = attempts[a];
     const key = `attempt-${attempt}-${a}`;
 
-    if (!attempt) return <Table.Cell key={key} />;
+    if (!attempt) return <Table.Cell key={key} width="1/5" />;
+
+    const formatted = formatAttemptResult(attempt, eventId);
+    const isBracketed =
+      attempts.filter(Boolean).length === 5 &&
+      (a === bestResultIndex || a === worstResultIndex);
 
     return (
       // One Cell per Solve of an Average. The exact same result may occur multiple times
       //   in the same average (think FMC), so we use the iteration index as key.
-      <Table.Cell key={key}>
-        <WithRecordTag recordTag={bestResultIndex === a ? recordTag : null}>
-          {attempts.filter(Boolean).length === 5 &&
-          (a === bestResultIndex || a === worstResultIndex)
-            ? `(${formatAttemptResult(attempt, eventId)})`
-            : formatAttemptResult(attempt, eventId)}
-        </WithRecordTag>
+      //   Record badges belong to the single and average columns, never to a solve.
+      <Table.Cell key={key} textAlign="end" width="1/5">
+        {isBracketed ? `(${formatted})` : formatted}
+        {/* An unbracketed time ends with an invisible ")", so its last digit lines
+                up with the last digit of a bracketed time in the same column. */}
+        {!isBracketed && (
+          <Box as="span" visibility="hidden" aria-hidden>
+            )
+          </Box>
+        )}
       </Table.Cell>
     );
   });

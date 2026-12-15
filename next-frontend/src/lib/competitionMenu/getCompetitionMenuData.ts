@@ -1,4 +1,5 @@
 import { components } from "@/types/openapi";
+import { connection } from "next/server";
 import { getCompetitionInfo } from "../wca/competitions/getCompetitionInfo";
 import {
   afterCompetitionTabs,
@@ -34,6 +35,7 @@ export const getCompetitionMenuData = async (competitionId: string) => {
     return { ok: false as const, response };
   }
 
+  await connection();
   const status = competitionStatus(competitionInfo);
   const { hasEnded, isOngoing, isAwaitingResults } = status;
 

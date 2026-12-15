@@ -11,7 +11,7 @@ RSpec.describe UpdateLiveResultJob do
   let(:live_result) { round.create_empty_live_result(registration.id) }
   let(:entered_by_id) { user.id }
 
-  # Ao5 of these five times: best=800, worst=900, middle three avg => (820+850+870)/3 = 846 (rounded)
+  # Ao5 of these five times: best=800, worst=900, middle three avg => (820+850+870)/3 = 846.67, rounded to 847
   let(:attempts) do
     [
       { attempt_number: 1, value: 800 },
@@ -44,6 +44,14 @@ RSpec.describe UpdateLiveResultJob do
       end
     end
 
+    context "when the competitor ties their personal best single" do
+      before { create(:ranks_single, person_id: person.wca_id, event_id: "333", best: 800) }
+
+      it "sets single_record_tag to PR" do
+        expect(perform.single_record_tag).to eq "PR"
+      end
+    end
+
     context "when the competitor has no existing single PR for this event" do
       it "sets single_record_tag to PR" do
         expect(perform.single_record_tag).to eq "PR"
@@ -58,7 +66,20 @@ RSpec.describe UpdateLiveResultJob do
       end
     end
 
-    context "when a previous round has a PR that is better than or equal to the current best" do
+    context "when a previous round has a PR that is better than the current best" do
+      let(:previous_round) { create(:round, competition: competition, event_id: "333", format_id: "a", number: 1, total_number_of_rounds: 2) }
+      let!(:round) { create(:round, competition: competition, event_id: "333", format_id: "a", number: 2, total_number_of_rounds: 2, participation_source: previous_round, participation_condition: ResultConditions::Ranking.new(scope: "single", value: 8)) }
+
+      before do
+        create(:live_result, round: previous_round, registration: registration, single_record_tag: "PR", best: 700, average: 700)
+      end
+
+      it "does not set single_record_tag to PR" do
+        expect(perform.single_record_tag).to be_nil
+      end
+    end
+
+    context "when a previous round has a PR that is equal to the current best" do
       let(:previous_round) { create(:round, competition: competition, event_id: "333", format_id: "a", number: 1, total_number_of_rounds: 2) }
       let!(:round) { create(:round, competition: competition, event_id: "333", format_id: "a", number: 2, total_number_of_rounds: 2, participation_source: previous_round, participation_condition: ResultConditions::Ranking.new(scope: "single", value: 8)) }
 
@@ -66,8 +87,8 @@ RSpec.describe UpdateLiveResultJob do
         create(:live_result, round: previous_round, registration: registration, single_record_tag: "PR", best: 800, average: 700)
       end
 
-      it "does not set single_record_tag to PR" do
-        expect(perform.single_record_tag).to be_nil
+      it "sets single_record_tag to PR" do
+        expect(perform.single_record_tag).to eq "PR"
       end
     end
 
@@ -110,6 +131,14 @@ RSpec.describe UpdateLiveResultJob do
       end
     end
 
+    context "when the competitor ties their personal best average" do
+      before { create(:ranks_average, person_id: person.wca_id, event_id: "333", best: 847) }
+
+      it "sets average_record_tag to PR" do
+        expect(perform.average_record_tag).to eq "PR"
+      end
+    end
+
     context "when the competitor has no existing average PR for this event" do
       it "sets average_record_tag to PR" do
         expect(perform.average_record_tag).to eq "PR"
@@ -124,16 +153,29 @@ RSpec.describe UpdateLiveResultJob do
       end
     end
 
-    context "when a previous round has a PR that is better than or equal to the current average" do
+    context "when a previous round has a PR that is better than the current average" do
       let(:previous_round) { create(:round, competition: competition, event_id: "333", format_id: "a", number: 1, total_number_of_rounds: 2) }
       let!(:round) { create(:round, competition: competition, event_id: "333", format_id: "a", number: 2, total_number_of_rounds: 2, participation_source: previous_round, participation_condition: ResultConditions::Ranking.new(scope: "average", value: 8)) }
 
       before do
-        create(:live_result, round: previous_round, registration: registration, average_record_tag: "PR", best: 600, average: 846)
+        create(:live_result, round: previous_round, registration: registration, average_record_tag: "PR", best: 600, average: 800)
       end
 
       it "does not set average_record_tag to PR" do
         expect(perform.average_record_tag).to be_nil
+      end
+    end
+
+    context "when a previous round has a PR that is equal to the current average" do
+      let(:previous_round) { create(:round, competition: competition, event_id: "333", format_id: "a", number: 1, total_number_of_rounds: 2) }
+      let!(:round) { create(:round, competition: competition, event_id: "333", format_id: "a", number: 2, total_number_of_rounds: 2, participation_source: previous_round, participation_condition: ResultConditions::Ranking.new(scope: "average", value: 8)) }
+
+      before do
+        create(:live_result, round: previous_round, registration: registration, average_record_tag: "PR", best: 600, average: 847)
+      end
+
+      it "sets average_record_tag to PR" do
+        expect(perform.average_record_tag).to eq "PR"
       end
     end
 

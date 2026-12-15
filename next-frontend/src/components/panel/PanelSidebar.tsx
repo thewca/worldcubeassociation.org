@@ -21,6 +21,7 @@ import { route } from "nextjs-routes";
 import type { TFunction } from "i18next";
 import RailsLink from "@/components/RailsLink";
 import TabTarget from "@/components/ui/tabTarget";
+import { publicPathname } from "@/lib/i18n/publicPathname";
 import { useT } from "@/lib/i18n/useI18n";
 import {
   getPanelPageIds,
@@ -300,7 +301,7 @@ export default function PanelSidebar({
   accessiblePanels: readonly PanelId[];
 }) {
   const { t } = useT();
-  const pathname = usePathname();
+  const pathname = publicPathname(usePathname());
   const currentPage = pathname.split("/")[3] ?? "";
   const pageIds = getPanelPageIds(panelId);
 

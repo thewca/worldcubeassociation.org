@@ -8,20 +8,22 @@ import {
   createListCollection,
   SegmentGroup,
 } from "@chakra-ui/react";
+import _ from "lodash";
 import { useT } from "@/lib/i18n/useI18n";
 import RegionSelector from "@/components/RegionSelector";
-import { SingleEventSelector } from "@/components/EventSelector";
+import {
+  FormEventSelector,
+  SingleEventSelector,
+} from "@/components/EventSelector";
 import events from "@/lib/wca/data/events";
 
 type FilterState = {
-  event: string;
   region: string;
   gender: string;
   show: string;
 };
 
 type FilterActions = {
-  setEvent: (event: string) => void;
   setRegion: (region: string) => void;
   setGender: (gender: string) => void;
   setShow: (show: string) => void;
@@ -30,17 +32,21 @@ type FilterActions = {
 interface FilterBoxProps {
   filterState: FilterState;
   filterActions: FilterActions;
+  eventPicker: React.ReactElement;
   children: React.ReactElement;
 }
 
 interface RecordsFilterBoxProps {
-  filterState: FilterState;
-  filterActions: FilterActions;
+  filterState: FilterState & { eventIds: string[] };
+  filterActions: FilterActions & { setEvents: (eventIds: string[]) => void };
 }
 
 interface RankingsFilterBoxProps {
-  filterState: FilterState & { rankingType: string };
-  filterActions: FilterActions & { setType: (type: string) => void };
+  filterState: FilterState & { event: string; rankingType: string };
+  filterActions: FilterActions & {
+    setEvent: (event: string) => void;
+    setType: (type: string) => void;
+  };
 }
 
 interface SegmentedFieldProps {
@@ -110,9 +116,23 @@ export function RecordsFilterBox({
   filterActions,
 }: RecordsFilterBoxProps) {
   const { t } = useT();
+  const { eventIds } = filterState;
 
   return (
-    <FilterBox filterState={filterState} filterActions={filterActions}>
+    <FilterBox
+      filterState={filterState}
+      filterActions={filterActions}
+      eventPicker={
+        <FormEventSelector
+          title={t("competitions.competition_form.events")}
+          selectedEvents={eventIds}
+          onEventClick={(eventId) =>
+            filterActions.setEvents(_.xor(eventIds, [eventId]))
+          }
+          onClearClick={() => filterActions.setEvents([])}
+        />
+      }
+    >
       <Stack direction={{ base: "column", md: "row" }}>
         <SegmentedField
           label={t("results.selector_elements.gender_selector.gender")}
@@ -171,7 +191,7 @@ export function RankingsFilterBox({
 }: RankingsFilterBoxProps) {
   const { t } = useT();
 
-  const rankingTypes = events.byId[filterState.event].is_multiple_blindfolded
+  const rankingTypes = events.byId[filterState.event]?.is_multiple_blindfolded
     ? ["single"]
     : ["single", "average"];
   const rankingTypeItems = rankingTypes.map((value) => ({
@@ -179,8 +199,24 @@ export function RankingsFilterBox({
     label: t(`results.selector_elements.type_selector.${value}`),
   }));
 
+  const handleEventClick = (eventId: string) => {
+    if (eventId !== filterState.event) {
+      filterActions.setEvent(eventId);
+    }
+  };
+
   return (
-    <FilterBox filterState={filterState} filterActions={filterActions}>
+    <FilterBox
+      filterState={filterState}
+      filterActions={filterActions}
+      eventPicker={
+        <SingleEventSelector
+          title={t("competitions.competition_form.events")}
+          selectedEvent={filterState.event}
+          onEventClick={handleEventClick}
+        />
+      }
+    >
       <Stack direction={{ base: "column", md: "row" }}>
         <SegmentedField
           label={t("results.selector_elements.type_selector.type")}
@@ -231,7 +267,12 @@ export function RankingsFilterBox({
   );
 }
 
-function FilterBox({ filterState, filterActions, children }: FilterBoxProps) {
+function FilterBox({
+  filterState,
+  filterActions,
+  eventPicker,
+  children,
+}: FilterBoxProps) {
   const { t } = useT();
 
   return (
@@ -245,15 +286,7 @@ function FilterBox({ filterState, filterActions, children }: FilterBoxProps) {
       borderColor="gray.100"
     >
       <VStack align="left">
-        <SingleEventSelector
-          title={t("competitions.competition_form.events")}
-          selectedEvent={filterState.event}
-          onEventClick={(event) =>
-            event === filterState.event
-              ? filterActions.setEvent("all events")
-              : filterActions.setEvent(event)
-          }
-        />
+        {eventPicker}
         <RegionSelector
           region={filterState.region}
           onRegionChange={filterActions.setRegion}

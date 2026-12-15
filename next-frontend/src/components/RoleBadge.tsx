@@ -5,12 +5,13 @@ import type { ComponentPropsWithoutRef, FC } from "react";
 
 type ChakraBadgeProps = ComponentPropsWithoutRef<typeof Badge>;
 
-export type StaffColor = ChakraBadgeProps["colorPalette"];
+export type StaffGroup = ChakraBadgeProps["staffGroup"];
+export type StaffStatus = ChakraBadgeProps["staffStatus"];
 
 interface RoleBadgeProps extends ChakraBadgeProps {
   teamRole: string;
   teamText?: string;
-  colorPalette: StaffColor;
+  staffGroup: StaffGroup;
 }
 
 const StaffCubeIcon = createIcon({
@@ -44,21 +45,19 @@ const StaffCubeIcon = createIcon({
 const RoleBadge: FC<RoleBadgeProps> = ({
   teamRole,
   teamText,
-  colorPalette,
+  staffStatus = "unranked",
   ...badgeProps
 }) => {
   return (
     <Badge
-      variant="subtle"
-      colorPalette={colorPalette}
+      staffStatus={staffStatus}
       position="relative"
-      paddingStart={4}
       marginY={2}
       marginStart={3}
       {...badgeProps}
     >
       <Float placement="middle-start" _rtl={{ translate: "50% -50%" }}>
-        <StaffCubeIcon colorPalette={colorPalette} fontSize="3xl" />
+        <StaffCubeIcon fontSize="3xl" />
       </Float>
       {teamText} {teamRole}
     </Badge>

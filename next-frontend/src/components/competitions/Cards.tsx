@@ -2,6 +2,7 @@ import {
   Card,
   FormatNumber,
   Heading,
+  Link,
   SimpleGrid,
   Text,
   Stat,
@@ -26,10 +27,13 @@ import { ChakraMarkdown } from "@/components/Markdown";
 import VenueIcon from "@/components/icons/VenueIcon";
 import MapIcon from "@/components/icons/MapIcon";
 import DetailsIcon from "@/components/icons/DetailsIcon";
-import LocalDateTime from "@/components/LocalDateTime";
+import DateTimeStat from "@/components/competitions/DateTimeStat";
 import RefundPolicyText from "@/components/competitions/RefundPolicyText";
 import BookmarkButton from "@/components/competitions/BookmarkButton";
 import { hasNotPassed, hasPassed } from "@/lib/wca/dates";
+import { connection } from "next/server";
+import { googleMapsPlaceUrl } from "@/lib/wca/maps";
+import type { ReactNode } from "react";
 
 function formatDateRange(start: Date, end: Date): string {
   const sameDay = start.toDateString() === end.toDateString();
@@ -71,6 +75,14 @@ export async function VenueDetailsCard({
 }) {
   const { t } = await getT();
 
+  const { address, latitude_degrees, longitude_degrees } =
+    competitionInfo.location;
+
+  const addressMapUrl =
+    latitude_degrees !== null && longitude_degrees !== null
+      ? googleMapsPlaceUrl(latitude_degrees, longitude_degrees)
+      : undefined;
+
   return (
     <Card.Root width="inherit">
       <Card.Body>
@@ -96,7 +108,19 @@ export async function VenueDetailsCard({
               <MapIcon />
               {t("competitions.competition_info.address")}
             </Stat.Label>
-            <Stat.ValueText>{competitionInfo.location.address}</Stat.ValueText>
+            <Stat.ValueText>
+              {addressMapUrl ? (
+                <Link
+                  href={addressMapUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {address}
+                </Link>
+              ) : (
+                address
+              )}
+            </Stat.ValueText>
           </Stat.Root>
 
           {competitionInfo.location.details && (
@@ -171,6 +195,65 @@ export async function RefundPolicyCard({
   );
 }
 
+function getCompetitorStat({
+  competitionInfo,
+  registrationNotYetOpen,
+  registrationClosed,
+  t,
+}: {
+  competitionInfo: components["schemas"]["V1CompetitionInfo"];
+  registrationNotYetOpen: boolean;
+  registrationClosed: boolean;
+  t: TFunction;
+}): { label: string; value: ReactNode } {
+  const competitorsWithResultsCount =
+    competitionInfo.competitors_with_results_count;
+  const { competitor_limit: competitorLimit, spots_left: spotsLeft } =
+    competitionInfo.registration_info;
+
+  if (competitorsWithResultsCount != null) {
+    return {
+      label: t("competitions.nav.menu.competitors"),
+      value: <FormatNumber value={competitorsWithResultsCount} />,
+    };
+  }
+
+  if (spotsLeft == null || competitorLimit == null) {
+    return {
+      label: t("competitions.competition_info.competitor_limit"),
+      value: t("competitions.competition_info.no_competitor_limit"),
+    };
+  }
+
+  if (registrationNotYetOpen) {
+    return {
+      label: t("competitions.competition_info.competitor_limit"),
+      value: <FormatNumber value={competitorLimit} />,
+    };
+  }
+
+  const registeredCount = competitorLimit - Math.max(spotsLeft, 0);
+
+  if (registrationClosed) {
+    return {
+      label: t("competitions.nav.menu.competitors"),
+      value: <FormatNumber value={registeredCount} />,
+    };
+  }
+
+  return {
+    label: t("competitions.my_competitions_table.registrations"),
+    value: (
+      <>
+        <FormatNumber value={registeredCount} />
+        {/* Escape character for "/" */}
+        <span>&#47;</span>
+        <FormatNumber value={competitorLimit} />
+      </>
+    ),
+  };
+}
+
 export async function RegistrationCard({
   competitionInfo,
   columns = 2,
@@ -181,17 +264,30 @@ export async function RegistrationCard({
   const { t } = await getT();
 
   const registrationInfo = competitionInfo.registration_info;
-  const competitorLimit = registrationInfo.competitor_limit;
 
+  await connection();
   const registrationNotYetOpen = hasNotPassed(registrationInfo.opens_at);
   const registrationClosed = hasPassed(registrationInfo.closes_at);
+
   const spotsLeft = registrationInfo.spots_left;
-  const hasNoCompetitorLimit = spotsLeft === null || competitorLimit === null;
+  const competitorStat = getCompetitorStat({
+    competitionInfo,
+    registrationNotYetOpen,
+    registrationClosed,
+    t,
+  });
   const showWaitingList =
     spotsLeft !== null &&
     spotsLeft <= 0 &&
     !registrationNotYetOpen &&
     !registrationClosed;
+
+  const guestEntryFee = registrationInfo.fees.guests_entry_lowest_denomination;
+  const guestEntryStatus = registrationInfo.guest_entry_status;
+  const hasPaidGuestEntry = guestEntryFee !== null && guestEntryFee > 0;
+  const showGuestEntryFee =
+    hasPaidGuestEntry ||
+    (guestEntryFee !== null && guestEntryStatus !== "unclear");
 
   return (
     <Card.Root>
@@ -220,54 +316,33 @@ export async function RegistrationCard({
           <Stat.Root variant="competition">
             <Stat.Label>
               <SpotsLeftIcon />
-              {hasNoCompetitorLimit || registrationNotYetOpen
-                ? t("competitions.competition_info.competitor_limit")
-                : registrationClosed
-                  ? t("competitions.nav.menu.competitors")
-                  : t("competitions.my_competitions_table.registrations")}
+              {competitorStat.label}
             </Stat.Label>
-            <Stat.ValueText>
-              {hasNoCompetitorLimit ? (
-                t("competitions.competition_info.no_competitor_limit")
-              ) : registrationNotYetOpen ? (
-                <FormatNumber value={competitorLimit} />
-              ) : (
-                <>
-                  <FormatNumber
-                    value={competitorLimit - Math.max(spotsLeft, 0)}
-                  />
-                  {!registrationClosed && (
-                    <>
-                      {/* Escape character for "/" */}
-                      <span>&#47;</span>
-                      <FormatNumber value={competitorLimit} />
-                    </>
-                  )}
-                </>
-              )}
-            </Stat.ValueText>
+            <Stat.ValueText>{competitorStat.value}</Stat.ValueText>
           </Stat.Root>
 
-          <Stat.Root variant="competition">
-            <Stat.Label>
-              <SpectatorsIcon />
-              {t(
-                "competitions.competition_form.labels.entry_fees.guest_entry_fee",
-              )}
-            </Stat.Label>
-            <Stat.ValueText>
-              {registrationInfo.fees.guests_entry_lowest_denomination ? (
-                <CurrencyValue
-                  lowestDenomination={
-                    registrationInfo.fees.guests_entry_lowest_denomination
-                  }
-                  currencyCode={registrationInfo.fees.currency_code}
-                />
-              ) : (
-                t("competitions.competition_info.guests_free.free")
-              )}
-            </Stat.ValueText>
-          </Stat.Root>
+          {showGuestEntryFee && (
+            <Stat.Root variant="competition">
+              <Stat.Label>
+                <SpectatorsIcon />
+                {t(
+                  "competitions.competition_form.labels.entry_fees.guest_entry_fee",
+                )}
+              </Stat.Label>
+              <Stat.ValueText>
+                {hasPaidGuestEntry ? (
+                  <CurrencyValue
+                    lowestDenomination={guestEntryFee}
+                    currencyCode={registrationInfo.fees.currency_code}
+                  />
+                ) : (
+                  t(
+                    `competitions.competition_info.guests_free.${guestEntryStatus}`,
+                  )
+                )}
+              </Stat.ValueText>
+            </Stat.Root>
+          )}
 
           {showWaitingList ? (
             <Stat.Root variant="competition">
@@ -295,33 +370,45 @@ export async function RegistrationCard({
             </Stat.Root>
           )}
 
-          <Stat.Root variant="competition">
-            <Stat.Label>
-              <CompRegoOpenDateIcon />
-              {t(
-                "competitions.competition_form.labels.registration.opening_date_time",
-              )}
-            </Stat.Label>
-            <Stat.ValueText>
-              {registrationInfo.opens_at && (
-                <LocalDateTime isoDateTime={registrationInfo.opens_at} />
-              )}
-            </Stat.ValueText>
-          </Stat.Root>
+          <DateTimeStat
+            icon={<CompRegoOpenDateIcon />}
+            isoDateTime={registrationInfo.opens_at}
+          >
+            {t(
+              "competitions.competition_form.labels.registration.opening_date_time",
+            )}
+          </DateTimeStat>
 
-          <Stat.Root variant="competition">
-            <Stat.Label>
-              <CompRegoCloseDateIcon />
+          <DateTimeStat
+            icon={<CompRegoCloseDateIcon />}
+            isoDateTime={registrationInfo.closes_at}
+          >
+            {t(
+              "competitions.competition_form.labels.registration.closing_date_time",
+            )}
+          </DateTimeStat>
+
+          {registrationInfo.event_change_deadline && (
+            <DateTimeStat
+              icon={<CompRegoCloseDateIcon />}
+              isoDateTime={registrationInfo.event_change_deadline}
+            >
               {t(
-                "competitions.competition_form.labels.registration.closing_date_time",
+                "competitions.competition_form.labels.registration.event_change_deadline_date",
               )}
-            </Stat.Label>
-            <Stat.ValueText>
-              {registrationInfo.closes_at && (
-                <LocalDateTime isoDateTime={registrationInfo.closes_at} />
+            </DateTimeStat>
+          )}
+
+          {registrationInfo.waiting_list_deadline && (
+            <DateTimeStat
+              icon={<CompRegoCloseDateIcon />}
+              isoDateTime={registrationInfo.waiting_list_deadline}
+            >
+              {t(
+                "competitions.competition_form.labels.registration.waiting_list_deadline_date",
               )}
-            </Stat.ValueText>
-          </Stat.Root>
+            </DateTimeStat>
+          )}
         </SimpleGrid>
       </Card.Body>
     </Card.Root>
@@ -352,6 +439,7 @@ export async function EventCard({
                   ? "green.solid"
                   : "currentColor"
               }
+              t={t}
             />
           ))}
         </Wrap>
@@ -372,14 +460,14 @@ export function InfoCard({
   return (
     <Card.Root>
       <Card.Body>
-        <Heading textStyle="h2" display="flex" alignItems="center" asChild>
-          <Text as="span" minW={0} overflowWrap="anywhere">
-            {competitionInfo.name}
-          </Text>
+        <Heading textStyle="h2" overflowWrap="anywhere">
+          {competitionInfo.name}
           {bookmark && (
             <BookmarkButton
               competitionId={competitionInfo.id}
               initialBookmark={bookmark}
+              verticalAlign="20%"
+              ms="2"
             />
           )}
         </Heading>

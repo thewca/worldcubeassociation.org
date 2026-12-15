@@ -52,8 +52,8 @@ export default function CompetitionsTab({ wcaId }: CompetitionsTabProps) {
 
   return (
     <Stack>
-      <Table.ScrollArea maxW="full">
-        <Table.Root>
+      <Table.ScrollArea maxW="full" rounded="wca">
+        <Table.Root striped>
           <Table.Header>
             <Table.Row>
               <Table.ColumnHeader

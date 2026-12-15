@@ -889,9 +889,11 @@ sk:
           uses_wca_live:
         entry_fees:
           currency_code: Kód meny
-          base_entry_fee: Základná vstupná cena
+          base_entry_fee: Registračný poplatok
           donations_enabled: Chcem povoliť donaty dodatočne ku registračným 
             poplatkom
+          on_the_spot_entry_fee: Registračný poplatok pri platbe na mieste
+          guest_entry_fee: Vstupné pre hostí
         registration:
           opening_date_time: Registrácia sa otvorí
           closing_date_time: Registrácia sa uzavrie

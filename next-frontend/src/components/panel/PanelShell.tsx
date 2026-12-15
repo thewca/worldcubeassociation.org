@@ -2,6 +2,7 @@
 
 import { Tabs } from "@chakra-ui/react";
 import { usePathname } from "next/navigation";
+import { publicPathname } from "@/lib/i18n/publicPathname";
 
 export default function PanelShell({
   sidebar,
@@ -10,7 +11,7 @@ export default function PanelShell({
   sidebar: React.ReactNode;
   children: React.ReactNode;
 }) {
-  const pathname = usePathname();
+  const pathname = publicPathname(usePathname());
   const segments = pathname.split("/");
   // Pathname is `/panel/<panelId>/<page>`, so the 4th segment is the active page slug.
   const currentPage = segments[3] ?? "";

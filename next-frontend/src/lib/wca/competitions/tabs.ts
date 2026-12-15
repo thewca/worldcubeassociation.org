@@ -4,7 +4,7 @@ import type { IconName, LucideIconName } from "@/components/icons/iconMap";
 import type { RouteLiteral } from "nextjs-routes";
 import { getRoundTypeId, parseActivityCode } from "@/lib/wca/wcif/rounds";
 import _ from "lodash";
-import { EventId } from "@/lib/wca/data/events";
+import { WCA_EVENT_IDS } from "@/lib/wca/data/events";
 import { hasPassed } from "@/lib/wca/dates";
 import type { PermissionFunctions } from "@/lib/wca/permissions";
 import { railsHref } from "@/components/RailsLink";
@@ -69,9 +69,39 @@ const eventsAndScheduleTabs = (
   ];
 };
 
+const registerTab = (
+  competitionInfo: components["schemas"]["V1CompetitionInfo"],
+): TabWithLink | TabWithExternalLink => {
+  const base = {
+    i18nKey: "competitions.nav.menu.register",
+    menuKey: "register",
+    icon: "Register" as const,
+  };
+
+  const externalRegistrationPage =
+    competitionInfo.registration_info.external_registration_page;
+
+  if (externalRegistrationPage) {
+    return {
+      ...base,
+      type: "tab-with-external-link",
+      externalHref: externalRegistrationPage,
+    };
+  }
+
+  return {
+    ...base,
+    type: "tab-link",
+    href: route({
+      pathname: "/competitions/[competitionId]/register",
+      query: { competitionId: competitionInfo.id },
+    }),
+  };
+};
+
 export const beforeCompetitionTabs = (
   competitionInfo: components["schemas"]["V1CompetitionInfo"],
-): TabWithLink[] => {
+): (TabWithLink | TabWithExternalLink)[] => {
   return [
     {
       type: "tab-link",
@@ -83,16 +113,7 @@ export const beforeCompetitionTabs = (
       menuKey: "general",
       icon: "Information",
     },
-    {
-      type: "tab-link",
-      i18nKey: "competitions.nav.menu.register",
-      href: route({
-        pathname: "/competitions/[competitionId]/register",
-        query: { competitionId: competitionInfo.id },
-      }),
-      menuKey: "register",
-      icon: "Register",
-    },
+    registerTab(competitionInfo),
     {
       type: "tab-link",
       i18nKey: "competitions.nav.menu.competitors",
@@ -155,6 +176,10 @@ export const duringCompetitionTabs = (
     (r) => parseActivityCode(r.id).eventId,
   );
 
+  const roundsOfEventsHeld = WCA_EVENT_IDS.filter(
+    (eventId) => roundsByEventId[eventId],
+  ).map((eventId) => ({ eventId, rounds: roundsByEventId[eventId] }));
+
   return [
     {
       type: "tab-link",
@@ -185,13 +210,13 @@ export const duringCompetitionTabs = (
       type: "tab-link",
       i18nKey: "competitions.nav.menu.competitors",
       href: route({
-        pathname: "/competitions/[competitionId]/competitors",
+        pathname: "/competitions/[competitionId]/live/competitors",
         query: { competitionId: competitionInfo.id },
       }),
       menuKey: "competitors",
       icon: "Competitors",
     },
-    ..._.map(roundsByEventId, (rounds, eventId: EventId): TabWithChildren => ({
+    ...roundsOfEventsHeld.map(({ eventId, rounds }): TabWithChildren => ({
       type: "tab-with-children",
       i18nKey: `events.${eventId}`,
       menuKey: eventId,

@@ -801,6 +801,10 @@ class User < ApplicationRecord
     admin? || board_member? || higher_permission_officer? || weat_team?
   end
 
+  def can_manage_lead_organizer_regions?
+    admin? || board_member? || higher_permission_officer? || weat_team?
+  end
+
   def can_create_competitions?
     can_admin_results? || any_kind_of_delegate?
   end

@@ -6,7 +6,7 @@ RUN npm install -g corepack
 RUN corepack enable
 
 # Vault is its own stage so that its version sits in a `FROM` line, the only line of a Dockerfile that Dependabot reads.
-FROM hashicorp/vault:1.19.5 AS vault
+FROM hashicorp/vault:1.21.4 AS vault
 
 FROM base AS deps
 
@@ -100,6 +100,7 @@ USER nextjs
 EXPOSE 3000
 
 ENV PORT=3000
+ENV KEEP_ALIVE_TIMEOUT=65000
 ENV NEW_RELIC_LOG='stdout'
 
 # server.js is created by next build from the standalone output

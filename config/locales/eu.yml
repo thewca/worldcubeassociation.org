@@ -244,6 +244,11 @@ eu:
       message: Ziur zaude? Ekintza hau ezin da desegin.
       type_to_confirm_html: Idatzi <code>%{input}</code> baieztatzeko
       input_mismatch: Idatzitakoa ez da berdina. Saiatu berriro mesedez.
+    ranking_abbreviations:
+      position: Post
+      world: WR
+      continental: CR
+      national: NR
   oauth:
     applications:
       your_apps: Zure OAuth Aplikazioak
@@ -801,7 +806,7 @@ eu:
     devise:
       no_account: Konturik ez?
       have_competed: WCAko lehiaketa batean parte hartu izan dut.
-      have_never_competed: Ez dut inoiz ere WCAko lehiaketa batean parte hartu
+      have_never_competed: Ez dut inoiz ere WCAko lehiaketa batean parte hartu.
       let_us_know: 'Mesedez, esaguzu inoiz WCAko lehiaketa batean parte hartu al duzun:'
       welcome_back: >-
         Ongi etorri berriro! WCAko kontu bat sortzeko, WCA IDa jakin behar dugu,
@@ -1210,8 +1215,8 @@ eu:
           Baieztatu zure kontua esteka honen bidez:
         confirmation_link: Nire kontua baieztatu.
         activate: >-
-          Aktibatu ondoren, World Cube Associationen webgunean saioa hasi
-          dezakezu:
+          Aktibatu ondoren, World Cube Associationen webgunean saioa hasi dezakezu:
+          
         login_form: izena emateko formularioa
         addendum: >-
           E-mail hau automatikoki sortu da. Munduko Kuboaren Elkarteko webgunean
@@ -1241,7 +1246,7 @@ eu:
           dio.
       id_claim_possibility_email:
         header: Konektatu zure WCA IDa zure kontuarekin mesedez
-        intro: Kubero estimatua
+        intro: Kubozale estimatua
         information_html: >-
           %{competition_link} lehiaketarako izena eman zenuen. Lehiaketa honen
           emaitzak igo berri ditugu, eta lehen aldiz parte hartu dutenentzat WCA
@@ -2029,6 +2034,7 @@ eu:
             menu: Eskerga utziarazi
             id: IDa
             name: Izena
+            select_all: Denak aukeratu
           quit_menu: utziarazi
           no_next: Ez dago hurrengo lehiakiderik aurreratzeko.
           cancel: Ezeztatu
@@ -2054,9 +2060,32 @@ eu:
             daitezke oraindik, baina ziurta ezazu lehiakideak hau nahi duela.
           round_closed: Ezin duzu lehiakiderik gehitu dagoeneko itxita dagoen 
             txanda batera
+          title: Gehitu lehiakidea
+          all_added: Lehiakide guztiek txandan parte hartzen dute dagoeneko
+        double_check_description: Hemen, emaitzak sartu diren hurrenkeran miatu 
+          ditzakezu (berrienetik hasita). Emaitzak ongi sartu direla ziurtatzen 
+          ari zarenean, denbora-orria inprimakiaren ondoan jarri dezakezu 
+          saiakeren emaitzekin azkarrago alderatzeko. Esperientzia hoberenerako 
+          ziurtatu beti sartutako edo eguneratutako denbora-orria pilako 
+          goialdean uzteaz.
+        type_to_search: Idatzi bilatzeko
+        no_cutoff: Bat ere ez
+        exit_batch_mode_confirm: Sorta modutik atera nahi duzula ziur al zaude? 
+          Igo gabeko emaitza guztiak galduko dira.
+        scoretakers:
+          title: Emaitza-sartzaileak
+          manage: Emaitza-sartzaileak kudeatu
+          add: Emaitza-sartzaile gisa gehitu
+          remove: Kendu
+          no_registrations: Ez da erregistrorik aurkitu.
       results:
         competitor: Lehiakidea
         mean: Batez-bestekoa
+        attempts: Saiakerak
+        all_results: Emaitza guztiak
+        show_combined: Emaitza konbinatuak erakutsi
+        forecast_view: Iragarpen bista
+        processing: Kargatzen
       errors:
         round_closed: Txanda ez dago zabalik oraindik
       combined_title: Txanda bikoitz konbinatuak
@@ -2090,6 +2119,8 @@ eu:
         download_html: >-
           Lehiaketaren zehaztasun guztiak PDF moduan %{here} joanez deskargatu
           ditzakezu.
+        download_pdf: Deskargatu hemen ordutegiaren PDFa
+        download: Deskargatu
       date: Data
       add_to_calendar: Gehitu egutegian
       name: Izena
@@ -2240,6 +2271,9 @@ eu:
       is_bookmarked: Lehiaketa hau laster-markatu duzu
       number_of_bookmarks: Laster-markatutako aldiak
       waiting_list_size: Itxaron-zerrendaren tamaina
+      view_more_members: Ikusi %{count} taldekide gehiago
+      see_more: + %{count} gehiago
+      refund_policy: Diru-itzulketa politika
     index:
       title: Lehiaketak
       all_competitions: Lehiaketa guztiak
@@ -2296,6 +2330,10 @@ eu:
           lehiaketak
         custom: Aukeratutako denboran gauzaturiko lehiaketak
         by_announcement: 'Lehiaketak iragarpen dataz antolatu, berriena goian'
+        in_progress_count: Unean gauzatzen ari diren lehiaketak (%{count})
+        past_count: '%{year} urteko iraganeko lehiaketak (%{count})'
+        past_all_count: Urte guztietako iraganeko lehiaketak (%{count})
+        upcoming_count: Datozen lehiaketak (%{count})
       tooltips:
         hourglass:
           ended: 'Duela %{days} bukatua'
@@ -2317,6 +2355,7 @@ eu:
         open: Zabalik
         not_open: Zabaldu gabe
         closed: Itxita
+        all: Denak
       register_now: Izena eman orain
       view_competition: Lehiaketa ikusi
       no_more_comps: Ez dago lehiaketa gehiagorik
@@ -2332,6 +2371,21 @@ eu:
       location_not_found: Ez da kokapenik aurkitu helbide honetarako
       location_search_failed: Helbidea bilatzeak huts egin du, saiatu berriro 
         minutu batean mesedez
+      championship_only: Txapelketak erakutsi bakarrik
+      sort:
+        order: Hurrenkera sailkatu
+        start_date_asc: 'Hasiera data: igotzen'
+        start_date_desc: 'Hasiera data: jaisten'
+        end_date_asc: 'Bukaera data: igotzen'
+        end_date_desc: 'Bukaera data: jaisten'
+        announced_at_asc: 'Iragarpen data: igotzen'
+        announced_at_desc: 'Iragarpen data: jaisten'
+        name_asc: 'Izena: A-Z'
+        name_desc: 'Izena: Z-A'
+      date_and_city: '%{date} – %{city}'
+      why_compete_title: Zergatik lehiatu?
+      why_compete_image_alt: WCAko lehiaketa batean puzzle bat ebazten ari den 
+        lehiakide bat
     my_competitions_table:
       edit: Editatu
       registrations: Erregistroak
@@ -2732,9 +2786,8 @@ eu:
       info:
         download: Lehiaketako zehaztasun guztiak deskargatu
         payment_missing: >-
-          Zure erregistroa ez da onartuko berau ordaintzen duzun arte,
-          antolatzaileekin bestelako akordiorik egin baduzu edo modu altrenatibo
-          baten bidez ordaindu baduzu kenduta.
+          Zure erregistroa ez da onartuko berau ordaintzen duzun arte, ez baduzu antolatzaileekin
+          bestelako akordiorik egin edo modu altrenatibo baten bidez ordaindu.
         needs_approval: >-
           Ez dezazula zure bidaiarako erreserbaziorik egin oraino,
           antolatzaileek oraino zure erregistroa eskuz onartu behar dute eta.
@@ -2753,6 +2806,9 @@ eu:
           amorerik ere ez. Lehiaketa bete da, baina itxaron-zerrendan sartu
           zara, eta e-mail bat bidaliko zaizu zu joan zaitezen toki adina
           libratzen badira.
+        additional: Mesedez, ziurtatu ordainketaren edo izen-emate baldintzen 
+          inguruko jarraibide gehigarriak jarraitu dituzula.
+        email: Email bat jasoko duzu zure izen-emate egoera eguneratzen denean.
       list:
         empty: Bat ere ez
         spots_remaining_plural:
@@ -2880,6 +2936,7 @@ eu:
           competing:
             title: Izena eman
             description: Aukeratu zure probak
+            summary_title: Izen-ematea
           requirements:
             title: Baldintzak
             description: Lehiaketaren terminoak onartu
@@ -2971,6 +3028,10 @@ eu:
         '-7004': Lehiaketa onarpen_automatikoa_desgaitzeko_atarira iritsi da
         '-7005': Ezin da autimatikoki onartu erregistroa zabalik ez dagoen 
           bitartean.
+      preview:
+        notice: Hau aurreikusketa bat da. Panel normaletik izena eman dezazula 
+          gomendatzen dizugu.
+        link: Oraingo izen-emate orrira joan
     errors:
       must_use_wca_registration: >-
         WCAko orrialdea erregistroetarako erabiltzen arituz gero erabil dezakezu
@@ -3230,6 +3291,8 @@ eu:
         Ordutegiek aldaketak jasan ditzakete, antolatzaileek erregistroen kopuru
         totala zein den dakitenean bereziki. Izena emandako lehiakideei aldaketa
         handienak e-mail bidez jakinaraziko zaizkie.
+      no_schedule: Lehiaketa honek ez dauka ordutegirik.
+      no_timezone_selected: Ez dago ezer aukeratuta
     nav:
       menu:
         results: Emaitzak
@@ -3254,6 +3317,14 @@ eu:
         register: Izena eman
         competitors: Lehiakideak
         scrambles: Nahasteak
+        upload_and_check_results: Emaitzak ikuskatu eta igo
+        check_existing_results: Existitzen diren emaitzak ikuskatu
+        competitor_results: Lehiakideen emaitzak
+      general: Orokorra
+      more: Gehiago
+      admin: Admin
+      results: Emaitzak
+      events: Probak
     results_table:
       wca_profile: WCAko profila
       event: Proba
@@ -3263,12 +3334,39 @@ eu:
         national: Mailaketa nazionala
         continent: Mailaketa kontinentala
         world: Mailaketa mundiala
+      show_all_linked_results: Bi txandetako emaitzak erakutsi
+      h2h_results_disclaimer_html: Emaitzak buruz buruko final baten bidez 
+        erabaki dira. Hemen, sailkapeneko ordena eta ebazpen hoberena erakusten 
+        dira bakarrik; buruz buruko kako guztiak ikusi nahi badituzu <a 
+        href="%{results_url}">emaitzen orri berrian</a> dituzu ikusgai.
+      linked_results_disclaimer_html: Txanda hau txanda bikoitz bateko zati bat 
+        da. Azpiko emaitzak txandako erakusten dira; bi txanden artean 
+        konbinatutako emaitzak <a href="%{results_url}">emaitzen orri 
+        berrian</a> daude ikusgai.
     scrambles_table:
       group: Taldea
       scramble: Nahasketa
+      extra: Extra %{number}
     competition_series_fields:
       add_series: Serie batera gehitu
       remove_series: Serie batetik atera
+    results:
+      query_search: Bilatu WCA IDarekin edo izenarekin
+      country_search: Herrialdeka iragazi
+      no_results: Ez da emaitzarik aurkitu
+      all_countries: Herrialde guztiak
+    h2h:
+      match_number: '%{number}. partida'
+      set_number: '%{number}. seta'
+      score:
+        win: I %{own}–%{opponent}
+        loss: G %{own}–%{opponent}
+        tie: = %{own}–%{opponent}
+      stage_of: '%{number}ko fasea'
+      quarterfinal_stage: Final-laurdeneko fasea
+      semifinal_stage: Finalerdiko fasea
+      final_stage: Finaleko fasea
+      third_place: Hirugarren postua
   competition_tabs:
     headers:
       tabs: Etiketak
@@ -3291,6 +3389,7 @@ eu:
         eta editatu ditzakezu.
     edit:
       edit_tab_title: '%{tab_name} etiketa editatu'
+    not_found: Fitxa ez da existitzen
   results:
     rankings:
       title: Mailaketak
@@ -3301,6 +3400,7 @@ eu:
         behar du.
     records:
       title: Errekorrak
+      load_error: Arazo bat egon da errekorrak ekartzerakoan
     last_updated_html: 'Azkeneko aldiz eguneratua: %{timestamp}'
     filters_fixes_underway: >-
       Ohar zaitez filtro batzuk (aurreko urteak, adibidez) denboraldi baterako
@@ -3467,8 +3567,8 @@ eu:
       medal_collection: Medailak
       record_collection: Errekorrak
       medals:
-        gold: Urrea
-        silver: Zilarra
+        gold: Urre
+        silver: Zilar
         bronze: Brontze
       competition: Lehiaketa
       results: Emaitzak
@@ -3477,12 +3577,24 @@ eu:
       world_records: Munduko errekorren historia
       continental_records: Errekor kontinentalen historia
       national_records: Errekor nazionalen historia
+      not_found: Pertsona hau ez da existitzen
+      record_levels:
+        world: Mundialak
+        continental: Kontinentalak
+        national: Nazionalak
+      achievements:
+        title: Lorpenak
+        explanation_title: Perfileko lorpenak azaldurik
+        years:
+          one: Urte
+          other: Urte
   posts:
     confirm_delete_post: Post hau ezabatu nahi duzula ziur zaude? Ekintza hau 
       ezin da desegin.
     announcement_info_html: '%{author_name}((r)e)k %{date_time} datan igarria'
     errors:
       unstick_at_future: etorkizunean izan behar du
+    next_page: Hurrengo orrialdea
   contacts:
     dob:
       title: Jaiotza-data aldaketa eskaera formularioa
@@ -3962,6 +4074,7 @@ eu:
       groups:
         title: Lehiaketa taldeak
         description: Unean gauzatzen ari den edozein lehiaketen taldeak ikusi
+    sources: Iturriak
   logo:
     title: WCAren Logotipoa
     intro: >-
@@ -4654,11 +4767,24 @@ eu:
       "yes": Bai
       "no": Ez
       submit: Eskaera bidali
-  beta_disclaimer:
-    title: WCAko webgunearen birdiseinatze betaren oharpena
-    description_html: WCAko webgunearen ingelesezko bertsio beta birdiseinatua 
-      ikusten ari zara. Hau komunitateari webgune berriaren aurrerapen bat 
-      emateko da, feedback eta eztabaidarako. <br /> Segurenik, akats eta 
-      arazoak aurkituko dituzu webgunean nabigatzean. Aurkitzekotan, emaguzu 
-      horren berri <a>feedback inprimakiaren bidez</a>.
-    accept: Ulertzen dut, utzi ikusten!
+  translation_disclaimer:
+    title: Itzulpenei buruzko erantzukizun deskarga
+    description_html: Itzulpenak <a href='/translators'>kubolaritza komunitateko
+      boluntarioek</a> egiten dituzte. Honek batzuetan itzulpenak bukatu gabe 
+      egotea dakar. Zure hizkuntzako itzulpenekin lagundu nahi baduzu jarri 
+      harremanekin zure <a href='/delegates'>tokiko ordezkariarekin</a>.
+    accept: Ulertzen dut
+  regulations_scrambles:
+    secrecy:
+      delegates_only: Ziurtatu bakarrik ordezkariek eskura ditzaketela beste 
+        fitxategiak.
+      digital_display_html: Nahasketak tresna digital batean ikusten ari bazara,
+        bakarrik <code>[lehiaketaren izena] - Computer Display PDF.zip</code> 
+        partekatu.
+    instructions:
+      zip_html: Zure nabigatzailean <code>.zip</code> fitxategi bat deskargatuko
+        da.
+    notes:
+      title: Notak
+  regulations_history:
+    title: WCAko araudiaren erregistroa
