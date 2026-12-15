@@ -17,7 +17,6 @@ class CreateWcifRevisionJob < ApplicationJob
       latest_revision.update!(wcif_json: wcif_json)
     else
       competition.wcif_revisions.create!(
-        # Never reused, so a revision keeps its name after older ones are rotated out.
         # Two jobs picking the same number fail on the unique index, and the retry takes a fresh snapshot.
         revision_number: (latest_revision&.revision_number || 0) + 1,
         edited_by: editing_user,
