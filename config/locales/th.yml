@@ -1927,8 +1927,6 @@ th:
         forecast_view: มุมมองการคาดการณ์
         processing: กำลังประมวลผล
         attempts: ครั้งที่
-      errors:
-        round_closed: รอบการแข่งขันยังไม่ได้เปิด
       overview:
         past_month: เดือนก่อนหน้า
         no_upcoming: ขณะนี้ยังไม่มีการแข่งขันที่รายงานผลการแข่งขันสด

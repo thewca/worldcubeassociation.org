@@ -2211,8 +2211,6 @@ es-419:
         show_combined: Mostrar resultados combinados
         forecast_view: Vista de proyección
         processing: En proceso de guardado
-      errors:
-        round_closed: La ronda no ha sido abierta aún
       overview:
         upcoming: Próximas
         in_progress: Ahora mismo
