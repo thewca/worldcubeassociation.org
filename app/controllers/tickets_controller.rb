@@ -56,7 +56,7 @@ class TicketsController < ApplicationController
     return if @ticket.metadata.status == current_status
 
     render status: :conflict, json: {
-      error: "Ticket status has changed to '#{@ticket.metadata.status}' (expected '#{current_status}'). Please refresh the page.",
+      error: "You tried to perform '#{action_name}' from status '#{current_status}', but the ticket has already been updated to '#{@ticket.metadata.status}'. Please refresh the page and try again.",
     }
   end
 

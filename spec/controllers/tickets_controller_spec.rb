@@ -336,7 +336,7 @@ RSpec.describe TicketsController do
       }
 
       expect(response).to have_http_status :conflict
-      expect(response.parsed_body["error"]).to include("Ticket status has changed to 'created_wca_ids'")
+      expect(response.parsed_body["error"]).to include("the ticket has already been updated to 'created_wca_ids'")
       expect(results_ticket.reload.status).to eq "created_wca_ids"
     end
 

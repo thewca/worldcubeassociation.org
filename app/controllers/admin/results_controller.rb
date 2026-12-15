@@ -43,7 +43,7 @@ module Admin
           competition: @updated_competitions,
           status: TicketsCompetitionResult.statuses[:submitted],
         ).update_all(status: TicketsCompetitionResult.statuses[:locked_for_posting])
-        @updated_competitions.each { it.update!(posting_user: current_user) }
+        @updated_competitions.update(posting_user: current_user)
       end
 
       render json: { message: "Competitions successfully locked, go on posting!" }
