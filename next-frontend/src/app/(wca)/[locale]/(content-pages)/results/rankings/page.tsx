@@ -2,6 +2,10 @@ import {
   getRankingsFilters,
   getRankingsQueryOptions,
 } from "@/lib/wca/results/rankings";
+import {
+  type SearchParams,
+  toURLSearchParams,
+} from "@/lib/wca/results/searchParams";
 import { serverQueryApi } from "@/lib/wca/wcaAPI";
 import {
   dehydrate,
@@ -25,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 type RankingsPageProps = {
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+  searchParams: Promise<SearchParams>;
 };
 
 export default async function RankingsPage({
@@ -46,11 +50,8 @@ export default async function RankingsPage({
 }
 
 async function Rankings({ searchParams }: RankingsPageProps) {
-  const entries = Object.entries(await searchParams).flatMap(([key, value]) => {
-    const values = typeof value === "string" ? [value] : (value ?? []);
-    return values.map((item) => [key, item]);
-  });
-  const filters = getRankingsFilters(new URLSearchParams(entries));
+  const params = toURLSearchParams(await searchParams);
+  const filters = getRankingsFilters(params);
 
   const queryClient = new QueryClient();
   const options = getRankingsQueryOptions(serverQueryApi, filters);
