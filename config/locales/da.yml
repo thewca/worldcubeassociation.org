@@ -2547,8 +2547,6 @@ da:
         show_combined: Vis kombinerede resultater
         forecast_view: Prognosevisning
         processing: Behandles
-      errors:
-        round_closed: Runden er endnu ikke åben
     registration_v2:
       register:
         panel:

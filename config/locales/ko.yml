@@ -1606,8 +1606,6 @@ ko:
         show_combined: 통합 결과 표시
         forecast_view: 예측 보기
         processing: 처리 중
-      errors:
-        round_closed: 라운드가 아직 개시되지 않았습니다
       combined_title: 통합 듀얼 라운드
       overview:
         upcoming: 예정

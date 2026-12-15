@@ -2168,8 +2168,6 @@ es-ES:
         show_combined: Mostrar resultados combinados
         forecast_view: Vista de pronóstico
         processing: Procesando
-      errors:
-        round_closed: La ronda no está abierta aún
       overview:
         past_month: Último mes
         no_upcoming: No hay próximas competiciones con resultados en directo.

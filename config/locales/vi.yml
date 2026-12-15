@@ -1933,8 +1933,6 @@ vi:
       results:
         competitor: Thí sinh
         mean: Trung bình
-      errors:
-        round_closed: Vòng này hiện chưa mở
       overview:
         upcoming: Sắp tới
         in_progress: Hiện tại

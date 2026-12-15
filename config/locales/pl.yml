@@ -2100,8 +2100,6 @@ pl:
         show_combined: Pokaż połączone wyniki
         forecast_view: Widok prognozy
         processing: Przetwarzanie
-      errors:
-        round_closed: Runda nie jest jeszcze otwarta
       combined_title: Połączone rundy podwójne
       overview:
         upcoming: Nadchodzące

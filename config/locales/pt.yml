@@ -1220,7 +1220,7 @@ pt:
         confirmation_link: Confirmar a minha conta.
         activate: >-
           Após a ativação poderá entrar na sua conta no website da World Cube Association:
-          
+
         login_form: formulário de login
         addendum: >-
           Este email é gerado automaticamente. Se não registou uma conta no
@@ -2083,8 +2083,6 @@ pt:
       round_state:
         ongoing: a decorrer
         done: concluída
-      errors:
-        round_closed: A ronda ainda não está aberta
       overview:
         upcoming: Próximas
         in_progress: Agora
