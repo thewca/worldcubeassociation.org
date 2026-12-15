@@ -68,12 +68,13 @@ class Api::V0::ApiController < ApplicationController
 
     render json: {
       "current" => {
-        "name" => "TNoodle-WCA-1.2.3",
+        "name" => "TNoodle-WCA-1.3.0",
         "information" => "#{root_url}regulations/scrambles/",
-        "download" => "https://github.com/thewca/tnoodle/releases/download/v1.2.3/TNoodle-WCA-1.2.3.jar",
+        "download" => "https://github.com/thewca/tnoodle/releases/download/v1.3.0/TNoodle-WCA-1.3.0.jar",
       },
       "allowed" => [
         "TNoodle-WCA-1.2.3",
+        "TNoodle-WCA-1.3.0",
       ],
       "publicKeyBytes" => public_key,
       "history" => [
@@ -108,6 +109,7 @@ class Api::V0::ApiController < ApplicationController
         "TNoodle-WCA-1.2.1",
         "TNoodle-WCA-1.2.2",
         "TNoodle-WCA-1.2.3",
+        "TNoodle-WCA-1.3.0",
       ],
     }
   end
