@@ -5,7 +5,6 @@ import { route } from "nextjs-routes";
 import { getExternalLiveUrl } from "@/lib/wca/live/getExternalLiveUrl";
 import { getT } from "@/lib/i18n/get18n";
 import type { components } from "@/types/openapi";
-import TransWithLinks from "@/components/TransWithLinks";
 
 export default async function ExternalScoretakingRedirect({
   competitionInfo,
@@ -42,14 +41,9 @@ export default async function ExternalScoretakingRedirect({
           </ChakraLink>
         </Alert.Title>
         <Alert.Description>
-          {isWcaLive ? (
-            t("competitions.live.not_available_yet")
-          ) : (
-            <TransWithLinks
-              i18nKey="competitions.live.incompatible.external_html"
-              values={{ url: href }}
-            />
-          )}
+          {isWcaLive
+            ? t("competitions.live.not_available_yet")
+            : t("competitions.live.incompatible.external")}
         </Alert.Description>
       </Alert.Content>
     </Alert.Root>
