@@ -390,6 +390,19 @@ const staffBadgeFills = {
 };
 
 const customConfig = defineConfig({
+  globalCss: {
+    // Hide the top loading bar during quick navigations (<300ms)
+    "#nprogress .bar": {
+      animationName: "fade-in",
+      animationDelay: "slow",
+      animationFillMode: "backwards",
+    },
+    // NextTopLoader clears the busy class before NProgress finishes its exit
+    // animation. Pause the delay so a fast navigation can't flash the bar on exit.
+    "html:not(.nprogress-busy) #nprogress .bar": {
+      animationPlayState: "paused",
+    },
+  },
   theme: {
     tokens: {
       colors: {
