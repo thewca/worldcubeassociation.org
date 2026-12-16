@@ -277,11 +277,24 @@ class Round < ApplicationRecord
       recompute_global_pos
       recompute_advancing unless skip_advancing
       Live::Records.recompute(self)
+      recompute_later_round_records
     end
 
     # We need to reset because live results are changed directly on SQL level for more optimized queries
     live_results.reset
     linked_round&.live_results&.reset
+  end
+
+  # A changed result also changes the standing records that later rounds of the event are compared against
+  private def recompute_later_round_records
+    competition_event.rounds.filter { it.number > number }.each do |later_round|
+      later_round.with_lock do
+        Live::DiffHelper.broadcast_changes(later_round) do
+          Live::Records.recompute(later_round)
+          later_round.live_results.reset
+        end
+      end
+    end
   end
 
   def target_participation_condition

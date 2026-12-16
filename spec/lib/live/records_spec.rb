@@ -99,6 +99,15 @@ RSpec.describe Live::Records do
 
       expect(enter_result(other_registration, 900, into_round: second_round).single_record_tag).not_to eq "NR"
     end
+
+    it "gives the record to a later round result when the earlier round's record is edited away" do
+      enter_result(registration, 850)
+      second_round_result = enter_result(other_registration, 900, into_round: second_round)
+
+      enter_result(registration, 950)
+
+      expect(second_round_result.reload.single_record_tag).to eq "NR"
+    end
   end
 
   it "gives the record back to the next best result in the round when the record is edited away" do
