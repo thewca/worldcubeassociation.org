@@ -39,7 +39,7 @@ interface ProfileData {
   }[];
   wcaId: string;
   userId: number | null;
-  gender?: string;
+  gender: components["schemas"]["V1PersonInfo"]["gender"];
   regionIso2: string;
   competitions: number;
   completedSolves: number;
@@ -65,6 +65,9 @@ const ProfileCard: React.FC<ProfileData> = async ({
   const startYear = Number.parseInt(wcaId.slice(0, 4));
   const currentYear = new Date().getFullYear();
   const careerYears = currentYear - startYear;
+
+  // Mirrors `Person#gender_visible?` in Rails: "other" and unrecorded genders are not displayed.
+  const isGenderVisible = gender === "m" || gender === "f";
 
   const { t } = await getT();
   const permissions = await getPermissions();
@@ -145,7 +148,7 @@ const ProfileCard: React.FC<ProfileData> = async ({
               <DataList.ItemLabel>{t("common.user.wca_id")}</DataList.ItemLabel>
               <DataList.ItemValue>{wcaId}</DataList.ItemValue>
             </DataList.Item>
-            {gender !== "o" && (
+            {isGenderVisible && (
               <DataList.Item>
                 <DataList.ItemLabel>
                   {t("activerecord.attributes.user.gender")}
