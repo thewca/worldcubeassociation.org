@@ -488,6 +488,12 @@ Rails.application.routes.draw do
 
       resources :competitions, only: %i[index show] do
         get '/wcif' => 'competitions#show_wcif'
+        # These revision routes are declared before '/wcif/:lifecycle_name', which would otherwise match '/wcif/revisions'.
+        get '/wcif/revisions' => 'competitions#wcif_revisions', as: :wcif_revisions
+        get '/wcif/revisions/:revision_number' => 'competitions#show_wcif_revision', as: :wcif_revision
+        put '/wcif/revisions/:revision_number/anchor' => 'competitions#anchor_wcif_revision', as: :wcif_revision_anchor
+        delete '/wcif/revisions/:revision_number/anchor' => 'competitions#remove_wcif_revision_anchor'
+        post '/wcif/revisions/:revision_number/restore' => 'competitions#restore_wcif_revision', as: :wcif_revision_restore
         get '/wcif/:lifecycle_name' => 'competitions#show_wcif_by_lifecycle', as: :wcif_lifecycle
         get '/wcif/version/:version_number' => 'competitions#show_wcif_by_version', constraints: { version_number: /(\d\.){0,2}\d/ }, as: :wcif_version
         get '/results' => 'competitions#results', as: :results
