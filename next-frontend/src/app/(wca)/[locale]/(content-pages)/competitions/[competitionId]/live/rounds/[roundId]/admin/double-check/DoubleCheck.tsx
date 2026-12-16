@@ -1,9 +1,8 @@
 "use client";
 
 import {
-  GridItem,
   Heading,
-  SimpleGrid,
+  HStack,
   Pagination,
   IconButton,
   Progress,
@@ -55,51 +54,33 @@ export default function DoubleCheck({ results }: { results: LiveResult[] }) {
             <Progress.Range />
           </Progress.Track>
         </Progress.Root>
-        <SimpleGrid columns={16} gap="6">
-          <GridItem
-            colSpan={1}
-            display="flex"
-            alignItems="center"
-            justifyContent="center"
-          >
-            <Pagination.PrevTrigger asChild>
-              <IconButton>
-                <LuChevronLeft />
-              </IconButton>
-            </Pagination.PrevTrigger>
-          </GridItem>
-
-          <GridItem colSpan={7}>
-            <VStack align="start" gap="4">
-              <VStack align="start" gap="0">
-                <Heading textStyle="h2">{roundName}</Heading>
-                <Pagination.PageText />
-              </VStack>
-              {isPending ? (
-                <Loading />
-              ) : (
-                <AttemptsForm
-                  header="Double Check Result"
-                  headerAction={<DoubleCheckInfo />}
-                  allowsBatchMode={false}
-                />
-              )}
+        <HStack gap="6">
+          <Pagination.PrevTrigger asChild>
+            <IconButton>
+              <LuChevronLeft />
+            </IconButton>
+          </Pagination.PrevTrigger>
+          <VStack align="start" gap="4">
+            <VStack align="start" gap="0">
+              <Heading textStyle="h2">{roundName}</Heading>
+              <Pagination.PageText />
             </VStack>
-          </GridItem>
-
-          <GridItem
-            colSpan={1}
-            display="flex"
-            alignItems="center"
-            justifyContent="center"
-          >
-            <Pagination.NextTrigger asChild>
-              <IconButton>
-                <LuChevronRight />
-              </IconButton>
-            </Pagination.NextTrigger>
-          </GridItem>
-        </SimpleGrid>
+            {isPending ? (
+              <Loading />
+            ) : (
+              <AttemptsForm
+                header="Double Check Result"
+                headerAction={<DoubleCheckInfo />}
+                allowsBatchMode={false}
+              />
+            )}
+          </VStack>
+          <Pagination.NextTrigger asChild>
+            <IconButton>
+              <LuChevronRight />
+            </IconButton>
+          </Pagination.NextTrigger>
+        </HStack>
       </Stack>
     </Pagination.Root>
   );
