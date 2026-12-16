@@ -15,7 +15,7 @@ import BookmarkIcon from "@/components/icons/BookmarkIcon";
 import { Metadata } from "next";
 import Link from "next/link";
 import { route } from "nextjs-routes";
-import { Suspense } from "react";
+import { type ReactNode, Suspense } from "react";
 import getPermissions from "@/lib/wca/permissions.server";
 import RailsLink from "@/components/RailsLink";
 import Loading from "@/components/ui/loading";
@@ -30,30 +30,26 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function MyCompetitions() {
   return (
-    <Suspense fallback={<Loading />}>
+    <Suspense
+      fallback={
+        <MyCompetitionsLayout>
+          <Loading />
+        </MyCompetitionsLayout>
+      }
+    >
       <MyCompetitionsContent />
     </Suspense>
   );
 }
 
-async function MyCompetitionsContent() {
-  const session = await getSession();
+async function MyCompetitionsLayout({
+  actions,
+  children,
+}: {
+  actions?: ReactNode;
+  children: ReactNode;
+}) {
   const { t } = await getT();
-
-  if (!session) {
-    return <p>{t("api.login_message")}</p>;
-  }
-
-  const client = serverClientWithToken(session.accessToken);
-
-  const myCompetitionsRequest = await client.GET("/v0/competitions/mine");
-
-  if (myCompetitionsRequest.error) {
-    return <p>{t("errors.next_frontend.load_error.competitions")}</p>;
-  }
-
-  const myCompetitions = myCompetitionsRequest.data;
-  const permissions = await getPermissions();
 
   return (
     <VStack gap="8" alignItems="left">
@@ -64,29 +60,67 @@ async function MyCompetitionsContent() {
         gap="4"
       >
         <Heading size="5xl">{t("competitions.my_competitions.title")}</Heading>
-        <ButtonGroup>
-          {permissions?.canCreateCompetitions() && (
-            <Button asChild>
-              <RailsLink href="/competitions/new">
-                {t("layouts.navigation.new_competition")}
-              </RailsLink>
-            </Button>
-          )}
-          {session.user?.wcaId && (
-            <Button asChild>
-              <Link
-                href={route({
-                  pathname: "/persons/[wcaId]",
-                  query: { wcaId: session.user.wcaId },
-                })}
-              >
-                {t("layouts.navigation.my_results")}
-              </Link>
-            </Button>
-          )}
-        </ButtonGroup>
+        {actions}
       </Stack>
       <p>{t("competitions.my_competitions.disclaimer")}</p>
+      {children}
+    </VStack>
+  );
+}
+
+async function MyCompetitionsContent() {
+  const session = await getSession();
+  const { t } = await getT();
+
+  if (!session) {
+    return (
+      <MyCompetitionsLayout>
+        <p>{t("api.login_message")}</p>
+      </MyCompetitionsLayout>
+    );
+  }
+
+  const client = serverClientWithToken(session.accessToken);
+
+  const myCompetitionsRequest = await client.GET("/v0/competitions/mine");
+
+  if (myCompetitionsRequest.error) {
+    return (
+      <MyCompetitionsLayout>
+        <p>{t("errors.next_frontend.load_error.competitions")}</p>
+      </MyCompetitionsLayout>
+    );
+  }
+
+  const myCompetitions = myCompetitionsRequest.data;
+  const permissions = await getPermissions();
+
+  const actions = (
+    <ButtonGroup>
+      {permissions?.canCreateCompetitions() && (
+        <Button asChild>
+          <RailsLink href="/competitions/new">
+            {t("layouts.navigation.new_competition")}
+          </RailsLink>
+        </Button>
+      )}
+      {session.user?.wcaId && (
+        <Button asChild>
+          <Link
+            href={route({
+              pathname: "/persons/[wcaId]",
+              query: { wcaId: session.user.wcaId },
+            })}
+          >
+            {t("layouts.navigation.my_results")}
+          </Link>
+        </Button>
+      )}
+    </ButtonGroup>
+  );
+
+  return (
+    <MyCompetitionsLayout actions={actions}>
       <UpcomingCompetitionTable
         competitions={myCompetitions.future_competitions}
         registrationStatusByCompetition={
@@ -130,6 +164,6 @@ async function MyCompetitionsContent() {
           key: "competitions.my_competitions_table.no_bookmarked_competitions",
         }}
       />
-    </VStack>
+    </MyCompetitionsLayout>
   );
 }
