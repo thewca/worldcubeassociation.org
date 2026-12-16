@@ -1,6 +1,7 @@
 import {
   getRecordsFilters,
   getRecordsQueryOptions,
+  type RecordsQueryFilters,
 } from "@/lib/wca/results/records";
 import {
   type SearchParams,
@@ -10,12 +11,12 @@ import { serverQueryApi } from "@/lib/wca/wcaAPI";
 import {
   dehydrate,
   HydrationBoundary,
-  noop,
   QueryClient,
 } from "@tanstack/react-query";
 import React, { Suspense } from "react";
 import FilteredRecords from "@/app/(wca)/[locale]/(content-pages)/results/records/filteredRecords";
 import { Metadata } from "next";
+import { cacheLife } from "next/cache";
 import { getT } from "@/lib/i18n/get18n";
 import Loading from "@/components/ui/loading";
 import { Heading, VStack } from "@chakra-ui/react";
@@ -49,17 +50,24 @@ export default async function RecordsPage({ searchParams }: RecordsPageProps) {
 
 async function Records({ searchParams }: RecordsPageProps) {
   const params = toURLSearchParams(await searchParams);
-
-  const queryClient = new QueryClient();
-  const options = getRecordsQueryOptions(
-    serverQueryApi,
-    getRecordsFilters(params),
+  const { gender, region, view } = getRecordsFilters(params);
+  // Handle failures outside the cache so the browser can retry without caching an empty result.
+  const state = await getRecordsState({ gender, region, view }).catch(
+    () => null,
   );
-  await queryClient.query(options).catch(noop);
 
   return (
-    <HydrationBoundary state={dehydrate(queryClient)}>
+    <HydrationBoundary state={state}>
       <FilteredRecords />
     </HydrationBoundary>
   );
+}
+
+async function getRecordsState(filters: RecordsQueryFilters) {
+  "use cache: remote";
+  cacheLife("minutes");
+
+  const queryClient = new QueryClient();
+  await queryClient.query(getRecordsQueryOptions(serverQueryApi, filters));
+  return dehydrate(queryClient);
 }

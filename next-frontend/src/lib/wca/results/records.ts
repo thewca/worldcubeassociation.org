@@ -39,9 +39,14 @@ export function getRecordsFilters(
   };
 }
 
+export type RecordsQueryFilters = Pick<
+  RecordsFilters,
+  "gender" | "region" | "view"
+>;
+
 export function getRecordsQueryOptions(
   api: OpenapiQueryClient<paths>,
-  { gender, region, view }: RecordsFilters,
+  { gender, region, view }: RecordsQueryFilters,
 ) {
   const show = view === "history" ? "history" : "mixed";
 
