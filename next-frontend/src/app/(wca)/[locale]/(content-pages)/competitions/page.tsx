@@ -49,6 +49,7 @@ import {
   Dispatch,
   ReactNode,
   SetStateAction,
+  Suspense,
   useEffect,
   useReducer,
   useState,
@@ -148,6 +149,14 @@ const REGISTRATION_STATUS_KEY = [
 }[];
 
 export default function CompetitionsPage() {
+  return (
+    <Suspense fallback={<Loading />}>
+      <CompetitionDirectory />
+    </Suspense>
+  );
+}
+
+function CompetitionDirectory() {
   const session = useSession();
   const [location, setLocation] = useState<GeoCoordinates>();
   // Purely client side: the registration key doubles as a filter over what is already loaded.

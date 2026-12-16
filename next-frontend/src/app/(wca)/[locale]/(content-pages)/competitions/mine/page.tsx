@@ -15,8 +15,10 @@ import BookmarkIcon from "@/components/icons/BookmarkIcon";
 import { Metadata } from "next";
 import Link from "next/link";
 import { route } from "nextjs-routes";
+import { Suspense } from "react";
 import getPermissions from "@/lib/wca/permissions.server";
 import RailsLink from "@/components/RailsLink";
+import Loading from "@/components/ui/loading";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
@@ -26,7 +28,15 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function MyCompetitions() {
+export default function MyCompetitions() {
+  return (
+    <Suspense fallback={<Loading />}>
+      <MyCompetitionsContent />
+    </Suspense>
+  );
+}
+
+async function MyCompetitionsContent() {
   const session = await getSession();
   const { t } = await getT();
 
