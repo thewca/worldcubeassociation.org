@@ -16,7 +16,7 @@ export default function DoubleCheckInfo() {
   return (
     <Dialog.Root placement="center" lazyMount>
       <Dialog.Trigger asChild>
-        <IconButton variant="ghost" size="sm">
+        <IconButton variant="outline" size="sm">
           <LuInfo />
         </IconButton>
       </Dialog.Trigger>
