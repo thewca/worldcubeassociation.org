@@ -132,7 +132,6 @@ export function PageHeader({
           direction="row"
           justifyContent="start"
           alignItems="center"
-          mb={2}
           gap={3}
         >
           <Heading size="3xl" fontWeight="bold" textTransform="capitalize">
