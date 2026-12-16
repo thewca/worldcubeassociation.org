@@ -17,11 +17,6 @@ export default function LiveCompetitionLink({
   flagSize,
   ...props
 }: LiveCompetitionLinkProps) {
-  const href = route({
-    pathname: "/competitions/[competitionId]/live",
-    query: { competitionId: competition.id },
-  });
-  const isExternal = competition.scoretaking_software !== "internal";
   const externalHref = getExternalLiveUrl({
     id: competition.id,
     scoretaking_software: competition.scoretaking_software,
@@ -43,7 +38,7 @@ export default function LiveCompetitionLink({
         </Icon>
       )}
       {competition.name}
-      {isExternal && (
+      {externalHref && (
         <Icon size="xs" flexShrink="0" aria-hidden asChild>
           <LuExternalLink />
         </Icon>
@@ -51,13 +46,11 @@ export default function LiveCompetitionLink({
     </HStack>
   );
 
-  if (isExternal) {
-    const website = competition.external_website;
-    const fallback = website && /^https?:\/\//i.test(website) ? website : href;
+  if (externalHref) {
     return (
       <ChakraLink
         {...props}
-        href={externalHref ?? fallback}
+        href={externalHref}
         target="_blank"
         rel="noopener noreferrer"
         unstyled
@@ -67,6 +60,13 @@ export default function LiveCompetitionLink({
     );
   }
 
+  const href = route({
+    pathname:
+      competition.scoretaking_software === "internal"
+        ? "/competitions/[competitionId]/live"
+        : "/competitions/[competitionId]",
+    query: { competitionId: competition.id },
+  });
   return (
     <Link {...props} href={href}>
       {content}
