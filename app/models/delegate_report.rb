@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class DelegateReport < ApplicationRecord
+  include HasAttachedImages
+
   REPORTS_ENABLED_DATE = Date.new(2016, 6, 1)
   MAX_UPLOAD_SIZE = 5.megabytes
   # Any potentially available section, regardless of versioning.
