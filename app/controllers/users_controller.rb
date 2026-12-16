@@ -109,6 +109,15 @@ class UsersController < ApplicationController
 
     return render status: :bad_request, json: { error: "Cannot merge users with both having a WCA ID" } if to_user.wca_id.present? && from_user.wca_id.present?
 
+    clashing_competition_ids = from_user.registrations.not_cancelled_or_rejected.pluck(:competition_id) &
+                               to_user.registrations.not_cancelled_or_rejected.pluck(:competition_id)
+    if clashing_competition_ids.any?
+      clashing_competition_names = Competition.where(id: clashing_competition_ids).pluck(:name).join(', ')
+      return render status: :bad_request,
+                    json: { error: "Both users are registered for #{clashing_competition_names}. One of the registrations needs to be cancelled or rejected " \
+                                   "before the accounts can be merged. If you don't have access to this competition, please email its delegates." }
+    end
+
     from_user.transfer_data_to(to_user)
 
     render status: :ok, json: { success: true }

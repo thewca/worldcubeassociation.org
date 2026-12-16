@@ -394,6 +394,58 @@ RSpec.describe UsersController do
         expect(parsed_body["error"]).to eq "Cannot merge users with different details"
       end
 
+      it 'requires not having two active registrations for the same competition' do
+        user1.update!(wca_id: nil)
+        competition = create(:competition)
+        user1_registration = create(:registration, :pending, user: user1, competition: competition)
+        user2_registration = create(:registration, :accepted, user: user2, competition: competition)
+
+        post :merge, params: {
+          toUserId: user1.id,
+          fromUserId: user2.id,
+        }
+
+        expect(response).to have_http_status :bad_request
+        parsed_body = response.parsed_body
+        expect(parsed_body["error"]).to eq "Both users are registered for #{competition.name}. One of the registrations needs to be cancelled or rejected " \
+                                           "before the accounts can be merged. If you don't have access to this competition, please email its delegates."
+        expect(user1_registration.reload.user).to eq user1
+        expect(user2_registration.reload.user).to eq user2
+        expect(user2.reload.wca_id).to be_present
+      end
+
+      it 'leaves a rejected registration of the merged user behind' do
+        user1.update!(wca_id: nil)
+        competition = create(:competition)
+        user1_registration = create(:registration, :accepted, user: user1, competition: competition)
+        user2_registration = create(:registration, :rejected, user: user2, competition: competition)
+
+        post :merge, params: {
+          toUserId: user1.id,
+          fromUserId: user2.id,
+        }
+
+        expect(response).to have_http_status :ok
+        expect(user1_registration.reload.user).to eq user1
+        expect(user2_registration.reload.user).to eq user2
+      end
+
+      it 'swaps in the active registration when the kept user has a cancelled one' do
+        user1.update!(wca_id: nil)
+        competition = create(:competition)
+        user1_registration = create(:registration, :cancelled, user: user1, competition: competition)
+        user2_registration = create(:registration, :accepted, user: user2, competition: competition)
+
+        post :merge, params: {
+          toUserId: user1.id,
+          fromUserId: user2.id,
+        }
+
+        expect(response).to have_http_status :ok
+        expect(user2_registration.reload.user).to eq user1
+        expect(user1_registration.reload.user).to eq user2
+      end
+
       it 'merges users' do
         user1.update!(wca_id: nil)
         user2_wca_id = user2.wca_id

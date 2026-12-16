@@ -37,6 +37,10 @@ FactoryBot.define do
       competing_status { Registrations::Helper::STATUS_CANCELLED }
     end
 
+    trait :rejected do
+      competing_status { Registrations::Helper::STATUS_REJECTED }
+    end
+
     trait :pending do
       competing_status { Registrations::Helper::STATUS_PENDING }
     end
