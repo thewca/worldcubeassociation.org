@@ -26,7 +26,8 @@ properties:
     type: string
     example: "Tim Reynolds"
   gender:
-    type: string
+    type: [string, "null"]
+    description: Null for a person whose gender was never recorded.
     example: "m"
   country_iso2:
     type: string
