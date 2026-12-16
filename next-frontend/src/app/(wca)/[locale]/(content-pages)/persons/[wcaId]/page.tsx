@@ -90,6 +90,7 @@ export default async function PersonOverview({
           ),
           staffGroup: "delegate",
           staffStatus: personDetails.delegate_status as StaffStatus,
+          href: route({ pathname: "/delegates" }),
         },
       ]
     : [];
