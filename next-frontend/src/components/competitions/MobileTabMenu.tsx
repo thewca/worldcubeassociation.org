@@ -37,6 +37,7 @@ import { usePathname } from "next/navigation";
 import _ from "lodash";
 import { useT } from "@/lib/i18n/useI18n";
 import { renderLabel } from "./TabMenu";
+import { useState } from "react";
 
 const groupTabsMap = new Map([
   ["general", "general"],
@@ -278,6 +279,8 @@ function GroupItem({
   isAdminRoute,
 }: GroupProps) {
   const groupIcon = groupIcons[group] || <LuFileQuestion />;
+  const [openSubmenuKey, setOpenSubmenuKey] = useState<string>();
+
   return (
     <Menu.Root positioning={{ placement: "top", gutter: 12 }}>
       <Menu.Trigger asChild>
@@ -330,6 +333,17 @@ function GroupItem({
                     <ItemWithChildren
                       tab={tab}
                       isItemActive={isActive}
+                      isOpen={openSubmenuKey === tab.menuKey}
+                      onToggle={() =>
+                        setOpenSubmenuKey((prev) =>
+                          prev === tab.menuKey ? undefined : tab.menuKey,
+                        )
+                      }
+                      onClose={() =>
+                        setOpenSubmenuKey((prev) =>
+                          prev === tab.menuKey ? undefined : prev,
+                        )
+                      }
                       activeMenuKey={activeMenuKey}
                       t={t}
                       isAdminRoute={isAdminRoute}
@@ -428,19 +442,30 @@ function ItemWithChildren({
   tab,
   activeMenuKey,
   isItemActive,
+  isOpen,
+  onToggle,
+  onClose,
   t,
   isAdminRoute,
 }: {
   tab: TabWithChildren;
   activeMenuKey: string;
   isItemActive: boolean;
+  isOpen: boolean;
+  onToggle: () => void;
+  onClose: () => void;
   t: TFunction;
   isAdminRoute: boolean;
 }) {
   return (
-    <Menu.Root positioning={{ placement: "left", gutter: 2 }}>
+    <Menu.Root
+      positioning={{ placement: "left", gutter: 2 }}
+      open={isOpen}
+      onOpenChange={(details) => !details.open && onClose()}
+    >
       <Menu.TriggerItem
         color={isItemActive ? "colorPalette.border" : undefined}
+        onClick={onToggle}
       >
         <Box as="span" flexShrink={0} display="inline-flex">
           <LuChevronLeft />
