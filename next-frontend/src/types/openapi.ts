@@ -11,7 +11,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get recent and future competitions using Integrated Live Results, grouped by status */
+        /** Get recent and future competitions, grouped by status */
         get: operations["getLiveCompetitions"];
         put?: never;
         post?: never;
@@ -1291,6 +1291,9 @@ export interface components {
             currency_code: string;
             competitor_limit: number | null;
             championship_types: string[];
+            /** @enum {string} */
+            scoretaking_software: "external" | "wca_live" | "internal";
+            external_website: string | null;
             /** Format: date-time */
             results_submitted_at?: string;
             /** Format: date-time */
