@@ -10,8 +10,14 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { dateRange } from "@/lib/wca/dates";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { components } from "@/types/openapi";
-import { usePermissionsQuery } from "@/lib/hooks/usePermissionsQuery";
 import RailsLink from "@/components/RailsLink";
+
+export type MyCompetitionWithPermissions =
+  components["schemas"]["MyCompetition"] & {
+    canAdminister: boolean;
+    canViewReport: boolean;
+    canEditReport: boolean;
+  };
 
 interface TableCellProps {
   competition: components["schemas"]["MyCompetition"];
@@ -48,73 +54,57 @@ export function LocationTableCell({ competition }: TableCellProps) {
 
 export function DateTableCell({ competition }: TableCellProps) {
   const lng = useLocale();
+  // Node and browsers can use different spaces around the date range dash.
+  const dates = dateRange(competition.start_date, competition.end_date, lng, {
+    separator: "-",
+  }).replaceAll("\u2009", " ");
 
-  return (
-    <Table.Cell>
-      {dateRange(competition.start_date, competition.end_date, lng, {
-        separator: "-",
-      })}
-    </Table.Cell>
-  );
+  return <Table.Cell>{dates}</Table.Cell>;
 }
 
 interface ReportTableCellProps {
-  competitionId: string;
-  isReportPosted: boolean;
+  competition: MyCompetitionWithPermissions;
   isPastCompetition: boolean;
 }
 
 export function ReportTableCell({
-  competitionId,
-  isReportPosted,
+  competition,
   isPastCompetition,
 }: ReportTableCellProps) {
   const { t } = useT();
 
-  const { data: permissions, isLoading } = usePermissionsQuery();
-
-  if (isLoading || !permissions) {
+  if (!competition.canViewReport) {
     return <Table.Cell />;
   }
 
-  const {
-    canViewDelegateReport,
-    canEditDelegateReport,
-    canAdministerCompetition,
-  } = permissions;
-
-  if (!canViewDelegateReport(competitionId)) {
-    return <Table.Cell />;
-  }
+  const isReportPosted = isPastCompetition && competition["report_posted?"];
 
   return (
     <Table.Cell>
       <HStack>
         <Tooltip content={t("competitions.my_competitions_table.report")}>
-          <RailsLink href={`/competitions/${competitionId}/report`}>
+          <RailsLink href={`/competitions/${competition.id}/report`}>
             <AiFillFileImage />
           </RailsLink>
         </Tooltip>
 
-        {!isReportPosted && canEditDelegateReport(competitionId) && (
+        {!isReportPosted && competition.canEditReport && (
           <Tooltip
             content={t("competitions.my_competitions_table.edit_report")}
           >
-            <RailsLink href={`/competitions/${competitionId}/report/edit`}>
+            <RailsLink href={`/competitions/${competition.id}/report/edit`}>
               <EditIcon />
             </RailsLink>
           </Tooltip>
         )}
 
-        {isPastCompetition &&
-          !isReportPosted &&
-          canAdministerCompetition(competitionId) && (
-            <Tooltip
-              content={t("competitions.my_competitions_table.missing_report")}
-            >
-              <WarningIcon />
-            </Tooltip>
-          )}
+        {isPastCompetition && !isReportPosted && competition.canAdminister && (
+          <Tooltip
+            content={t("competitions.my_competitions_table.missing_report")}
+          >
+            <WarningIcon />
+          </Tooltip>
+        )}
       </HStack>
     </Table.Cell>
   );

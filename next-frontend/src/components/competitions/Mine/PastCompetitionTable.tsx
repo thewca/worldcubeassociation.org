@@ -5,16 +5,16 @@ import {
   LocationTableCell,
   NameTableCell,
   ReportTableCell,
+  type MyCompetitionWithPermissions,
 } from "./TableCells";
 import { Alert, Link, Table } from "@chakra-ui/react";
 import { Trans } from "react-i18next";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useT } from "@/lib/i18n/useI18n";
-import { components } from "@/types/openapi";
 import { AiFillCalendar, AiFillCheckCircle } from "react-icons/ai";
 
 interface PastCompetitionsTableProps {
-  competitions: components["schemas"]["MyCompetition"][];
+  competitions: MyCompetitionWithPermissions[];
   fallbackMessage?: { key: string; options?: Record<string, string> };
 }
 
@@ -77,11 +77,7 @@ export default function PastCompetitionsTable({
                   </Tooltip>
                 )}
               </Table.Cell>
-              <ReportTableCell
-                competitionId={competition.id}
-                isReportPosted={competition["report_posted?"]}
-                isPastCompetition
-              />
+              <ReportTableCell competition={competition} isPastCompetition />
             </Table.Row>
           ))}
         </Table.Body>

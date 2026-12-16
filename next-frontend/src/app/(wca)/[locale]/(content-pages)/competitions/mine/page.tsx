@@ -10,6 +10,8 @@ import { getSession } from "@/auth";
 import { getT } from "@/lib/i18n/get18n";
 import UpcomingCompetitionTable from "@/components/competitions/Mine/UpcomingCompetitionTable";
 import PastCompetitionsTable from "@/components/competitions/Mine/PastCompetitionTable";
+import type { components } from "@/types/openapi";
+import type { PermissionContext } from "@/lib/wca/permissions";
 import { serverClientWithToken } from "@/lib/wca/wcaAPI";
 import BookmarkIcon from "@/components/icons/BookmarkIcon";
 import { Metadata } from "next";
@@ -26,6 +28,19 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+function attachPermissions(
+  competition: components["schemas"]["MyCompetition"],
+  permissions: PermissionContext | null,
+) {
+  return {
+    ...competition,
+    canAdminister:
+      permissions?.canAdministerCompetition(competition.id) ?? false,
+    canViewReport: permissions?.canViewDelegateReport(competition.id) ?? false,
+    canEditReport: permissions?.canEditDelegateReport(competition.id) ?? false,
+  };
+}
+
 export default async function MyCompetitions() {
   const session = await getSession();
   const { t } = await getT();
@@ -36,14 +51,25 @@ export default async function MyCompetitions() {
 
   const client = serverClientWithToken(session.accessToken);
 
-  const myCompetitionsRequest = await client.GET("/v0/competitions/mine");
+  const [myCompetitionsRequest, permissions] = await Promise.all([
+    client.GET("/v0/competitions/mine"),
+    getPermissions(),
+  ]);
 
   if (myCompetitionsRequest.error) {
     return <p>{t("errors.next_frontend.load_error.competitions")}</p>;
   }
 
   const myCompetitions = myCompetitionsRequest.data;
-  const permissions = await getPermissions();
+  const futureCompetitions = myCompetitions.future_competitions.map(
+    (competition) => attachPermissions(competition, permissions),
+  );
+  const pastCompetitions = myCompetitions.past_competitions.map((competition) =>
+    attachPermissions(competition, permissions),
+  );
+  const bookmarkedCompetitions = myCompetitions.bookmarked_competitions.map(
+    (competition) => attachPermissions(competition, permissions),
+  );
 
   return (
     <VStack gap="8" alignItems="left">
@@ -78,7 +104,7 @@ export default async function MyCompetitions() {
       </Stack>
       <p>{t("competitions.my_competitions.disclaimer")}</p>
       <UpcomingCompetitionTable
-        competitions={myCompetitions.future_competitions}
+        competitions={futureCompetitions}
         registrationStatusByCompetition={
           myCompetitions.registrations_by_competition
         }
@@ -98,7 +124,7 @@ export default async function MyCompetitions() {
           <Accordion.ItemContent>
             <Accordion.ItemBody>
               <PastCompetitionsTable
-                competitions={myCompetitions.past_competitions}
+                competitions={pastCompetitions}
                 fallbackMessage={{
                   key: "competitions.my_competitions_table.no_past_competitions",
                 }}
@@ -112,7 +138,7 @@ export default async function MyCompetitions() {
       </Heading>
       <p>{t("competitions.my_competitions.bookmarked_explanation")}</p>
       <UpcomingCompetitionTable
-        competitions={myCompetitions.bookmarked_competitions}
+        competitions={bookmarkedCompetitions}
         registrationStatusByCompetition={
           myCompetitions.registrations_by_competition
         }

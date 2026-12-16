@@ -6,6 +6,7 @@ import {
   LocationTableCell,
   NameTableCell,
   ReportTableCell,
+  type MyCompetitionWithPermissions,
 } from "./TableCells";
 import { toRelativeOptions } from "@/lib/wca/dates";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
@@ -19,8 +20,6 @@ import { Alert, Link, Table } from "@chakra-ui/react";
 import { useT } from "@/lib/i18n/useI18n";
 import { Tooltip } from "@/components/ui/tooltip";
 import { components } from "@/types/openapi";
-import Loading from "@/components/ui/loading";
-import { usePermissionsQuery } from "@/lib/hooks/usePermissionsQuery";
 import RailsLink from "@/components/RailsLink";
 
 const competingStatusIcon = (competingStatus: string) => {
@@ -122,7 +121,7 @@ const registrationStatusIcon = (registrationStatus: string) => {
 };
 
 interface UpcomingCompetitionTableProps {
-  competitions: components["schemas"]["MyCompetition"][];
+  competitions: MyCompetitionWithPermissions[];
   registrationStatusByCompetition: Record<
     string,
     components["schemas"]["CompetingStatus"]
@@ -138,24 +137,8 @@ export default function UpcomingCompetitionTable({
   const { t } = useT();
   const lng = useLocale();
 
-  const { data: permissions, isLoading } = usePermissionsQuery();
-
-  if (isLoading) {
-    return <Loading />;
-  }
-
-  if (!permissions) {
-    return null;
-  }
-
-  const { canViewDelegateReport, canAdministerCompetition } = permissions;
-
-  const canViewAnyReport = competitions.some((c) =>
-    canViewDelegateReport(c.id),
-  );
-  const canAdminAVisibleComp = competitions.some((c) =>
-    canAdministerCompetition(c.id),
-  );
+  const canViewAnyReport = competitions.some((c) => c.canViewReport);
+  const canAdminAVisibleComp = competitions.some((c) => c.canAdminister);
 
   if (competitions.length === 0 && fallbackMessage) {
     return (
@@ -201,7 +184,7 @@ export default function UpcomingCompetitionTable({
 
         <Table.Body>
           {competitions.map((competition) => {
-            const canAdminThisComp = canAdministerCompetition(competition.id);
+            const canAdminThisComp = competition.canAdminister;
 
             return (
               <Tooltip
@@ -266,9 +249,8 @@ export default function UpcomingCompetitionTable({
                   )}
                   {canViewAnyReport && (
                     <ReportTableCell
-                      competitionId={competition.id}
+                      competition={competition}
                       isPastCompetition={false}
-                      isReportPosted={false}
                     />
                   )}
                 </Table.Row>
