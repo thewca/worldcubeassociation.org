@@ -112,10 +112,8 @@ class UsersController < ApplicationController
     clashing_competition_ids = from_user.registrations.not_cancelled_or_rejected.pluck(:competition_id) &
                                to_user.registrations.not_cancelled_or_rejected.pluck(:competition_id)
     if clashing_competition_ids.any?
-      clashing_competition_names = Competition.where(id: clashing_competition_ids).pluck(:name).join(', ')
-      return render status: :bad_request,
-                    json: { error: "Both users are registered for #{clashing_competition_names}. One of the registrations needs to be cancelled or rejected " \
-                                   "before the accounts can be merged. If you don't have access to this competition, please email its delegates." }
+      clashing_competition_names = Competition.where(id: clashing_competition_ids).pluck(:name)
+      return render status: :bad_request, json: { error: clashing_registrations_error(clashing_competition_names) }
     end
 
     from_user.transfer_data_to(to_user)
@@ -523,6 +521,16 @@ class UsersController < ApplicationController
 
     flash[:danger] = "You cannot edit this user"
     redirect_to root_url
+  end
+
+  private def clashing_registrations_error(competition_names)
+    if competition_names.one?
+      "Both users are registered for #{competition_names.first}. One of the registrations needs to be cancelled or rejected " \
+        "before the accounts can be merged. If you don't have access to this competition, please email its delegates."
+    else
+      "Both users are registered for #{competition_names.to_sentence}. For each of these competitions, one of the registrations needs to be " \
+        "cancelled or rejected before the accounts can be merged. If you don't have access to one of them, please email its delegates."
+    end
   end
 
   private def dangerous_profile_change?

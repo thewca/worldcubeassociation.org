@@ -128,10 +128,6 @@ class Registration < ApplicationRecord
     competing_status_cancelled?
   end
 
-  def cancelled_or_rejected?
-    cancelled? || rejected?
-  end
-
   def waitlisted?
     competing_status_waiting_list?
   end

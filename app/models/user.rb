@@ -1735,16 +1735,13 @@ class User < ApplicationRecord
       shared_competition_ids = competitions_registered_for_ids & new_user.competitions_registered_for_ids
       registrations.where.not(competition_id: shared_competition_ids).update_all(user_id: new_user.id)
 
-      new_user_registrations = new_user.registrations.where(competition_id: shared_competition_ids).index_by(&:competition_id)
-      registrations.where(competition_id: shared_competition_ids).find_each do |registration|
-        new_user_registration = new_user_registrations[registration.competition_id]
-        next if registration.cancelled_or_rejected? || !new_user_registration.cancelled_or_rejected?
-
-        # Going through nil avoids a temporary clash on the unique (competition_id, user_id) index.
-        new_user_registration.update_columns(user_id: nil)
-        registration.update_columns(user_id: new_user.id)
-        new_user_registration.update_columns(user_id: id)
-      end
+      swapped_competition_ids = registrations.not_cancelled_or_rejected.where(competition_id: shared_competition_ids).pluck(:competition_id) -
+                                new_user.registrations.not_cancelled_or_rejected.pluck(:competition_id)
+      swapped_out_registrations = Registration.where(id: new_user.registrations.where(competition_id: swapped_competition_ids).ids)
+      # Going through nil avoids a temporary clash on the unique (competition_id, user_id) index.
+      swapped_out_registrations.update_all(user_id: nil)
+      registrations.where(competition_id: swapped_competition_ids).update_all(user_id: new_user.id)
+      swapped_out_registrations.update_all(user_id: id)
 
       trainee_delegate_applications.update_all(applicant_id: new_user.id)
 
