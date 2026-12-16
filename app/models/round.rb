@@ -41,6 +41,11 @@ class Round < ApplicationRecord
 
   serialize :cutoff, coder: Cutoff
   validates_associated :cutoff
+  validate if: :cutoff_is_greater_than_time_limit? do
+    cutoff_time = SolveTime.centiseconds_to_clock_format(cutoff.attempt_result)
+    time_limit_time = SolveTime.centiseconds_to_clock_format(time_limit.centiseconds)
+    errors.add(:cutoff, "of #{name} (#{cutoff_time}) must not be greater than its time limit (#{time_limit_time})")
+  end
 
   serialize :participation_condition, coder: ResultConditions::ResultCondition
   validates_associated :participation_condition
@@ -398,8 +403,14 @@ class Round < ApplicationRecord
     initial_round? || participation_condition?
   end
 
+  # Every successful attempt is below the time limit, and that includes cumulative time limits,
+  #   so a cutoff above the time limit is met by any success and filters nobody out.
   def cutoff_is_greater_than_time_limit?
-    cutoff && time_limit != TimeLimit::UNDEF_TL && time_limit.cumulative_round_ids.empty? ? cutoff.attempt_result > time_limit.centiseconds : false
+    return false unless cutoff.present? && can_change_time_limit?
+    # `nil` is how a round is created with an undefined time limit, see `initialize`
+    return false if time_limit.nil? || time_limit_undefined?
+
+    cutoff.attempt_result > time_limit.centiseconds
   end
 
   # cutoffs are too fast if they are less than 5 seconds

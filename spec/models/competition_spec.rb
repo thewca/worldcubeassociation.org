@@ -577,7 +577,9 @@ RSpec.describe Competition do
     end
 
     it "warns if the cutoff is greater than the time limit for any round" do
-      round = create(:round, competition: competition, event_id: "333", time_limit: TimeLimit.new(centiseconds: 5.minutes.in_centiseconds), cutoff: Cutoff.new(number_of_attempts: 2, attempt_result: 6.minutes.in_centiseconds))
+      # Rounds like this can no longer be saved, but some were stored before the validation existed
+      round = build(:round, competition: competition, event_id: "333", time_limit: TimeLimit.new(centiseconds: 5.minutes.in_centiseconds), cutoff: Cutoff.new(number_of_attempts: 2, attempt_result: 6.minutes.in_centiseconds))
+      round.save!(validate: false)
 
       expect(competition).to be_valid
       expect(competition.warnings_for(nil)["cutoff_is_greater_than_time_limit#{round.id}"]).to eq I18n.t('competitions.messages.cutoff_is_greater_than_time_limit', round_number: 1, event: I18n.t('events.333'))
@@ -591,7 +593,7 @@ RSpec.describe Competition do
     end
 
     it "warns if the cutoff is very slow" do
-      round = create(:round, competition: competition, event_id: "333", cutoff: Cutoff.new(number_of_attempts: 2, attempt_result: 11.minutes.in_centiseconds))
+      round = create(:round, competition: competition, event_id: "333", time_limit: TimeLimit.new(centiseconds: 15.minutes.in_centiseconds), cutoff: Cutoff.new(number_of_attempts: 2, attempt_result: 11.minutes.in_centiseconds))
 
       expect(competition).to be_valid
       expect(competition.warnings_for(nil)["cutoff_is_too_slow#{round.id}"]).to eq I18n.t('competitions.messages.cutoff_is_too_slow', round_number: 1, event: I18n.t('events.333'))

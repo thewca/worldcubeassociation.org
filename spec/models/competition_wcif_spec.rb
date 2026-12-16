@@ -1160,6 +1160,19 @@ RSpec.describe "Competition WCIF" do
       expect(competition.to_wcif["events"]).to eq(wcif["events"])
     end
 
+    it "rejects a time limit below the cutoff" do
+      wcif_333_event = wcif["events"].find { |e| e["id"] == "333" }
+      wcif_333_event["rounds"][0]["timeLimit"] = {
+        "centiseconds" => 30.seconds.in_centiseconds,
+        "cumulativeRoundIds" => [],
+      }
+
+      expect { competition.set_wcif_events!(wcif["events"], delegate) }.to raise_error(
+        ActiveRecord::RecordInvalid,
+        "Validation failed: Cutoff of 3x3x3 Cube First round (1:00.00) must not be greater than its time limit (30.00)",
+      )
+    end
+
     it "can set scrambleSetCount" do
       wcif_333mbf_event = wcif["events"].find { |e| e["id"] == "333mbf" }
       wcif_333mbf_event["rounds"][0]["scrambleSetCount"] = 32

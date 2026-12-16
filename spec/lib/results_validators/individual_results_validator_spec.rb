@@ -149,6 +149,28 @@ RSpec.describe IRV do
       expect(irv.warnings).to match_array(expected_warnings)
     end
 
+    it "triggers an error when the cutoff is greater than the time limit" do
+      # Triggers CUTOFF_GREATER_THAN_TIME_LIMIT_ERROR
+
+      cutoff = Cutoff.new(number_of_attempts: 2, attempt_result: 2.minutes.in_centiseconds)
+      time_limit = TimeLimit.new(centiseconds: 90.seconds.in_centiseconds)
+      # The model validation rejects this round, but older rounds may still be stored like this
+      round = build(:round, competition: competition1, event_id: "333oh", format_id: "a", cutoff: cutoff, time_limit: time_limit)
+      round.save!(validate: false)
+      create(:result, competition: competition1, event_id: "333oh", round_type_id: "c", round: round)
+      irv = IRV.new.validate(competition_ids: competition1.id)
+
+      expected_errors = [
+        RV::ValidationError.new(IRV::CUTOFF_GREATER_THAN_TIME_LIMIT_ERROR,
+                                :results, competition1.id,
+                                round_id: "333oh-c",
+                                cutoff: cutoff.to_s(round),
+                                time_limit: time_limit.to_s(round)),
+      ]
+      expect(irv.errors).to match_array(expected_errors)
+      expect(irv.warnings).to be_empty
+    end
+
     it "triggers several warnings about results" do
       # Triggers MBF_RESULT_OVER_TIME_LIMIT_WARNING
       # Triggers RESULT_AFTER_DNS_WARNING
