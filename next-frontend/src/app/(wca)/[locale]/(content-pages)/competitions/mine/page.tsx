@@ -10,6 +10,9 @@ import { getSession } from "@/auth";
 import { getT } from "@/lib/i18n/get18n";
 import UpcomingCompetitionTable from "@/components/competitions/Mine/UpcomingCompetitionTable";
 import PastCompetitionsTable from "@/components/competitions/Mine/PastCompetitionTable";
+import type { components } from "@/types/openapi";
+import { dateRange } from "@/lib/wca/dates";
+import type { PermissionContext } from "@/lib/wca/permissions";
 import { serverClientWithToken } from "@/lib/wca/wcaAPI";
 import BookmarkIcon from "@/components/icons/BookmarkIcon";
 import { Metadata } from "next";
@@ -25,6 +28,25 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     title: t("competitions.my_competitions.title"),
+  };
+}
+
+function toCompetitionRow(
+  competition: components["schemas"]["MyCompetition"],
+  permissions: PermissionContext | null,
+  locale: string,
+) {
+  return {
+    ...competition,
+    formattedDateRange: dateRange(
+      competition.start_date,
+      competition.end_date,
+      locale,
+    ),
+    canAdminister:
+      permissions?.canAdministerCompetition(competition.id) ?? false,
+    canViewReport: permissions?.canViewDelegateReport(competition.id) ?? false,
+    canEditReport: permissions?.canEditDelegateReport(competition.id) ?? false,
   };
 }
 
@@ -70,7 +92,7 @@ async function MyCompetitionsLayout({
 
 async function MyCompetitionsContent() {
   const session = await getSession();
-  const { t } = await getT();
+  const { t, lng } = await getT();
 
   if (!session) {
     return (
@@ -82,7 +104,10 @@ async function MyCompetitionsContent() {
 
   const client = serverClientWithToken(session.accessToken);
 
-  const myCompetitionsRequest = await client.GET("/v0/competitions/mine");
+  const [myCompetitionsRequest, permissions] = await Promise.all([
+    client.GET("/v0/competitions/mine"),
+    getPermissions(),
+  ]);
 
   if (myCompetitionsRequest.error) {
     return (
@@ -93,7 +118,15 @@ async function MyCompetitionsContent() {
   }
 
   const myCompetitions = myCompetitionsRequest.data;
-  const permissions = await getPermissions();
+  const futureCompetitions = myCompetitions.future_competitions.map(
+    (competition) => toCompetitionRow(competition, permissions, lng),
+  );
+  const pastCompetitions = myCompetitions.past_competitions.map((competition) =>
+    toCompetitionRow(competition, permissions, lng),
+  );
+  const bookmarkedCompetitions = myCompetitions.bookmarked_competitions.map(
+    (competition) => toCompetitionRow(competition, permissions, lng),
+  );
 
   const actions = (
     <ButtonGroup>
@@ -122,7 +155,7 @@ async function MyCompetitionsContent() {
   return (
     <MyCompetitionsLayout actions={actions}>
       <UpcomingCompetitionTable
-        competitions={myCompetitions.future_competitions}
+        competitions={futureCompetitions}
         registrationStatusByCompetition={
           myCompetitions.registrations_by_competition
         }
@@ -142,7 +175,7 @@ async function MyCompetitionsContent() {
           <Accordion.ItemContent>
             <Accordion.ItemBody>
               <PastCompetitionsTable
-                competitions={myCompetitions.past_competitions}
+                competitions={pastCompetitions}
                 fallbackMessage={{
                   key: "competitions.my_competitions_table.no_past_competitions",
                 }}
@@ -156,7 +189,7 @@ async function MyCompetitionsContent() {
       </Heading>
       <p>{t("competitions.my_competitions.bookmarked_explanation")}</p>
       <UpcomingCompetitionTable
-        competitions={myCompetitions.bookmarked_competitions}
+        competitions={bookmarkedCompetitions}
         registrationStatusByCompetition={
           myCompetitions.registrations_by_competition
         }
