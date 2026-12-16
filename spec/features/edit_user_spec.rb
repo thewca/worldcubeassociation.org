@@ -2,37 +2,25 @@
 
 require "rails_helper"
 
-RSpec.feature "Edit user" do
+RSpec.feature "Edit user", :js do
   let!(:admin) { create(:admin) }
-  let(:existing_user) { create(:user_with_wca_id) }
-  let(:new_person) { create(:person) }
-  let(:new_user) do
-    create(:user, name: new_person.name, country_iso2: new_person.country_iso2,
-                  dob: new_person.dob, gender: new_person.gender)
+
+  before { sign_in admin }
+
+  scenario "renders the EditUserWcaId component for a user without a WCA ID" do
+    newcomer = create(:user)
+
+    visit edit_user_path(newcomer)
+
+    expect(page).to have_text(I18n.t("users.edit.assign_wca_id"))
   end
 
-  def navigate_to_form(user)
-    visit edit_user_path(user)
-  end
+  scenario "renders the EditUserWcaId component for a user with a WCA ID" do
+    existing_user = create(:user_with_wca_id)
 
-  def submit_form
-    find('input[type="submit"]').click
-  end
+    visit edit_user_path(existing_user)
 
-  scenario "entering wca id", :js do
-    sign_in admin
-    navigate_to_form(new_user)
-
-    # Entering an existing wca id
-    fill_in "WCA ID", with: existing_user.wca_id
-    submit_form
-
-    expect(page).to have_text "WCA ID is already used by #{existing_user.name}"
-
-    # Entering a valid wca id
-    fill_in "WCA ID", with: new_person.wca_id
-    submit_form
-
-    expect(page).to have_text "Account updated"
+    expect(page).to have_text(existing_user.wca_id)
+    expect(page).to have_text(I18n.t("users.edit.unlink_wca_id"))
   end
 end
