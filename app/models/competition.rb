@@ -17,6 +17,7 @@ class Competition < ApplicationRecord
   has_many :competition_delegates, dependent: :delete_all
   has_many :delegates, -> { includes(:delegate_roles, :delegate_role_metadata).distinct }, through: :competition_delegates
   belongs_to :lead_delegate, class_name: "User", optional: true
+  belongs_to :lead_organizer, class_name: "User", optional: true
   has_many :competition_organizers, dependent: :delete_all
   has_many :organizers, through: :competition_organizers
   has_many :media, class_name: "CompetitionMedium", dependent: :delete_all
@@ -201,6 +202,7 @@ class Competition < ApplicationRecord
     posting_by
     main_event_id
     lead_delegate_id
+    lead_organizer_id
     waiting_list_deadline_date
     event_change_deadline_date
     competition_series_id
@@ -277,6 +279,7 @@ class Competition < ApplicationRecord
   validates :event_restrictions_reason, presence: true, if: :event_restrictions?
   validates :main_event_id, inclusion: { in: :event_ids, allow_nil: true }
   validates :lead_delegate_id, presence: { if: :lead_delegate_required? }, inclusion: { in: :delegate_ids, allow_nil: true }
+  validates :lead_organizer_id, inclusion: { in: :organizer_ids, allow_nil: true }
 
   # Validations are used to show form errors to the user. If string columns aren't validated for length, it produces an unexplained error for the user
   validates :name, length: { maximum: MAX_NAME_LENGTH }
@@ -764,7 +767,8 @@ class Competition < ApplicationRecord
              'duplicate_checker_job_runs',
              'tickets_competition_result',
              'result_ticket',
-             'lead_delegate'
+             'lead_delegate',
+             'lead_organizer'
           # Do nothing as they shouldn't be cloned.
         when 'organizers'
           clone.organizers = organizers

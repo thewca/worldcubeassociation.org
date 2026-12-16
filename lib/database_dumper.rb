@@ -94,6 +94,7 @@ module DatabaseDumper
           posting_by
           main_event_id
           lead_delegate_id
+          lead_organizer_id
           cancelled_at
           cancelled_by
           waiting_list_deadline_date
