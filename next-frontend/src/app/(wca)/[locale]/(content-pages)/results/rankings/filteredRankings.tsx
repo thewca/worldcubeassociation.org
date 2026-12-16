@@ -11,6 +11,7 @@ import RankingsTable from "@/components/results/RankingsTable";
 import { useSearchParams } from "next/navigation";
 import { route } from "nextjs-routes";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { SERVER_SEEDED_STALE_TIME } from "@/providers/WCAQueryClientProvider";
 import useAPI from "@/lib/wca/useAPI";
 import {
   getRankingsFilters,
@@ -36,6 +37,7 @@ export default function FilteredRankings() {
   const { data, isFetching, isPlaceholderData, error } = useQuery({
     ...getRankingsQueryOptions(api, filters),
     placeholderData: keepPreviousData,
+    staleTime: SERVER_SEEDED_STALE_TIME,
   });
 
   const updateFilters = (changes: Partial<RankingsFilters>) => {
