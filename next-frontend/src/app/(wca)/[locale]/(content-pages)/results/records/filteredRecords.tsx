@@ -25,6 +25,7 @@ import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { useSearchParams } from "next/navigation";
 import { route } from "nextjs-routes";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { SERVER_SEEDED_STALE_TIME } from "@/providers/WCAQueryClientProvider";
 import useAPI from "@/lib/wca/useAPI";
 import {
   GENDER_ALL,
@@ -41,6 +42,7 @@ export default function FilteredRecords() {
   const { data, isFetching, isPlaceholderData, error } = useQuery({
     ...getRecordsQueryOptions(api, filters),
     placeholderData: keepPreviousData,
+    staleTime: SERVER_SEEDED_STALE_TIME,
   });
   const updateFilters = (changes: Partial<RecordsFilters>) => {
     const { eventIds, region, gender, view, groupBy } = {

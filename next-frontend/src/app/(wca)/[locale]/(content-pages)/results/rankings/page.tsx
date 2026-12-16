@@ -1,6 +1,7 @@
 import {
   getRankingsFilters,
   getRankingsQueryOptions,
+  type RankingsFilters,
 } from "@/lib/wca/results/rankings";
 import {
   type SearchParams,
@@ -10,12 +11,12 @@ import { serverQueryApi } from "@/lib/wca/wcaAPI";
 import {
   dehydrate,
   HydrationBoundary,
-  noop,
   QueryClient,
 } from "@tanstack/react-query";
 import React, { Suspense } from "react";
 import FilteredRankings from "@/app/(wca)/[locale]/(content-pages)/results/rankings/filteredRankings";
 import { Metadata } from "next";
+import { cacheLife } from "next/cache";
 import { getT } from "@/lib/i18n/get18n";
 import Loading from "@/components/ui/loading";
 import { Heading, VStack } from "@chakra-ui/react";
@@ -52,14 +53,21 @@ export default async function RankingsPage({
 async function Rankings({ searchParams }: RankingsPageProps) {
   const params = toURLSearchParams(await searchParams);
   const filters = getRankingsFilters(params);
-
-  const queryClient = new QueryClient();
-  const options = getRankingsQueryOptions(serverQueryApi, filters);
-  await queryClient.query(options).catch(noop);
+  // Handle failures outside the cache so the browser can retry without caching an empty result.
+  const state = await getRankingsState(filters).catch(() => null);
 
   return (
-    <HydrationBoundary state={dehydrate(queryClient)}>
+    <HydrationBoundary state={state}>
       <FilteredRankings />
     </HydrationBoundary>
   );
+}
+
+async function getRankingsState(filters: RankingsFilters) {
+  "use cache: remote";
+  cacheLife("minutes");
+
+  const queryClient = new QueryClient();
+  await queryClient.query(getRankingsQueryOptions(serverQueryApi, filters));
+  return dehydrate(queryClient);
 }
