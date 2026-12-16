@@ -9,32 +9,19 @@ import {
   HistoryRow,
   MixedRecordsRow,
   SeparateRecordsRow,
-  SlimRecordsRow,
 } from "@/components/results/RecordsRow";
 import { ATTEMPT_COLUMN_COUNT } from "@/components/results/TableCells";
 import { useT } from "@/lib/i18n/useI18n";
-import events, { EventId, WCA_EVENT_IDS } from "@/lib/wca/data/events";
+import events, { WCA_EVENT_IDS } from "@/lib/wca/data/events";
 import EventIcon from "@/components/EventIcon";
+import type { RecordsFilters } from "@/lib/wca/results/records";
 
-interface WrapperTableProps {
+type WrapperTableProps = Pick<RecordsFilters, "view" | "groupBy"> & {
   records: components["schemas"]["RecordByEvent"];
-  show: string;
-}
-
-interface HistoryTableProps {
-  records: components["schemas"]["RecordByEvent"];
-}
-
-interface MixedHistoryTableProps {
-  records: components["schemas"]["Record"][];
-}
+};
 
 interface RecordsTableProps {
   records: components["schemas"]["Record"][];
-}
-
-interface SlimRecordsTableProps {
-  records: components["schemas"]["RecordByEvent"];
 }
 
 interface SeparateRecordsTableProps {
@@ -44,13 +31,26 @@ interface SeparateRecordsTableProps {
   };
 }
 
-export default function RecordsTable({ records, show }: WrapperTableProps) {
+export default function RecordsTable({
+  records,
+  view,
+  groupBy,
+}: WrapperTableProps) {
   const { t } = useT();
-  if (show === "mixed") {
+  if (view === "history") {
+    // Preserve the mixed history order for records set on the same date.
+    const allRecords = WCA_EVENT_IDS.toReversed()
+      .flatMap((event) => records[event] ?? [])
+      .sort((a, b) => b.start_date.localeCompare(a.start_date));
+
+    return <HistoryTable records={allRecords} />;
+  }
+
+  if (groupBy === "event") {
     return (
       <VStack align="stretch" gap={6}>
         {WCA_EVENT_IDS.map((event) => {
-          const recordsByEvent = records[event as EventId];
+          const recordsByEvent = records[event];
 
           return (
             recordsByEvent && (
@@ -67,41 +67,19 @@ export default function RecordsTable({ records, show }: WrapperTableProps) {
     );
   }
 
-  if (show === "slim") {
-    return <SlimRecordsTable records={records} />;
-  }
+  const allRecords = WCA_EVENT_IDS.flatMap((event) =>
+    (records[event] ?? []).toReversed(),
+  );
+  const average = allRecords.filter((record) => record.type === "average");
+  const single = allRecords.filter((record) => record.type === "single");
 
-  if (show === "separate") {
-    // Make sure we don't include any unofficial events and keep the right order
-    const allRecords = WCA_EVENT_IDS.reduce(
-      (acc, event) => [...(records[event as EventId] ?? []), ...acc],
-      [] as components["schemas"]["Record"][],
-    ).toReversed();
-
-    const average = allRecords.filter((record) => record.type === "average");
-    const single = allRecords.filter((record) => record.type === "single");
-
-    return <SeparateRecordsTable recordsByType={{ average, single }} />;
-  }
-
-  if (show === "history") {
-    return <HistoryTable records={records} />;
-  }
-
-  if (show === "mixed history") {
-    const allRecords = WCA_EVENT_IDS.reduce(
-      (acc, event) => [...(records[event as EventId] ?? []), ...acc],
-      [] as components["schemas"]["Record"][],
-    ).sort((a, b) => b.start_date.localeCompare(a.start_date));
-
-    return <MixedHistoryTable records={allRecords} />;
-  }
+  return <SeparateRecordsTable recordsByType={{ average, single }} />;
 }
 
 const HISTORY_BATCH_SIZE = 100;
 const HISTORY_LOAD_MARGIN = "0px 0px 600px 0px";
 
-function MixedHistoryTable({ records }: MixedHistoryTableProps) {
+function HistoryTable({ records }: RecordsTableProps) {
   const { t } = useT();
   const [visibleCount, setVisibleCount] = useState(HISTORY_BATCH_SIZE);
   const loadMoreRef = useOnInView<HTMLDivElement>(
@@ -148,12 +126,7 @@ function MixedHistoryTable({ records }: MixedHistoryTableProps) {
           </Table.Header>
           <Table.Body>
             {records.slice(0, visibleCount).map((record, index) => (
-              <HistoryRow
-                key={`${record.id}-${index}`}
-                record={record}
-                mixed
-                t={t}
-              />
+              <HistoryRow key={`${record.id}-${index}`} record={record} t={t} />
             ))}
           </Table.Body>
         </Table.Root>
@@ -162,132 +135,6 @@ function MixedHistoryTable({ records }: MixedHistoryTableProps) {
         <Box ref={loadMoreRef} h="1" aria-hidden="true" />
       )}
     </>
-  );
-}
-
-function HistoryTable({ records }: HistoryTableProps) {
-  const { t } = useT();
-
-  return (
-    <VStack align="stretch" gap={6}>
-      {WCA_EVENT_IDS.map((eventId) => {
-        if (!records[eventId as EventId]) return;
-
-        const groupedByType = _.groupBy(
-          records[eventId as EventId],
-          (record) => record.type,
-        );
-        const single = groupedByType["single"];
-        const average = groupedByType["average"];
-
-        return (
-          <VStack key={eventId} align="stretch">
-            <Heading size="2xl" display="flex" alignItems="center" gap="2">
-              <EventIcon eventId={eventId} t={t} /> {events.byId[eventId].name}
-            </Heading>
-            <Table.ScrollArea rounded="md">
-              <Table.Root size="xs" striped>
-                <Table.Header>
-                  <Table.Row>
-                    <Table.ColumnHeader>
-                      {t("results.table_elements.date_circa")}
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader>
-                      {t("results.table_elements.name")}
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader textAlign="center">
-                      {t("results.selector_elements.type_selector.single")}
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader textAlign="center">
-                      {t("results.selector_elements.type_selector.average")}
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader>
-                      {t("results.table_elements.region")}
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader>
-                      {t("results.table_elements.competition")}
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader
-                      colSpan={ATTEMPT_COLUMN_COUNT}
-                      textAlign="center"
-                    >
-                      {t("results.table_elements.solves")}
-                    </Table.ColumnHeader>
-                  </Table.Row>
-                </Table.Header>
-                <Table.Body>
-                  {single?.map((record) => (
-                    <HistoryRow key={record.id} record={record} t={t} />
-                  ))}
-                  {average?.map((record) => (
-                    <HistoryRow key={record.id} record={record} t={t} />
-                  ))}
-                </Table.Body>
-              </Table.Root>
-            </Table.ScrollArea>
-          </VStack>
-        );
-      })}
-    </VStack>
-  );
-}
-
-function SlimRecordsTable({ records }: SlimRecordsTableProps) {
-  const { t } = useT();
-
-  return (
-    <Table.ScrollArea rounded="md">
-      <Table.Root size="xs" striped>
-        <Table.Header>
-          <Table.Row>
-            <Table.ColumnHeader>
-              {t("results.table_elements.name")}
-            </Table.ColumnHeader>
-            <Table.ColumnHeader textAlign="center">
-              {t("common.single")}
-            </Table.ColumnHeader>
-            <Table.ColumnHeader>
-              {t("results.table_elements.event")}
-            </Table.ColumnHeader>
-            <Table.ColumnHeader>
-              {t("results.table_elements.name")}
-            </Table.ColumnHeader>
-            <Table.ColumnHeader textAlign="center">
-              {t("common.average")}
-            </Table.ColumnHeader>
-            <Table.ColumnHeader
-              colSpan={ATTEMPT_COLUMN_COUNT}
-              textAlign="center"
-            >
-              {t("results.table_elements.solves")}
-            </Table.ColumnHeader>
-          </Table.Row>
-        </Table.Header>
-        <Table.Body>
-          {WCA_EVENT_IDS.map((eventId) => {
-            const eventRecords = records[eventId as EventId];
-            if (!eventRecords) {
-              return null;
-            }
-            const single = eventRecords.filter(
-              (record) => record.type === "single",
-            );
-            const average = eventRecords.filter(
-              (record) => record.type === "average",
-            );
-
-            return (
-              <SlimRecordsRow
-                key={eventId}
-                singles={single}
-                averages={average}
-                t={t}
-              />
-            );
-          })}
-        </Table.Body>
-      </Table.Root>
-    </Table.ScrollArea>
   );
 }
 

@@ -2,8 +2,7 @@
 
 import React from "react";
 import _ from "lodash";
-import { WCA_EVENT_IDS } from "@/lib/wca/data/events";
-import { Alert, VStack } from "@chakra-ui/react";
+import { Alert, Tabs, VStack } from "@chakra-ui/react";
 import Loading from "@/components/ui/loading";
 import RecordsTable from "@/components/results/RecordsTable";
 import { RecordsFilterBox } from "@/components/results/FilterBox";
@@ -14,52 +13,49 @@ import { useSearchParams } from "next/navigation";
 import { route } from "nextjs-routes";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import useAPI from "@/lib/wca/useAPI";
-import { getRecordsQueryOptions } from "@/lib/wca/results/records";
-
-type FilterParams = {
-  event: string;
-  region: string;
-  gender: string;
-  show: string;
-};
+import {
+  GENDER_ALL,
+  getRecordsFilters,
+  getRecordsQueryOptions,
+  type RecordsFilters,
+  REGION_WORLD,
+} from "@/lib/wca/results/records";
 
 export default function FilteredRecords() {
   const api = useAPI();
   const searchParams = useSearchParams();
-  const filters = {
-    eventIds: _.intersection(
-      WCA_EVENT_IDS,
-      searchParams.get("event")?.split(",") ?? [],
-    ),
-    region: searchParams.get("region") ?? "world",
-    gender: searchParams.get("gender") ?? "All",
-    show: searchParams.get("show") ?? "mixed",
-  };
+  const filters = getRecordsFilters(searchParams);
   const { data, isFetching, isPlaceholderData, error } = useQuery({
     ...getRecordsQueryOptions(api, filters),
     placeholderData: keepPreviousData,
   });
-  const updateFilters = (changes: Partial<FilterParams>) => {
-    const params = new URLSearchParams(window.location.search);
-    for (const [key, value] of Object.entries(changes)) {
-      if (key === "event" && !value) params.delete(key);
-      else params.set(key, value);
-    }
+  const updateFilters = (changes: Partial<RecordsFilters>) => {
+    const { eventIds, region, gender, view, groupBy } = {
+      ...getRecordsFilters(new URLSearchParams(window.location.search)),
+      ...changes,
+    };
     const url = route({
       pathname: "/results/records",
-      query: Object.fromEntries(params),
+      query: {
+        event: eventIds.join(",") || undefined,
+        region: region === REGION_WORLD ? undefined : region,
+        gender: gender === GENDER_ALL ? undefined : gender,
+        view: view === "history" ? view : undefined,
+        group_by: groupBy === "type" ? groupBy : undefined,
+      },
     });
 
     window.history.replaceState(null, "", url);
   };
   const filterActions = {
-    setEvents: (eventIds: string[]) =>
-      updateFilters({ event: eventIds.join(",") }),
-    setRegion: (region: string) => updateFilters({ region: region || "world" }),
+    setEvents: (eventIds: string[]) => updateFilters({ eventIds }),
+    setRegion: (region: string) =>
+      updateFilters({ region: region || REGION_WORLD }),
     setGender: (gender: string) => updateFilters({ gender }),
-    setShow: (show: string) => updateFilters({ show }),
+    setGroupBy: (groupBy: RecordsFilters["groupBy"]) =>
+      updateFilters({ groupBy }),
   };
-  const { eventIds, show } = filters;
+  const { eventIds, view, groupBy } = filters;
   const { t } = useT();
   const currentRecords = data?.records ?? {};
   const lng = useLocale();
@@ -73,6 +69,23 @@ export default function FilteredRecords() {
         t("results.last_updated_html", {
           timestamp: getMediumDateString(data.timestamp, lng),
         })}
+      <Tabs.Root
+        value={view}
+        onValueChange={({ value }) =>
+          updateFilters({ view: value === "history" ? "history" : "current" })
+        }
+        variant="line"
+        width="full"
+      >
+        <Tabs.List aria-label={t("results.records.title")}>
+          <Tabs.Trigger value="current">
+            {t("results.records.current")}
+          </Tabs.Trigger>
+          <Tabs.Trigger value="history">
+            {t("results.selector_elements.show_selector.history")}
+          </Tabs.Trigger>
+        </Tabs.List>
+      </Tabs.Root>
       <RecordsFilterBox filterState={filters} filterActions={filterActions} />
       {isFetching && <Loading />}
       {error ? (
@@ -82,7 +95,11 @@ export default function FilteredRecords() {
       ) : (
         data &&
         !isPlaceholderData && (
-          <RecordsTable records={filteredRecords} show={show} />
+          <RecordsTable
+            records={filteredRecords}
+            view={view}
+            groupBy={groupBy}
+          />
         )
       )}
     </VStack>

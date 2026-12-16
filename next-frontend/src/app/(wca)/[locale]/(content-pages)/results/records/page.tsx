@@ -1,4 +1,11 @@
-import { getRecordsQueryOptions } from "@/lib/wca/results/records";
+import {
+  getRecordsFilters,
+  getRecordsQueryOptions,
+} from "@/lib/wca/results/records";
+import {
+  type SearchParams,
+  toURLSearchParams,
+} from "@/lib/wca/results/searchParams";
 import { serverQueryApi } from "@/lib/wca/wcaAPI";
 import {
   dehydrate,
@@ -13,10 +20,6 @@ import { getT } from "@/lib/i18n/get18n";
 import Loading from "@/components/ui/loading";
 import { Heading, VStack } from "@chakra-ui/react";
 
-const GENDER_ALL = "All";
-const SHOW_MIXED = "mixed";
-const REGION_WORLD = "world";
-
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
 
@@ -24,8 +27,9 @@ export async function generateMetadata(): Promise<Metadata> {
     title: t("results.records.title"),
   };
 }
+
 type RecordsPageProps = {
-  searchParams: Promise<{ [key: string]: string | undefined }>;
+  searchParams: Promise<SearchParams>;
 };
 
 export default async function RecordsPage({ searchParams }: RecordsPageProps) {
@@ -44,18 +48,13 @@ export default async function RecordsPage({ searchParams }: RecordsPageProps) {
 }
 
 async function Records({ searchParams }: RecordsPageProps) {
-  const {
-    gender = GENDER_ALL,
-    region = REGION_WORLD,
-    show = SHOW_MIXED,
-  } = await searchParams;
+  const params = toURLSearchParams(await searchParams);
 
   const queryClient = new QueryClient();
-  const options = getRecordsQueryOptions(serverQueryApi, {
-    gender,
-    region,
-    show,
-  });
+  const options = getRecordsQueryOptions(
+    serverQueryApi,
+    getRecordsFilters(params),
+  );
   await queryClient.query(options).catch(noop);
 
   return (
