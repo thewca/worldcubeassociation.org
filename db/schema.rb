@@ -443,7 +443,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
     t.integer "guests_entry_fee_lowest_denomination"
     t.integer "guests_per_registration_limit"
     t.text "information", size: :medium
-    t.boolean "is_4_pad", default: false, null: false
     t.integer "latitude"
     t.bigint "lead_delegate_id"
     t.integer "longitude"
@@ -475,6 +474,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
     t.string "venue_address"
     t.string "venue_details"
     t.datetime "waiting_list_deadline_date", precision: nil
+    t.boolean "is_4_pad", default: false, null: false
     t.index ["cancelled_at"], name: "index_competitions_on_cancelled_at"
     t.index ["country_id"], name: "index_Competitions_on_countryId"
     t.index ["end_date"], name: "index_competitions_on_end_date"
