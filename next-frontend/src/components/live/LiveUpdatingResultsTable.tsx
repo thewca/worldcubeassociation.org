@@ -2,7 +2,6 @@
 
 import LiveResultsTable from "@/components/live/LiveResultsTable";
 import {
-  Heading,
   HStack,
   Spacer,
   IconButton,
@@ -95,9 +94,6 @@ export default function LiveUpdatingResultsTable({
     <VStack align="left">
       <HStack wrap="wrap">
         <HStack w={{ base: "full", md: "auto" }}>
-          <Heading textStyle={{ sm: "h3", md: "h2", lg: "h1" }}>
-            {title}
-          </Heading>
           {!isAdminView && (
             <InfoTip>
               <RoundLimits />

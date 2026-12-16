@@ -2,6 +2,7 @@
 
 import LiveUpdatingResultsTable from "@/components/live/LiveUpdatingResultsTable";
 import { useRoundName } from "@/lib/wca/live/getRoundName";
+import { PageHeader } from "@/components/competitions/PageContent";
 
 export default function RoundResults({
   competitionId,
@@ -13,10 +14,13 @@ export default function RoundResults({
   const roundName = useRoundName();
 
   return (
-    <LiveUpdatingResultsTable
-      competitionId={competitionId}
-      title={roundName}
-      canManage={canManage}
-    />
+    <>
+      <PageHeader title={roundName} />
+      <LiveUpdatingResultsTable
+        competitionId={competitionId}
+        title={roundName}
+        canManage={canManage}
+      />
+    </>
   );
 }

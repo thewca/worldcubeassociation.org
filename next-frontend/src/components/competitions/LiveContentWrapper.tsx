@@ -4,6 +4,9 @@ import { duringCompetitionTabs } from "@/lib/wca/competitions/tabs";
 import { useAllRoundsInfo } from "@/providers/RoundInfoProvider";
 import { components } from "@/types/openapi";
 import Content from "./PageContent";
+import { usePathname } from "next/navigation";
+
+const ROUND_PAGE_PATH = /\/live\/rounds\/[^/]+(\/admin)?\/?$/;
 
 export default function LiveContentWrapper({
   competitionInfo,
@@ -14,9 +17,14 @@ export default function LiveContentWrapper({
 }) {
   const { rounds } = useAllRoundsInfo();
   const tabs = duringCompetitionTabs(competitionInfo, rounds);
+  const pathname = usePathname();
 
   return (
-    <Content tabs={tabs} competition={competitionInfo}>
+    <Content
+      tabs={tabs}
+      competition={competitionInfo}
+      hideHeader={ROUND_PAGE_PATH.test(pathname)}
+    >
       {children}
     </Content>
   );

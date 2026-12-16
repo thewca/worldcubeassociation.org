@@ -9,6 +9,11 @@ import { components } from "@/types/openapi";
 import { LuHouse } from "react-icons/lu";
 import { route } from "nextjs-routes";
 import { CompetitionNavTab } from "@/lib/wca/competitions/tabs";
+import { createContext, useContext } from "react";
+
+const CompetitionContext = createContext<
+  components["schemas"]["V1CompetitionInfo"] | undefined
+>(undefined);
 
 const BY_PERSON_PAGE_ID = "by-person";
 const COMPETITOR_RESULT_PAGE_ID = "competitor_results";
@@ -38,15 +43,9 @@ export function getTabTranslation(pageId: string, tabs: CompetitionNavTab[]) {
   return _.get(_.find(tabs, { menuKey: pageId }), "i18nKey");
 }
 
-function BreadcrumbHeader({
-  page,
-  competitionName,
-  competitionId,
-}: {
-  page: string;
-  competitionName: string;
-  competitionId: string;
-}) {
+function BreadcrumbHeader({ page }: { page: string }) {
+  const competition = useContext(CompetitionContext)!;
+
   return (
     <Breadcrumb.Root hideFrom="md">
       <Breadcrumb.List flexWrap="nowrap">
@@ -54,14 +53,14 @@ function BreadcrumbHeader({
           <Breadcrumb.Link
             href={route({
               pathname: "/competitions/[competitionId]",
-              query: { competitionId: competitionId },
+              query: { competitionId: competition.id },
             })}
           >
             <Stack direction="row" alignItems="center" gap={1}>
               <Icon mb={0.5}>
                 <LuHouse size={14} />
               </Icon>
-              {competitionName}
+              {competition.name}
             </Stack>
           </Breadcrumb.Link>
         </Breadcrumb.Item>
@@ -80,10 +79,12 @@ export default function Content({
   competition,
   children,
   tabs,
+  hideHeader = false,
 }: {
   competition: components["schemas"]["V1CompetitionInfo"];
   children: React.ReactNode;
   tabs: CompetitionNavTab[];
+  hideHeader?: boolean;
 }) {
   const { t } = useT();
   const pathName = usePathname();
@@ -97,33 +98,35 @@ export default function Content({
 
   const tHeader = headerKey ? t(headerKey) : pageId;
   return (
-    <>
-      {pageId !== "general" && (
-        <Stack gap={0} mb={2}>
-          <BreadcrumbHeader
-            page={tHeader}
-            competitionName={competition.name}
-            competitionId={competition.id}
-          />
-          <Box hideBelow="md">
-            <Text color="fg.muted" fontSize="xs">
-              {competition.name}
-            </Text>
-            <Stack
-              direction="row"
-              justifyContent="start"
-              alignItems="center"
-              mb={2}
-              gap={3}
-            >
-              <Heading size="3xl" fontWeight="bold" textTransform="capitalize">
-                {tHeader}
-              </Heading>
-            </Stack>
-          </Box>
-        </Stack>
-      )}
+    <CompetitionContext.Provider value={competition}>
+      {pageId !== "general" && !hideHeader && <PageHeader title={tHeader} />}
       {children}
-    </>
+    </CompetitionContext.Provider>
+  );
+}
+
+export function PageHeader({ title }: { title: string }) {
+  const competition = useContext(CompetitionContext)!;
+
+  return (
+    <Stack gap={0} mb={2}>
+      <BreadcrumbHeader page={title} />
+      <Box hideBelow="md">
+        <Text color="fg.muted" fontSize="xs">
+          {competition.name}
+        </Text>
+        <Stack
+          direction="row"
+          justifyContent="start"
+          alignItems="center"
+          mb={2}
+          gap={3}
+        >
+          <Heading size="3xl" fontWeight="bold" textTransform="capitalize">
+            {title}
+          </Heading>
+        </Stack>
+      </Box>
+    </Stack>
   );
 }

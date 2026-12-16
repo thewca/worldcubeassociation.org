@@ -13,6 +13,7 @@ import { RoundInfoProvider } from "@/providers/RoundInfoProvider";
 import RoundResults from "@/app/(wca)/[locale]/(content-pages)/competitions/[competitionId]/live/rounds/[roundId]/RoundResults";
 import { parseActivityCode } from "@/lib/wca/wcif/rounds";
 import events from "@/lib/wca/data/events";
+import { PageHeader } from "@/components/competitions/PageContent";
 
 export default async function ResultPage({
   params,
@@ -40,6 +41,7 @@ export default async function ResultPage({
 
   if (linked_round_ids) {
     const eventName = events.byId[parseActivityCode(id).eventId].name;
+    const title = `${eventName} - ${t("competitions.live.combined_title")}`;
 
     const linkedRounds = await Promise.all(
       linked_round_ids
@@ -55,6 +57,7 @@ export default async function ResultPage({
 
     return (
       <VStack align="left">
+        <PageHeader title={title} />
         <RoundInfoProvider roundId={id}>
           <RoundOpenCheck>
             <MultiRoundResultProvider
@@ -63,7 +66,7 @@ export default async function ResultPage({
             >
               <LiveUpdatingResultsTable
                 competitionId={competitionId}
-                title={`${eventName} - ${t("competitions.live.combined_title")}`}
+                title={title}
                 isLinkedRound
                 canManage={canManage}
               />
