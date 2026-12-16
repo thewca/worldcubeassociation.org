@@ -32,3 +32,5 @@ put:
                 type: number
               state:
                 $ref: '../../../schemas/live/AdminRounds/RoundState.yaml'
+    '400':
+      $ref: '../../../errorResponses/LiveError.yaml'

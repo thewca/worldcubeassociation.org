@@ -1,16 +1,25 @@
-import { getRankings } from "@/lib/wca/results/rankings";
-
+import {
+  getRankingsFilters,
+  getRankingsQueryOptions,
+  type RankingsFilters,
+} from "@/lib/wca/results/rankings";
+import {
+  type SearchParams,
+  toURLSearchParams,
+} from "@/lib/wca/results/searchParams";
+import { serverQueryApi } from "@/lib/wca/wcaAPI";
+import {
+  dehydrate,
+  HydrationBoundary,
+  QueryClient,
+} from "@tanstack/react-query";
 import React, { Suspense } from "react";
 import FilteredRankings from "@/app/(wca)/[locale]/(content-pages)/results/rankings/filteredRankings";
 import { Metadata } from "next";
+import { cacheLife } from "next/cache";
 import { getT } from "@/lib/i18n/get18n";
-import OpenapiError from "@/components/ui/openapiError";
 import Loading from "@/components/ui/loading";
 import { Heading, VStack } from "@chakra-ui/react";
-
-const GENDER_ALL = "All";
-const SHOW_100_PERSONS = "100 persons";
-const REGION_WORLD = "world";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
@@ -21,7 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 type RankingsPageProps = {
-  searchParams: Promise<{ [key: string]: string | undefined }>;
+  searchParams: Promise<SearchParams>;
 };
 
 export default async function RankingsPage({
@@ -42,39 +51,23 @@ export default async function RankingsPage({
 }
 
 async function Rankings({ searchParams }: RankingsPageProps) {
-  const {
-    gender = GENDER_ALL,
-    region = REGION_WORLD,
-    show = SHOW_100_PERSONS,
-    event_id: eventId = "333",
-    type = "single",
-  } = await searchParams;
-
-  const { data, error, response } = await getRankings({
-    gender,
-    region,
-    show,
-    eventId,
-    type,
-  });
-
-  const { t } = await getT();
-
-  if (error) return <OpenapiError response={response} t={t} />;
+  const params = toURLSearchParams(await searchParams);
+  const filters = getRankingsFilters(params);
+  // Handle failures outside the cache so the browser can retry without caching an empty result.
+  const state = await getRankingsState(filters).catch(() => null);
 
   return (
-    <>
-      <FilteredRankings
-        searchParams={{
-          gender,
-          region,
-          event: eventId,
-          rankingType: type,
-          show,
-        }}
-        rankings={data.rankings}
-        timestamp={data.timestamp}
-      />
-    </>
+    <HydrationBoundary state={state}>
+      <FilteredRankings />
+    </HydrationBoundary>
   );
+}
+
+async function getRankingsState(filters: RankingsFilters) {
+  "use cache: remote";
+  cacheLife("minutes");
+
+  const queryClient = new QueryClient();
+  await queryClient.query(getRankingsQueryOptions(serverQueryApi, filters));
+  return dehydrate(queryClient);
 }

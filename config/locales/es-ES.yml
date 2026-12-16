@@ -1479,6 +1479,8 @@ es-ES:
         identity_error: >-
           No puedes editar tus datos. Por favor, confirma tu identidad a
           continuación antes de intentarlo de nuevo.
+      include_avatar_picture_in_email: Incluir la foto en el correo electrónico 
+        enviado al usuario
     errors:
       not_found: no encontrado
       already_assigned: ya ha sido asignado a otro usuario
@@ -2014,6 +2016,13 @@ es-ES:
         aquí:'
       administering: Estás administrando esta competición
       back_to_public_page: Volver a la página pública
+      name_must_end_with_start_year: El nombre, el ID y el nombre corto tienen 
+        que terminar con el año del primer día de la competición.
+      id_should_be_short_name_without_spaces: El ID de la competición debería 
+        ser igual al nombre corto sin espacios.
+      venue_coordinates_too_far_away: La ubicación de un recinto está muy lejos 
+        de la ubicación de la competición. Por favor, asegúrate de que es 
+        intencionado.
     live:
       title: Resultados en directo
       manage_rounds: Administrar rondas
@@ -2159,8 +2168,6 @@ es-ES:
         show_combined: Mostrar resultados combinados
         forecast_view: Vista de pronóstico
         processing: Procesando
-      errors:
-        round_closed: La ronda no está abierta aún
       overview:
         past_month: Último mes
         no_upcoming: No hay próximas competiciones con resultados en directo.
@@ -2572,6 +2579,7 @@ es-ES:
           organizer_ids: Organizador(es)
           contact: Contacto
           lead_delegate_id: Delegado Responsable
+          lead_organizer_id: Organizador Responsable
         championships: Campeonatos
         website:
           generate_website: >-
@@ -3373,6 +3381,11 @@ es-ES:
       proceed: Avanzar
       qualification: Clasificación
       advancement_condition: Condición de avance
+      dual_round_championship_final_html: Esta competición es un campeonato, por
+        lo que la ronda %{round_number} (la final) no puede formar parte de una 
+        Ronda Dual según la <a href="%{regulation_url}" target="_blank" 
+        rel="noreferrer">Regla 9v2</a>. Añade otra ronda después de esta si 
+        quieres usar una Ronda Dual.
     schedule:
       display_as:
         table: Tabla
@@ -3740,6 +3753,10 @@ es-ES:
         many: '%{count} de enfrentamientos · %{wins}V %{losses}D'
         other: '%{count} enfrentamientos · %{wins}V %{losses}D'
       copy_profile_link: Copiar enlace al perfil
+      team_role_badge:
+        leader: Líder del %{team}
+        senior_member: Miembro Sénior del %{team}
+        member: Miembro del %{team}
   posts:
     confirm_delete_post: >-
       ¿Estás seguro de querer eliminar esta publicación? Esta acción no es
@@ -4808,6 +4825,10 @@ es-ES:
         No hay resultados para la ronda %{round_id} pero está listada en la
         pestaña de categorías. Si esta ronda no se celebró, por favor elimínala
         en la página Administrar categorías de la competición.
+      regulation_9v2_warning: La ronda %{round_id} es la ronda final de un 
+        campeonato, pero se ha realizado como parte de una Ronda Dual. Esto no 
+        está permitido según la Regla 9v2. Por favor, explica al WRT lo 
+        sucedido.
     events:
       not_333_main_event_warning: >-
         La categoría principal seleccionada es %{main_event_id}. Aunque esto fue aprobado
@@ -5076,3 +5097,48 @@ es-ES:
       ayudar a traducir a tu idioma, por favor, ponte en contacto con tu <a 
       href='/delegates'>delegado local</a>.
     accept: Entendido
+  panel:
+    pages:
+      posting_dashboard: Panel de publicación
+      edit_person: Editar persona
+      regions_manager: Gestor de regiones
+      groups_manager_admin: Administrador del gestor de grupos
+      banned_competitors: Competidores suspendidos
+      translators: Traductores
+      dues_export: Exportación de Cuotas
+      country_bands: Bandas de países
+      delegate_probations: Periodos de prueba de Delegados
+      xero_users: Usuarios de Xero
+      dues_redirect: Redirección de Cuotas
+      delegate_forms: Formularios de Delegados
+      regions: Regiones
+      subordinate_delegate_claims: Solicitudes de Delegados subordinados
+      subordinate_upcoming_competitions: Próximas competiciones de subordinados
+      leader_forms: Formularios de Líderes
+      groups_manager: Gestor de grupos
+      important_links: Enlaces importantes
+      senior_delegates_list: Lista de Delegados Sénior
+      leaders_admin: Administración de Líderes
+      board_editor: Editor de la Junta Directiva
+      officers_editor: Editor de Directivos
+      regions_admin: Administración de regiones
+      download_voters: Descargar votantes
+      generate_db_token: Generar token de la base de datos
+      sanity_check_results: Resultados de la comprobación de integridad
+      approve_avatars: Aprobar avatares
+      edit_person_requests: Solicitudes de edición de personas
+      anonymization_script: Script de anonimización
+      server_status: Estado del servidor
+      run_validators: Ejecutar validadores
+      create_new_comers: Crear debutantes
+      check_records: Comprobar récords
+      compute_auxiliary_data: Calcular datos auxiliares
+      generate_data_exports: Generar exportaciones de datos
+      fix_results: Corregir resultados
+      merge_profiles: Fusionar perfiles
+      merge_users: Fusionar usuarios
+      helpful_queries: Consultas útiles
+    download_voters:
+      all_voting_members: Todos los miembros con voto de la WCA
+      leaders_and_seniors: Líderes y séniors de la WCA
+      regionals: Regionales de la WCA

@@ -1,4 +1,5 @@
 import { createSystem, defaultConfig, defineConfig } from "@chakra-ui/react";
+import { badgeRecipe } from "@chakra-ui/react/theme";
 import { oklch, toGamut, formatHex, parseHex, lerp } from "culori";
 import _ from "lodash";
 import type { Rgb, Oklch } from "culori";
@@ -381,7 +382,27 @@ const brandSolid = (baseColor: keyof typeof slateRoleRungs) => ({
   solid: { value: `{colors.${baseColor}.${slateRoleRungs[baseColor]["1A"]}}` },
 });
 
+// The cube blends into subtle badges. Other fills need more space before the label.
+const staffBadgeFills = {
+  solid: { ...badgeRecipe.variants?.variant.solid, ps: "5" },
+  subtle: { ...badgeRecipe.variants?.variant.subtle, ps: "4" },
+  outline: { ...badgeRecipe.variants?.variant.outline, ps: "5" },
+};
+
 const customConfig = defineConfig({
+  globalCss: {
+    // Hide the top loading bar during quick navigations (<300ms)
+    "#nprogress .bar": {
+      animationName: "fade-in",
+      animationDelay: "slow",
+      animationFillMode: "backwards",
+    },
+    // NextTopLoader clears the busy class before NProgress finishes its exit
+    // animation. Pause the delay so a fast navigation can't flash the bar on exit.
+    "html:not(.nprogress-busy) #nprogress .bar": {
+      animationPlayState: "paused",
+    },
+  },
   theme: {
     tokens: {
       colors: {
@@ -428,6 +449,7 @@ const customConfig = defineConfig({
       },
       sizes: {
         avatarThumb: { value: "75px" },
+        homepageMaxWidth: { value: "1920px" },
       },
       cursor: {
         menuitem: { value: "pointer" },
@@ -671,6 +693,31 @@ const customConfig = defineConfig({
       },
     },
     recipes: {
+      // Role badges: the group picks the colour, the status picks the fill, so seniority
+      //   is shown by fill (most senior solid, most junior outlined).
+      badge: {
+        variants: {
+          staffGroup: {
+            officer: { colorPalette: "yellow" },
+            board: { colorPalette: "black" },
+            team: { colorPalette: "blue" },
+            delegate: { colorPalette: "red" },
+            // Executives have individual palettes configured in Payload.
+            executive: {},
+          },
+          staffStatus: {
+            unranked: staffBadgeFills.subtle,
+            leader: staffBadgeFills.solid,
+            senior_member: staffBadgeFills.subtle,
+            member: staffBadgeFills.outline,
+            senior_delegate: staffBadgeFills.solid,
+            regional_delegate: staffBadgeFills.solid,
+            delegate: staffBadgeFills.subtle,
+            junior_delegate: staffBadgeFills.outline,
+            trainee_delegate: staffBadgeFills.outline,
+          },
+        },
+      },
       // Chakra's `outline` fields are transparent, which leaves them indistinguishable
       //   from the grey page background the competition and results pages sit on.
       input: {
@@ -680,6 +727,17 @@ const customConfig = defineConfig({
               bg: "bg",
             },
           },
+        },
+      },
+      eventGrid: {
+        base: {
+          gap: "2",
+          justifyContent: "space-evenly",
+          gridTemplateColumns: {
+            base: "repeat(auto-fill, {sizes.8})",
+            lg: "repeat(auto-fill, {sizes.12})",
+          },
+          w: "full",
         },
       },
       h2hSolve: {

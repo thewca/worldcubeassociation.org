@@ -17,7 +17,7 @@ import {
   Stat,
 } from "@chakra-ui/react";
 import { Image } from "@chakra-ui/react";
-import RoleBadge, { StaffColor } from "@/components/RoleBadge";
+import RoleBadge, { StaffGroup, StaffStatus } from "@/components/RoleBadge";
 import MyResultsIcon from "@/components/icons/MyResultsIcon";
 import RegulationsHistoryIcon from "@/components/icons/RegulationsHistoryIcon";
 import NationalChampionshipIcon from "@/components/icons/NationalChampionshipIcon";
@@ -32,10 +32,14 @@ import type { components } from "@/types/openapi";
 interface ProfileData {
   name: string;
   profilePicture: components["schemas"]["UserAvatar"];
-  roles: { teamRole: string; teamText: string; staffColor: StaffColor }[];
+  roles: {
+    label: string;
+    staffGroup: StaffGroup;
+    staffStatus?: StaffStatus;
+  }[];
   wcaId: string;
   userId: number | null;
-  gender?: string;
+  gender: components["schemas"]["V1PersonInfo"]["gender"];
   regionIso2: string;
   competitions: number;
   completedSolves: number;
@@ -61,6 +65,9 @@ const ProfileCard: React.FC<ProfileData> = async ({
   const startYear = Number.parseInt(wcaId.slice(0, 4));
   const currentYear = new Date().getFullYear();
   const careerYears = currentYear - startYear;
+
+  // Mirrors `Person#gender_visible?` in Rails: "other" and unrecorded genders are not displayed.
+  const isGenderVisible = gender === "m" || gender === "f";
 
   const { t } = await getT();
   const permissions = await getPermissions();
@@ -128,9 +135,9 @@ const ProfileCard: React.FC<ProfileData> = async ({
             {roles.map((role, index) => (
               <RoleBadge
                 key={index}
-                teamRole={role.teamRole}
-                teamText={role.teamText}
-                colorPalette={role.staffColor}
+                teamRole={role.label}
+                staffGroup={role.staffGroup}
+                staffStatus={role.staffStatus}
               />
             ))}
           </Flex>
@@ -141,7 +148,7 @@ const ProfileCard: React.FC<ProfileData> = async ({
               <DataList.ItemLabel>{t("common.user.wca_id")}</DataList.ItemLabel>
               <DataList.ItemValue>{wcaId}</DataList.ItemValue>
             </DataList.Item>
-            {gender !== "o" && (
+            {isGenderVisible && (
               <DataList.Item>
                 <DataList.ItemLabel>
                   {t("activerecord.attributes.user.gender")}

@@ -1571,6 +1571,11 @@ en:
         open: "Open"
         clear: "Clear"
         close: "Close"
+        open_failure: "Round opening failed"
+        clear_failure: "Round clearing failed"
+        close_failure: "Round closing failed"
+        update_failure: "Failed to enqueue results"
+        batch_failure: "Failed to enqueue batch"
         competitors_entered: "%{competitors_live_results_entered}/%{total_competitors} entered"
         round_locked: "locked"
         #context: tooltip on an icon next to competitors who don't have a WCA ID yet
@@ -1625,6 +1630,7 @@ en:
           no_next: "No next competitor to advance."
           cancel: "Cancel"
           failed_to_fetch: "Failed to fetch next advancing competitor"
+          failure: "Failed to quit competitor"
           still_processing: "Cannot execute 'Quit Competitor' actions while some results are still processing"
           in_batch: "Cannot quit a competitor whose results are part of an unsubmitted batch"
           scoresheet_warning: "Make sure to only quit a competitor when you have their empty scoresheet physically in hand. You can not add a competitor back to a closed round."
@@ -1637,6 +1643,9 @@ en:
             other: "Add Competitor to Round, as the second Round of the dual round is not open you will need to add them separately."
           event_edit_warning: "This competitor is not registered for this event, and the competition no longer allows event changes to registrations. Adding them will still work, but make sure this is intended."
           round_closed: "You cannot add a competitor to a round that is already closed"
+          failure: "Failed to add competitor"
+          registered_for_event: "Registered for this event"
+          not_registered_for_event: "Not registered for this event"
       results:
         competitor: "Competitor"
         mean: "Mean"
@@ -1648,7 +1657,22 @@ en:
         #context: heading of the table with results that are still being saved
         processing: "Processing"
       errors:
-        round_closed: "The Round is not open yet"
+        #context: These are error codes coming from the live results API
+        '-1000': "Score taking is not finished in the previous round"
+        '-1001': "This round is already open"
+        '-1002': "No competitors are advancing to this round"
+        '-1003': "Regulation 9m1: a round with 99 or fewer competitors can have at most two more rounds after it"
+        '-1004': "Regulation 9m2: a round with 15 or fewer competitors can have at most one more round after it"
+        '-1005': "Regulation 9m3: a round with 7 or fewer competitors cannot have another round after it"
+        '-1006': "This round is locked because the next round has already been opened"
+        '-1007': "This round already has results. Clear them before closing the round."
+        '-2000': "This round is not open"
+        '-2001': "You cannot quit a competitor who already has results"
+        '-2002': "You cannot advance the next competitor in a first round"
+        '-2003': "The competitors to advance have changed. Please refresh and try again."
+        '-2004': "You cannot quit every competitor from this round. Clear the results and use Close instead."
+        '-3000': "This competitor is not part of this round"
+        '-3001': "Attempt values cannot be 0. Leave the attempt empty instead."
     #context: on the "My competitions" page
     my_competitions:
       title: "My Competitions"
@@ -2592,11 +2616,16 @@ en:
     #context: On the rankings page
     rankings:
       title: "Rankings"
+      load_error: "Error fetching rankings"
       #context: Options of params to select which kind of rankings to show
       unknown_type: "Unknown type parameter, must be either \"single\" or \"average\""
       unknown_show: "Unknown show parameter, must be either \"N persons\", \"N results\", or \"by region\""
     records:
       title: "Records"
+      current: "Current"
+      group_by: "Group by"
+      single_average: "Single/Average"
+      filters_applied: "Filters applied"
       load_error: "Error fetching records"
     last_updated_html: "Last updated: %{timestamp}"
     filters_fixes_underway: "Please note that some filters (such as past years) are temporarily disabled. The Software Team is working to restore these filters - we are sorry for the inconvenience."
@@ -2704,6 +2733,11 @@ en:
     show:
       previously: "Previously"
       not_found: "Person does not exist"
+      #context: role badge on a profile; %{team} is a team abbreviation like "WST". Reorder or inflect the words if your language needs it
+      team_role_badge:
+        leader: "%{team} Leader"
+        senior_member: "%{team} Senior Member"
+        member: "%{team} Member"
       #context: levels of records a person has broken, shown next to the number of records
       record_levels:
         world: "World"
@@ -3391,6 +3425,7 @@ en:
       wrong_number_of_scramble_sets_error: "[%{round_id}] This round has a different number of scramble sets (%{actual}) than specified on the Manage Events tab (%{expected}). Please adjust the number of scramble sets in the Manage Events tab to the number of sets that were used."
     schedule:
       activity_outside_competition_dates_warning: "The activity '%{activity_name}' (code: %{activity_code}) is scheduled outside the competition's date range in the venue's local timezone. Please update the competition schedule to reflect the actual competition dates."
+      regulation_9l_round_overlap_warning: "According to the competition schedule, round %{round_id} starts before round %{previous_round_id} ends. As per Regulation 9l, each round must be completed before the next round of the same event can start. If round %{previous_round_id} actually ended before round %{round_id} started, please update the schedule to show the real times. Otherwise, please explain what happened in your comment to WRT."
       activity_missing_from_schedule_warning: "The activity %{activity_code} is not in the competition schedule. Please add it to the schedule."
   tickets:
     type:
@@ -3399,3 +3434,48 @@ en:
     stakeholder_role:
       actioner: "Actioner"
       requester: "Requester"
+  panel:
+    pages:
+      posting_dashboard: "Posting Dashboard"
+      edit_person: "Edit Person"
+      regions_manager: "Regions Manager"
+      groups_manager_admin: "Groups Manager Admin"
+      banned_competitors: "Suspended Competitors"
+      translators: "Translators"
+      dues_export: "Dues Export"
+      country_bands: "Country Bands"
+      delegate_probations: "Delegate Probations"
+      xero_users: "Xero Users"
+      dues_redirect: "Dues Redirect"
+      delegate_forms: "Delegate Forms"
+      regions: "Regions"
+      subordinate_delegate_claims: "Subordinate Delegate Claims"
+      subordinate_upcoming_competitions: "Subordinate Upcoming Competitions"
+      leader_forms: "Leader Forms"
+      groups_manager: "Groups Manager"
+      important_links: "Important Links"
+      senior_delegates_list: "Senior Delegates List"
+      leaders_admin: "Leaders Admin"
+      board_editor: "Board Editor"
+      officers_editor: "Officers Editor"
+      regions_admin: "Regions Admin"
+      download_voters: "Download Voters"
+      generate_db_token: "Generate DB Token"
+      sanity_check_results: "Sanity Check Results"
+      approve_avatars: "Approve Avatars"
+      edit_person_requests: "Edit Person Requests"
+      anonymization_script: "Anonymization Script"
+      server_status: "Server Status"
+      run_validators: "Run Validators"
+      create_new_comers: "Create Newcomers"
+      check_records: "Check Records"
+      compute_auxiliary_data: "Compute Auxiliary Data"
+      generate_data_exports: "Generate Data Exports"
+      fix_results: "Fix Results"
+      merge_profiles: "Merge Profiles"
+      merge_users: "Merge Users"
+      helpful_queries: "Helpful Queries"
+    download_voters:
+      all_voting_members: "WCA all voting members"
+      leaders_and_seniors: "WCA leaders and seniors"
+      regionals: "WCA regionals"

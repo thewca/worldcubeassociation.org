@@ -49,6 +49,7 @@ class Competition < ApplicationRecord
   has_many :accepted_registrations, -> { accepted }, class_name: "Registration", foreign_key: "competition_id", inverse_of: :competition
   has_many :accepted_newcomers, -> { where(wca_id: nil) }, through: :accepted_registrations, source: :user
   has_many :duplicate_checker_job_runs, dependent: :delete_all
+  has_many :wcif_revisions, -> { order(:revision_number) }, dependent: :destroy, inverse_of: :competition
   has_one :tickets_competition_result
   has_one :result_ticket, through: :tickets_competition_result, source: :ticket
 
@@ -168,6 +169,7 @@ class Competition < ApplicationRecord
     id
     start_date
     end_date
+    is_4_pad
     name
     name_reason
     cell_name
@@ -226,6 +228,7 @@ class Competition < ApplicationRecord
   NEWCOMER_MONTH_RESERVATIONS_FRACTION = 0.5
   # Face Turning Octahedron only becomes an official event from this date onwards.
   FTO_INTRODUCTION_DATE = Date.new(2027, 1, 2)
+  FOUR_PAD_INTRODUCTION_DATE = Date.new(2027, 1, 1)
   # All competitions from 2019 onwards are required to have a schedule.
   SCHEDULE_REQUIRED_AFTER = Date.new(2018, 12, 31)
 
@@ -772,7 +775,8 @@ class Competition < ApplicationRecord
              'duplicate_checker_job_runs',
              'tickets_competition_result',
              'result_ticket',
-             'lead_delegate'
+             'lead_delegate',
+             'wcif_revisions'
           # Do nothing as they shouldn't be cloned.
         when 'organizers'
           clone.organizers = organizers
@@ -799,6 +803,12 @@ class Competition < ApplicationRecord
   #   but we need to map them down to just the general `competition_delegates` association.
   before_validation :unpack_staff_delegate_ids
   before_validation :unpack_trainee_delegate_ids
+
+  before_save :set_is_4_pad, if: :will_save_change_to_start_date?, unless: :results_submitted?
+  private def set_is_4_pad
+    self.is_4_pad = start_date.present? && start_date >= FOUR_PAD_INTRODUCTION_DATE
+  end
+
   # After the cloned competition is created, clone other associations which cannot just be copied.
   after_create :clone_associations
   private def clone_associations
@@ -2329,7 +2339,8 @@ class Competition < ApplicationRecord
   }.freeze
 
   INDEX_SERIALIZE_OPTIONS = {
-    only: %w[id name start_date end_date registration_open registration_close venue venue_address competitor_limit main_event_id base_entry_fee_lowest_denomination currency_code],
+    only: %w[id name start_date end_date registration_open registration_close venue venue_address competitor_limit main_event_id base_entry_fee_lowest_denomination currency_code
+             scoretaking_software external_website],
     methods: %w[short_display_name city country_iso2 event_ids latitude_degrees longitude_degrees announced_at championship_types],
     include: {},
   }.freeze

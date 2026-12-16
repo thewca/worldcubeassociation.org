@@ -15,12 +15,14 @@ export default function PsychsheetTable({
   sortBy,
   t,
   setSortBy,
+  loggedUserId,
 }: {
   psychSheet: components["schemas"]["PsychSheet"];
   eventId: string;
   sortBy: PsychSheetSortBy;
   t: TFunction;
   setSortBy: (sortBy: PsychSheetSortBy) => void;
+  loggedUserId?: number;
 }) {
   // Multi-blind has no average ranking, so single is the only way to sort it.
   const showAverage = !events.byId[eventId]?.is_multiple_blindfolded;
@@ -28,7 +30,7 @@ export default function PsychsheetTable({
 
   return (
     <Table.ScrollArea>
-      <Table.Root width="100%">
+      <Table.Root width="100%" striped>
         <Table.Header>
           <Table.Row>
             <Table.ColumnHeader>
@@ -75,53 +77,68 @@ export default function PsychsheetTable({
               </Table.Cell>
             </Table.Row>
           )}
-          {psychSheet.sorted_rankings.map((registration) => (
-            <Table.Row key={registration.user_id}>
-              {/* Tied competitors repeat the position of the one above them,
-                  so we mute it to show it isn't a position of its own. */}
-              <Table.Cell
-                color={registration.tied_previous ? "fg.muted" : undefined}
+          {psychSheet.sorted_rankings.map((registration) => {
+            const isLoggedUser = registration.user_id === loggedUserId;
+            return (
+              <Table.Row
+                key={registration.user_id}
+                colorPalette="blue"
+                // `striped` paints the cells of odd rows, which would cover a
+                //   background on the row itself, so the highlight targets the cells.
+                data-selected={isLoggedUser ? "" : undefined}
+                _selected={{ "& td": { bg: "colorPalette.subtle" } }}
+                aria-current={isLoggedUser ? "true" : undefined}
               >
-                {registration.pos}
-              </Table.Cell>
-              <Table.Cell>
-                {registration.wca_id ? (
-                  <Link
-                    href={route({
-                      pathname: "/persons/[wcaId]",
-                      query: { wcaId: registration.wca_id },
-                    })}
-                  >
-                    <Text fontWeight="medium">{registration.name}</Text>
-                  </Link>
-                ) : (
-                  <Text fontWeight="medium">{registration.name}</Text>
+                {/* Tied competitors repeat the position of the one above them,
+                  so we mute it to show it isn't a position of its own. */}
+                <Table.Cell
+                  color={registration.tied_previous ? "fg.muted" : undefined}
+                >
+                  {registration.pos}
+                </Table.Cell>
+                <Table.Cell>
+                  {registration.wca_id ? (
+                    <Link
+                      href={route({
+                        pathname: "/persons/[wcaId]",
+                        query: { wcaId: registration.wca_id },
+                      })}
+                    >
+                      <Text fontWeight={isLoggedUser ? "bold" : "medium"}>
+                        {registration.name}
+                      </Text>
+                    </Link>
+                  ) : (
+                    <Text fontWeight={isLoggedUser ? "bold" : "medium"}>
+                      {registration.name}
+                    </Text>
+                  )}
+                </Table.Cell>
+                <Table.Cell>
+                  <HStack>
+                    <WcaFlag code={registration.country_iso2} size="sm" />
+                    <CountryMap
+                      code={registration.country_iso2}
+                      t={t}
+                      fontWeight="bold"
+                    />
+                  </HStack>
+                </Table.Cell>
+                <Table.Cell>{registration.single_rank}</Table.Cell>
+                <Table.Cell>
+                  {formatAttemptResult(registration.single_best, eventId)}
+                </Table.Cell>
+                {showAverage && (
+                  <>
+                    <Table.Cell>
+                      {formatAttemptResult(registration.average_best, eventId)}
+                    </Table.Cell>
+                    <Table.Cell>{registration.average_rank}</Table.Cell>
+                  </>
                 )}
-              </Table.Cell>
-              <Table.Cell>
-                <HStack>
-                  <WcaFlag code={registration.country_iso2} size="sm" />
-                  <CountryMap
-                    code={registration.country_iso2}
-                    t={t}
-                    fontWeight="bold"
-                  />
-                </HStack>
-              </Table.Cell>
-              <Table.Cell>{registration.single_rank}</Table.Cell>
-              <Table.Cell>
-                {formatAttemptResult(registration.single_best, eventId)}
-              </Table.Cell>
-              {showAverage && (
-                <>
-                  <Table.Cell>
-                    {formatAttemptResult(registration.average_best, eventId)}
-                  </Table.Cell>
-                  <Table.Cell>{registration.average_rank}</Table.Cell>
-                </>
-              )}
-            </Table.Row>
-          ))}
+              </Table.Row>
+            );
+          })}
         </Table.Body>
       </Table.Root>
     </Table.ScrollArea>

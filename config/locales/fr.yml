@@ -1510,6 +1510,8 @@ fr:
         identity_error: >-
           Impossible de modifier vos données. Veuillez confirmer votre identité
           ci-dessous avant de réessayer.
+      include_avatar_picture_in_email: Inclure la photo dans l'e-mail envoyé à 
+        l'utilisateur
     errors:
       not_found: introuvable
       already_assigned: déjà associé à un autre utilisateur
@@ -2050,6 +2052,13 @@ fr:
         provisoires ici :'
       administering: Vous administrez cette compétition
       back_to_public_page: Retourner à la page publique
+      name_must_end_with_start_year: Le nom, l'ID et le nom abrégé doivent tous 
+        se terminer par l'année du premier jour de la compétition.
+      id_should_be_short_name_without_spaces: L'ID de la compétition doit être 
+        identique au nom abrégé sans les espaces.
+      venue_coordinates_too_far_away: Le repère d'au moins un lieu est très 
+        éloigné de celui de la compétition sur la carte. Veuillez vous assurer 
+        que c'est intentionnel.
     live:
       title: Résultats en direct
       manage_rounds: Gérer les tours
@@ -2152,6 +2161,7 @@ fr:
           scoresheet_warning: Veillez à ne retirer un compétiteur que lorsque 
             vous avez physiquement en main sa feuille de score vierge. Vous ne 
             pouvez pas réintégrer un compétiteur dans un tour déjà terminé.
+          failure: Échec du retrait du compétiteur
         add_competitor:
           single_round: Ajouter un compétiteur au tour
           multiple_rounds:
@@ -2172,6 +2182,9 @@ fr:
             terminé
           title: Ajouter un compétiteur
           all_added: Tous les compétiteurs font déjà partie du tour
+          failure: Échec de l'ajout du compétiteur
+          registered_for_event: Inscrit à cette épreuve
+          not_registered_for_event: Non inscrit à cette épreuve
         double_check_description: Ici, vous pouvez parcourir les résultats par 
           ordre de saisie (les plus récents en premier). Lors de la double 
           vérification, vous pouvez placer une feuille de score à côté du 
@@ -2188,6 +2201,11 @@ fr:
           add: Ajouter en tant que saisisseur de résultats
           remove: Retirer
           no_registrations: Aucune inscription trouvée.
+        open_failure: Échec de l'ouverture du tour
+        clear_failure: Échec de l'effacement du tour
+        close_failure: Échec de la clôture du tour
+        update_failure: Échec de la mise en file d'attente des résultats
+        batch_failure: Échec de la mise en file d'attente du lot
       results:
         competitor: Compétiteur
         mean: Moyenne
@@ -2196,8 +2214,6 @@ fr:
         show_combined: Afficher les résultats combinés
         forecast_view: Vue prévisionnelle
         processing: En cours de traitement
-      errors:
-        round_closed: Le tour n'est pas encore ouvert
       combined_title: Doubles confrontations combinées
       overview:
         upcoming: À venir
@@ -2209,6 +2225,31 @@ fr:
       projector:
         play: Lecture
         pause: Pause
+      errors:
+        '-1000': La saisie des scores n'est pas terminée pour le tour précédent
+        '-1001': Ce tour est déjà ouvert
+        '-1002': Aucun compétiteur ne se qualifie pour ce tour
+        '-1003': "Règle 9m1 : un tour comptant 99 compétiteurs ou moins peut être
+          suivi d'au plus deux autres tours"
+        '-1004': "Règle 9m2 : un tour comptant 15 compétiteurs ou moins peut être
+          suivi d'au plus un autre tour"
+        '-1005': "Règle 9m3 : un tour comptant 7 compétiteurs ou moins ne peut être
+          suivi d'aucun autre tour"
+        '-1006': Ce tour est verrouillé, car le tour suivant a déjà commencé
+        '-1007': Ce tour a déjà des résultats. Effacez-les avant de clôturer le 
+          tour.
+        '-2000': Ce tour n'est pas ouvert
+        '-2001': Vous ne pouvez pas retirer un compétiteur qui a déjà des 
+          résultats
+        '-2002': Vous ne pouvez pas qualifier le compétiteur suivant lors d'un 
+          premier tour
+        '-2003': Les compétiteurs qui se qualifient ont changé. Veuillez 
+          rafraîchir la page et réessayer.
+        '-2004': Vous ne pouvez pas retirer tous les compétiteurs de ce tour. 
+          Effacez les résultats et utilisez plutôt Clôturer.
+        '-3000': Ce compétiteur ne fait pas partie de ce tour
+        '-3001': Les valeurs des tentatives ne peuvent pas être 0. Laissez 
+          plutôt la tentative vide.
     my_competitions:
       title: Mes Compétitions
       disclaimer: >-
@@ -2622,6 +2663,7 @@ fr:
           organizer_ids: Organisateur·s
           contact: Contact
           lead_delegate_id: Délégué principal
+          lead_organizer_id: Organisateur principal
         championships: Championnats
         website:
           generate_website: >-
@@ -3459,6 +3501,11 @@ fr:
       proceed: Qualifiés
       qualification: Qualification
       advancement_condition: Condition de passage au tour suivant
+      dual_round_championship_final_html: Cette compétition est un championnat, 
+        donc le tour %{round_number} (la finale) ne peut pas faire partie d'une 
+        double confrontation, conformément à la <a href="%{regulation_url}" 
+        target="_blank" rel="noreferrer">règle 9v2</a>. Ajoutez un autre tour 
+        après celui-ci si vous souhaitez utiliser une double confrontation.
     schedule:
       display_as:
         table: Tableau
@@ -3619,9 +3666,14 @@ fr:
       unknown_show: >-
         Paramètre d'affichage non reconnu, doit être soit "N persons", "N
         results" ou "by region"
+      load_error: Erreur lors du chargement des classements
     records:
       title: Records
       load_error: Erreur lors du chargement des records
+      current: Actuels
+      group_by: Regrouper par
+      single_average: Single/Moyenne
+      filters_applied: Filtres appliqués
     last_updated_html: 'Dernière modification : %{timestamp}'
     filters_fixes_underway: >-
       Veuillez noter que certains filtres (comme les années précédentes) sont
@@ -3834,6 +3886,10 @@ fr:
         many: '%{count} de matchs · %{wins}V %{losses}D'
         other: '%{count} matchs · %{wins}V %{losses}D'
       copy_profile_link: Copier le lien vers le profil
+      team_role_badge:
+        leader: Responsable %{team}
+        senior_member: Membre expérimenté %{team}
+        member: Membre %{team}
   posts:
     confirm_delete_post: >-
       Êtes-vous sûr·e de vouloir supprimer ce post ? Cette action n'est pas
@@ -4928,6 +4984,10 @@ fr:
         Il n'y a pas de résultats pour le tour %{round_id} mais il est listé
         dans l'onglet événements. Si ce tour n'a pas eu lieu, veuillez le
         supprimer dans la page de gestion des événements de la compétition.
+      regulation_9v2_warning: Le tour %{round_id} est le tour final d'un 
+        championnat, mais il s'est déroulé dans le cadre d'une double 
+        confrontation. Ceci n'est pas autorisé par la règle 9v2. Veuillez 
+        expliquer au WRT ce qui s'est passé.
     events:
       not_333_main_event_warning: >-
         L'épreuve principale sélectionnée est %{main_event_id}. Bien que cela
@@ -5203,3 +5263,49 @@ fr:
       vous souhaitez aider à la traduction dans votre langue, merci de contacter
       votre <a href='/delegates'>Délégué local</a>.
     accept: J'ai compris
+  panel:
+    pages:
+      posting_dashboard: Tableau de bord des publications
+      edit_person: Modifier une personne
+      regions_manager: Gestionnaire des régions
+      groups_manager_admin: Administration du gestionnaire de groupes
+      banned_competitors: Compétiteurs suspendus
+      translators: Traducteurs
+      dues_export: Export des cotisations
+      country_bands: Catégories de pays
+      delegate_probations: Délégués en probation
+      xero_users: Utilisateurs Xero
+      dues_redirect: Redirection des cotisations
+      delegate_forms: Formulaires des Délégués
+      regions: Régions
+      subordinate_delegate_claims: Réclamations d'ID WCA en attente adressées 
+        aux Délégués subordonnés
+      subordinate_upcoming_competitions: Prochaines compétitions des subordonnés
+      leader_forms: Formulaires des Responsables
+      groups_manager: Gestionnaire de groupes
+      important_links: Liens importants
+      senior_delegates_list: Liste des Délégués Seniors
+      leaders_admin: Administration des Responsables
+      board_editor: Gestion du Conseil d'administration
+      officers_editor: Gestion des Dirigeants
+      regions_admin: Administration des régions
+      download_voters: Télécharger la liste des votants
+      generate_db_token: Générer un jeton de base de données
+      sanity_check_results: Résultats des contrôles de cohérence
+      approve_avatars: Approuver les photos de profil
+      edit_person_requests: Demandes de modification de personne
+      anonymization_script: Script d'anonymisation
+      server_status: État du serveur
+      run_validators: Exécuter les validateurs
+      create_new_comers: Créer les nouveaux venus
+      check_records: Vérifier les records
+      compute_auxiliary_data: Calculer les données auxiliaires
+      generate_data_exports: Générer les exports de données
+      fix_results: Corriger les résultats
+      merge_profiles: Fusionner des profils
+      merge_users: Fusionner des utilisateurs
+      helpful_queries: Requêtes utiles
+    download_voters:
+      all_voting_members: Tous les membres de la WCA ayant le droit de vote
+      leaders_and_seniors: Responsables et membres expérimentés de la WCA
+      regionals: Délégués régionaux de la WCA
