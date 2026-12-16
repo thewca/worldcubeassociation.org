@@ -1,6 +1,6 @@
 import {
-  Box,
-  VStack,
+  Grid,
+  GridItem,
   Stack,
   Field,
   Select,
@@ -30,6 +30,7 @@ type FilterActions = {
 };
 
 interface FilterBoxProps {
+  variant: "records" | "rankings";
   filterState: FilterState;
   filterActions: FilterActions;
   eventPicker: React.ReactElement;
@@ -58,6 +59,7 @@ interface RankingsFilterBoxProps {
 }
 
 interface SegmentedFieldProps {
+  breakpoint?: "sm" | "md";
   label: string;
   value: string;
   items: { label: string; value: string }[];
@@ -66,6 +68,7 @@ interface SegmentedFieldProps {
 
 // Use a select on narrow screens where the segmented controls don't fit.
 function SegmentedField({
+  breakpoint = "md",
   label,
   value,
   items,
@@ -77,7 +80,7 @@ function SegmentedField({
     <Field.Root>
       <Field.Label>{label}</Field.Label>
       <SegmentGroup.Root
-        hideBelow="md"
+        hideBelow={breakpoint}
         value={value}
         onValueChange={(e) => onChange(e.value!)}
         size="md"
@@ -86,7 +89,7 @@ function SegmentedField({
         <SegmentGroup.Items items={items} />
       </SegmentGroup.Root>
       <Select.Root
-        hideFrom="md"
+        hideFrom={breakpoint}
         collection={collection}
         value={[value]}
         onValueChange={({ value }) => value[0] && onChange(value[0])}
@@ -135,6 +138,7 @@ export function RecordsFilterBox({
 
   return (
     <FilterBox
+      variant="records"
       filterState={filterState}
       filterActions={filterActions}
       eventPicker={
@@ -146,8 +150,13 @@ export function RecordsFilterBox({
         />
       }
     >
-      <Stack direction={{ base: "column", md: "row" }}>
+      <Stack
+        direction={{ base: "column", sm: "row" }}
+        gap={{ base: 2, md: 4 }}
+        justifySelf={{ md: "start" }}
+      >
         <SegmentedField
+          breakpoint="sm"
           label={t("results.selector_elements.gender_selector.gender")}
           value={filterState.gender}
           items={[
@@ -168,6 +177,7 @@ export function RecordsFilterBox({
         />
         {filterState.view === "current" && (
           <SegmentedField
+            breakpoint="sm"
             label={t("results.records.group_by")}
             value={filterState.groupBy}
             items={[
@@ -206,6 +216,7 @@ export function RankingsFilterBox({
 
   return (
     <FilterBox
+      variant="rankings"
       filterState={filterState}
       filterActions={filterActions}
       eventPicker={
@@ -267,34 +278,44 @@ export function RankingsFilterBox({
 }
 
 function FilterBox({
+  variant,
   filterState,
   filterActions,
   eventPicker,
   children,
 }: FilterBoxProps) {
   const { t } = useT();
+  const isRecords = variant === "records";
 
   return (
-    <Box
+    <Grid
       bg="bg"
       w="full"
       p={{ base: 4, md: 6 }}
       borderRadius="md"
-      boxShadow="md"
-      borderWidth="1px"
+      boxShadow={isRecords ? "sm" : "md"}
+      borderWidth={isRecords ? "0" : "1px"}
       borderColor="gray.100"
+      templateColumns={{
+        base: "minmax(0, 1fr)",
+        md: isRecords
+          ? "minmax(0, {sizes.sm}) minmax(max-content, 1fr)"
+          : undefined,
+      }}
+      gap={2}
+      columnGap={{ md: 4 }}
     >
-      <VStack align="left">
+      <GridItem gridColumn="1 / -1" minW={0}>
         {eventPicker}
-        <RegionSelector
-          region={filterState.region}
-          onRegionChange={filterActions.setRegion}
-          label={t("common.country")}
-          t={t}
-          name={t("delegates_page.all_regions")}
-        />
-        {children}
-      </VStack>
-    </Box>
+      </GridItem>
+      <RegionSelector
+        region={filterState.region}
+        onRegionChange={filterActions.setRegion}
+        label={t("common.country")}
+        t={t}
+        name={t("delegates_page.all_regions")}
+      />
+      {children}
+    </Grid>
   );
 }
