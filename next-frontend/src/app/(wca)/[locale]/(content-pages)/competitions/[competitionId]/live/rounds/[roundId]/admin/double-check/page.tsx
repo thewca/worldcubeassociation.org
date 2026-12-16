@@ -9,6 +9,10 @@ import { getT } from "@/lib/i18n/get18n";
 import { DateTime } from "luxon";
 import RoundOpenCheck from "@/components/live/RoundOpenCheck";
 import { RoundInfoProvider } from "@/providers/RoundInfoProvider";
+import { Button, Stack } from "@chakra-ui/react";
+import NextLink from "next/link";
+import { route } from "nextjs-routes";
+import { LuArrowLeft } from "react-icons/lu";
 
 export default async function DoubleCheckPage({
   params,
@@ -49,7 +53,21 @@ export default async function DoubleCheckPage({
               initialRegistrationId={sortedResults[0].registration_id}
               clearOnSubmit={false}
             >
-              <DoubleCheck results={sortedResults} />
+              <Stack gap="4">
+                <Button asChild variant="outline" alignSelf="start">
+                  <NextLink
+                    href={route({
+                      pathname:
+                        "/competitions/[competitionId]/live/rounds/[roundId]/admin",
+                      query: { competitionId, roundId },
+                    })}
+                  >
+                    <LuArrowLeft />
+                    {t("competitions.live.admin.admin_view")}
+                  </NextLink>
+                </Button>
+                <DoubleCheck results={sortedResults} />
+              </Stack>
             </LiveResultAdminProvider>
           </LiveResultProvider>
         </PermissionCheck>

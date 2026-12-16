@@ -1,13 +1,14 @@
 "use client";
 
 import {
-  Card,
   GridItem,
+  Heading,
   SimpleGrid,
   Pagination,
   IconButton,
   Progress,
   Stack,
+  VStack,
 } from "@chakra-ui/react";
 import Loading from "@/components/ui/loading";
 import { useState } from "react";
@@ -17,11 +18,10 @@ import AttemptsForm from "@/components/live/AttemptsForm";
 import { useResultsAdmin } from "@/providers/LiveResultAdminProvider";
 import { LuChevronLeft, LuChevronRight } from "react-icons/lu";
 import { useRoundName } from "@/lib/wca/live/getRoundName";
-import { useT } from "@/lib/i18n/useI18n";
+import DoubleCheckInfo from "./DoubleCheckInfo";
 
 export default function DoubleCheck({ results }: { results: LiveResult[] }) {
   const roundName = useRoundName();
-  const { t } = useT();
 
   const [currentIndex, setCurrentIndex] = useState(0);
 
@@ -70,11 +70,21 @@ export default function DoubleCheck({ results }: { results: LiveResult[] }) {
           </GridItem>
 
           <GridItem colSpan={7}>
-            {isPending ? (
-              <Loading />
-            ) : (
-              <AttemptsForm header="Double Check Result" />
-            )}
+            <VStack align="start" gap="4">
+              <VStack align="start" gap="0">
+                <Heading textStyle="h2">{roundName}</Heading>
+                <Pagination.PageText />
+              </VStack>
+              {isPending ? (
+                <Loading />
+              ) : (
+                <AttemptsForm
+                  header="Double Check Result"
+                  headerAction={<DoubleCheckInfo />}
+                  allowsBatchMode={false}
+                />
+              )}
+            </VStack>
           </GridItem>
 
           <GridItem
@@ -88,24 +98,6 @@ export default function DoubleCheck({ results }: { results: LiveResult[] }) {
                 <LuChevronRight />
               </IconButton>
             </Pagination.NextTrigger>
-          </GridItem>
-
-          <GridItem colSpan={7} textAlign="center" verticalAlign="middle">
-            <Card.Root height="full" variant="outline">
-              <Card.Body>
-                <Card.Header textAlign="center">
-                  <Pagination.PageText />
-                  <br />
-                  {roundName}
-                </Card.Header>
-                <Card.Title>
-                  {t("competitions.live.admin.double_check")}
-                </Card.Title>
-                <Card.Description>
-                  {t("competitions.live.admin.double_check_description")}
-                </Card.Description>
-              </Card.Body>
-            </Card.Root>
           </GridItem>
         </SimpleGrid>
       </Stack>
