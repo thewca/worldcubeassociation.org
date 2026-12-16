@@ -98,7 +98,7 @@ const ProfileCard: React.FC<ProfileData> = async ({
     }
 
     return (
-      <Link key={index} asChild>
+      <Link key={index} asChild unstyled>
         <NextLink href={role.href} prefetch={false}>
           {badge}
         </NextLink>
