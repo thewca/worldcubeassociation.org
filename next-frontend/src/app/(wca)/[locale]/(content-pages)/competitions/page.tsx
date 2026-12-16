@@ -150,13 +150,22 @@ const REGISTRATION_STATUS_KEY = [
 
 export default function CompetitionsPage() {
   return (
-    <Suspense fallback={<Loading />}>
-      <CompetitionDirectory />
+    <Suspense fallback={<CompetitionDirectory searchParams={null} />}>
+      <FilteredCompetitionDirectory />
     </Suspense>
   );
 }
 
-function CompetitionDirectory() {
+function FilteredCompetitionDirectory() {
+  const searchParams = useSearchParams();
+  return <CompetitionDirectory searchParams={searchParams} />;
+}
+
+function CompetitionDirectory({
+  searchParams,
+}: {
+  searchParams: URLSearchParams | null;
+}) {
   const session = useSession();
   const [location, setLocation] = useState<GeoCoordinates>();
   // Purely client side: the registration key doubles as a filter over what is already loaded.
@@ -171,11 +180,11 @@ function CompetitionDirectory() {
 
   const api = useAPI();
 
-  const searchParams = useSearchParams();
-
+  // Show the filters while the URL resolves, but only fetch results for the actual URL.
+  const isLoadingFilters = searchParams === null;
   const [filterState, dispatchFilterState] = useReducer(
     competitionFilterReducer,
-    searchParams,
+    searchParams ?? new URLSearchParams(),
     createFilterState,
   );
 
@@ -189,6 +198,8 @@ function CompetitionDirectory() {
   );
 
   const dispatchFilter = (action: CompetitionFilterAction) => {
+    if (isLoadingFilters) return;
+
     dispatchFilterState(action);
     debouncedUpdateSearchParams(
       new URLSearchParams(searchParams),
@@ -208,10 +219,9 @@ function CompetitionDirectory() {
 
   const debouncedFilterState = useDebounce(filterState, DEBOUNCE_MS);
 
-  const querySearchParams = createSearchParams(
-    debouncedFilterState,
-    canViewAdminDetails,
-  );
+  const querySearchParams = isLoadingFilters
+    ? undefined
+    : createSearchParams(debouncedFilterState, canViewAdminDetails);
 
   const {
     data: rawCompetitionData,
@@ -227,6 +237,7 @@ function CompetitionDirectory() {
       },
     },
     {
+      enabled: !isLoadingFilters,
       pageParamName: "page",
       getNextPageParam: (previousPage, allPages) => {
         // Continue until less than a full page of data is fetched,
@@ -340,7 +351,7 @@ function CompetitionDirectory() {
                   </Text>
                 </HStack>
               </Card.Title>
-              <Tabs.List>
+              <Tabs.List inert={isLoadingFilters}>
                 <Tabs.Trigger value="list">
                   <ListIcon />
                   {t("competitions.index.list")}
@@ -352,8 +363,8 @@ function CompetitionDirectory() {
               </Tabs.List>
             </Stack>
           </Card.Header>
-          <Card.Body asChild pb={0}>
-            <Collapsible.Root asChild>
+          <Card.Body asChild pb={0} inert={isLoadingFilters}>
+            <Collapsible.Root asChild lazyMount>
               <VStack gap="2" borderBottom="black">
                 <Box hideBelow="lg" width="full">
                   <FormEventSelector
@@ -584,7 +595,7 @@ function CompetitionDirectory() {
                 </Table.Root>
               </Table.ScrollArea>
               <ListViewFooter
-                isLoading={competitionsIsFetching}
+                isLoading={isLoadingFilters || competitionsIsFetching}
                 hasMoreCompsToLoad={hasMoreCompsToLoad}
                 numCompetitions={competitionsFiltered.length}
                 bottomRef={bottomRef}
