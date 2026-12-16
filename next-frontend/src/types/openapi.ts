@@ -2017,8 +2017,11 @@ export interface components {
             wca_id: string;
             /** @example Tim Reynolds */
             name: string;
-            /** @example m */
-            gender: string;
+            /**
+             * @description Null for a person whose gender was never recorded.
+             * @example m
+             */
+            gender: string | null;
             /** @example US */
             country_iso2: string;
             /**
