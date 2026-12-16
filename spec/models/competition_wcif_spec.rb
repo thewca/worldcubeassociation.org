@@ -1162,6 +1162,10 @@ RSpec.describe "Competition WCIF" do
 
     it "rejects a time limit below the cutoff" do
       wcif_333_event = wcif["events"].find { |e| e["id"] == "333" }
+      wcif_333_event["rounds"][0]["cutoff"] = {
+        "numberOfAttempts" => 2,
+        "attemptResult" => 1.minute.in_centiseconds,
+      }
       wcif_333_event["rounds"][0]["timeLimit"] = {
         "centiseconds" => 30.seconds.in_centiseconds,
         "cumulativeRoundIds" => [],
