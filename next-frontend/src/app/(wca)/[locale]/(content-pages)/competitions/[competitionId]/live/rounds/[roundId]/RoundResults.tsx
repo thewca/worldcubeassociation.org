@@ -3,6 +3,8 @@
 import LiveUpdatingResultsTable from "@/components/live/LiveUpdatingResultsTable";
 import { useRoundName } from "@/lib/wca/live/getRoundName";
 import { PageHeader } from "@/components/competitions/PageContent";
+import { InfoTip } from "@/components/ui/toggle-tip";
+import RoundLimits from "./admin/RoundLimits";
 
 export default function RoundResults({
   competitionId,
@@ -15,7 +17,11 @@ export default function RoundResults({
 
   return (
     <>
-      <PageHeader title={roundName} />
+      <PageHeader title={roundName}>
+        <InfoTip>
+          <RoundLimits />
+        </InfoTip>
+      </PageHeader>
       <LiveUpdatingResultsTable
         competitionId={competitionId}
         title={roundName}

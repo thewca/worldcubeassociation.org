@@ -43,7 +43,13 @@ export function getTabTranslation(pageId: string, tabs: CompetitionNavTab[]) {
   return _.get(_.find(tabs, { menuKey: pageId }), "i18nKey");
 }
 
-function BreadcrumbHeader({ page }: { page: string }) {
+function BreadcrumbHeader({
+  page,
+  children,
+}: {
+  page: string;
+  children?: React.ReactNode;
+}) {
   const competition = useContext(CompetitionContext)!;
 
   return (
@@ -69,6 +75,7 @@ function BreadcrumbHeader({ page }: { page: string }) {
           <Text as="span" truncate title={page}>
             {page}
           </Text>
+          {children}
         </Breadcrumb.Item>
       </Breadcrumb.List>
     </Breadcrumb.Root>
@@ -105,12 +112,18 @@ export default function Content({
   );
 }
 
-export function PageHeader({ title }: { title: string }) {
+export function PageHeader({
+  title,
+  children,
+}: {
+  title: string;
+  children?: React.ReactNode;
+}) {
   const competition = useContext(CompetitionContext)!;
 
   return (
     <Stack gap={0} mb={2}>
-      <BreadcrumbHeader page={title} />
+      <BreadcrumbHeader page={title}>{children}</BreadcrumbHeader>
       <Box hideBelow="md">
         <Text color="fg.muted" fontSize="xs">
           {competition.name}
@@ -125,6 +138,7 @@ export function PageHeader({ title }: { title: string }) {
           <Heading size="3xl" fontWeight="bold" textTransform="capitalize">
             {title}
           </Heading>
+          {children}
         </Stack>
       </Box>
     </Stack>

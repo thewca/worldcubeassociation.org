@@ -14,6 +14,8 @@ import RoundResults from "@/app/(wca)/[locale]/(content-pages)/competitions/[com
 import { parseActivityCode } from "@/lib/wca/wcif/rounds";
 import events from "@/lib/wca/data/events";
 import { PageHeader } from "@/components/competitions/PageContent";
+import { InfoTip } from "@/components/ui/toggle-tip";
+import RoundLimits from "./admin/RoundLimits";
 
 export default async function ResultPage({
   params,
@@ -57,8 +59,12 @@ export default async function ResultPage({
 
     return (
       <VStack align="left">
-        <PageHeader title={title} />
         <RoundInfoProvider roundId={id}>
+          <PageHeader title={title}>
+            <InfoTip>
+              <RoundLimits />
+            </InfoTip>
+          </PageHeader>
           <RoundOpenCheck>
             <MultiRoundResultProvider
               initialRounds={[data, ...linkedRounds.map((d) => d.data!)]}
