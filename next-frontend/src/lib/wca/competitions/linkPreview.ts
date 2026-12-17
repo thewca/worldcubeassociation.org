@@ -1,5 +1,4 @@
-import { DateTime } from "luxon";
-import { formatDateRange } from "@/lib/dates/format";
+import { formatDateRange, parseCompetitionDate } from "@/lib/dates/format";
 import {
   extractFirstImageFromMarkdown,
   markdownToPlainText,
@@ -47,26 +46,10 @@ export function getCompetitionPreviewDate(
 
   if (!date) return "";
 
-  return DateTime.fromISO(date).toLocaleString(
+  return parseCompetitionDate(date).toLocaleString(
     { month: "long", day: "numeric", year: "numeric" },
     { locale },
   );
-}
-
-export function getCompetitionPreviewLocation(
-  competition: CompetitionPreviewInfo,
-  multipleCitiesLabel: string,
-) {
-  // WCA stores "Multiple cities" in location.city when a competition spans locations.
-  const city =
-    competition.location.city === "Multiple cities"
-      ? multipleCitiesLabel
-      : competition.location.city;
-  const locationParts = [city, competition.location.country_iso2].filter(
-    (part) => part.length > 0,
-  );
-
-  return locationParts.join(", ");
 }
 
 export function getCompetitionPreviewDescription(
@@ -75,15 +58,19 @@ export function getCompetitionPreviewDescription(
   labels: CompetitionPreviewLabels,
 ) {
   const date = getCompetitionPreviewDate(competition, locale);
-  const location = getCompetitionPreviewLocation(
-    competition,
-    labels.multipleLocations,
-  );
+  const { city, country_iso2 } = competition.location;
+  // The API returns both "Multiple cities" and "Multiple Cities".
+  const isMultipleCities = city.trim().toLowerCase() === "multiple cities";
+  const location = [
+    isMultipleCities ? labels.multipleLocations : city,
+    country_iso2,
+  ]
+    .filter((part) => part.length > 0)
+    .join(", ");
   const dateAndLocation = [date, location]
     .filter((part) => part.length > 0)
     .join(" · ");
   // Multi-city competitions have no single venue to show.
-  const isMultipleCities = competition.location.city === "Multiple cities";
   const venue = isMultipleCities
     ? ""
     : competition.venues.length > 1

@@ -1,11 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
+import { languages } from "@/lib/i18n/settings";
 import { generateMetadata } from "./layout";
 
 vi.mock("@/providers/ConfirmProvider", () => ({ default: () => null }));
 vi.mock("@/assets/og-wca-logo.png", () => ({ default: { src: "/logo.png" } }));
+const getLanguage = vi.hoisted(() => vi.fn(() => "fr"));
 vi.mock("@/lib/i18n/get18n", () => ({
   getT: () => ({
-    lng: "fr",
+    lng: getLanguage(),
     t: (key: string) =>
       ({
         "events.333": "Cube 3x3x3",
@@ -55,16 +57,65 @@ describe("competition metadata", () => {
     expect(result.twitter?.images).toEqual(result.openGraph?.images);
   });
 
-  it("omits the venue for a multi-city competition", async () => {
+  it.each(["Multiple cities", "Multiple Cities", " MULTIPLE CITIES "])(
+    "uses the location label once for %s",
+    async (city) => {
+      getInfo.mockResolvedValueOnce({
+        data: {
+          ...competition,
+          location: { ...competition.location, city, country_iso2: "XW" },
+          venues: [{}, {}],
+        },
+      });
+      expect((await metadata()).description).toMatch(
+        /^0?3 févr\. 2027 · Plusieurs lieux, XW\nCube 3x3x3$/,
+      );
+    },
+  );
+
+  it.each(languages)(
+    "formats a multi-city date range in %s",
+    async (locale) => {
+      getLanguage.mockReturnValueOnce(locale);
+      getInfo.mockResolvedValueOnce({
+        data: {
+          ...competition,
+          start_date: "2026-12-31",
+          end_date: "2027-01-02",
+          location: { ...competition.location, city: "Multiple Cities" },
+          events: { event_ids: [] },
+        },
+      });
+      const date = new Intl.DateTimeFormat(locale, {
+        month: "short",
+        day: "2-digit",
+        year: "numeric",
+      }).formatRange(new Date(2026, 11, 31), new Date(2027, 0, 2));
+      const result = await metadata();
+      expect(result.description).toBe(`${date} · Plusieurs lieux, FR`);
+      expect(result.openGraph?.description).toBe(result.description);
+      expect(result.twitter?.description).toBe(result.description);
+    },
+  );
+
+  it("keeps a single city with multiple venues and no dates", async () => {
     getInfo.mockResolvedValueOnce({
       data: {
         ...competition,
-        location: { ...competition.location, city: "Multiple cities" },
+        start_date: null,
+        end_date: null,
         venues: [{}, {}],
       },
     });
-    expect((await metadata()).description).toMatch(
-      /Plusieurs lieux, FR\nCube 3x3x3$/,
+    expect((await metadata()).description).toBe(
+      "Paris, FR\nPlusieurs lieux\nCube 3x3x3",
+    );
+  });
+
+  it.each(["start_date", "end_date"])("handles a missing %s", async (key) => {
+    getInfo.mockResolvedValueOnce({ data: { ...competition, [key]: null } });
+    expect((await metadata()).description).toBe(
+      "3 février 2027 · Paris, FR\nSalle A\nCube 3x3x3",
     );
   });
 
