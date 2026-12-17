@@ -27,7 +27,7 @@ export default async function CompetitionOverView({
 }
 
 async function GeneralPage({ competitionId }: { competitionId: string }) {
-  const { t } = await getT();
+  const { t, lng } = await getT();
   const {
     data: competitionInfo,
     error,
@@ -61,6 +61,7 @@ async function GeneralPage({ competitionId }: { competitionId: string }) {
           competitionInfo={competitionInfo}
           bookmark={bookmarkRequest?.data}
           t={t}
+          lng={lng}
         />
         <RegistrationCard competitionInfo={competitionInfo} />
         <EventCard competitionInfo={competitionInfo} />
