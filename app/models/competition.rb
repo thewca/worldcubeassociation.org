@@ -1851,10 +1851,13 @@ class Competition < ApplicationRecord
     # Respect other `includes` associations that might have been specified ahead of time
     previous_includes = competitions.includes_values
 
+    # The sort fields can tie (names are not unique), and MySQL is free to return tied rows in a different
+    #   order for every LIMIT/OFFSET page. A competition can then slip between two pages and never be listed.
+    #   `id` is unique, so appending it makes the order total and the pages consistent.
     competitions.includes(
       :events, # serialized via the `event_ids` method, one query per competition otherwise
       *previous_includes,
-    ).order(**order)
+    ).order(**order, id: :asc)
   end
 
   def competing_step_parameters(current_user)

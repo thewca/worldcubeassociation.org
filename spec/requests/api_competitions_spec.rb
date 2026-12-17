@@ -38,6 +38,24 @@ RSpec.describe "API Competitions" do
       ids = response.parsed_body.pluck("id")
       expect(ids).to eq [competition2, competition1, competition3, competition4].map(&:id)
     end
+
+    context "when competitions tie on every sort field" do
+      let(:tie_start) { 4.weeks.from_now }
+      let!(:tied_competitions) do
+        %w[TiedC2019 TiedA2019 TiedB2019].map do |id|
+          create(:competition, :visible, id: id, starts: tie_start, name: "Tied Open 2019")
+        end
+      end
+
+      it "lists each of them exactly once across pages" do
+        ids = (1..tied_competitions.size).flat_map do |page|
+          get api_v0_competitions_path, params: { start: tie_start, sort: "start_date,end_date,name", per_page: 1, page: page }
+          response.parsed_body.pluck("id")
+        end
+
+        expect(ids).to eq tied_competitions.map(&:id).sort
+      end
+    end
   end
 
   describe "GET #results" do
