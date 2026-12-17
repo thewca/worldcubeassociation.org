@@ -6,7 +6,7 @@ class LiveRecord < ApplicationRecord
 
   belongs_to :live_result
 
-  delegate :name, :country_iso2, :round_wcif_id, to: :live_result
+  delegate :name, :country_iso2, :round_wcif_id, :competition_id, to: :live_result
 
   DEFAULT_SERIALIZE_OPTIONS = {
     only: %w[id record_type value event_id],
@@ -15,9 +15,5 @@ class LiveRecord < ApplicationRecord
 
   def record_tag
     live_result.public_send(:"#{record_type}_record_tag")
-  end
-
-  def competition_id
-    live_result.round.competition_id
   end
 end

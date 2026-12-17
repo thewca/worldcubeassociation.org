@@ -23,11 +23,16 @@ export default async function LiveCompetitionsPage() {
   const { t, lng } = await getT();
 
   const [
-    { data: liveCompetitions, error, response },
+    {
+      data: liveCompetitions,
+      error: competitionsError,
+      response: competitionsResponse,
+    },
     { data: liveRecords, error: recordsError, response: recordsResponse },
   ] = await Promise.all([getLiveCompetitions(), getLiveRecords()]);
 
-  if (error) return <OpenapiError response={response} t={t} />;
+  if (competitionsError)
+    return <OpenapiError response={competitionsResponse} t={t} />;
 
   const { upcoming, in_progress, past } = liveCompetitions;
 
