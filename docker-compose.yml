@@ -99,7 +99,6 @@ services:
     volumes:
       - ./next-frontend:/app
       - ./lib/static_data:/app/src/lib/staticData
-      - ./app/assets/images:/app/assets/images:ro
       - next_yarn_volume:/app/node_modules
     networks:
       - wca-main
