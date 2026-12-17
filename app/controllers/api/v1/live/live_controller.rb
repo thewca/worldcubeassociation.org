@@ -278,15 +278,17 @@ class Api::V1::Live::LiveController < Api::V1::ApiController
 
     rounds = round.linked_round.present? ? round.linked_round.rounds : round.rounds
 
-    open_rounds = rounds.select { |r| r.lifecycle_state == Round::STATE_OPEN }
+    round_states = rounds.index_with(&:lifecycle_state).select { |_, state| [Round::STATE_OPEN, Round::STATE_LOCKED].include?(state) }
 
-    return render json: { error: Live::ErrorCodes::ROUND_NOT_OPEN }, status: :bad_request if open_rounds.empty?
+    return render json: { error: Live::ErrorCodes::ROUND_NOT_OPEN }, status: :bad_request if round_states.empty?
 
     ActiveRecord::Base.transaction do
-      open_rounds.each do |r|
+      round_states.each do |r, state|
+        locked = state == Round::STATE_LOCKED
+
         Live::DiffHelper.broadcast_changes(r) do
-          r.create_empty_live_result(registration.id)
-          r.recompute_live_columns
+          r.create_empty_live_result(registration.id).update!(locked_by: (authenticated_user if locked))
+          r.recompute_live_columns(skip_advancing: locked)
         end
       end
     end
