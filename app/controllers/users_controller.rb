@@ -306,12 +306,14 @@ class UsersController < ApplicationController
 
     thumbnail = params.require(:thumbnail)
 
-    user_avatar.update!(
+    updated = user_avatar.update(
       thumbnail_crop_x: thumbnail[:x],
       thumbnail_crop_y: thumbnail[:y],
       thumbnail_crop_w: thumbnail[:width],
       thumbnail_crop_h: thumbnail[:height],
     )
+
+    return render status: :unprocessable_content, json: user_avatar.errors unless updated
 
     render json: { ok: true }
   end

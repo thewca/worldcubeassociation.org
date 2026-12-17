@@ -266,6 +266,27 @@ RSpec.describe UsersController do
 
         expect(response).to have_http_status(:ok)
       end
+
+      it "cannot upload an avatar with a crop outside the picture" do
+        expect do
+          post :upload_avatar, params: {
+            id: user.id,
+            file: Rack::Test::UploadedFile.new('spec/support/logo.jpg', 'image/jpeg'),
+            thumbnail: { x: 0, y: 189, width: 2252, height: 2252 }.to_json,
+          }
+        end.not_to change(UserAvatar, :count)
+
+        expect(response).to have_http_status(:unprocessable_content)
+      end
+
+      it "cannot move the avatar crop outside the picture" do
+        stored_avatar = create(:user_avatar, user: user, backend: UserAvatar.backends[:active_storage], upload_file: true)
+
+        patch :update_avatar, params: { id: user.id, avatarId: stored_avatar.id, thumbnail: { x: 50, y: 50, width: 100, height: 100 } }
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(stored_avatar.reload.thumbnail_crop_x).to eq 0
+      end
     end
   end
 
