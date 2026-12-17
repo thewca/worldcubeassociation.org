@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import { render } from "@testing-library/react";
+import { fireEvent, render, waitFor } from "@testing-library/react";
 import { Provider } from "@/components/ui/provider";
-import HighlightsCard from "./HighlightsCard";
+import CompetitionHighlights from "./CompetitionHighlights";
 
 const mocks = vi.hoisted(() => ({
   getPodiums: vi.fn(),
@@ -15,12 +15,37 @@ vi.mock("@/lib/wca/competitions/getCompetitionResults", () => ({
   getCompetitionResults: mocks.getCompetitionResults,
 }));
 vi.mock("next/cache", () => ({ cacheLife: vi.fn() }));
-vi.mock("@/lib/i18n/get18n", () => ({
-  getT: async () => ({
-    t: (key: string, values?: { event_name: string; result: string }) =>
-      values ? [key, values.event_name, values.result].join(" ") : key,
-  }),
-}));
+vi.mock("@/lib/i18n/get18n", async () => {
+  const { createInstance } = await import("i18next");
+  const { initReactI18next } = await import("react-i18next");
+  const i18n = createInstance();
+  await i18n.use(initReactI18next).init({
+    lng: "en",
+    resources: {
+      en: {
+        translation: {
+          "competitions.competition_info.average": "an average",
+          "competitions.competition_info.single": "a single solve",
+          "common.solve_time.unit_seconds": "seconds",
+          "competitions.competition_info.winner":
+            "%{winner} won %{result_sentence} in %{event_name}.",
+          "competitions.competition_info.h2h_winner":
+            "%{winner} won the Head-to-Head finals.",
+          "competitions.competition_info.result_sentence":
+            "with %{a_win_by_word} of %{result}",
+          "competitions.competition_info.no_winner":
+            "No winner in %{event_name}",
+          "competitions.competition_info.regional_single_record":
+            "%{event_name} %{result} (single)",
+          "competitions.competition_info.regional_average_record":
+            "%{event_name} %{result} (average)",
+        },
+      },
+    },
+    interpolation: { prefix: "%{", suffix: "}", escapeValue: false },
+  });
+  return { getT: async () => ({ t: i18n.getFixedT("en"), lng: "en" }) };
+});
 
 const winner = {
   id: 1,
@@ -45,7 +70,7 @@ beforeEach(() => {
 });
 
 async function renderHighlights(mainEventId: string | null = "333") {
-  const content = await HighlightsCard({
+  const content = await CompetitionHighlights({
     competitionId: "Test2026",
     mainEventId,
   });
@@ -61,8 +86,9 @@ it("shows tied main event winners at their global positions with their averages"
     ],
   });
   const card = await renderHighlights();
-  expect(card.getAllByText("1")).toHaveLength(2);
-  expect(card.getAllByText("7.52")).toHaveLength(2);
+  expect(card.container).toHaveTextContent(
+    "Alex and Blair won with an average of 7.52 seconds",
+  );
   expect(card.getByRole("link", { name: "Blair" })).toHaveAttribute(
     "href",
     "/persons/2026TEST02",
@@ -75,7 +101,8 @@ it("shows only placements for head-to-head finals", async () => {
   });
   const card = await renderHighlights();
   expect(card.getByText("Alex")).toBeInTheDocument();
-  expect(card.queryByText("6.05")).toBeNull();
+  expect(card.container).toHaveTextContent("Alex won the Head-to-Head finals.");
+  expect(card.container).not.toHaveTextContent("6.05");
 });
 
 it("shows world and continental records from other events and earlier rounds without national records", async () => {
@@ -98,18 +125,14 @@ it("shows world and continental records from other events and earlier rounds wit
   const card = await renderHighlights(null);
   expect(card.getByText(/records.wr/)).toBeInTheDocument();
   expect(card.getByText(/records.asr/)).toBeInTheDocument();
-  expect(
-    card.getByText(/regional_single_record events.222 6.05/),
-  ).toBeInTheDocument();
-  expect(
-    card.getByText(/regional_average_record events.222 7.52/),
-  ).toBeInTheDocument();
+  expect(card.getByText(/events.222 6.05 \(single\)/)).toBeInTheDocument();
+  expect(card.getByText(/events.222 7.52 \(average\)/)).toBeInTheDocument();
   expect(card.queryByText("Casey")).toBeNull();
 });
 
-it("omits the card when there is no main event or record", async () => {
+it("omits the divider when there is no main event or record", async () => {
   const card = await renderHighlights(null);
-  expect(card.queryByText(/highlights/)).toBeNull();
+  expect(card.queryByRole("separator")).toBeNull();
 });
 
 it("labels the best single when a finalist did not finish an average", async () => {
@@ -117,13 +140,13 @@ it("labels the best single when a finalist did not finish an average", async () 
     data: [{ ...podium, results: [{ ...winner, average: -1 }] }],
   });
   const card = await renderHighlights();
-  expect(card.getByText("common.single 6.05")).toBeInTheDocument();
+  expect(card.container).toHaveTextContent("a single solve of 6.05 seconds");
 });
 
 it("explains when the main event had no winner", async () => {
   mocks.getPodiums.mockResolvedValue({ data: [] });
   const card = await renderHighlights();
-  expect(card.getByText(/no_winner events.333/)).toBeInTheDocument();
+  expect(card.getByText(/No winner in events.333/)).toBeInTheDocument();
 });
 
 it("groups records by WCA ID and distinguishes holders with the same name", async () => {
@@ -152,4 +175,32 @@ it("groups records by WCA ID and distinguishes holders with the same name", asyn
     "Alex (2026TEST01)",
     "Alex (2026TEST02)",
   ]);
+});
+
+it("places the divider before records and the main event podium last", async () => {
+  mocks.getCompetitionResults.mockResolvedValue({
+    data: [
+      {
+        event_id: "222",
+        results: [{ ...winner, regional_single_record: "WR" }],
+      },
+    ],
+  });
+  const section = await renderHighlights();
+  expect(section.getByRole("separator")).toAppearBefore(
+    section.getByText(/records.wr/),
+  );
+  expect(section.getByText(/records.wr/)).toAppearBefore(
+    section.getByText(/events.333/),
+  );
+});
+
+it("starts expanded and lets the reader hide and reopen highlights", async () => {
+  const section = await renderHighlights();
+  const trigger = section.getByRole("button");
+  expect(trigger).toHaveAttribute("data-state", "open");
+  fireEvent.click(trigger);
+  await waitFor(() => expect(trigger).toHaveAttribute("data-state", "closed"));
+  fireEvent.click(trigger);
+  await waitFor(() => expect(trigger).toHaveAttribute("data-state", "open"));
 });
