@@ -20,6 +20,8 @@ required:
   - currency_code
   - competitor_limit
   - championship_types
+  - scoretaking_software
+  - external_website
 properties:
   id:
     type: string
@@ -78,6 +80,11 @@ properties:
     items:
       type: string
       example: 'world'
+  scoretaking_software:
+    type: string
+    enum: [external, wca_live, internal]
+  external_website:
+    type: [string, "null"]
   results_submitted_at:
     type: string
     format: date-time

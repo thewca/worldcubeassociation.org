@@ -8,7 +8,7 @@ content:
       properties:
         error:
           type: integer
-          enum: [-1000, -1001, -1002, -1003, -1004, -1005, -2000, -2001, -2002, -2003, -2004]
+          enum: [-1000, -1001, -1002, -1003, -1004, -1005, -1006, -1007, -2000, -2001, -2002, -2003, -2004]
           description: |
             Numeric live results error code:
             - `-1000`: Score taking is not finished in the previous round
@@ -17,6 +17,8 @@ content:
             - `-1003`: Opening the round would violate Regulation 9m1
             - `-1004`: Opening the round would violate Regulation 9m2
             - `-1005`: Opening the round would violate Regulation 9m3
+            - `-1006`: The round is locked because the next round is open
+            - `-1007`: The round already has results entered
             - `-2000`: The round is not open
             - `-2001`: The competitor already has results
             - `-2002`: Competitors cannot be advanced in a first round

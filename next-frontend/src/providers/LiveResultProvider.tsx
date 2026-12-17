@@ -260,11 +260,25 @@ export function MultiRoundResultProvider({
 
   const addPendingLiveResult = useCallback(
     (liveResult: PendingLiveResult, roundWcifId: string) => {
+      const previousResults =
+        liveResultsByRegistrationId[liveResult.registration_id];
+      const currentResult = previousResults.find(
+        (r) => r.round_wcif_id === roundWcifId,
+      );
+
+      // Unchanged attempts produce no attempts diff from the backend, so the
+      // pending entry would never be cleared.
+      if (
+        currentResult &&
+        compareAttempts(currentResult.attempts, liveResult.attempts)
+      ) {
+        return;
+      }
+
       updatePendingResults((pending) => [
         ...pending,
         ...applyDiffToLiveResults({
-          previousResults:
-            liveResultsByRegistrationId[liveResult.registration_id],
+          previousResults,
           updated: [liveResult],
           roundWcifId: roundWcifId,
         }),
