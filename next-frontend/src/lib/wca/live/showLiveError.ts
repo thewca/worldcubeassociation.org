@@ -22,6 +22,7 @@ export default function showLiveError(
   // i18n-tasks-use t("competitions.live.errors.-2004")
   // i18n-tasks-use t("competitions.live.errors.-3000")
   // i18n-tasks-use t("competitions.live.errors.-3001")
+  // i18n-tasks-use t("competitions.live.errors.-3002")
   toaster.create({
     type: "error",
     description: t(`competitions.live.errors.${error}`, {

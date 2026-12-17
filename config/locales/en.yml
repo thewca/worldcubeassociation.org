@@ -1673,6 +1673,7 @@ en:
         '-2004': "You cannot quit every competitor from this round. Clear the results and use Close instead."
         '-3000': "This competitor is not part of this round"
         '-3001': "Attempt values cannot be 0. Leave the attempt empty instead."
+        '-3002': "Enter at least one attempt. To remove a competitor's result, clear it instead."
     #context: on the "My competitions" page
     my_competitions:
       title: "My Competitions"
