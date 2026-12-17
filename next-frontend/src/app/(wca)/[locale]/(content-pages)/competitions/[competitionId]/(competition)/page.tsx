@@ -10,10 +10,12 @@ import {
   RegistrationCard,
   VenueDetailsCard,
 } from "@/components/competitions/Cards";
+import HighlightsCard from "@/components/competitions/HighlightsCard";
 import OrganizationTeamCard from "@/components/competitions/OrganizerCard";
 import OpenapiError from "@/components/ui/openapiError";
 import { getSession } from "@/auth";
 import { serverClientWithToken } from "@/lib/wca/wcaAPI";
+import { Suspense } from "react";
 import LegacyHashRedirect from "./LegacyHashRedirect";
 
 export default async function CompetitionOverView({
@@ -63,6 +65,14 @@ async function GeneralPage({ competitionId }: { competitionId: string }) {
           t={t}
           lng={lng}
         />
+        {competitionInfo.status === "results_posted" && (
+          <Suspense>
+            <HighlightsCard
+              competitionId={competitionId}
+              mainEventId={competitionInfo.events.main_event_id}
+            />
+          </Suspense>
+        )}
         <RegistrationCard competitionInfo={competitionInfo} />
         <EventCard competitionInfo={competitionInfo} />
       </VStack>
