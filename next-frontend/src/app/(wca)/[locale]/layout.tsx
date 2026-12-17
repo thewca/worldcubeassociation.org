@@ -14,6 +14,7 @@ import LocaleProvider from "@/lib/i18n/LocaleProvider";
 import { getLocale } from "@/lib/i18n/getLocale";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.BETTER_AUTH_URL ?? "http://localhost:3000"),
   title: {
     template: "%s | World Cube Association",
     default: "World Cube Association",

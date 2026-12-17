@@ -102,12 +102,13 @@ RSpec.describe "API v1 Competitions" do
 
   describe "GET #live" do
     it 'groups recent and future live results competitions by status' do
-      upcoming = create(:competition, :visible, scoretaking_software: :internal, starts: 1.week.from_now)
-      in_progress = create(:competition, :visible, scoretaking_software: :internal, starts: 1.day.ago, ends: 1.day.from_now)
+      upcoming = create(:competition, :visible, scoretaking_software: :external, starts: 1.week.from_now)
+      in_progress = create(:competition, :visible, scoretaking_software: :wca_live, starts: 1.day.ago, ends: 1.day.from_now)
       ended_two_weeks_ago = create(:competition, :visible, scoretaking_software: :internal, starts: 2.weeks.ago)
       ended_last_week = create(:competition, :visible, scoretaking_software: :internal, starts: 1.week.ago)
       create(:competition, :visible, scoretaking_software: :internal, starts: 2.months.ago)
-      create(:competition, :visible, scoretaking_software: :wca_live, starts: 1.day.ago, ends: 1.day.from_now)
+      create(:competition, :cancelled, starts: 1.week.from_now)
+      create(:competition, :not_visible, starts: 1.week.from_now)
 
       get api_v1_live_competitions_path
       expect(response).to be_successful

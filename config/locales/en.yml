@@ -1572,6 +1572,10 @@ en:
         clear: "Clear"
         close: "Close"
         open_failure: "Round opening failed"
+        clear_failure: "Round clearing failed"
+        close_failure: "Round closing failed"
+        update_failure: "Failed to enqueue results"
+        batch_failure: "Failed to enqueue batch"
         competitors_entered: "%{competitors_live_results_entered}/%{total_competitors} entered"
         round_locked: "locked"
         #context: tooltip on an icon next to competitors who don't have a WCA ID yet
@@ -1660,11 +1664,15 @@ en:
         '-1003': "Regulation 9m1: a round with 99 or fewer competitors can have at most two more rounds after it"
         '-1004': "Regulation 9m2: a round with 15 or fewer competitors can have at most one more round after it"
         '-1005': "Regulation 9m3: a round with 7 or fewer competitors cannot have another round after it"
+        '-1006': "This round is locked because the next round has already been opened"
+        '-1007': "This round already has results. Clear them before closing the round."
         '-2000': "This round is not open"
         '-2001': "You cannot quit a competitor who already has results"
         '-2002': "You cannot advance the next competitor in a first round"
         '-2003': "The competitors to advance have changed. Please refresh and try again."
         '-2004': "You cannot quit every competitor from this round. Clear the results and use Close instead."
+        '-3000': "This competitor is not part of this round"
+        '-3001': "Attempt values cannot be 0. Leave the attempt empty instead."
     #context: on the "My competitions" page
     my_competitions:
       title: "My Competitions"
@@ -1691,6 +1699,7 @@ en:
       location: "Location"
       city: "City"
       venue: "Venue"
+      multiple_locations: "Multiple locations"
       location_and_venue: "Location and venue"
       address: "Address"
       details: "Details"
@@ -2614,7 +2623,11 @@ en:
       unknown_show: "Unknown show parameter, must be either \"N persons\", \"N results\", or \"by region\""
     records:
       title: "Records"
+      current: "Current"
+      group_by: "Group by"
+      single_average: "Single/Average"
       load_error: "Error fetching records"
+    filters_applied: "Filters applied"
     last_updated_html: "Last updated: %{timestamp}"
     filters_fixes_underway: "Please note that some filters (such as past years) are temporarily disabled. The Software Team is working to restore these filters - we are sorry for the inconvenience."
     selector_elements:
@@ -3210,7 +3223,7 @@ en:
     title: "WCA Scrambles"
     current_program_html: "The current official scramble program is <i>%{version}</i>. It generates high-quality scramble sequences for all the events of a competition at once."
     download: "Download the official scramble program:"
-    last_change: "Last official change: January 1st, 2026"
+    last_change: "Last official change: December 17th, 2026"
     delegates:
       title: "Important Notes for Delegates"
       current_version_html: 'Official competitions must always use a current version of the official scramble program (see <a href="/regulations#4b">Regulation 4b</a>).'
@@ -3413,6 +3426,7 @@ en:
       wrong_number_of_scramble_sets_error: "[%{round_id}] This round has a different number of scramble sets (%{actual}) than specified on the Manage Events tab (%{expected}). Please adjust the number of scramble sets in the Manage Events tab to the number of sets that were used."
     schedule:
       activity_outside_competition_dates_warning: "The activity '%{activity_name}' (code: %{activity_code}) is scheduled outside the competition's date range in the venue's local timezone. Please update the competition schedule to reflect the actual competition dates."
+      regulation_9l_round_overlap_warning: "According to the competition schedule, round %{round_id} starts before round %{previous_round_id} ends. As per Regulation 9l, each round must be completed before the next round of the same event can start. If round %{previous_round_id} actually ended before round %{round_id} started, please update the schedule to show the real times. Otherwise, please explain what happened in your comment to WRT."
   tickets:
     type:
       edit_person: "Edit Person"

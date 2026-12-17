@@ -1,17 +1,20 @@
 import type { OpenapiQueryClient } from "openapi-react-query";
 import type { paths } from "@/types/openapi";
-
-export const REGION_WORLD = "world";
-const GENDER_ALL = "All";
-const SHOW_100_PERSONS = "100 persons";
+import {
+  DEFAULT_RANKING_EVENT,
+  DEFAULT_RANKING_TYPE,
+  GENDER_ALL,
+  REGION_WORLD,
+  SHOW_100_PERSONS,
+} from "@/lib/wca/results/filterDefaults";
 
 export function getRankingsFilters(params: URLSearchParams) {
   return {
-    event: params.get("event_id") ?? "333",
+    event: params.get("event_id") ?? DEFAULT_RANKING_EVENT,
     region: params.get("region") ?? REGION_WORLD,
     gender: params.get("gender") ?? GENDER_ALL,
     show: params.get("show") ?? SHOW_100_PERSONS,
-    rankingType: params.get("type") ?? "single",
+    rankingType: params.get("type") ?? DEFAULT_RANKING_TYPE,
   };
 }
 

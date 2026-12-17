@@ -6,8 +6,10 @@ import {
   AvatarGroup,
   Badge,
   Card,
+  Circle,
   CloseButton,
   Dialog,
+  Float,
   HStack,
   Icon,
   Portal,
@@ -25,6 +27,7 @@ import { LuChevronRight, LuFlag } from "react-icons/lu";
 import { useT } from "@/lib/i18n/useI18n";
 import { toAvatarName } from "@/lib/utils";
 import RailsLink from "@/components/RailsLink";
+import { Tooltip } from "@/components/ui/tooltip";
 import _ from "lodash";
 
 type OrganizerPerson = components["schemas"]["V1OrganizationTeamMember"];
@@ -61,9 +64,12 @@ function sortLeadFirst(members: OrganizerPerson[], mode: OrganizerMode) {
 function ClickableOrganizer({
   organizer,
   mode,
+  leadIndicator = "badge",
 }: {
   organizer: OrganizerPerson;
   mode: "organizers" | "delegates";
+  // As float avatar indicator to avoid bad overflow
+  leadIndicator?: "badge" | "avatar";
 }) {
   const { t } = useT();
   const isLead = organizer.roles.includes(LEAD_ROLE_BY_MODE[mode]);
@@ -79,6 +85,25 @@ function ClickableOrganizer({
       <Avatar.Root flexShrink={0} size={{ base: "md", lg: "sm", xl: "md" }}>
         <Avatar.Fallback name={toAvatarName(organizer.name)} />
         <Avatar.Image src={organizer.avatar.thumb_url} />
+        {isLead && leadIndicator === "avatar" && (
+          <Float placement="bottom-end" offsetX="1" offsetY="1">
+            <Tooltip content={leadText} showArrow>
+              <Circle
+                size="4"
+                bg="blue.solid"
+                color="blue.contrast"
+                outline="2px solid"
+                outlineColor="bg"
+                role="img"
+                aria-label={leadText}
+              >
+                <Icon boxSize="2.5">
+                  <LuFlag />
+                </Icon>
+              </Circle>
+            </Tooltip>
+          </Float>
+        )}
       </Avatar.Root>
       <Stack gap={0.5} justify="start" minW={0}>
         <ChakraLink
@@ -93,7 +118,7 @@ function ClickableOrganizer({
             {organizer.name}
           </Text>
         </ChakraLink>
-        {isLead && (
+        {isLead && leadIndicator === "badge" && (
           <Badge
             variant="subtle"
             colorPalette="blue"
@@ -143,7 +168,13 @@ function OrganizersSection({
 
   return (
     <Stack direction="row" gap={{ base: 3, lg: 1, xl: 3 }} minW={0} maxW="full">
-      {first && <ClickableOrganizer organizer={first} mode={mode} />}
+      {first && (
+        <ClickableOrganizer
+          organizer={first}
+          mode={mode}
+          leadIndicator="avatar"
+        />
+      )}
       {!!rest.length && (
         <Dialog.Root placement="center" lazyMount>
           <Dialog.Trigger asChild>

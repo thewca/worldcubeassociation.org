@@ -58,12 +58,8 @@ export default function ActionButtons({
           completed_competitors: 0,
         });
       },
-      onError: () => {
-        toaster.create({
-          description: "Round clearing failed",
-          type: "error",
-        });
-      },
+      onError: (error) =>
+        showLiveError(t, error, t("competitions.live.admin.clear_failure")),
     },
   );
 
@@ -80,12 +76,8 @@ export default function ActionButtons({
           setRoundState(round.id, round.state, round),
         );
       },
-      onError: () => {
-        toaster.create({
-          description: "Round closing failed",
-          type: "error",
-        });
-      },
+      onError: (error) =>
+        showLiveError(t, error, t("competitions.live.admin.close_failure")),
     },
   );
 

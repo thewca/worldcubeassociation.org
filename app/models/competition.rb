@@ -50,6 +50,7 @@ class Competition < ApplicationRecord
   has_many :accepted_registrations, -> { accepted }, class_name: "Registration", foreign_key: "competition_id", inverse_of: :competition
   has_many :accepted_newcomers, -> { where(wca_id: nil) }, through: :accepted_registrations, source: :user
   has_many :duplicate_checker_job_runs, dependent: :delete_all
+  has_many :wcif_revisions, -> { order(:revision_number) }, dependent: :destroy, inverse_of: :competition
   has_one :tickets_competition_result
   has_one :result_ticket, through: :tickets_competition_result, source: :ticket
 
@@ -768,7 +769,8 @@ class Competition < ApplicationRecord
              'tickets_competition_result',
              'result_ticket',
              'lead_delegate',
-             'lead_organizer'
+             'lead_organizer',
+             'wcif_revisions'
           # Do nothing as they shouldn't be cloned.
         when 'organizers'
           clone.organizers = organizers
@@ -2331,7 +2333,8 @@ class Competition < ApplicationRecord
   }.freeze
 
   INDEX_SERIALIZE_OPTIONS = {
-    only: %w[id name start_date end_date registration_open registration_close venue venue_address competitor_limit main_event_id base_entry_fee_lowest_denomination currency_code],
+    only: %w[id name start_date end_date registration_open registration_close venue venue_address competitor_limit main_event_id base_entry_fee_lowest_denomination currency_code
+             scoretaking_software external_website],
     methods: %w[short_display_name city country_iso2 event_ids latitude_degrees longitude_degrees announced_at championship_types],
     include: {},
   }.freeze

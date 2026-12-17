@@ -2126,6 +2126,7 @@ es-ES:
           scoresheet_warning: Asegúrate de eliminar a un competidor solo cuando 
             tengas su hoja de tiempos vacía en la mano. No puedes volver a 
             añadir a un competidor a una ronda cerrada.
+          failure: Error al eliminar al competidor
         add_competitor:
           single_round: Añadir competidor a la ronda
           multiple_rounds:
@@ -2144,6 +2145,9 @@ es-ES:
             sido cerrada
           title: Añadir competidor
           all_added: Todos los competidores ya forman parte de la ronda
+          failure: Error al añadir al competidor
+          registered_for_event: Registrado en esta categoría
+          not_registered_for_event: No registrado en esta categoría
         double_check_description: Aquí puedes recorrer los resultados ordenados 
           por hora de introducción (los más recientes primero). Al hacer la 
           doble comprobación, puedes colocar una hoja de tiempos junto al 
@@ -2160,6 +2164,11 @@ es-ES:
           add: Añadir como encargado de resultados
           remove: Eliminar
           no_registrations: No se han encontrado registros.
+        open_failure: Error al abrir la ronda
+        clear_failure: Error al borrar la ronda
+        close_failure: Error al cerrar la ronda
+        update_failure: Error al encolar los resultados
+        batch_failure: Error al encolar el lote
       results:
         competitor: Competidor
         mean: Media
@@ -2178,6 +2187,32 @@ es-ES:
       projector:
         play: Reproducir
         pause: Pausa
+      errors:
+        '-1000': No se ha terminado de introducir los resultados en la ronda 
+          anterior
+        '-1001': Esta ronda ya está abierta
+        '-1002': Ningún competidor avanza a esta ronda
+        '-1003': 'Regla 9m1: una ronda con 99 competidores o menos puede tener como
+          máximo dos rondas más después'
+        '-1004': 'Regla 9m2: una ronda con 15 competidores o menos puede tener como
+          máximo una ronda más después'
+        '-1005': 'Regla 9m3: una ronda con 7 competidores o menos no puede tener otra
+          ronda después'
+        '-1006': Esta ronda está bloqueada porque ya se ha abierto la siguiente 
+          ronda
+        '-1007': Esta ronda ya tiene resultados. Bórralos antes de cerrar la 
+          ronda.
+        '-2000': Esta ronda no está abierta
+        '-2001': No se puede eliminar a un competidor que ya tiene resultados
+        '-2002': No se puede hacer avanzar al siguiente competidor en una 
+          primera ronda
+        '-2003': Los competidores que avanzan han cambiado. Por favor, actualiza
+          la página e inténtalo de nuevo.
+        '-2004': No se puede eliminar a todos los competidores de esta ronda. 
+          Borra los resultados y usa Cerrar en su lugar.
+        '-3000': Este competidor no forma parte de esta ronda
+        '-3001': Los valores de los intentos no pueden ser 0. Deja el intento 
+          vacío en su lugar.
     my_competitions:
       title: Mis competiciones
       disclaimer: >-
@@ -2361,6 +2396,7 @@ es-ES:
       view_more_members: Ver %{count} miembros más del equipo
       see_more: + %{count} más
       refund_policy: Política de reembolso
+      multiple_locations: Varias ubicaciones
     index:
       title: Competiciones
       all_competitions: Todas las competiciones
@@ -3544,9 +3580,13 @@ es-ES:
       unknown_show: >-
         Parámetro de mostrar desconocido, tiene que ser «N persons», «N results»
         o «by region»
+      load_error: Error al obtener los rankings
     records:
       title: Récords
       load_error: Error al cargar los récords
+      current: Actual
+      group_by: Agrupar por
+      single_average: Single/Media
     last_updated_html: 'Última actualización: %{timestamp}'
     filters_fixes_underway: >-
       Por favor, ten en cuenta que algunos filtros (como años anteriores) se han
@@ -3583,6 +3623,7 @@ es-ES:
       world: Mundo
       event: Categoría
       date_circa: Fecha
+    filters_applied: Filtros aplicados
   notifications:
     connect_wca_id: ¡Vincula tu ID de la WCA a tu cuenta!
     copied_to_clipboard: Copiado al portapapeles
@@ -4881,6 +4922,14 @@ es-ES:
         programada fuera de la fecha de la competición según la zona horaria del
         recinto. Por favor, actualiza el horario de la competición para reflejar
         las fechas reales de la misma.
+      regulation_9l_round_overlap_warning: Según el horario de la competición, 
+        la ronda %{round_id} empieza antes de que termine la ronda 
+        %{previous_round_id}. Según la Regla 9l, cada ronda tiene que 
+        completarse antes de que pueda empezar la siguiente ronda de la misma 
+        categoría. Si la ronda %{previous_round_id} realmente terminó antes de 
+        que empezara la ronda %{round_id}, por favor, actualiza el horario para 
+        mostrar las horas reales. De lo contrario, por favor, explica lo 
+        sucedido en tu comentario al WRT.
   tickets:
     type:
       edit_person: Editar persona
