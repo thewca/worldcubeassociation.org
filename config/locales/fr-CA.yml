@@ -3690,7 +3690,6 @@ fr-CA:
       current: Actuels
       group_by: Regrouper par
       single_average: Single/Moyenne
-      filters_applied: Filtres appliqués
     last_updated_html: 'Dernière modification : %{timestamp}'
     filters_fixes_underway: >-
       Veuillez noter que certains filtres (comme les années précédentes) sont
