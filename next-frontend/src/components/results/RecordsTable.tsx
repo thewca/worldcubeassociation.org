@@ -144,12 +144,14 @@ function HistoryTable({ records }: RecordsTableProps) {
   );
 }
 
+const SEPARATE_RECORD_TYPES = ["single", "average"] as const;
+
 function SeparateRecordsTable({ recordsByType }: SeparateRecordsTableProps) {
   const { t } = useT();
 
   return (
     <VStack align="stretch" gap={6}>
-      {["single", "average"].map((type) => (
+      {SEPARATE_RECORD_TYPES.map((type) => (
         <VStack align="stretch" key={type}>
           <Heading size={{ base: "xl", md: "2xl" }}>
             {t(`results.selector_elements.type_selector.${type}`)}
@@ -184,9 +186,19 @@ function SeparateRecordsTable({ recordsByType }: SeparateRecordsTableProps) {
                 </Table.Row>
               </Table.Header>
               <Table.Body>
-                {recordsByType[type as "single" | "average"].map((record) => (
+                {recordsByType[type].map((record) => (
                   <SeparateRecordsRow key={record.id} record={record} t={t} />
                 ))}
+              </Table.Body>
+              {/* The other table's rows, collapsed: they take up no space but still count
+                    towards the column widths, so both tables size their columns from the
+                    same content and line up. Their own body keeps them out of the striping. */}
+              <Table.Body visibility="collapse" aria-hidden>
+                {recordsByType[type === "single" ? "average" : "single"].map(
+                  (record) => (
+                    <SeparateRecordsRow key={record.id} record={record} t={t} />
+                  ),
+                )}
               </Table.Body>
             </Table.Root>
           </Table.ScrollArea>
