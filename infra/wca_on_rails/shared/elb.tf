@@ -248,30 +248,6 @@ resource "aws_lb_target_group" "anycable-production" {
   }
 }
 
-resource "aws_lb_target_group" "rails-staging-api" {
-  name        = "wca-rails-staging-api"
-  port        = 3000
-  protocol    = "HTTP"
-  vpc_id      = aws_default_vpc.default.id
-  target_type = "ip"
-
-  deregistration_delay = 10
-  health_check {
-    interval            = 5
-    path                = "/api/v0/healthcheck"
-    port                = "traffic-port"
-    protocol            = "HTTP"
-    timeout             = 2
-    healthy_threshold   = 2
-    unhealthy_threshold = 5
-    matcher             = 200
-  }
-  tags = {
-    Name = var.name_prefix
-    Env  = "staging"
-  }
-}
-
 resource "aws_lb_target_group" "mailcatcher-staging" {
   name        = "wca-staging-mailcatcher"
   port        = 1080
@@ -343,6 +319,15 @@ resource "aws_lb_listener" "https" {
   }
 }
 
+# Client secret of https://www.worldcubeassociation.org/oauth/applications/1069
+data "aws_secretsmanager_secret_version" "pma_auth" {
+  secret_id = "pma-auth-secret"
+}
+
+data "aws_secretsmanager_secret_version" "mailcatcher_oidc" {
+  secret_id = "mailcatcher-auth-secret"
+}
+
 resource "aws_lb_listener" "mailcatcher" {
   load_balancer_arn = aws_lb.this.arn
 
@@ -350,6 +335,21 @@ resource "aws_lb_listener" "mailcatcher" {
   protocol        = "HTTPS"
   ssl_policy      = "ELBSecurityPolicy-TLS13-1-2-2021-06"
   certificate_arn = data.aws_acm_certificate.this.arn
+
+  default_action {
+    authenticate_oidc {
+      authorization_endpoint     = "https://www.worldcubeassociation.org/oauth/authorize"
+      client_id                  = "6HZHrH41whplLhezgdCYSti7ROqhaOcxO1zKlN1NQ6I"
+      client_secret              = data.aws_secretsmanager_secret_version.mailcatcher_oidc.secret_string
+      issuer                     = "https://www.worldcubeassociation.org"
+      token_endpoint             = "https://www.worldcubeassociation.org/oauth/token"
+      user_info_endpoint         = "https://www.worldcubeassociation.org/oauth/userinfo"
+      scope                      = "openid"
+      session_cookie_name        = "AWSELBAuthSessionCookieMailcatcher"
+      on_unauthenticated_request = "authenticate"
+    }
+    type = "authenticate-oidc"
+  }
 
   default_action {
     target_group_arn = aws_lb_target_group.mailcatcher-staging.arn
@@ -390,7 +390,7 @@ resource "aws_lb_listener_rule" "pma_forward_prod" {
     authenticate_oidc {
       authorization_endpoint     = "https://www.worldcubeassociation.org/oauth/authorize"
       client_id                  = "B9ntPrf7icOTdAXUYAePf1Y_T2AMnhwQJsYdme95FC4"
-      client_secret              = var.pma_auth_secret
+      client_secret              = data.aws_secretsmanager_secret_version.pma_auth.secret_string
       issuer                     = "https://www.worldcubeassociation.org"
       token_endpoint             = "https://www.worldcubeassociation.org/oauth/token"
       user_info_endpoint         = "https://www.worldcubeassociation.org/oauth/userinfo"
@@ -494,7 +494,7 @@ locals {
     {
       name                 = "icons_and_posts"
       forwards_all_methods = false
-      patterns             = ["^/(icon\\.svg|apple-icon\\.png)$", "^/posts.*$"]
+      patterns             = ["^/(icon\\.svg|apple-icon\\.png|robots\\.txt)$", "^/posts.*$"]
     },
     {
       name                 = "pages"
@@ -524,7 +524,7 @@ locals {
     {
       name                 = "competitions"
       forwards_all_methods = false
-      patterns             = ["^/competitions(/mine)?/?$", "^/competitions/[A-Za-z0-9]+[0-9]{4}/?$"]
+      patterns             = ["^/competitions(/mine|/live)?/?$", "^/competitions/[A-Za-z0-9]+[0-9]{4}/?$"]
     },
     {
       name                 = "competition_tabs"
@@ -533,8 +533,8 @@ locals {
     },
   ]
 
-  # Staging's must stay ahead of rails_forward_staging_api (40), which would
-  # otherwise take /api/auth. The listener also holds rules created outside
+  # Staging's must stay ahead of rails_forward_staging (60), which would
+  # otherwise take every path. The listener also holds rules created outside
   # Terraform (e.g. the /contact/website redirect at 29), so check the live
   # listener before moving either range.
   next_forward_first_priority = {
@@ -651,28 +651,6 @@ resource "aws_lb_listener_rule" "anycable_forward_prod" {
   condition {
     path_pattern {
       values = [var.anycable_path]
-    }
-  }
-}
-
-resource "aws_lb_listener_rule" "rails_forward_staging_api" {
-  listener_arn = aws_lb_listener.https.arn
-  priority     = 40
-
-  action {
-    type             = "forward"
-    target_group_arn = aws_lb_target_group.rails-staging-api.arn
-  }
-
-  condition {
-    host_header {
-      values = ["staging.worldcubeassociation.org"]
-    }
-  }
-
-  condition {
-    path_pattern {
-      values = ["/api*"]
     }
   }
 }
@@ -936,10 +914,6 @@ output "anycable_production" {
 
 output "anycable_staging" {
   value = aws_lb_target_group.anycable-staging
-}
-
-output "rails_staging-api" {
-  value = aws_lb_target_group.rails-staging-api
 }
 
 output "pma_production" {

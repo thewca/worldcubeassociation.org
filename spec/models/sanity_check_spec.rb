@@ -398,6 +398,134 @@ RSpec.describe SanityCheck do
         expect(result_ids).to contain_exactly("666-r2")
       end
     end
+
+    context "Dual Round includes championship final" do
+      let(:sanity_check) { SanityCheck.find(75) }
+
+      def create_dual_round(competition, total_number_of_rounds:)
+        linked_round = create(:linked_round)
+        create(:round, competition: competition, event_id: "333", linked_round: linked_round, total_number_of_rounds: total_number_of_rounds, number: 1)
+        create(:round, competition: competition, event_id: "333", linked_round: linked_round, total_number_of_rounds: total_number_of_rounds, number: 2)
+      end
+
+      # Round validations reject linking a championship final, so this data can only exist
+      #   when championship status is granted after the rounds were linked
+      def grant_championship_after_linking!(competition)
+        create_dual_round(competition, total_number_of_rounds: 2)
+        competition.championships.create!(championship_type: "world")
+      end
+
+      it "finds a championship whose final is part of a Dual Round" do
+        championship = create(:competition, :announced, event_ids: ["333"])
+        grant_championship_after_linking!(championship)
+
+        expect(sanity_check.run_query.pluck("competition_id")).to contain_exactly(championship.id)
+      end
+
+      it "ignores a championship whose final is a separate round" do
+        championship = create(:competition, :announced, :world_championship, event_ids: ["333"])
+        create_dual_round(championship, total_number_of_rounds: 3)
+
+        expect(sanity_check.run_query.to_a).to be_empty
+      end
+
+      it "ignores a championship that is not announced yet" do
+        championship = create(:competition, event_ids: ["333"])
+        grant_championship_after_linking!(championship)
+
+        expect(sanity_check.run_query.to_a).to be_empty
+      end
+
+      it "ignores a competition that is not a championship" do
+        competition = create(:competition, :announced, event_ids: ["333"])
+        create_dual_round(competition, total_number_of_rounds: 2)
+
+        expect(sanity_check.run_query.to_a).to be_empty
+      end
+    end
+
+    context "Next round scheduled before the previous round ends" do
+      let(:sanity_check) { SanityCheck.find(76) }
+      let!(:competition) { create(:competition, :past, :results_posted, :with_valid_schedule, event_ids: %w[333], rounds_per_event: 2) }
+      let(:first_round) { competition.rounds.find_by!(number: 1) }
+      let(:second_round) { competition.rounds.find_by!(number: 2) }
+      let(:first_round_end) { first_round.schedule_activities.first.end_time }
+
+      it "doesn't flag rounds scheduled one after another" do
+        flagged_competition_ids = sanity_check.run_query.pluck("competition_id")
+
+        expect(flagged_competition_ids).not_to include(competition.id)
+      end
+
+      it "flags a round starting before the previous round ends" do
+        second_round.schedule_activities.first.update!(start_time: first_round_end - 30.minutes)
+
+        flagged_rounds = sanity_check.run_query.pluck("competition_id", "event_id", "round_number", "next_round_number")
+
+        expect(flagged_rounds).to contain_exactly([competition.id, "333", 1, 2])
+      end
+
+      context "when the competition results aren't posted" do
+        let!(:competition) { create(:competition, :past, :with_valid_schedule, event_ids: %w[333], rounds_per_event: 2) }
+
+        it "doesn't flag a round starting before the previous round ends" do
+          second_round.schedule_activities.first.update!(start_time: first_round_end - 30.minutes)
+
+          flagged_competition_ids = sanity_check.run_query.pluck("competition_id")
+
+          expect(flagged_competition_ids).not_to include(competition.id)
+        end
+      end
+
+      it "doesn't flag a round starting exactly when the previous round ends" do
+        second_round.schedule_activities.first.update!(start_time: first_round_end)
+
+        flagged_competition_ids = sanity_check.run_query.pluck("competition_id")
+
+        expect(flagged_competition_ids).not_to include(competition.id)
+      end
+
+      it "doesn't flag overlapping rounds of a Dual Round" do
+        linked_round = create(:linked_round)
+        first_round.update!(linked_round: linked_round)
+        second_round.update!(linked_round: linked_round, participation_source: first_round.competition_event)
+        second_round.schedule_activities.first.update!(start_time: first_round_end - 30.minutes)
+
+        flagged_competition_ids = sanity_check.run_query.pluck("competition_id")
+
+        expect(flagged_competition_ids).not_to include(competition.id)
+      end
+    end
+
+    context "Round after a Dual Round scheduled before the Dual Round ends" do
+      let(:sanity_check) { SanityCheck.find(76) }
+      let!(:competition) { create(:competition, :past, :results_posted, :with_valid_schedule, event_ids: %w[333], rounds_per_event: 3) }
+      let(:first_round) { competition.rounds.find_by!(number: 1) }
+      let(:second_round) { competition.rounds.find_by!(number: 2) }
+      let(:third_round) { competition.rounds.find_by!(number: 3) }
+
+      before do
+        linked_round = create(:linked_round)
+        first_round.update!(linked_round: linked_round)
+        second_round.update!(linked_round: linked_round, participation_source: first_round.competition_event)
+        third_round.update!(participation_source: linked_round)
+      end
+
+      it "doesn't flag a round starting after both rounds of the Dual Round end" do
+        flagged_competition_ids = sanity_check.run_query.pluck("competition_id")
+
+        expect(flagged_competition_ids).not_to include(competition.id)
+      end
+
+      it "flags a round starting before the first round of the Dual Round ends" do
+        third_round_start = third_round.schedule_activities.first.start_time
+        first_round.schedule_activities.first.update!(end_time: third_round_start + 30.minutes)
+
+        flagged_rounds = sanity_check.run_query.pluck("competition_id", "event_id", "round_number", "next_round_number")
+
+        expect(flagged_rounds).to contain_exactly([competition.id, "333", 1, 3])
+      end
+    end
   end
 
   context "Person Data Irregularities" do

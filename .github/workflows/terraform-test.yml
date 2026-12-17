@@ -18,7 +18,7 @@ jobs:
         working-directory: infra/wca_on_rails
     steps:
       - uses: actions/checkout@v7
-      - uses: hashicorp/setup-terraform@v3
+      - uses: hashicorp/setup-terraform@v4
       - name: Check formatting
         run: terraform fmt -check -recursive -diff ..
       - name: Stub gitignored lambda bundle

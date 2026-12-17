@@ -67,6 +67,6 @@ class Oauth::ApplicationsController < ApplicationController
   end
 
   private def application_params
-    params.expect(doorkeeper_application: %i[name redirect_uri scopes])
+    params.expect(doorkeeper_application: %i[name redirect_uri scopes confidential])
   end
 end

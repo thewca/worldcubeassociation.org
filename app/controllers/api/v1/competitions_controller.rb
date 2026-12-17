@@ -12,7 +12,6 @@ class Api::V1::CompetitionsController < Api::V1::ApiController
   def live
     competitions = Competition.visible
                               .not_cancelled
-                              .scoretaking_software_internal
                               .where(end_date: LIVE_COMPETITIONS_LOOKBACK.ago.to_date..)
                               .includes(:events, :championships)
                               .order_by_date

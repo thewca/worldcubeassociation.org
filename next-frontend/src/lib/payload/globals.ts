@@ -1,11 +1,7 @@
 import config from "@payload-config";
 import { cacheTag } from "next/cache";
-import {
-  getPayload,
-  type CollectionSlug,
-  type GlobalSlug,
-  type TypedLocale,
-} from "payload";
+import { getPayload, type CollectionSlug, type GlobalSlug } from "payload";
+import { getLocale } from "@/lib/i18n/getLocale";
 import {
   collectionCacheTag,
   globalCacheTag,
@@ -23,7 +19,6 @@ const GLOBAL_RELATED_COLLECTIONS: Partial<
 
 export async function getCachedGlobal<TSlug extends GlobalSlug>(
   slug: TSlug,
-  locale: TypedLocale,
   depth?: number,
 ) {
   "use cache: remote";
@@ -33,6 +28,7 @@ export async function getCachedGlobal<TSlug extends GlobalSlug>(
   );
   payloadCacheLife();
 
+  const locale = await getLocale();
   const payload = await getPayload({ config });
 
   return payload.findGlobal({ slug, locale, depth });

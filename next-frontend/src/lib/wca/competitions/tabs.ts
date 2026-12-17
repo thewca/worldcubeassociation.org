@@ -3,6 +3,7 @@ import { components } from "@/types/openapi";
 import type { IconName, LucideIconName } from "@/components/icons/iconMap";
 import type { RouteLiteral } from "nextjs-routes";
 import { getRoundTypeId, parseActivityCode } from "@/lib/wca/wcif/rounds";
+import { getExternalLiveUrl } from "@/lib/wca/live/getExternalLiveUrl";
 import _ from "lodash";
 import { WCA_EVENT_IDS } from "@/lib/wca/data/events";
 import { hasPassed } from "@/lib/wca/dates";
@@ -137,34 +138,24 @@ export const liveTab = (
     icon: "Records" as const,
   };
 
-  switch (competitionInfo.scoretaking_software) {
-    case "internal":
-      return {
-        ...base,
-        type: "tab-link",
-        href: route({
-          pathname: "/competitions/[competitionId]/live",
-          query: { competitionId: competitionInfo.id },
-        }),
-      };
-    case "wca_live":
-      return {
-        ...base,
-        type: "tab-with-external-link",
-        externalHref: `https://live.worldcubeassociation.org/link/competitions/${competitionInfo.id}`,
-      };
-    default:
-      return {
-        ...base,
-        type: "tab-link",
-        href: route({
-          pathname: "/competitions/[competitionId]/live",
-          query: { competitionId: competitionInfo.id },
-        }),
-        disabled: true,
-        tooltipI18nKey: "competitions.live.incompatible.external",
-      };
+  const externalHref = getExternalLiveUrl(competitionInfo);
+  if (externalHref) {
+    return { ...base, type: "tab-with-external-link", externalHref };
   }
+
+  const disabled = competitionInfo.scoretaking_software !== "internal";
+  return {
+    ...base,
+    type: "tab-link",
+    href: route({
+      pathname: "/competitions/[competitionId]/live",
+      query: { competitionId: competitionInfo.id },
+    }),
+    disabled,
+    tooltipI18nKey: disabled
+      ? "competitions.live.incompatible.external"
+      : undefined,
+  };
 };
 
 export const duringCompetitionTabs = (
@@ -210,7 +201,7 @@ export const duringCompetitionTabs = (
       type: "tab-link",
       i18nKey: "competitions.nav.menu.competitors",
       href: route({
-        pathname: "/competitions/[competitionId]/competitors",
+        pathname: "/competitions/[competitionId]/live/competitors",
         query: { competitionId: competitionInfo.id },
       }),
       menuKey: "competitors",

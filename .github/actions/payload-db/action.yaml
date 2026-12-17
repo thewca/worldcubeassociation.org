@@ -6,8 +6,8 @@ runs:
     - name: Install and start MongoDB
       uses: supercharge/mongodb-github-action@1.12.1
       with:
-        # Pinned to 7 for the same reason as in playwright-test.yml: until https://jira.mongodb.org/browse/SERVER-131779
-        #   ships, Mongo 8+ rejects the `ubuntu-latest` kernel as unsupported.
+        # Pinned to 7 until https://jira.mongodb.org/browse/SERVER-131779 ships: Mongo 8+ mis-understands the
+        #   `ubuntu-latest` kernel as a "bad" kernel due to a Malloc glitch, a false positive it refuses to run on.
         mongodb-version: 7
         mongodb-username: root
         mongodb-password: root

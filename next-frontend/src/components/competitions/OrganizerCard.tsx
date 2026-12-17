@@ -4,10 +4,12 @@ import { components } from "@/types/openapi";
 import {
   Avatar,
   AvatarGroup,
-  // Badge,
+  Badge,
   Card,
+  Circle,
   CloseButton,
   Dialog,
+  Float,
   HStack,
   Icon,
   Portal,
@@ -21,13 +23,12 @@ import {
   ChakraMarkdown,
   wrapSpacedLinkDestinations,
 } from "@/components/Markdown";
-import {
-  LuChevronRight,
-  // LuFlag,
-} from "react-icons/lu";
+import { LuChevronRight, LuFlag } from "react-icons/lu";
 import { useT } from "@/lib/i18n/useI18n";
 import { toAvatarName } from "@/lib/utils";
 import RailsLink from "@/components/RailsLink";
+import { Tooltip } from "@/components/ui/tooltip";
+import _ from "lodash";
 
 type OrganizerPerson = components["schemas"]["V1OrganizationTeamMember"];
 
@@ -37,20 +38,72 @@ const DELEGATE_ROLES: OrganizerPerson["roles"] = [
   "trainee_delegate",
 ];
 
-// Lead section commented out for future implementation
+type OrganizerMode = "organizers" | "delegates";
+
+const LEAD_ROLE_BY_MODE: Record<
+  OrganizerMode,
+  OrganizerPerson["roles"][number]
+> = {
+  organizers: "lead_organizer",
+  delegates: "lead_delegate",
+};
+
+function sortLeadFirst(members: OrganizerPerson[], mode: OrganizerMode) {
+  const leadIndex = _.findIndex(members, (member) =>
+    member.roles.includes(LEAD_ROLE_BY_MODE[mode]),
+  );
+
+  if (leadIndex <= 0) return members;
+
+  return [
+    members[leadIndex],
+    ..._.filter(members, (__, index) => index !== leadIndex),
+  ];
+}
 
 function ClickableOrganizer({
   organizer,
-  // isLead = false,
+  mode,
+  leadIndicator = "badge",
 }: {
   organizer: OrganizerPerson;
-  // isLead?: boolean;
+  mode: "organizers" | "delegates";
+  // As float avatar indicator to avoid bad overflow
+  leadIndicator?: "badge" | "avatar";
 }) {
+  const { t } = useT();
+  const isLead = organizer.roles.includes(LEAD_ROLE_BY_MODE[mode]);
+
+  // i18n-tasks-use t('competitions.competition_form.labels.staff.lead_organizer_id')
+  // i18n-tasks-use t('competitions.competition_form.labels.staff.lead_delegate_id')
+  const leadText = t(
+    `competitions.competition_form.labels.staff.${mode === "organizers" ? "lead_organizer_id" : "lead_delegate_id"}`,
+  );
+
   return (
     <HStack key={organizer.id} minW={0}>
       <Avatar.Root flexShrink={0} size={{ base: "md", lg: "sm", xl: "md" }}>
         <Avatar.Fallback name={toAvatarName(organizer.name)} />
         <Avatar.Image src={organizer.avatar.thumb_url} />
+        {isLead && leadIndicator === "avatar" && (
+          <Float placement="bottom-end" offsetX="1" offsetY="1">
+            <Tooltip content={leadText} showArrow>
+              <Circle
+                size="4"
+                bg="blue.solid"
+                color="blue.contrast"
+                outline="2px solid"
+                outlineColor="bg"
+                role="img"
+                aria-label={leadText}
+              >
+                <Icon boxSize="2.5">
+                  <LuFlag />
+                </Icon>
+              </Circle>
+            </Tooltip>
+          </Float>
+        )}
       </Avatar.Root>
       <Stack gap={0.5} justify="start" minW={0}>
         <ChakraLink
@@ -65,7 +118,7 @@ function ClickableOrganizer({
             {organizer.name}
           </Text>
         </ChakraLink>
-        {/* {isLead && (
+        {isLead && leadIndicator === "badge" && (
           <Badge
             variant="subtle"
             colorPalette="blue"
@@ -77,9 +130,9 @@ function ClickableOrganizer({
             <Icon>
               <LuFlag />
             </Icon>
-            Lead
+            {leadText}
           </Badge>
-        )} */}
+        )}
       </Stack>
     </HStack>
   );
@@ -93,8 +146,8 @@ function OrganizersSection({
   mode: "organizers" | "delegates";
 }) {
   const { t } = useT();
-  const first = organizers[0];
-  const rest = organizers.slice(1);
+  const sortedOrganizers = sortLeadFirst(organizers, mode);
+  const [first, ...rest] = sortedOrganizers;
 
   const avatarLimit =
     useBreakpointValue(
@@ -115,7 +168,13 @@ function OrganizersSection({
 
   return (
     <Stack direction="row" gap={{ base: 3, lg: 1, xl: 3 }} minW={0} maxW="full">
-      {first && <ClickableOrganizer organizer={first} />}
+      {first && (
+        <ClickableOrganizer
+          organizer={first}
+          mode={mode}
+          leadIndicator="avatar"
+        />
+      )}
       {!!rest.length && (
         <Dialog.Root placement="center" lazyMount>
           <Dialog.Trigger asChild>
@@ -168,10 +227,11 @@ function OrganizersSection({
             <Dialog.Backdrop />
             <Dialog.Positioner>
               <OrganizersModal
-                organizers={organizers}
+                organizers={sortedOrganizers}
                 title={t(
                   `competitions.competition_info.${mode === "organizers" ? "organizer_plural" : "delegate"}.other`,
                 )}
+                mode={mode}
               />
             </Dialog.Positioner>
           </Portal>
@@ -254,9 +314,11 @@ export default function OrganizationTeamCard({
 function OrganizersModal({
   organizers,
   title,
+  mode,
 }: {
   organizers: OrganizerPerson[];
   title: string;
+  mode: "organizers" | "delegates";
 }) {
   return (
     <Dialog.Content>
@@ -269,7 +331,11 @@ function OrganizersModal({
       <Dialog.Body>
         <Stack>
           {organizers.map((organizer) => (
-            <ClickableOrganizer key={organizer.id} organizer={organizer} />
+            <ClickableOrganizer
+              key={organizer.id}
+              organizer={organizer}
+              mode={mode}
+            />
           ))}
         </Stack>
       </Dialog.Body>

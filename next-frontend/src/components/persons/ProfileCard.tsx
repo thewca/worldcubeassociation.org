@@ -13,12 +13,11 @@ import {
   DataList,
   SimpleGrid,
   HStack,
+  VStack,
   Stat,
-  Badge,
-  StatGroup,
 } from "@chakra-ui/react";
 import { Image } from "@chakra-ui/react";
-import RoleBadge, { StaffColor } from "@/components/RoleBadge";
+import RoleBadge, { StaffGroup, StaffStatus } from "@/components/RoleBadge";
 import MyResultsIcon from "@/components/icons/MyResultsIcon";
 import RegulationsHistoryIcon from "@/components/icons/RegulationsHistoryIcon";
 import NationalChampionshipIcon from "@/components/icons/NationalChampionshipIcon";
@@ -28,14 +27,19 @@ import CountryMap from "@/components/CountryMap";
 import { getT } from "@/lib/i18n/get18n";
 import RailsLink from "@/components/RailsLink";
 import getPermissions from "@/lib/wca/permissions.server";
+import type { components } from "@/types/openapi";
 
 interface ProfileData {
   name: string;
-  profilePicture: string;
-  roles: { teamRole: string; teamText: string; staffColor: StaffColor }[];
+  profilePicture: components["schemas"]["UserAvatar"];
+  roles: {
+    label: string;
+    staffGroup: StaffGroup;
+    staffStatus?: StaffStatus;
+  }[];
   wcaId: string;
   userId: number | null;
-  gender?: string;
+  gender: components["schemas"]["V1PersonInfo"]["gender"];
   regionIso2: string;
   competitions: number;
   completedSolves: number;
@@ -62,6 +66,9 @@ const ProfileCard: React.FC<ProfileData> = async ({
   const currentYear = new Date().getFullYear();
   const careerYears = currentYear - startYear;
 
+  // Mirrors `Person#gender_visible?` in Rails: "other" and unrecorded genders are not displayed.
+  const isGenderVisible = gender === "m" || gender === "f";
+
   const { t } = await getT();
   const permissions = await getPermissions();
 
@@ -69,12 +76,28 @@ const ProfileCard: React.FC<ProfileData> = async ({
   const canEditUser =
     userId !== null && Boolean(permissions?.canEditUser(userId.toString()));
 
+  // Rails also serves the placeholder when an uploaded avatar has no attachment.
+  const usesDefaultAvatar =
+    profilePicture.is_default ||
+    /\/missing_avatar_thumb(?:-[a-f0-9]+)?\.png$/.test(
+      new URL(profilePicture.url).pathname,
+    );
+
   return (
-    <Card.Root size="sm" position={{ base: "static", lg: "sticky" }} top={4}>
-      <Card.Header>
+    <Card.Root
+      size="sm"
+      display={{ base: "flex", mdToXl: "grid" }}
+      gridTemplateColumns="auto minmax(0, 1fr)"
+      position={{ base: "static", xl: "sticky" }}
+      top={4}
+    >
+      <Card.Header
+        maxW={{ base: "none", mdToXl: "xs" }}
+        hideBelow={usesDefaultAvatar ? "xl" : undefined}
+      >
         <Center>
           <Image
-            src={profilePicture}
+            src={profilePicture.url}
             rounded="md"
             alt={t("common.user.profile_picture")}
             minW={0}
@@ -84,11 +107,17 @@ const ProfileCard: React.FC<ProfileData> = async ({
         </Center>
       </Card.Header>
 
-      <Card.Body>
+      <Card.Body gridColumn="2">
         <Card.Title>
           <HStack>
             <WcaFlag code={regionIso2} size="2xl" />
-            <Text textStyle="h2">{name}</Text>
+            <Text
+              textStyle="h2"
+              textBoxTrim={{ base: "none", mdToXl: "trim-both" }}
+              textBoxEdge="cap alphabetic"
+            >
+              {name}
+            </Text>
             {canEditUser && (
               <IconButton
                 asChild
@@ -106,20 +135,20 @@ const ProfileCard: React.FC<ProfileData> = async ({
             {roles.map((role, index) => (
               <RoleBadge
                 key={index}
-                teamRole={role.teamRole}
-                teamText={role.teamText}
-                colorPalette={role.staffColor}
+                teamRole={role.label}
+                staffGroup={role.staffGroup}
+                staffStatus={role.staffStatus}
               />
             ))}
           </Flex>
         </Card.Title>
-        <SimpleGrid columns={2}>
-          <DataList.Root variant="bold">
+        <SimpleGrid columns={2} columnGap={2}>
+          <DataList.Root variant="bold" gap={{ base: 2, xl: 4 }}>
             <DataList.Item>
               <DataList.ItemLabel>{t("common.user.wca_id")}</DataList.ItemLabel>
               <DataList.ItemValue>{wcaId}</DataList.ItemValue>
             </DataList.Item>
-            {gender !== "o" && (
+            {isGenderVisible && (
               <DataList.Item>
                 <DataList.ItemLabel>
                   {t("activerecord.attributes.user.gender")}
@@ -136,7 +165,7 @@ const ProfileCard: React.FC<ProfileData> = async ({
               <DataList.ItemValue>{completedSolves}</DataList.ItemValue>
             </DataList.Item>
           </DataList.Root>
-          <DataList.Root variant="bold">
+          <DataList.Root variant="bold" gap={{ base: 2, xl: 4 }}>
             <DataList.Item>
               <DataList.ItemLabel>{t("common.country")}</DataList.ItemLabel>
               <DataList.ItemValue>
@@ -151,10 +180,8 @@ const ProfileCard: React.FC<ProfileData> = async ({
             </DataList.Item>
           </DataList.Root>
         </SimpleGrid>
-      </Card.Body>
-      <Card.Body>
-        <Card.Title>
-          <HStack justify="space-between">
+        <VStack align="start">
+          <HStack gap={1}>
             <Text textStyle="s4">{t("persons.show.achievements.title")}</Text>
             <Dialog.Root placement="center" motionPreset="slide-in-bottom">
               <Dialog.Trigger asChild>
@@ -195,36 +222,39 @@ const ProfileCard: React.FC<ProfileData> = async ({
               </Portal>
             </Dialog.Root>
           </HStack>
-        </Card.Title>
-        <StatGroup gapY={2}>
-          {championshipPodiumCount > 0 && (
-            <Badge variant="achievement">
-              <NationalChampionshipIcon />
-              <Stat.Root>
+          <SimpleGrid
+            columns={2}
+            columnGap={2}
+            rowGap={{ base: 1, xl: 2 }}
+            width="full"
+          >
+            {championshipPodiumCount > 0 && (
+              <Stat.Root variant="achievement">
                 <Stat.Label>
                   {t("persons.show.championship_podiums")}
                 </Stat.Label>
-                <Stat.ValueText>{championshipPodiumCount}</Stat.ValueText>
+                <Stat.ValueText>
+                  <NationalChampionshipIcon />
+                  {championshipPodiumCount}
+                </Stat.ValueText>
               </Stat.Root>
-            </Badge>
-          )}
-          {recordCount > 0 && (
-            <Badge variant="achievement">
-              <Icon asChild>
-                <LuStar />
-              </Icon>
-              <Stat.Root>
+            )}
+            {recordCount > 0 && (
+              <Stat.Root variant="achievement">
                 <Stat.Label>{t("persons.show.records")}</Stat.Label>
-                <Stat.ValueText>{recordCount}</Stat.ValueText>
+                <Stat.ValueText>
+                  <Icon asChild>
+                    <LuStar />
+                  </Icon>
+                  {recordCount}
+                </Stat.ValueText>
               </Stat.Root>
-            </Badge>
-          )}
-          {startYear !== currentYear && (
-            <Badge variant="achievement">
-              <RegulationsHistoryIcon />
-              <Stat.Root>
+            )}
+            {startYear !== currentYear && (
+              <Stat.Root variant="achievement">
                 <Stat.Label>{t("persons.show.achievements.career")}</Stat.Label>
                 <Stat.ValueText>
+                  <RegulationsHistoryIcon />
                   {careerYears}
                   <Stat.ValueUnit>
                     {t("persons.show.achievements.years", {
@@ -233,18 +263,18 @@ const ProfileCard: React.FC<ProfileData> = async ({
                   </Stat.ValueUnit>
                 </Stat.ValueText>
               </Stat.Root>
-            </Badge>
-          )}
-          {medalCount > 0 && (
-            <Badge variant="achievement">
-              <MyResultsIcon />
-              <Stat.Root>
+            )}
+            {medalCount > 0 && (
+              <Stat.Root variant="achievement">
                 <Stat.Label>{t("persons.show.achievements.medals")}</Stat.Label>
-                <Stat.ValueText>{medalCount}</Stat.ValueText>
+                <Stat.ValueText>
+                  <MyResultsIcon />
+                  {medalCount}
+                </Stat.ValueText>
               </Stat.Root>
-            </Badge>
-          )}
-        </StatGroup>
+            )}
+          </SimpleGrid>
+        </VStack>
       </Card.Body>
     </Card.Root>
   );

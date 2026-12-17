@@ -120,7 +120,9 @@ const sanitizeYear = (year: string | null) => {
 
 const dateFormat = "yyyy-MM-dd";
 const sanitizeDate = (date: string | null) => {
-  const luxonDate = DateTime.fromFormat(date || "", dateFormat);
+  if (!date) return DEFAULT_DATE;
+
+  const luxonDate = DateTime.fromFormat(date, dateFormat);
   if (luxonDate.isValid) {
     return luxonDate.toFormat(dateFormat);
   }
