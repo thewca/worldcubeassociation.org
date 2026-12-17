@@ -4,7 +4,7 @@ class AddAnchorsToWcifRevisions < ActiveRecord::Migration[8.1]
   def change
     change_table :wcif_revisions, bulk: true do |t|
       t.string :anchor_name, after: :oauth_application_id
-      # A revision number, not a foreign key, so a revision still shows which revision it was restored from after that one is pruned.
+      # Not a foreign key, so it still names the source revision after that revision is pruned.
       t.integer :restored_from_revision_number, after: :anchor_name
     end
 

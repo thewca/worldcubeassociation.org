@@ -7,8 +7,7 @@ class CreateWcifRevisionJob < ApplicationJob
 
     return if latest_revision.present? && latest_revision.wcif_json == wcif_json
 
-    # mergeable_by? runs under the row lock, so merging the new WCIF into the latest revision cannot overwrite a revision
-    #   that a concurrent WcifRevision#anchor! has just anchored.
+    # Locked so the merge cannot overwrite a revision that WcifRevision#anchor! is anchoring.
     merged = restored_from_revision_number.nil? && latest_revision.present? && latest_revision.with_lock do
       latest_revision.mergeable_by?(editing_user, oauth_application) && latest_revision.update!(wcif_json: wcif_json)
     end
@@ -24,8 +23,7 @@ class CreateWcifRevisionJob < ApplicationJob
       )
     end
 
-    # Locking the pruned revisions makes a concurrent WcifRevision#anchor! on one of them wait,
-    #   then raise RecordNotFound instead of reporting success for a revision that was deleted.
+    # Locked so WcifRevision#anchor! on a revision being pruned returns 404 instead of a false success.
     WcifRevision.transaction do
       competition.wcif_revisions.where(anchor_name: nil).reorder(revision_number: :desc).offset(WcifRevision::MAX_REVISIONS).lock.destroy_all
     end

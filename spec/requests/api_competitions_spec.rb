@@ -750,7 +750,6 @@ RSpec.describe "API Competitions" do
 
       it "lists revisions without private data" do
         oauth_application = create(:oauth_application)
-        # A staff delegate, because User#serializable_hash adds the email of staff delegates by default.
         delegate = competition.delegates.first
         back_up_wcif(delegate, oauth_application)
         competition.wcif_revisions.sole.anchor!("Before Groupifier import", delegate)

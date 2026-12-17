@@ -15,8 +15,7 @@ class WcifRevision < ApplicationRecord
 
   validates :anchor_name, length: { maximum: 255 }
 
-  # The merge window is measured from creation, so a long editing session is still split into one revision per MERGE_WINDOW.
-  # An anchored revision is a snapshot someone chose to keep, and a restored revision records what the restore wrote, so neither is merged into.
+  # Measured from creation, so a long editing session still leaves a revision every MERGE_WINDOW.
   def mergeable_by?(editing_user, oauth_application)
     anchor_name.nil? &&
       restored_from_revision_number.nil? &&
@@ -48,14 +47,10 @@ class WcifRevision < ApplicationRecord
     end
   end
 
-  # Competition#set_wcif! writes only these keys. The WCIF schema rejects some values that to_wcif writes for the other keys,
-  #   such as a null registrationInfo.baseEntryFee, so restoring them would fail.
-  # The series is left out because restoring it fails for non-admins once the competition is confirmed,
-  #   and drops the sibling competitions that were hidden when the revision was saved.
+  # The keys Competition#set_wcif! imports or requires, minus the series, which non-admins cannot change once the competition is confirmed.
   RESTORABLE_WCIF_KEYS = %w[formatVersion id events schedule persons extensions competitorLimit].freeze
 
-  # Restoring round results would delete every result entered since the revision was saved,
-  #   and restoring without a round that has results now would delete that round with its results.
+  # Results are left out, so a restore never deletes results entered since the revision.
   def restorable_wcif
     wcif = JSON.parse(wcif_json).slice(*RESTORABLE_WCIF_KEYS)
     wcif_events = wcif["events"].map do |wcif_event|
@@ -81,15 +76,13 @@ class WcifRevision < ApplicationRecord
     )
   end
 
-  # Users are exposed with only their id and name, besides the class key that User#serializable_hash always adds.
-  # The empty methods and include override the email, avatar and teams it adds by default.
+  # The empty methods and include drop what User#serializable_hash adds by default, such as a delegate's email.
   USER_SERIALIZE_OPTIONS = { only: %w[id name], methods: [], include: [] }.freeze
 
   DEFAULT_SERIALIZE_OPTIONS = {
     only: %w[revision_number anchor_name restored_from_revision_number created_at updated_at],
     include: {
       edited_by: USER_SERIALIZE_OPTIONS,
-      # Only id and name: the uid and secret are the OAuth app's credentials.
       oauth_application: { only: %w[id name] },
       anchor_history_entries: {
         only: %w[action anchor_name created_at],
