@@ -43,7 +43,7 @@ export default async function FAQ() {
 
   return (
     <VStack gap="8" width="full" alignItems="left">
-      <VStack gap="2" alignItems="left">
+      <VStack gap="2" alignItems="start">
         <Heading textStyle="h1">{t("faq.title")}</Heading>
         {faqPage.introTextMarkdown ? (
           <ChakraMarkdown textStyle="body" listProps={{ textStyle: "body" }}>
