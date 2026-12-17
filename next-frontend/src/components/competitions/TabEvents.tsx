@@ -40,7 +40,7 @@ export default async function TabEvents({ competitionId }: TabEventsProps) {
     <Card.Root>
       <Card.Body>
         <Table.ScrollArea borderWidth="1px" maxW="full">
-          <Table.Root striped interactive>
+          <Table.Root interactive>
             <Table.Header>
               <Table.Row>
                 <Table.ColumnHeader>
@@ -71,7 +71,7 @@ export default async function TabEvents({ competitionId }: TabEventsProps) {
               </Table.Row>
             </Table.Header>
             <Table.Body>
-              {events.map((event) =>
+              {events.map((event, eventIdx) =>
                 event.rounds.map((round, idx) => {
                   const advancement = roundAdvancementToString(
                     t,
@@ -81,7 +81,10 @@ export default async function TabEvents({ competitionId }: TabEventsProps) {
                   );
 
                   return (
-                    <Table.Row key={round.id}>
+                    <Table.Row
+                      key={round.id}
+                      bg={eventIdx % 2 === 0 ? "bg.muted" : undefined}
+                    >
                       {idx === 0 && (
                         <Table.Cell rowSpan={event.rounds.length}>
                           {t(`events.${event.id}`)}
