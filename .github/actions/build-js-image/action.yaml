@@ -25,6 +25,7 @@ runs:
       run: |
         rm -rf ./next-frontend/src/lib/staticData
         cp -rT ./lib/static_data ./next-frontend/src/lib/staticData
+        cp --remove-destination ./app/assets/images/og-wca_logo.png ./next-frontend/src/assets/og-wca-logo.png
         cp ./config/locales/*.yml ./next-frontend/src/lib/i18n/locales
     - name: Download proprietary assets from protected bucket
       shell: bash
