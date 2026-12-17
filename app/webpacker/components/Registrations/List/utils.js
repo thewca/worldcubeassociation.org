@@ -26,7 +26,7 @@ export function getTotals(registrations, eventIds = []) {
 
   const countryCount = new Set(
     registrations
-      .map((reg) => reg.user.country?.iso2)
+      .map((reg) => reg.user.country_iso2)
       .filter(Boolean),
   ).size;
 

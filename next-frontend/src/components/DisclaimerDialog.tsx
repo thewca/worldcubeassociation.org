@@ -8,17 +8,24 @@ const ONE_YEAR_IN_DAYS = 365;
 
 export default function DisclaimerDialog({
   cookieName,
+  requiredCookieName,
   title,
   acceptLabel,
   children,
 }: {
   cookieName: string;
+  requiredCookieName: string;
   title: string;
   acceptLabel: string;
   children: ReactNode;
 }) {
-  // Rendered inside <ClientOnly>, so the cookie is readable on first render.
-  const [open, setOpen] = useState(() => !Cookies.get(cookieName));
+  // Rendered inside <ClientOnly>, so the cookies are readable on first render. Checking
+  //   them here instead of on the server keeps the disclaimer out of the per-request render.
+  const [open, setOpen] = useState(
+    () =>
+      Cookies.get(requiredCookieName) !== undefined &&
+      Cookies.get(cookieName) === undefined,
+  );
 
   const acceptDisclaimer = () => {
     Cookies.set(cookieName, "true", {

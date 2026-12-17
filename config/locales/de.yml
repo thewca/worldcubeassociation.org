@@ -2823,8 +2823,6 @@ de:
         show_combined: Ergebnisse beider Runden gemeinsam anzeigen
         forecast_view: Prognoseansicht
         processing: Wird gespeichert
-      errors:
-        round_closed: Die Runde ist noch nicht geöffnet
       projector:
         play: Abspielen
         pause: Pausieren

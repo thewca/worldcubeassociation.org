@@ -24,7 +24,7 @@ target "_common" {
 
 # Only the monolith writes the cache: bake builds targets in parallel, and every
 # target shares the same expensive stages, so a single writer captures all of them
-# without four concurrent exporters racing on one registry ref.
+# without three concurrent exporters racing on one registry ref.
 target "monolith" {
   inherits = ["_common"]
   target   = "monolith"
@@ -37,13 +37,6 @@ target "sidekiq" {
   inherits = ["_common"]
   target   = "sidekiq"
   tags     = ["${REGISTRY}:sidekiq-${ENVIRONMENT}"]
-  output   = ["type=registry"]
-}
-
-target "monolith-api" {
-  inherits = ["_common"]
-  target   = "monolith-api"
-  tags     = ["${REGISTRY}:${ENVIRONMENT}-api"]
   output   = ["type=registry"]
 }
 
@@ -62,5 +55,5 @@ target "assets" {
 }
 
 group "default" {
-  targets = ["monolith", "sidekiq", "monolith-api", "shoryuken", "assets"]
+  targets = ["monolith", "sidekiq", "shoryuken", "assets"]
 }

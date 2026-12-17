@@ -16,16 +16,20 @@ delete:
         type: string
   responses:
     '200':
-      description: Round closed
+      description: Returns the closed round and the previous round(s) it unlocked
       content:
         application/json:
           schema:
             type: object
             required:
               - status
-              - deleted_count
+              - rounds
             properties:
               status:
                 type: string
-              deleted_count:
-                type: integer
+              rounds:
+                type: array
+                items:
+                  $ref: '../../../schemas/live/LiveRoundAdmin.yaml'
+    '400':
+      $ref: '../../../errorResponses/LiveError.yaml'

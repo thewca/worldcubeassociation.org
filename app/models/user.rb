@@ -685,6 +685,7 @@ class User < ApplicationRecord
       mergeProfiles
       mergeUsers
       helpfulQueries
+      leadOrganizerRegions
     ].index_with { |panel_page| panel_page.to_s.underscore.dasherize }
   end
 
@@ -802,6 +803,7 @@ class User < ApplicationRecord
           panel_pages[:bannedCompetitors],
           panel_pages[:delegateProbations],
           panel_pages[:helpfulQueries],
+          panel_pages[:leadOrganizerRegions],
         ],
       },
       wqac: {
@@ -949,6 +951,10 @@ class User < ApplicationRecord
   end
 
   def can_manage_regional_organizations?
+    admin? || board_member? || higher_permission_officer? || weat_team?
+  end
+
+  def can_manage_lead_organizer_regions?
     admin? || board_member? || higher_permission_officer? || weat_team?
   end
 

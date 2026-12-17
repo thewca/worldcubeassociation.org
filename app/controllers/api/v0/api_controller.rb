@@ -24,7 +24,7 @@ class Api::V0::ApiController < ApplicationController
   end
 
   def healthcheck
-    render json: { status: "ok", api_instance: EnvConfig.API_ONLY? }
+    render json: { status: "ok" }
   end
 
   def auth_results

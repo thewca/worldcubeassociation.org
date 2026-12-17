@@ -18,8 +18,9 @@ after "development:users", "development:user_roles" do
     def random_city(country)
       city = Faker::Address.city
       state_validator = CityValidator.get_validator_for_country(country.iso2)
-      city += ", #{state_validator.valid_regions.to_a.sample}" if state_validator
-      city
+      return city unless state_validator
+
+      state_validator.valid_regions.map { |region| "#{city}, #{region}" }.select { |name| name.length <= Competition::MAX_CITY_NAME_LENGTH }.sample
     end
   end
 
@@ -71,7 +72,7 @@ after "development:users", "development:user_roles" do
           time_limit: event.can_change_time_limit? ? TimeLimit.new : nil,
           cutoff: nil,
           participation_source: j.zero? ? competition_event : competition_event.rounds.last,
-          participation_condition: ResultConditions::Ranking.new(scope: round_format.sort_by, value: 16),
+          participation_condition: j.zero? ? nil : ResultConditions::Ranking.new(scope: round_format.sort_by, value: 16),
           scramble_set_count: rand(1..4),
         )
 

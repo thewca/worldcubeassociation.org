@@ -46,7 +46,7 @@ export default function Competitors({
       switch (sortedColumn) {
         case 'country':
           orderBy = [
-            (item) => countries.byIso2[item.user.country?.iso2]?.name,
+            (item) => countries.byIso2[item.user.country_iso2]?.name,
           ];
           break;
         case 'total':
@@ -194,11 +194,11 @@ function CompetitorsBody({
                 </div>
               </Table.Cell>
               <Table.Cell>
-                {registration.user.country?.iso2 && (
+                {registration.user.country_iso2 && (
                   <>
-                    <RegionFlag iso2={registration.user.country.iso2} withoutTooltip />
+                    <RegionFlag iso2={registration.user.country_iso2} withoutTooltip />
                     {' '}
-                    {countries.byIso2[registration.user.country.iso2].name}
+                    {countries.byIso2[registration.user.country_iso2].name}
                   </>
                 )}
               </Table.Cell>

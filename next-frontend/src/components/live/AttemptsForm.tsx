@@ -11,7 +11,7 @@ import {
   Stat,
   StatGroup,
 } from "@chakra-ui/react";
-import AttemptResultField from "@/app/(wca)/(content-pages)/dashboard/AttemptResultField";
+import AttemptResultField from "@/app/(wca)/[locale]/(content-pages)/dashboard/AttemptResultField";
 import _ from "lodash";
 import { useResultsAdmin } from "@/providers/LiveResultAdminProvider";
 import { useLiveResults } from "@/providers/LiveResultProvider";
@@ -38,15 +38,24 @@ import { FocusScope, useFocusManager } from "@react-aria/focus";
 
 interface AttemptsFormProps {
   header: string;
+  autoFocus?: boolean;
 }
 
 const toCompetitorString = (competitor: LiveCompetitor) =>
-  `${competitor.name} (${competitor.registrant_id})`;
+  `(${competitor.registrant_id}) ${competitor.name}`;
 
-export default function AttemptsForm({ header }: AttemptsFormProps) {
+export default function AttemptsForm({
+  header,
+  autoFocus = false,
+}: AttemptsFormProps) {
   const { t } = useT();
 
-  const { id, format: formatId, cutoff } = useRoundInfo();
+  const round = useRoundInfo();
+  const { id, format: formatId, cutoff } = round;
+  const shouldAutoFocus =
+    autoFocus &&
+    round.state === "open" &&
+    round.completed_competitors < round.total_competitors;
   const { eventId } = parseActivityCode(id);
   const format = formats.byId[formatId];
   const solveCount = format.expected_solve_count;
@@ -55,6 +64,7 @@ export default function AttemptsForm({ header }: AttemptsFormProps) {
     handleRegistrationIdChange,
     handleSubmit,
     attempts,
+    hasChanges,
     handleAttemptChange,
     registrationId,
     isPending,
@@ -166,6 +176,8 @@ export default function AttemptsForm({ header }: AttemptsFormProps) {
               {(api) => (
                 <Combobox.Input
                   ref={inputRef}
+                  autoFocus={shouldAutoFocus}
+                  onFocus={(e) => e.currentTarget.select()}
                   placeholder={t("competitions.live.admin.type_to_search")}
                   onKeyDown={(e) => {
                     // Backspace at the end of the field clears the whole name,
@@ -227,7 +239,7 @@ export default function AttemptsForm({ header }: AttemptsFormProps) {
           </AttemptFieldsNav>
           <Button
             onClick={confirmSubmission}
-            disabled={isPending || attempts.length === 0}
+            disabled={isPending || !hasChanges}
           >
             {batchMode
               ? t("competitions.live.admin.add_to_batch")

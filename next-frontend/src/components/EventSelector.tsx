@@ -11,11 +11,12 @@ import {
   VisuallyHidden,
   Stack,
   Grid,
+  useRecipe,
 } from "@chakra-ui/react";
 import { useT } from "@/lib/i18n/useI18n";
 import { Tooltip } from "@/components/ui/tooltip";
 import EventIcon, { LabelledEventIcon } from "@/components/EventIcon";
-import { MouseEvent } from "react";
+import type { MouseEvent, ReactNode } from "react";
 
 interface SingleEventSelectorProps {
   title: string;
@@ -23,7 +24,6 @@ interface SingleEventSelectorProps {
   selectedEvent: string;
   onEventClick: (eventId: string) => void;
   disabled?: boolean;
-  eventButtonsCompact?: boolean;
 }
 
 const commonControlStyle = {
@@ -32,16 +32,19 @@ const commonControlStyle = {
   alignItems: "center",
 };
 
+function EventGrid({ children }: { children: ReactNode }) {
+  const recipe = useRecipe({ key: "eventGrid" });
+  return <Grid css={recipe()}>{children}</Grid>;
+}
+
 export function SingleEventSelector({
   title,
   eventList = WCA_EVENT_IDS,
   selectedEvent,
   onEventClick,
   disabled,
-  eventButtonsCompact = false,
 }: SingleEventSelectorProps) {
   const { t } = useT();
-  const lgSize = eventButtonsCompact ? "16" : "14";
   const selectEvent = (e: MouseEvent<HTMLDivElement>) => {
     const { target } = e;
 
@@ -55,7 +58,6 @@ export function SingleEventSelector({
   return (
     <RadioCard.Root
       disabled={disabled}
-      size={eventButtonsCompact ? "sm" : undefined}
       orientation="horizontal"
       align="center"
       value={selectedEvent}
@@ -63,31 +65,25 @@ export function SingleEventSelector({
       w="full"
     >
       {title && <RadioCard.Label>{title}</RadioCard.Label>}
-      <Grid
-        gap="2"
-        justifyContent="space-evenly"
-        templateColumns={{
-          base: "repeat(auto-fill, {sizes.8})",
-          lg: `repeat(auto-fill, {sizes.${lgSize}})`,
-        }}
-        w="full"
-      >
+      <EventGrid>
         {eventList.map((eventId) => {
           return (
             <RadioCard.Item
               key={eventId}
               colorPalette="green"
+              bg="bg"
               disabled={disabled}
+              _disabled={{ layerStyle: "disabled" }}
               value={eventId}
-              maxW={{ base: "8", lg: eventButtonsCompact ? "16" : "14" }}
+              w="full"
               aspectRatio="1"
             >
               <RadioCard.ItemHiddenInput />
               <RadioCard.ItemControl {...commonControlStyle}>
                 <LabelledEventIcon
-                  fontSize="3xl"
+                  fontSize="2xl"
                   eventId={eventId}
-                  p={{ base: 1, lg: eventButtonsCompact ? 1 : 0 }}
+                  p={{ base: 1, lg: 0 }}
                   fullWidth
                   t={t}
                 />
@@ -95,7 +91,7 @@ export function SingleEventSelector({
             </RadioCard.Item>
           );
         })}
-      </Grid>
+      </EventGrid>
     </RadioCard.Root>
   );
 }
@@ -105,7 +101,6 @@ interface MultiEventSelectorProps {
   selectedEvents: string[];
   onEventClick: (eventId: string) => void;
   disabled?: boolean;
-  eventButtonsCompact?: boolean;
   maxEvents?: number;
   eventsDisabled?: string[];
   disabledText?: (eventId: string) => string;
@@ -116,7 +111,6 @@ export function MultiEventSelector({
   selectedEvents,
   onEventClick = () => {},
   disabled = false,
-  eventButtonsCompact = false,
   maxEvents = Infinity,
   eventsDisabled = [],
   disabledText = () => "",
@@ -125,11 +119,7 @@ export function MultiEventSelector({
 
   return (
     <CheckboxGroup disabled={disabled}>
-      <Grid
-        gap="2"
-        justifyContent="space-evenly"
-        templateColumns="repeat(auto-fill, {sizes.12})"
-      >
+      <EventGrid>
         {eventList.map((eventId) => {
           const currentEventSelected = selectedEvents.includes(eventId);
           const currentEventDisabled = eventsDisabled.includes(eventId);
@@ -144,15 +134,15 @@ export function MultiEventSelector({
               key={eventId}
               variant="surface"
               colorPalette="green"
+              bg="bg"
+              _checked={{ bg: "colorPalette.subtle" }}
               align="center"
               disabled={isDisabled}
-              size={eventButtonsCompact ? "sm" : undefined}
+              _disabled={{ layerStyle: "disabled" }}
               checked={currentEventSelected}
               onCheckedChange={() => onEventClick(eventId)}
-              w="12"
-              flex="none"
+              w="full"
               aspectRatio="1"
-              cursor={isDisabled ? "not-allowed" : "pointer"}
             >
               <CheckboxCard.HiddenInput />
               <CheckboxCard.Control
@@ -165,7 +155,7 @@ export function MultiEventSelector({
                 >
                   <EventIcon
                     eventId={eventId}
-                    fontSize="3xl"
+                    fontSize="2xl"
                     t={t}
                     color={currentEventDisabled ? "#FFBBBB" : undefined}
                     disabledLabel={
@@ -184,7 +174,7 @@ export function MultiEventSelector({
             </CheckboxCard.Root>
           );
         })}
-      </Grid>
+      </EventGrid>
     </CheckboxGroup>
   );
 }
@@ -205,7 +195,6 @@ export function FormEventSelector({
   onClearClick = undefined,
   disabled = false,
   showBreakBeforeButtons = true,
-  eventButtonsCompact = false,
   maxEvents = Infinity,
   eventsDisabled = [],
   disabledText = () => "",
@@ -220,7 +209,7 @@ export function FormEventSelector({
           direction={showBreakBeforeButtons ? "column" : "row"}
         >
           {title}
-          <ButtonGroup size="sm">
+          <ButtonGroup size={{ base: "xs", lg: "sm" }}>
             {onAllClick !== undefined && (
               <Tooltip
                 disabled={!Number.isFinite(maxEvents)}
@@ -258,7 +247,6 @@ export function FormEventSelector({
         selectedEvents={selectedEvents}
         onEventClick={onEventClick}
         disabled={disabled}
-        eventButtonsCompact={eventButtonsCompact}
         maxEvents={maxEvents}
         eventsDisabled={eventsDisabled}
         disabledText={disabledText}

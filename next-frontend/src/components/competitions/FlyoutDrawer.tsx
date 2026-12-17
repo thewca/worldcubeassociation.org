@@ -14,6 +14,7 @@ import { components } from "@/types/openapi";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import type { MergeExclusive } from "@/lib/types/objects";
 import { route } from "nextjs-routes";
+import { getRegistrationStatus } from "@/lib/wca/competitions/statusUtils";
 
 export type FlyoutCompetition = MergeExclusive<
   components["schemas"]["CompetitionIndex"],
@@ -77,17 +78,19 @@ export default function FlyoutDrawer({
             </Drawer.Body>
             <Drawer.Footer justifyContent="space-between" width="full">
               {/* TODO: Only Show register button/link if registration is not full */}
-              <Button variant="outline" asChild>
-                <Link
-                  href={route({
-                    pathname: "/competitions/[competitionId]/register",
-                    query: { competitionId: comp.id },
-                  })}
-                >
-                  {t("competitions.index.register_now")}
-                </Link>
-              </Button>
-              <Button variant="solid" asChild>
+              {getRegistrationStatus(comp) !== "closed" && (
+                <Button variant="outline" asChild>
+                  <Link
+                    href={route({
+                      pathname: "/competitions/[competitionId]/register",
+                      query: { competitionId: comp.id },
+                    })}
+                  >
+                    {t("competitions.index.register_now")}
+                  </Link>
+                </Button>
+              )}
+              <Button variant="solid" asChild marginInlineStart="auto">
                 <Link
                   href={route({
                     pathname: "/competitions/[competitionId]",

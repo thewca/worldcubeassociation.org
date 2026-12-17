@@ -6,7 +6,7 @@ export default function ClosedRoundError({ t }: { t: TFunction }) {
     <Alert.Root status="error">
       <Alert.Indicator />
       <Alert.Content>
-        <Alert.Title>{t("competitions.live.errors.round_closed")}</Alert.Title>
+        <Alert.Title>{t("competitions.live.errors.-2000")}</Alert.Title>
       </Alert.Content>
     </Alert.Root>
   );
