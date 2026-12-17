@@ -48,6 +48,9 @@ async function GeneralPage({ competitionId }: { competitionId: string }) {
       { params: { path: { competitionId } } },
     ));
 
+  const isFree =
+    !competitionInfo.registration_info.fees.base_entry_lowest_denomination;
+
   return (
     // Two columns only from `lg`: at `md` the tab sidebar appears and takes 3xs of the
     //   row, which leaves each of two columns narrower than the cards in them.
@@ -72,7 +75,7 @@ async function GeneralPage({ competitionId }: { competitionId: string }) {
           <VenueDetailsCard competitionInfo={competitionInfo} />
           <MarkdownFirstImage content={competitionInfo.information} />
         </Stack>
-        <RefundPolicyCard competitionInfo={competitionInfo} />
+        {!isFree && <RefundPolicyCard competitionInfo={competitionInfo} />}
       </VStack>
       <GridItem colSpan={{ base: 1, lg: 2 }}>
         <AdditionalInformationCard competitionInfo={competitionInfo} />
