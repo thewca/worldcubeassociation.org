@@ -8,6 +8,9 @@ terraform {
       source  = "hashicorp/aws"
       version = ">= 6.28.0"
     }
+    archive = {
+      source = "hashicorp/archive"
+    }
   }
 
   # Supports multiple workspaces
