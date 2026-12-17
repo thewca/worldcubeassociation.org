@@ -140,6 +140,38 @@ module Live
       end
     end
 
+    # Ported from WCA Live's Scoretaking.list_recent_records: every result is listed once with its widest record,
+    # and when a record was broken several times only the best value stays (ties stay together).
+    def self.recent(since)
+      live_records = LiveRecord.joins(live_result: { round: :competition })
+                               .where(competitions: { start_date: since.. })
+                               .includes(live_result: [:user, { round: :competition_event }])
+
+      widest_records = live_records.group_by { [it.live_result_id, it.record_type] }
+                                   .values
+                                   .map { |records_of_result| records_of_result.max_by { LiveRecord.record_scopes[it.record_scope] } }
+
+      best_records = widest_records.group_by { record_key(it) }.values.flat_map do |records_of_key|
+        best_value = records_of_key.map(&:value).min
+        records_of_key.filter { it.value == best_value }
+      end
+
+      best_records.sort_by do |live_record|
+        [
+          -LiveRecord.record_scopes[live_record.record_scope],
+          Event.c_find(live_record.event_id).rank,
+          ResultUpdater::VALUE_COLUMN.keys.index(live_record.record_type.to_sym),
+          live_record.value,
+          live_record.name,
+        ]
+      end
+    end
+
+    def self.record_key(live_record)
+      region_column = REGION_COLUMN_BY_SCOPE[live_record.record_scope]
+      [live_record.event_id, live_record.record_type, live_record.record_scope, region_column && live_record[region_column]]
+    end
+
     def self.marker_for(live_record)
       case LiveRecord.record_scopes.key(live_record[:record_scope]).to_sym
       when :world then "WR"
