@@ -1,18 +1,12 @@
 import { DateTime } from "luxon";
 import { formatDateRange } from "@/lib/dates/format";
-import { extractFirstImageFromMarkdown } from "@/lib/markdown/extractFirstImageFromMarkdown";
+import {
+  extractFirstImageFromMarkdown,
+  markdownToPlainText,
+} from "@/lib/markdown/parseMarkdown";
 import type { components } from "@/types/openapi";
 
-type CompetitionPreviewInfo = Pick<
-  components["schemas"]["V1CompetitionInfo"],
-  | "name"
-  | "information"
-  | "start_date"
-  | "end_date"
-  | "location"
-  | "venues"
-  | "events"
->;
+type CompetitionPreviewInfo = components["schemas"]["V1CompetitionInfo"];
 
 type CompetitionPreviewLabels = {
   multipleLocations: string;
@@ -31,6 +25,7 @@ export function getCompetitionPreviewImage(
   if (!URL.canParse(markdownUrl, baseUrl)) return undefined;
 
   const imageUrl = new URL(markdownUrl, baseUrl);
+  if (!["http:", "https:"].includes(imageUrl.protocol)) return undefined;
 
   return {
     url: imageUrl.toString(),
@@ -93,7 +88,7 @@ export function getCompetitionPreviewDescription(
     ? ""
     : competition.venues.length > 1
       ? labels.multipleLocations
-      : competition.location.name;
+      : markdownToPlainText(competition.location.name);
   const eventNames = competition.events.event_ids.map(labels.eventName);
 
   return [dateAndLocation, venue, eventNames.join(", ")]

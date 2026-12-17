@@ -1,7 +1,6 @@
-import wcaSocialImage from "../../../../../../../../app/assets/images/og-wca_logo.png";
+import wcaSocialImage from "@/assets/og-wca-logo.png";
 import { getCompetitionInfo } from "@/lib/wca/competitions/getCompetitionInfo";
 import type { Metadata } from "next";
-import { connection } from "next/server";
 import ConfirmProvider from "@/providers/ConfirmProvider";
 import { getT } from "@/lib/i18n/get18n";
 import {
@@ -16,9 +15,6 @@ type TitleProps = {
 export async function generateMetadata({
   params,
 }: TitleProps): Promise<Metadata> {
-  // Luxon's date formatting can read the clock during prerender.
-  await connection();
-
   const { competitionId } = await params;
   const { t, lng } = await getT();
 
@@ -41,10 +37,8 @@ export async function generateMetadata({
   return {
     title: competitionInfo.name,
     description,
-    alternates: { canonical: `/competitions/${competitionId}` },
     openGraph: {
       type: "website",
-      url: `/competitions/${competitionId}`,
       title: competitionInfo.name,
       description,
       siteName: "World Cube Association",

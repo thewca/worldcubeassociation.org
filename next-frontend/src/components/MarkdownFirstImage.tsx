@@ -1,6 +1,6 @@
 import { ComponentPropsWithoutRef } from "react";
 import { Image, Card } from "@chakra-ui/react";
-import { extractFirstImageFromMarkdown } from "@/lib/markdown/extractFirstImageFromMarkdown";
+import { extractFirstImageFromMarkdown } from "@/lib/markdown/parseMarkdown";
 
 type CardRootProps = ComponentPropsWithoutRef<typeof Card.Root>;
 
