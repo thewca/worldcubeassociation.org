@@ -1,28 +1,23 @@
 import React from 'react';
 import _ from 'lodash';
 
-import ScrambleRow, { getScrambleLines } from './ScrambleRow';
+import ScrambleRow from './ScrambleRow';
 
 function ScrambleRowBody({ round, adminMode }) {
   const scramblesByGroupId = Object.values(_.groupBy(round.scrambles, 'group_id'));
 
   return (
     <>
-      {scramblesByGroupId.flatMap((group) => {
-        const groupRowSpan = group.reduce(
-          (rowCount, scramble) => rowCount + getScrambleLines(scramble).length,
-          0,
-        );
-
-        return group.map((scramble) => (
+      {scramblesByGroupId.flatMap((group) => (
+        group.map((scramble, index, iterScrambles) => (
           <ScrambleRow
             key={scramble.id}
             scramble={scramble}
-            groupRowSpan={groupRowSpan}
+            scrambles={iterScrambles}
             adminMode={adminMode}
           />
-        ));
-      })}
+        ))
+      ))}
     </>
   );
 }
