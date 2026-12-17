@@ -17,12 +17,17 @@ export default async function AddResults({
       <InsufficientCompetitorAlert />
       <RoundNameHeader />
       <RoundLimits />
-      <SimpleGrid columns={16} gap={6}>
-        <GridItem colSpan={4} position="sticky" top={4} alignSelf="start">
+      <SimpleGrid columns={{ base: 1, md: 16 }} gap={6}>
+        <GridItem
+          colSpan={{ base: 1, md: 4 }}
+          position={{ base: "static", md: "sticky" }}
+          top={4}
+          alignSelf="start"
+        >
           <AttemptsForm header="Add Result" autoFocus />
         </GridItem>
 
-        <GridItem colSpan={12}>
+        <GridItem colSpan={{ base: 1, md: 12 }}>
           <LiveUpdatingResultsTable
             competitionId={competitionId}
             isAdminView
