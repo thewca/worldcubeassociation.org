@@ -32,7 +32,6 @@ import {
   VStack,
   Select,
   createListCollection,
-  useSlotRecipe,
 } from "@chakra-ui/react";
 import { AllCompsIcon } from "@/components/icons/AllCompsIcon";
 import MapIcon from "@/components/icons/MapIcon";
@@ -1100,10 +1099,6 @@ function RegistrationSelect({
   >;
   t: TFunction;
 }) {
-  // Still uses previous SegmentGroup "active" style
-  // while making it accept multiple selection
-  const segmentStyles = useSlotRecipe({ key: "segmentGroup" })();
-
   const isChecked = (status: RegistrationStatus) =>
     status === "all"
       ? registrationStatuses.length === 0
@@ -1127,29 +1122,25 @@ function RegistrationSelect({
       {/* Currently disabled until we have accepted registrations as part of the API https://github.com/thewca/worldcubeassociation.org/pull/15651 */}
       {/* full: <CompRegoFullButOpenOrangeIcon /> */}
       <ButtonGroup
-        data-orientation="horizontal"
-        css={segmentStyles.root}
-        gap="0"
+        attached
+        bg="bg.muted"
+        rounded="l2"
+        shadow="inset"
+        role="group"
+        aria-label={t("competitions.index.registration_key")}
       >
         {REGISTRATION_STATUS_KEY.map(({ status, icon, labelKey }) => (
           <Button
             key={status}
-            unstyled
+            variant="ghost"
+            fontWeight="normal"
+            color="fg"
             aria-pressed={isChecked(status)}
-            data-orientation="horizontal"
-            data-state={isChecked(status) ? "checked" : "unchecked"}
             onClick={() => toggleStatus(status)}
-            css={{
-              ...segmentStyles.item,
-              _checked: {
-                bg: "var(--segment-indicator-bg)",
-                shadow: "var(--segment-indicator-shadow)",
-              },
-              _focusVisible: { focusRing: "outside" },
+            _pressed={{
+              bg: { _light: "bg", _dark: "bg.emphasized" },
+              shadow: "sm",
             }}
-            flex="1 1 0"
-            minWidth="max-content"
-            justifyContent="center"
           >
             <Stack
               direction="row"
