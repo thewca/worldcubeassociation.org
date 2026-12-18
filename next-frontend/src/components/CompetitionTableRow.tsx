@@ -88,6 +88,7 @@ const CompetitionTableRow: React.FC<Props> = ({ comp, isRepeatedDate }) => {
                   pathname: "/competitions/[competitionId]",
                   query: { competitionId: comp.id },
                 })}
+                prefetch={false}
               >
                 {comp.name}
               </Link>

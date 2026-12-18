@@ -144,6 +144,7 @@ async function MyCompetitionsContent() {
               pathname: "/persons/[wcaId]",
               query: { wcaId: session.user.wcaId },
             })}
+            prefetch={false}
           >
             {t("layouts.navigation.my_results")}
           </Link>

@@ -39,7 +39,11 @@ common: &default_settings
 
     # To stop specific errors from reporting to RPM, set this property
     # to comma separated values.
-    ignore_errors: "ActionController::RoutingError, ActiveRecord::RecordNotFound"
+    ignore_classes: "ActionController::RoutingError, ActiveRecord::RecordNotFound"
+
+    # Expected errors are still recorded, but don't count towards the error rate or alerts.
+    expected_classes:
+      - ActionController::TooManyRequests
 
 
 # Environment-specific settings are in this section.

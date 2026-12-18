@@ -5,6 +5,8 @@ import {
   Combobox,
   createListCollection,
   Heading,
+  HStack,
+  Kbd,
   Portal,
   VStack,
   Text,
@@ -79,6 +81,7 @@ export default function AttemptsForm({
   const { competitors } = useLiveResults();
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const submitButtonRef = useRef<HTMLButtonElement>(null);
   const attemptFieldsRef = useRef<AttemptFieldsNavHandle>(null);
 
   const [filterText, setFilterText] = useState("");
@@ -150,8 +153,18 @@ export default function AttemptsForm({
       ? average(attempts, eventId)
       : SKIPPED_VALUE;
 
+  const submitOnCtrlEnter = (e: KeyboardEvent<HTMLFormElement>) => {
+    if (e.key !== "Enter" || !(e.ctrlKey || e.metaKey)) return;
+
+    e.preventDefault();
+    // Attempts are only committed on blur. Clicking the button after the flushed
+    // re-render submits with the fresh attempts and respects its disabled state.
+    flushSync(() => (e.target as HTMLElement).blur());
+    submitButtonRef.current?.click();
+  };
+
   return (
-    <form onSubmit={(e) => e.preventDefault()}>
+    <form onSubmit={(e) => e.preventDefault()} onKeyDown={submitOnCtrlEnter}>
       <VStack align="left">
         <Combobox.Root
           collection={collection}
@@ -238,12 +251,23 @@ export default function AttemptsForm({
             ))}
           </AttemptFieldsNav>
           <Button
+            ref={submitButtonRef}
             onClick={confirmSubmission}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowUp") {
+                e.preventDefault();
+                attemptFieldsRef.current?.focusPrevious(e.currentTarget);
+              }
+            }}
             disabled={isPending || !hasChanges}
           >
             {batchMode
               ? t("competitions.live.admin.add_to_batch")
               : t("competitions.live.admin.submit_results")}
+            <HStack gap="1" hideBelow="md">
+              <Kbd>{t("competitions.live.admin.keys.ctrl")}</Kbd>+
+              <Kbd>{t("competitions.live.admin.keys.enter")}</Kbd>
+            </HStack>
           </Button>
           {batchMode && (
             <Button
@@ -286,6 +310,7 @@ export default function AttemptsForm({
 
 interface AttemptFieldsNavHandle {
   focusFirst: () => void;
+  focusPrevious: (from: HTMLElement) => void;
 }
 
 interface AttemptFieldsNavProps {
@@ -303,7 +328,10 @@ function AttemptFieldsNav({
 
   useImperativeHandle(
     ref,
-    () => ({ focusFirst: () => focusManager?.focusFirst() }),
+    () => ({
+      focusFirst: () => focusManager?.focusFirst(),
+      focusPrevious: (from) => focusManager?.focusPrevious({ from }),
+    }),
     [focusManager],
   );
 
