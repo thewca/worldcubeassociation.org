@@ -208,7 +208,13 @@ export default function WcaSearch() {
       </Combobox.Control>
       <Portal>
         <Combobox.Positioner>
-          <Combobox.Content>
+          {/* CSS used since simple overflowWrap prop wouldn't have been 
+              propagated to all children
+              minW set to avoid strange behaviour on narrower size */}
+          <Combobox.Content
+            css={{ "& *": { overflowWrap: "anywhere" } }}
+            minW={200}
+          >
             {query.length > 0 && (
               <Combobox.Item item={searchOption} key={itemValue(searchOption)}>
                 <ResultContent item={searchOption} t={t} />
