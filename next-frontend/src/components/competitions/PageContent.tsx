@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import _ from "lodash";
 import { activityCodeFromPath } from "./TabMenu";
 import { useT } from "@/lib/i18n/useI18n";
-import { Box, Breadcrumb, Heading, Icon, Stack, Text } from "@chakra-ui/react";
+import { Breadcrumb, Heading, Icon, Stack, Text } from "@chakra-ui/react";
 import { components } from "@/types/openapi";
 import { LuHouse } from "react-icons/lu";
 import { route } from "nextjs-routes";
@@ -15,15 +15,29 @@ const CompetitionContext = createContext<
   components["schemas"]["V1CompetitionInfo"] | undefined
 >(undefined);
 
+function useCompetitionInfo() {
+  const context = useContext(CompetitionContext);
+  if (!context) {
+    throw new Error("useCompetitionInfo must be used within a Content");
+  }
+  return context;
+}
+
 const BY_PERSON_PAGE_ID = "by-person";
 const COMPETITOR_RESULT_PAGE_ID = "competitor_results";
+const MANAGE_ROUNDS_PAGE_ID = "manage_rounds";
 
 // Matches ".../live/competitors/<registrationId>"
 const COMPETITOR_RESULT_PATH = /\/live\/competitors\/[^/]+\/?$/;
+const MANAGE_ROUNDS_PATH = /\/live\/admin\/?$/;
 
 export function pageIdFromPath(pathname: string, fullPath: string): string {
   if (COMPETITOR_RESULT_PATH.test(fullPath)) {
     return COMPETITOR_RESULT_PAGE_ID;
+  }
+
+  if (MANAGE_ROUNDS_PATH.test(fullPath)) {
+    return MANAGE_ROUNDS_PAGE_ID;
   }
 
   // Handled separately because activityCodeFromPath would cut "by-person" down to "by"
@@ -40,20 +54,19 @@ export function getTabTranslation(pageId: string, tabs: CompetitionNavTab[]) {
     return "competitions.nav.menu.competitor_results";
   }
 
+  // i18n-tasks-use t('competitions.live.manage_rounds')
+  if (pageId === MANAGE_ROUNDS_PAGE_ID) {
+    return "competitions.live.manage_rounds";
+  }
+
   return _.get(_.find(tabs, { menuKey: pageId }), "i18nKey");
 }
 
-function BreadcrumbHeader({
-  page,
-  children,
-}: {
-  page: string;
-  children?: React.ReactNode;
-}) {
-  const competition = useContext(CompetitionContext)!;
+function BreadcrumbHeader({ page }: { page: string }) {
+  const competition = useCompetitionInfo();
 
   return (
-    <Breadcrumb.Root hideFrom="md">
+    <Breadcrumb.Root hideFrom="md" minW={0}>
       <Breadcrumb.List flexWrap="nowrap">
         <Breadcrumb.Item flexShrink={0}>
           <Breadcrumb.Link
@@ -75,7 +88,6 @@ function BreadcrumbHeader({
           <Text as="span" truncate title={page}>
             {page}
           </Text>
-          {children}
         </Breadcrumb.Item>
       </Breadcrumb.List>
     </Breadcrumb.Root>
@@ -119,27 +131,25 @@ export function PageHeader({
   title: string;
   children?: React.ReactNode;
 }) {
-  const competition = useContext(CompetitionContext)!;
+  const competition = useCompetitionInfo();
 
   return (
     <Stack gap={0} mb={2}>
-      <BreadcrumbHeader page={title}>{children}</BreadcrumbHeader>
-      <Box hideBelow="md">
-        <Text color="fg.muted" fontSize="xs">
-          {competition.name}
-        </Text>
-        <Stack
-          direction="row"
-          justifyContent="start"
-          alignItems="center"
-          gap={3}
+      <Text color="fg.muted" fontSize="xs" hideBelow="md">
+        {competition.name}
+      </Text>
+      <Stack direction="row" justifyContent="start" alignItems="center" gap={3}>
+        <BreadcrumbHeader page={title} />
+        <Heading
+          size="3xl"
+          fontWeight="bold"
+          textTransform="capitalize"
+          hideBelow="md"
         >
-          <Heading size="3xl" fontWeight="bold" textTransform="capitalize">
-            {title}
-          </Heading>
-          {children}
-        </Stack>
-      </Box>
+          {title}
+        </Heading>
+        {children}
+      </Stack>
     </Stack>
   );
 }
