@@ -1,20 +1,22 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import {
   Button,
-  Heading,
-  Alert,
-  Box,
+  ButtonGroup,
+  Fieldset,
   HStack,
+  IconButton,
   Link,
   Select,
+  SimpleGrid,
   Portal,
+  Text,
   createListCollection,
   CheckboxGroup,
   CheckboxCard,
 } from "@chakra-ui/react";
-import { getTextColor } from "@/lib/wca/calendar";
+import { Tooltip } from "@/components/ui/tooltip";
 import { useT } from "@/lib/i18n/useI18n";
 import { Trans } from "react-i18next";
 
@@ -24,105 +26,7 @@ import {
   type WcifVenue,
 } from "@/lib/wca/wcif/activities";
 import { googleMapsPlaceUrl } from "@/lib/wca/maps";
-import { LuGlobe } from "react-icons/lu";
-
-interface VenuesAndRoomsProps {
-  wcifVenues: WcifVenue[];
-  activeVenue?: WcifVenue;
-  activeVenueIndex: number;
-  setActiveVenueIndex: (index: number) => void;
-  rooms: WcifRoom[];
-  activeRoomIds: number[];
-  updateRooms: (newRooms: number[]) => void;
-  toggleRoom: (roomId: number) => void;
-  clearRooms: () => void;
-  setActiveTimeZone: (tz: string) => void;
-}
-
-export default function VenuesAndRooms({
-  wcifVenues,
-  activeVenue,
-  activeVenueIndex,
-  setActiveVenueIndex,
-  rooms,
-  activeRoomIds,
-  updateRooms,
-  toggleRoom,
-  clearRooms,
-  setActiveTimeZone,
-}: VenuesAndRoomsProps) {
-  const venueCount = wcifVenues.length;
-
-  const setActiveVenueIndexAndResetRooms = (newVenueIndex: number) => {
-    const newVenues =
-      newVenueIndex > -1 ? [wcifVenues[newVenueIndex]] : wcifVenues;
-
-    const ids = newVenues
-      .flatMap((venue) => venue.rooms)
-      .map((room) => room.id);
-
-    updateRooms(ids);
-    setActiveVenueIndex(newVenueIndex);
-  };
-
-  const setTimeZoneForRoom = (roomId: number) => {
-    const venueForRoom = wcifVenues.find((venue) =>
-      venue.rooms.some((room) => room.id === roomId),
-    );
-
-    if (venueForRoom) {
-      setActiveTimeZone(venueForRoom.timezone);
-    }
-  };
-
-  const [showTimeZoneButton, setShowTimeZoneButton] = useState(false);
-
-  const { t } = useT();
-
-  return (
-    <>
-      {venueCount > 1 && (
-        <VenueSelector
-          wcifVenues={wcifVenues}
-          activeVenueIndex={activeVenueIndex}
-          setActiveVenueIndex={setActiveVenueIndexAndResetRooms}
-        />
-      )}
-
-      <VenueInfo activeVenue={activeVenue} venueCount={venueCount} />
-
-      {rooms.length > 1 && (
-        <Box>
-          <HStack gap="2" marginBottom="2" wrap="wrap">
-            <Heading size="sm">
-              {t("competitions.schedule.rooms_panel.title")}
-            </Heading>
-            <Button onClick={() => updateRooms(rooms.map((room) => room.id))}>
-              {t("competitions.schedule.rooms_panel.all")}
-            </Button>
-            <Button onClick={() => clearRooms()}>
-              {t("competitions.schedule.rooms_panel.none")}
-            </Button>
-            <Button
-              onClick={() =>
-                setShowTimeZoneButton((buttonState) => !buttonState)
-              }
-            >
-              {t("competitions.schedule.rooms_panel.show_buttons")}
-            </Button>
-          </HStack>
-          <RoomSelector
-            rooms={rooms}
-            activeRoomIds={activeRoomIds}
-            toggleRoom={toggleRoom}
-            setTimeZoneForRoom={setTimeZoneForRoom}
-            showTimeZoneButton={showTimeZoneButton}
-          />
-        </Box>
-      )}
-    </>
-  );
-}
+import { LuGlobe, LuMapPin } from "react-icons/lu";
 
 interface VenueSelectorProps {
   wcifVenues: WcifVenue[];
@@ -130,7 +34,7 @@ interface VenueSelectorProps {
   setActiveVenueIndex: (index: number) => void;
 }
 
-function VenueSelector({
+export function VenueSelector({
   wcifVenues,
   activeVenueIndex,
   setActiveVenueIndex,
@@ -179,118 +83,167 @@ function VenueSelector({
   );
 }
 
-interface RoomSelectorProps {
-  rooms: WcifRoom[];
-  activeRoomIds: number[];
-  toggleRoom: (roomId: number) => void;
-  setTimeZoneForRoom: (roomId: number) => void;
-  showTimeZoneButton: boolean;
-}
-
-function RoomSelector({
-  rooms,
-  activeRoomIds,
-  toggleRoom,
-  setTimeZoneForRoom,
-  showTimeZoneButton,
-}: RoomSelectorProps) {
-  const { t } = useT();
-
-  return (
-    <CheckboxGroup columns={Math.min(4, rooms.length)}>
-      {rooms.map(({ id, name, color }) => (
-        <CheckboxCard.Root
-          key={id}
-          checked={activeRoomIds.includes(id)}
-          onCheckedChange={() => toggleRoom(id)}
-        >
-          <CheckboxCard.HiddenInput />
-          <CheckboxCard.Control
-            backgroundColor={color}
-            color={getTextColor(color)}
-            opacity={activeRoomIds.includes(id) ? 1 : 0.5}
-          >
-            <CheckboxCard.Indicator />
-            <CheckboxCard.Content>
-              <CheckboxCard.Label>{name}</CheckboxCard.Label>
-            </CheckboxCard.Content>
-          </CheckboxCard.Control>
-          {showTimeZoneButton && (
-            <CheckboxCard.Addon>
-              <Button onClick={() => setTimeZoneForRoom(id)}>
-                <LuGlobe />
-                {t("competitions.schedule.rooms_panel.use_time_zone")}
-              </Button>
-            </CheckboxCard.Addon>
-          )}
-        </CheckboxCard.Root>
-      ))}
-    </CheckboxGroup>
-  );
-}
-
 interface VenueInfoProps {
   activeVenue?: WcifVenue;
   venueCount: number;
 }
 
-function VenueInfo({ activeVenue, venueCount }: VenueInfoProps) {
+export function VenueInfo({ activeVenue, venueCount }: VenueInfoProps) {
   const { t } = useT();
 
   if (activeVenue === undefined) {
     return (
-      <Alert.Root status="info" colorPalette="gray">
-        <Alert.Content>
-          <Alert.Description>
-            {t("competitions.schedule.venue_selection_all", {
-              venueCount,
-            })}
-          </Alert.Description>
-        </Alert.Content>
-      </Alert.Root>
+      <Text textStyle="sm" color="fg.muted">
+        {t("competitions.schedule.venue_selection_all", { venueCount })}
+      </Text>
     );
   }
 
-  const { name, timezone } = activeVenue || {};
+  const { name, timezone } = activeVenue;
 
-  const latitude = toDegrees(activeVenue?.latitudeMicrodegrees);
-  const longitude = toDegrees(activeVenue?.longitudeMicrodegrees);
+  const latitude = toDegrees(activeVenue.latitudeMicrodegrees);
+  const longitude = toDegrees(activeVenue.longitudeMicrodegrees);
 
   const mapLink = googleMapsPlaceUrl(latitude, longitude);
 
   return (
-    <Alert.Root status="info" colorPalette="gray">
-      <Alert.Content>
-        <Alert.Title>
-          {/* `Trans` parses the interpolated string as markup, so the venue name (user input)
-              stays in its own variable and only gets filled into the link text afterwards. */}
-          <Trans
-            t={t}
-            i18nKey="competitions.schedule.venue_selection_html"
-            count={venueCount}
-            values={{
-              venue_name: "<venueLink>%{venueLinkText}</venueLink>",
-              venueLinkText: name,
-            }}
-            components={{
-              venueLink: (
-                <Link
-                  href={mapLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  display="inline"
-                />
-              ),
-            }}
-          />
-        </Alert.Title>
-        <Alert.Description>
-          {t("competitions.schedule.timezone_message", {
-            timezone,
-            interpolation: { escapeValue: false },
-          })}
-        </Alert.Description>
-      </Alert.Content>
-    </Alert.Root>
+    <HStack align="start" gap="2" textStyle="sm" color="fg.muted">
+      <LuMapPin style={{ flexShrink: 0, marginTop: "0.2em" }} />
+      <Text>
+        {/* `Trans` parses the interpolated string as markup, so the venue name (user input)
+            stays in its own variable and only gets filled into the link text afterwards. */}
+        <Trans
+          t={t}
+          i18nKey="competitions.schedule.venue_selection_html"
+          count={venueCount}
+          values={{
+            venue_name: "<venueLink>%{venueLinkText}</venueLink>",
+            venueLinkText: name,
+          }}
+          components={{
+            venueLink: (
+              <Link
+                href={mapLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                display="inline"
+              />
+            ),
+          }}
+        />{" "}
+        {t("competitions.schedule.timezone_message", {
+          timezone,
+          interpolation: { escapeValue: false },
+        })}
+      </Text>
+    </HStack>
+  );
+}
+
+interface RoomFilterProps {
+  wcifVenues: WcifVenue[];
+  rooms: WcifRoom[];
+  activeRoomIds: number[];
+  updateRooms: (newRooms: number[]) => void;
+  toggleRoom: (roomId: number) => void;
+  clearRooms: () => void;
+  showVenueName: boolean;
+  setActiveTimeZone: (tz: string) => void;
+}
+
+export function RoomFilter({
+  wcifVenues,
+  rooms,
+  activeRoomIds,
+  updateRooms,
+  toggleRoom,
+  clearRooms,
+  showVenueName,
+  setActiveTimeZone,
+}: RoomFilterProps) {
+  const { t } = useT();
+
+  const venueForRoom = (roomId: number) =>
+    wcifVenues.find((venue) => venue.rooms.some((room) => room.id === roomId));
+
+  // Picking a room's time zone only matters when the visible rooms don't all share one
+  const showTimeZoneButton =
+    new Set(rooms.map((room) => venueForRoom(room.id)?.timezone)).size > 1;
+
+  const useTimeZoneLabel = t("competitions.schedule.rooms_panel.use_time_zone");
+
+  return (
+    <Fieldset.Root>
+      <Fieldset.Legend textStyle="label" asChild>
+        <HStack align="baseline" wrap="wrap">
+          {t("competitions.schedule.rooms_panel.title")}
+          <ButtonGroup size={{ base: "xs", lg: "sm" }}>
+            <Button
+              onClick={() => updateRooms(rooms.map((room) => room.id))}
+              colorPalette="blue"
+            >
+              {t("competitions.schedule.rooms_panel.all")}
+            </Button>
+            <Button
+              onClick={() => clearRooms()}
+              colorPalette="blue"
+              variant="outline"
+            >
+              {t("competitions.schedule.rooms_panel.none")}
+            </Button>
+          </ButtonGroup>
+        </HStack>
+      </Fieldset.Legend>
+      <CheckboxGroup>
+        <SimpleGrid
+          columns={{ base: 1, sm: 2, lg: Math.min(4, rooms.length) }}
+          gap="2"
+        >
+          {rooms.map(({ id, name, color }) => (
+            <CheckboxCard.Root
+              key={id}
+              variant="surface"
+              colorPalette="green"
+              bg="bg"
+              _checked={{ bg: "colorPalette.subtle" }}
+              borderInlineStartWidth="6px"
+              borderInlineStartColor={color}
+              checked={activeRoomIds.includes(id)}
+              onCheckedChange={() => toggleRoom(id)}
+            >
+              <CheckboxCard.HiddenInput />
+              <CheckboxCard.Control alignItems="center">
+                <CheckboxCard.Content>
+                  <CheckboxCard.Label>{name}</CheckboxCard.Label>
+                  {showVenueName && (
+                    <CheckboxCard.Description>
+                      {venueForRoom(id)?.name}
+                    </CheckboxCard.Description>
+                  )}
+                </CheckboxCard.Content>
+                {showTimeZoneButton && (
+                  <Tooltip content={useTimeZoneLabel}>
+                    <IconButton
+                      aria-label={useTimeZoneLabel}
+                      variant="ghost"
+                      size="xs"
+                      onClick={(e) => {
+                        // The card is a <label>, so don't let this click toggle the room
+                        e.preventDefault();
+                        const venue = venueForRoom(id);
+                        if (venue) setActiveTimeZone(venue.timezone);
+                      }}
+                    >
+                      <LuGlobe />
+                    </IconButton>
+                  </Tooltip>
+                )}
+                <CheckboxCard.Indicator />
+              </CheckboxCard.Control>
+            </CheckboxCard.Root>
+          ))}
+        </SimpleGrid>
+      </CheckboxGroup>
+    </Fieldset.Root>
   );
 }

@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import CalendarView from "./CalendarView";
 import TableView from "./TableView";
 import TimeZoneSelector from "./TimeZoneSelector";
-import VenuesAndRooms from "./VenuesAndRooms";
+import { RoomFilter, VenueInfo, VenueSelector } from "./VenuesAndRooms";
 import ViewSelector from "./ViewSelector";
 import {
   earliestWithLongestTieBreaker,
@@ -18,14 +18,28 @@ import {
   Alert,
   Box,
   Button,
-  Group,
+  Checkbox,
+  Collapsible,
+  EmptyState,
+  HStack,
   Link,
+  SimpleGrid,
+  Stack,
+  StackSeparator,
   Text,
   VStack,
 } from "@chakra-ui/react";
 import { useT } from "@/lib/i18n/useI18n";
 import { FormEventSelector } from "@/components/EventSelector";
 import WcaDocsIcon from "@/components/icons/WcaDocsIcon";
+import { Tooltip } from "@/components/ui/tooltip";
+import {
+  LuChevronDown,
+  LuChevronUp,
+  LuFilter,
+  LuGlobe,
+  LuRotateCcw,
+} from "react-icons/lu";
 
 interface ScheduleProps {
   wcifSchedule: WcifSchedule;
@@ -65,16 +79,6 @@ export default function Schedule({
   const uniqueTimeZones = [...new Set(venues.map((venue) => venue.timezone))];
   const timeZoneCount = uniqueTimeZones.length;
 
-  const setActiveVenueIndexAndUpdateTimeZone = (newIndex: number) => {
-    // First tab represents "all" and has index -1
-    if (newIndex >= 0 && followVenueSelection) {
-      const venueTimeZone = venues[newIndex].timezone;
-      setActiveTimeZone(venueTimeZone);
-    }
-
-    setActiveVenueIndex(newIndex);
-  };
-
   // rooms
 
   const roomsOfActiveVenues = activeVenues.flatMap((venue) => venue.rooms);
@@ -83,16 +87,50 @@ export default function Schedule({
     activeRoomIds.asSet.has(room.id),
   );
 
+  const changeVenue = (newIndex: number) => {
+    // -1 represents "all venues"
+    const newVenues = newIndex >= 0 ? [venues[newIndex]] : venues;
+
+    activeRoomIds.update(
+      newVenues.flatMap((venue) => venue.rooms).map((room) => room.id),
+    );
+
+    if (newIndex >= 0 && followVenueSelection) {
+      setActiveTimeZone(venues[newIndex].timezone);
+    }
+
+    setActiveVenueIndex(newIndex);
+  };
+
   // events
 
   const availableEventIds = wcifEvents.map(({ id }) => id);
   const activeEventIds = useSet(availableEventIds);
+
+  // filters
+
+  const [filtersOpen, setFiltersOpen] = useState(false);
+
+  const hasRoomFilter = roomsOfActiveVenues.length > 1;
+  const isFiltered =
+    activeRooms.length < roomsOfActiveVenues.length ||
+    activeEventIds.asArray.length < availableEventIds.length;
+
+  const resetFilters = () => {
+    activeRoomIds.update(roomsOfActiveVenues.map((room) => room.id));
+    activeEventIds.update(availableEventIds);
+  };
 
   // view
 
   const [activeView, setActiveView] = useStoredState(
     "calendar",
     "scheduleView",
+  );
+
+  const [isTableExpanded, setIsTableExpanded] = useStoredState(
+    true,
+    "scheduleTableExpanded",
   );
 
   const allActivitiesSorted = venues
@@ -115,82 +153,178 @@ export default function Schedule({
 
   const pdfLink = `https://www.worldcubeassociation.org/competitions/${competitionId}.pdf`;
 
+  const filterSummary = [
+    hasRoomFilter &&
+      `${t("competitions.schedule.rooms_panel.title")} ${activeRooms.length}/${roomsOfActiveVenues.length}`,
+    `${t("competitions.competition_form.events")} ${activeEventIds.asArray.length}/${availableEventIds.length}`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
   return (
-    <VStack gap="3" alignItems="stretch">
-      <Alert.Root status="info" variant="surface">
-        <Alert.Content>
-          <Alert.Title>
-            <Group justify="space-between" w="full">
-              <Text>{t("competitions.competition_info.pdf.download_pdf")}</Text>
-              <Button variant="outline" size="xs" asChild>
-                <Link href={pdfLink} color="inherit" textDecoration="none">
-                  <WcaDocsIcon />
-                  {t("competitions.competition_info.pdf.download")}
-                </Link>
-              </Button>
-            </Group>
-          </Alert.Title>
-        </Alert.Content>
-      </Alert.Root>
-      {timeZoneCount > 1 && (
-        <Alert.Root status="warning">
-          <Alert.Content>
-            <Alert.Title>
-              {t("competitions.schedule.multiple_timezones_available")}
-            </Alert.Title>
-          </Alert.Content>
-        </Alert.Root>
-      )}
+    <VStack gap="4" alignItems="stretch">
+      <Stack
+        direction={{ base: "column", md: "row" }}
+        justify="space-between"
+        align={{ base: "stretch", md: "center" }}
+        gap="3"
+      >
+        <Text textStyle="sm" color="fg.muted">
+          {t("competitions.schedule.schedule_change_warning")}
+        </Text>
+        <Tooltip content={t("competitions.competition_info.pdf.download_pdf")}>
+          <Button variant="outline" size="sm" flexShrink={0} asChild>
+            <Link href={pdfLink} color="inherit" textDecoration="none">
+              <WcaDocsIcon />
+              {t("competitions.competition_info.pdf.download")}
+            </Link>
+          </Button>
+        </Tooltip>
+      </Stack>
 
-      <Alert.Root status="info" colorPalette="gray">
-        <Alert.Content>
-          <Alert.Title>
-            {t("competitions.schedule.schedule_change_warning")}
-          </Alert.Title>
-        </Alert.Content>
-      </Alert.Root>
+      <Box>
+        <Stack separator={<StackSeparator />} gap="4">
+          <VStack alignItems="stretch" gap="3">
+            <SimpleGrid
+              columns={{ base: 1, lg: venueCount > 1 ? 2 : 1 }}
+              gap="4"
+              alignItems="start"
+            >
+              {venueCount > 1 && (
+                <VenueSelector
+                  wcifVenues={venues}
+                  activeVenueIndex={activeVenueIndex}
+                  setActiveVenueIndex={changeVenue}
+                />
+              )}
+              <TimeZoneSelector
+                activeVenue={activeVenueOrNull}
+                hasMultipleVenues={venueCount > 1}
+                activeTimeZone={activeTimeZone}
+                setActiveTimeZone={setActiveTimeZone}
+                followVenueSelection={followVenueSelection}
+                setFollowVenueSelection={setFollowVenueSelection}
+              />
+            </SimpleGrid>
 
-      <VenuesAndRooms
-        wcifVenues={venues}
-        activeVenue={activeVenueOrNull}
-        activeVenueIndex={activeVenueIndex}
-        setActiveVenueIndex={setActiveVenueIndexAndUpdateTimeZone}
-        rooms={roomsOfActiveVenues}
-        activeRoomIds={activeRoomIds.asArray}
-        updateRooms={activeRoomIds.update}
-        toggleRoom={activeRoomIds.toggle}
-        clearRooms={activeRoomIds.clear}
-        setActiveTimeZone={setActiveTimeZone}
-      />
+            <VenueInfo
+              activeVenue={activeVenueOrNull}
+              venueCount={venueCount}
+            />
 
-      <Box border="sm" borderRadius="l3" padding="4">
-        <FormEventSelector
-          title={t("competitions.competition_form.events")}
-          eventList={availableEventIds}
-          selectedEvents={activeEventIds.asArray}
-          onEventClick={activeEventIds.toggle}
-          onAllClick={() => activeEventIds.update(availableEventIds)}
-          onClearClick={activeEventIds.clear}
-          showBreakBeforeButtons={false}
-        />
+            {timeZoneCount > 1 && (
+              <Alert.Root status="warning" size="sm">
+                <Alert.Indicator />
+                <Alert.Title>
+                  {t("competitions.schedule.multiple_timezones_available")}
+                </Alert.Title>
+              </Alert.Root>
+            )}
+          </VStack>
+
+          <Collapsible.Root
+            open={filtersOpen}
+            onOpenChange={(e) => setFiltersOpen(e.open)}
+          >
+            <HStack justify="space-between" wrap="wrap" gap="2">
+              <HStack gap="2" textStyle="sm">
+                <LuFilter />
+                <Text>{filterSummary}</Text>
+              </HStack>
+              <HStack gap="2">
+                {isFiltered && (
+                  <Button size="xs" variant="ghost" onClick={resetFilters}>
+                    <LuRotateCcw />
+                    {t("competitions.index.reset_filters")}
+                  </Button>
+                )}
+                <Collapsible.Trigger asChild>
+                  <Button size="xs" variant="outline">
+                    {filtersOpen ? <LuChevronUp /> : <LuChevronDown />}
+                    {filtersOpen
+                      ? t("competitions.index.hide_filters")
+                      : t("competitions.index.show_filters")}
+                  </Button>
+                </Collapsible.Trigger>
+              </HStack>
+            </HStack>
+            <Collapsible.Content>
+              <VStack alignItems="stretch" gap="5" paddingTop="4">
+                {hasRoomFilter && (
+                  <RoomFilter
+                    wcifVenues={venues}
+                    rooms={roomsOfActiveVenues}
+                    activeRoomIds={activeRoomIds.asArray}
+                    updateRooms={activeRoomIds.update}
+                    toggleRoom={activeRoomIds.toggle}
+                    clearRooms={activeRoomIds.clear}
+                    showVenueName={
+                      activeVenueOrNull === undefined && venueCount > 1
+                    }
+                    setActiveTimeZone={setActiveTimeZone}
+                  />
+                )}
+                <FormEventSelector
+                  title={t("competitions.competition_form.events")}
+                  eventList={availableEventIds}
+                  selectedEvents={activeEventIds.asArray}
+                  onEventClick={activeEventIds.toggle}
+                  onAllClick={() => activeEventIds.update(availableEventIds)}
+                  onClearClick={activeEventIds.clear}
+                  showBreakBeforeButtons={false}
+                />
+              </VStack>
+            </Collapsible.Content>
+          </Collapsible.Root>
+        </Stack>
       </Box>
 
-      <Box border="sm" borderRadius="l3" padding="4">
-        <TimeZoneSelector
-          activeVenue={activeVenueOrNull}
-          hasMultipleVenues={venueCount > 1}
-          activeTimeZone={activeTimeZone}
-          setActiveTimeZone={setActiveTimeZone}
-          followVenueSelection={followVenueSelection}
-          setFollowVenueSelection={setFollowVenueSelection}
-        />
-      </Box>
+      <VStack alignItems="stretch" gap="3">
+        <ViewSelector activeView={activeView} setActiveView={setActiveView} />
 
-      <ViewSelector activeView={activeView} setActiveView={setActiveView} />
+        <HStack justify="space-between" wrap="wrap" gap="2">
+          <HStack gap="2" textStyle="sm" color="fg.muted">
+            <LuGlobe />
+            <Text>
+              {t("competitions.schedule.timezone_setting")}{" "}
+              <Text as="span" fontWeight="semibold" color="fg">
+                {activeTimeZone}
+              </Text>
+            </Text>
+          </HStack>
+          {activeView === "table" && (
+            <Checkbox.Root
+              size="sm"
+              checked={isTableExpanded}
+              onCheckedChange={(e) => setIsTableExpanded(!!e.checked)}
+            >
+              <Checkbox.HiddenInput />
+              <Checkbox.Control />
+              <Checkbox.Label>
+                {t("competitions.schedule.more_details")}
+              </Checkbox.Label>
+            </Checkbox.Root>
+          )}
+        </HStack>
+      </VStack>
 
-      {activeView === "calendar" ? (
+      {activeRooms.length === 0 ? (
+        <EmptyState.Root size="sm">
+          <EmptyState.Content>
+            <EmptyState.Indicator>
+              <LuFilter />
+            </EmptyState.Indicator>
+            <EmptyState.Title>
+              {t("competitions.schedule.no_activities")}
+            </EmptyState.Title>
+            <Button size="sm" variant="outline" onClick={resetFilters}>
+              <LuRotateCcw />
+              {t("competitions.index.reset_filters")}
+            </Button>
+          </EmptyState.Content>
+        </EmptyState.Root>
+      ) : activeView === "calendar" ? (
         <CalendarView
-          dates={activeDates}
           timeZone={activeTimeZone}
           activeVenues={activeVenues}
           activeRooms={activeRooms}
@@ -206,6 +340,7 @@ export default function Schedule({
           activeVenue={activeVenueOrNull}
           competitionName={competitionName}
           wcifEvents={wcifEvents}
+          isExpanded={isTableExpanded}
         />
       )}
     </VStack>
