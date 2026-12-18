@@ -9,8 +9,7 @@ import {
   autocompleteFmAttemptResult,
 } from "./attempt-result";
 import { DNF_VALUE, DNS_VALUE } from "@/lib/wca/wcif/attempts";
-import i18next from "@/lib/i18n/i18n";
-import { defaultNamespace } from "@/lib/i18n/settings";
+import { createInstance } from "i18next";
 
 describe("autocompleteMbldDecodedValue", () => {
   test("sets attempted to solved when attempted is 0", () => {
@@ -138,7 +137,15 @@ describe("meetsCutoff", () => {
 });
 
 describe("attemptResultsWarning", () => {
-  const t = i18next.getFixedT("en", defaultNamespace);
+  // An instance without translations returns the keys. The app's own instance loads `en.json`
+  //   asynchronously, so its `t` returned keys or English text depending on test timing.
+  const i18nWithoutTranslations = createInstance();
+  i18nWithoutTranslations.init({
+    lng: "en",
+    resources: {},
+    keySeparator: false,
+  });
+  const t = i18nWithoutTranslations.t;
   describe("when 3x3x3 Multi-Blind attempt results are given", () => {
     it("returns a warning if an attempt has impossibly low time", () => {
       const attemptResults = [970360001, 970006001];

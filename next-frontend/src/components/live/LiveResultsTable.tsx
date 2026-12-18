@@ -28,6 +28,8 @@ export default function LiveResultsTable({
   resultsByRegistrationId,
   formatId,
   roundWcifId,
+  roundName,
+  isFinalRound,
   competitionId,
   competitors,
   pendingQuitCompetitors = new Set(),
@@ -41,6 +43,8 @@ export default function LiveResultsTable({
   resultsByRegistrationId: LiveResultsByRegistrationId;
   formatId: string;
   roundWcifId: string;
+  roundName: string;
+  isFinalRound: boolean;
   competitionId: string;
   competitors: Map<number, LiveCompetitor>;
   pendingQuitCompetitors?: Set<number>;
@@ -53,7 +57,10 @@ export default function LiveResultsTable({
 }) {
   const { t } = useT();
 
-  const [selectedRow, setSelectedRow] = useState<CompetitorWithResults>();
+  const [selectedRow, setSelectedRow] = useState<{
+    competitor: CompetitorWithResults;
+    result: LiveResult;
+  }>();
   const [selectedResult, setSelectedResult] = useState<{
     competitor: CompetitorWithResults;
     result: LiveResult;
@@ -133,7 +140,10 @@ export default function LiveResultsTable({
                       });
                       setMenuClickPosition({ x: e.clientX, y: e.clientY });
                     } else if (isMobile) {
-                      setSelectedRow(competitorAndTheirResults);
+                      setSelectedRow({
+                        competitor: competitorAndTheirResults,
+                        result,
+                      });
                     }
                   }}
                   cursor={isMobile || isAdmin ? "pointer" : undefined}
@@ -219,11 +229,13 @@ export default function LiveResultsTable({
       )}
       {isMobile && (
         <LiveResultsMobileModal
-          selectedRow={selectedRow}
-          setSelectedRow={setSelectedRow}
+          selected={selectedRow}
+          onClose={() => setSelectedRow(undefined)}
           competitionId={competitionId}
           eventId={eventId}
-          stats={stats}
+          roundName={roundName}
+          isFinalRound={isFinalRound}
+          format={format}
           t={t}
         />
       )}
