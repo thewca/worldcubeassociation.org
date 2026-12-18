@@ -287,7 +287,7 @@ class Round < ApplicationRecord
 
   # A changed result also changes the standing records that later rounds of the event are compared against
   private def recompute_later_round_records
-    competition_event.rounds.filter { it.number > number }.each do |later_round|
+    competition_event.rounds.where(number: number.next..).order(:number).each do |later_round|
       later_round.with_lock do
         Live::DiffHelper.broadcast_changes(later_round) do
           Live::Records.recompute(later_round)
