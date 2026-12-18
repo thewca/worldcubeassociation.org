@@ -6,7 +6,7 @@ import { components } from "@/types/openapi";
 import Content from "./PageContent";
 import { usePathname } from "next/navigation";
 
-const ROUND_PAGE_PATH = /\/live\/rounds\/[^/]+(\/admin)?\/?$/;
+const ROUND_PAGE_PATH = /\/live\/rounds\/[^/]+(\/admin(\/double-check)?)?\/?$/;
 
 export default function LiveContentWrapper({
   competitionInfo,
