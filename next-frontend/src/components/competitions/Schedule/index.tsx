@@ -325,7 +325,6 @@ export default function Schedule({
         </EmptyState.Root>
       ) : activeView === "calendar" ? (
         <CalendarView
-          dates={activeDates}
           timeZone={activeTimeZone}
           activeVenues={activeVenues}
           activeRooms={activeRooms}
