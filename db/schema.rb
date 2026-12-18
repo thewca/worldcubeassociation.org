@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_120000) do
   create_table "active_storage_attachments", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", precision: nil, null: false
@@ -1729,6 +1729,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
     t.index ["holder_type", "holder_id"], name: "index_waiting_lists_on_holder"
   end
 
+  create_table "wcif_anchor_history_entries", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.bigint "wcif_revision_id", null: false
+    t.bigint "anchored_by_id", null: false
+    t.string "action", null: false
+    t.string "anchor_name"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["anchored_by_id"], name: "index_wcif_anchor_history_entries_on_anchored_by_id"
+    t.index ["wcif_revision_id"], name: "index_wcif_anchor_history_entries_on_wcif_revision_id"
+  end
+
   create_table "wcif_extensions", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
     t.text "data", null: false
     t.string "extendable_id"
@@ -1743,6 +1754,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
     t.integer "revision_number", null: false
     t.bigint "edited_by_id", null: false
     t.integer "oauth_application_id"
+    t.string "anchor_name"
+    t.integer "restored_from_revision_number"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["competition_id", "revision_number"], name: "index_wcif_revisions_on_competition_id_and_revision_number", unique: true
@@ -1844,6 +1857,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
   add_foreign_key "user_groups", "user_groups", column: "parent_group_id"
   add_foreign_key "user_roles", "user_groups", column: "group_id"
   add_foreign_key "user_roles", "users"
+  add_foreign_key "wcif_anchor_history_entries", "users", column: "anchored_by_id"
+  add_foreign_key "wcif_anchor_history_entries", "wcif_revisions"
   add_foreign_key "wcif_revisions", "oauth_applications", on_delete: :nullify
   add_foreign_key "wcif_revisions", "users", column: "edited_by_id"
   add_foreign_key "wfc_dues_redirects", "wfc_xero_users", column: "redirect_to_id"

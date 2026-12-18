@@ -3,6 +3,7 @@
 class Api::V0::CompetitionsController < Api::V0::ApiController
   # Enable CSRF protection if we use cookies based user instead of OAuth one.
   protect_from_forgery if: -> { current_user.present? }, with: :exception
+  before_action :require_first_party_client!, only: %i[wcif_revisions show_wcif_revision anchor_wcif_revision remove_wcif_revision_anchor restore_wcif_revision]
 
   def index
     managed_by_user = nil
@@ -284,10 +285,7 @@ class Api::V0::CompetitionsController < Api::V0::ApiController
 
   def update_wcif
     competition = competition_from_params
-    require_can_manage!(competition)
-
-    # Only admins can update WCIF (including schedule) after results are submitted
-    require_can_admin_competitions! if competition.results_submitted?
+    require_can_edit_wcif!(competition)
 
     # We need to clean out some Rails-y stuff.
     #   Normally, this isn't a problem because you're never supposed to just use `params.permit!`
@@ -299,9 +297,61 @@ class Api::V0::CompetitionsController < Api::V0::ApiController
 
     wcif = wcif["_json"] || wcif
 
+    save_wcif!(competition, wcif)
+  end
+
+  def wcif_revisions
+    competition = competition_from_params
+    require_can_manage!(competition)
+
+    render json: competition.wcif_revisions.includes(
+      { edited_by: User::SERIALIZATION_INCLUDES },
+      :oauth_application,
+      { anchor_history_entries: { anchored_by: User::SERIALIZATION_INCLUDES } },
+    )
+  end
+
+  def show_wcif_revision
+    competition = competition_from_params
+    require_can_manage!(competition)
+
+    render json: wcif_revision_from_params(competition).wcif_json
+  end
+
+  def anchor_wcif_revision
+    competition = competition_from_params
+    require_can_manage!(competition)
+
+    revision = wcif_revision_from_params(competition)
+    revision.anchor!(params.require(:name), require_user!)
+    render json: revision
+  end
+
+  def remove_wcif_revision_anchor
+    competition = competition_from_params
+    require_can_manage!(competition)
+
+    revision = wcif_revision_from_params(competition)
+    revision.remove_anchor!(require_user!)
+    render json: revision
+  end
+
+  def restore_wcif_revision
+    competition = competition_from_params
+    require_can_edit_wcif!(competition)
+
+    revision = wcif_revision_from_params(competition)
+    save_wcif!(competition, revision.restorable_wcif!, restored_from_revision_number: revision.revision_number)
+  end
+
+  private def wcif_revision_from_params(competition)
+    competition.wcif_revisions.find_by!(revision_number: params.require(:revision_number))
+  end
+
+  private def save_wcif!(competition, wcif, restored_from_revision_number: nil)
     editing_user = require_user!
     competition.set_wcif!(wcif, editing_user)
-    CreateWcifRevisionJob.perform_later(competition, editing_user, doorkeeper_token&.application)
+    CreateWcifRevisionJob.perform_later(competition, editing_user, doorkeeper_token&.application, restored_from_revision_number: restored_from_revision_number)
     render json: {
       status: "Successfully saved WCIF",
     }
@@ -348,6 +398,10 @@ class Api::V0::CompetitionsController < Api::V0::ApiController
     raise WcaExceptions::BadApiParameter.new("Missing required scope '#{scope}'") if current_api_user && doorkeeper_token.scopes.exclude?(scope) # If we deal with an OAuth user then check the scopes.
   end
 
+  private def require_first_party_client!
+    raise WcaExceptions::NotPermitted.new("Not available to third-party apps") if doorkeeper_token.present? && !doorkeeper_token.application&.superapp?
+  end
+
   def require_can_manage!(competition)
     require_user!
     raise WcaExceptions::NotPermitted.new("Not authorized to manage competition") unless can_manage?(competition)
@@ -356,5 +410,12 @@ class Api::V0::CompetitionsController < Api::V0::ApiController
   def require_can_admin_competitions!
     require_user!
     raise WcaExceptions::NotPermitted.new("The competition data cannot be edited after results have been submitted.") unless can_admin_competitions?
+  end
+
+  private def require_can_edit_wcif!(competition)
+    require_can_manage!(competition)
+
+    # Only admins can update WCIF (including schedule) after results are submitted
+    require_can_admin_competitions! if competition.results_submitted?
   end
 end

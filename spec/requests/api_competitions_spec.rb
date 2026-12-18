@@ -567,7 +567,7 @@ RSpec.describe "API Competitions" do
 
         it "backs up the WCIF without an OAuth application" do
           patch api_v0_competition_update_wcif_path(competition), params: wcif.to_json, headers: headers
-          expect(CreateWcifRevisionJob).to have_been_enqueued.with(competition, competition.organizers.first, nil)
+          expect(CreateWcifRevisionJob).to have_been_enqueued.with(competition, competition.organizers.first, nil, restored_from_revision_number: nil)
         end
 
         it "doesn't back up an invalid WCIF" do
@@ -613,7 +613,7 @@ RSpec.describe "API Competitions" do
 
         it "backs up the WCIF with the OAuth application" do
           patch api_v0_competition_update_wcif_path(competition), params: create_wcif_with_events(%w[333]).to_json, headers: headers
-          expect(CreateWcifRevisionJob).to have_been_enqueued.with(competition, competition.organizers.first, oauth_application)
+          expect(CreateWcifRevisionJob).to have_been_enqueued.with(competition, competition.organizers.first, oauth_application, restored_from_revision_number: nil)
         end
 
         it "can update wcif" do
@@ -696,6 +696,256 @@ RSpec.describe "API Competitions" do
           wcif = create_wcif_with_events(%w[333])
           patch api_v0_competition_update_wcif_path(competition), params: wcif.to_json, headers: headers
           expect(response).to be_successful
+        end
+      end
+    end
+  end
+
+  describe "WCIF revisions" do
+    let!(:competition) { create(:competition, :with_delegate, :with_organizer, :with_competitor_limit, :visible) }
+    let(:organizer) { competition.organizers.first }
+
+    def back_up_wcif(editing_user = organizer, oauth_application = nil)
+      CreateWcifRevisionJob.perform_now(competition, editing_user, oauth_application)
+    end
+
+    def round_result(registration, value)
+      { personId: registration.registrant_id, ranking: 1, attempts: Array.new(5) { { value: value } }, best: value, average: value }
+    end
+
+    def wcif_with_333_results(*results)
+      wcif = create_wcif_with_events(%w[333])
+      wcif_event = wcif[:events].sole
+      wcif.merge(events: [wcif_event.merge(rounds: [wcif_event[:rounds].sole.merge(results: results)])])
+    end
+
+    context "when signed in as a user who cannot manage the competition" do
+      before do
+        back_up_wcif
+        sign_in create(:user)
+      end
+
+      it "cannot use any revision endpoint" do
+        get api_v0_competition_wcif_revisions_path(competition)
+        expect(response).to have_http_status(:forbidden)
+        get api_v0_competition_wcif_revision_path(competition, 1)
+        expect(response).to have_http_status(:forbidden)
+        put api_v0_competition_wcif_revision_anchor_path(competition, 1), params: { name: "Mine" }.to_json, headers: headers
+        expect(response).to have_http_status(:forbidden)
+        delete api_v0_competition_wcif_revision_anchor_path(competition, 1)
+        expect(response).to have_http_status(:forbidden)
+        post api_v0_competition_wcif_revision_restore_path(competition, 1)
+        expect(response).to have_http_status(:forbidden)
+      end
+    end
+
+    context "when signed in through a third-party OAuth app with the manage_competitions scope" do
+      before do
+        back_up_wcif
+        api_sign_in_as(organizer, scopes: Doorkeeper::OAuth::Scopes.from_array(%w[manage_competitions]), application: create(:oauth_application))
+      end
+
+      it "cannot use any revision endpoint" do
+        get api_v0_competition_wcif_revisions_path(competition)
+        expect(response).to have_http_status(:forbidden)
+        get api_v0_competition_wcif_revision_path(competition, 1)
+        expect(response).to have_http_status(:forbidden)
+        put api_v0_competition_wcif_revision_anchor_path(competition, 1), params: { name: "Mine" }.to_json, headers: headers
+        expect(response).to have_http_status(:forbidden)
+        delete api_v0_competition_wcif_revision_anchor_path(competition, 1)
+        expect(response).to have_http_status(:forbidden)
+        post api_v0_competition_wcif_revision_restore_path(competition, 1)
+        expect(response).to have_http_status(:forbidden)
+      end
+    end
+
+    context "when signed in through a superapp with the manage_competitions scope" do
+      before do
+        back_up_wcif
+        api_sign_in_as(organizer, scopes: Doorkeeper::OAuth::Scopes.from_array(%w[manage_competitions]), application: create(:oauth_application, superapp: true))
+      end
+
+      it "can list revisions" do
+        get api_v0_competition_wcif_revisions_path(competition)
+        expect(response).to have_http_status(:ok)
+      end
+    end
+
+    context "when signed in as a competition manager" do
+      before { sign_in organizer }
+
+      it "lists revisions without private data" do
+        oauth_application = create(:oauth_application)
+        delegate = competition.delegates.first
+        back_up_wcif(delegate, oauth_application)
+        competition.wcif_revisions.sole.anchor!("Before Groupifier import", delegate)
+
+        get api_v0_competition_wcif_revisions_path(competition)
+
+        expect(response).to have_http_status(:ok)
+        revision_json = response.parsed_body.sole
+        expect(revision_json).to include("revision_number" => 1, "anchor_name" => "Before Groupifier import", "restored_from_revision_number" => nil)
+        expect(revision_json["edited_by"].keys).to match_array %w[id name class]
+        expect(revision_json["anchor_history_entries"].sole["anchored_by"].keys).to match_array %w[id name class]
+        expect(revision_json["oauth_application"]).to eq("id" => oauth_application.id, "name" => oauth_application.name)
+      end
+
+      it "shows a revision's WCIF" do
+        back_up_wcif
+
+        get api_v0_competition_wcif_revision_path(competition, 1)
+
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body).to eq JSON.parse(competition.wcif_revisions.sole.wcif_json)
+      end
+
+      it "returns 404 for an unknown revision" do
+        get api_v0_competition_wcif_revision_path(competition, 1)
+        expect(response).to have_http_status(:not_found)
+      end
+
+      it "anchors and renames a revision" do
+        back_up_wcif
+
+        put api_v0_competition_wcif_revision_anchor_path(competition, 1), params: { name: "Before Groupifier import" }.to_json, headers: headers
+        put api_v0_competition_wcif_revision_anchor_path(competition, 1), params: { name: "Final schedule" }.to_json, headers: headers
+
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body["anchor_name"]).to eq "Final schedule"
+        expect(response.parsed_body["anchor_history_entries"].pluck("action", "anchor_name")).to eq [
+          ["anchor", "Before Groupifier import"],
+          ["rename", "Final schedule"],
+        ]
+      end
+
+      it "rejects an anchor name that is too long" do
+        back_up_wcif
+
+        put api_v0_competition_wcif_revision_anchor_path(competition, 1), params: { name: "a" * 256 }.to_json, headers: headers
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(competition.wcif_revisions.sole.anchor_name).to be_nil
+      end
+
+      it "refuses to anchor beyond the limit" do
+        stub_const("WcifRevision::MAX_ANCHORS", 1)
+        back_up_wcif
+        competition.wcif_revisions.sole.anchor!("Before Groupifier import", organizer)
+        competition.update!(competitor_limit: 150)
+        back_up_wcif(create(:user))
+
+        put api_v0_competition_wcif_revision_anchor_path(competition, 2), params: { name: "Final schedule" }.to_json, headers: headers
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body["error"]).to eq "Only 1 revisions can be anchored at a time. Please remove the anchor from another revision to anchor this one."
+      end
+
+      it "removes an anchor without deleting the revision" do
+        stub_const("WcifRevision::MAX_REVISIONS", 1)
+        back_up_wcif
+        competition.wcif_revisions.sole.anchor!("Before Groupifier import", organizer)
+        competition.update!(competitor_limit: 150)
+        back_up_wcif(create(:user))
+
+        delete api_v0_competition_wcif_revision_anchor_path(competition, 1)
+
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body["anchor_name"]).to be_nil
+        expect(competition.wcif_revisions.pluck(:revision_number)).to eq [1, 2]
+      end
+
+      it "restores a revision and backs up the result as a new revision" do
+        patch api_v0_competition_update_wcif_path(competition), params: create_wcif_with_events(%w[222 333]).to_json, headers: headers
+        back_up_wcif
+        patch api_v0_competition_update_wcif_path(competition), params: create_wcif_with_events(%w[333]).to_json, headers: headers
+
+        post api_v0_competition_wcif_revision_restore_path(competition, 1)
+
+        expect(response).to have_http_status(:ok)
+        expect(competition.reload.event_ids).to match_array %w[222 333]
+        expect(CreateWcifRevisionJob).to have_been_enqueued.with(competition, organizer, nil, restored_from_revision_number: 1)
+      end
+
+      context "when the competition has no entry fee" do
+        let!(:competition) { create(:competition, :with_delegate, :with_organizer, :visible, base_entry_fee_lowest_denomination: nil) }
+
+        it "restores a revision" do
+          back_up_wcif
+
+          post api_v0_competition_wcif_revision_restore_path(competition, 1)
+
+          expect(response).to have_http_status(:ok)
+        end
+      end
+
+      it "keeps the live results entered since the revision" do
+        first_competitor = create(:registration, :accepted, competition: competition)
+        second_competitor = create(:registration, :accepted, competition: competition)
+        first_result = round_result(first_competitor, 500)
+        patch api_v0_competition_update_wcif_path(competition), params: wcif_with_333_results(first_result).to_json, headers: headers
+        back_up_wcif
+        patch api_v0_competition_update_wcif_path(competition), params: wcif_with_333_results(first_result, round_result(second_competitor, 600)).to_json, headers: headers
+
+        post api_v0_competition_wcif_revision_restore_path(competition, 1)
+
+        expect(response).to have_http_status(:ok)
+        round = competition.reload.competition_events.find_by(event_id: "333").rounds.sole
+        expect(round.live_results.pluck(:registration_id)).to contain_exactly(first_competitor.id, second_competitor.id)
+      end
+
+      it "refuses a revision without a round that has results now" do
+        competitor = create(:registration, :accepted, competition: competition)
+        back_up_wcif
+        patch api_v0_competition_update_wcif_path(competition), params: wcif_with_333_results(round_result(competitor, 500)).to_json, headers: headers
+
+        post api_v0_competition_wcif_revision_restore_path(competition, 1)
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body["error"]).to eq "This revision cannot be restored because it removes rounds that already have results: 3x3x3 Cube Final."
+        expect(competition.reload.event_ids).to eq %w[333]
+      end
+
+      it "returns the error and changes nothing when the revision cannot be restored" do
+        patch api_v0_competition_update_wcif_path(competition), params: create_wcif_with_events(%w[222 333]).to_json, headers: headers
+        back_up_wcif
+        patch api_v0_competition_update_wcif_path(competition), params: create_wcif_with_events(%w[333]).to_json, headers: headers
+        competition.update_columns(confirmed_at: Time.now)
+
+        post api_v0_competition_wcif_revision_restore_path(competition, 1)
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body["error"]).to eq "Cannot add events"
+        expect(competition.reload.event_ids).to eq %w[333]
+      end
+
+      context "when the competition is confirmed and part of a series" do
+        let(:series) { create(:competition_series) }
+        let!(:competition) { create(:competition, :with_delegate, :with_organizer, :visible, :confirmed, competition_series: series) }
+        let!(:hidden_sibling) { create(:competition, :not_visible, :confirmed, series_base: competition, competition_series: series, delegates: competition.delegates) }
+
+        it "restores without touching the series" do
+          back_up_wcif
+
+          post api_v0_competition_wcif_revision_restore_path(competition, 1)
+
+          expect(response).to have_http_status(:ok)
+          expect(series.reload.competitions).to contain_exactly(competition, hidden_sibling)
+        end
+      end
+
+      context "when results are submitted" do
+        before do
+          back_up_wcif
+          competition.update!(results_submitted_at: Time.now)
+        end
+
+        it "lets only admins restore" do
+          post api_v0_competition_wcif_revision_restore_path(competition, 1)
+          expect(response).to have_http_status(:forbidden)
+
+          sign_in create(:admin)
+          post api_v0_competition_wcif_revision_restore_path(competition, 1)
+          expect(response).to have_http_status(:ok)
         end
       end
     end
