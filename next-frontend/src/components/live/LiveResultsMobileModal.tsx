@@ -1,10 +1,19 @@
-import { Button, CloseButton, DataList, Dialog } from "@chakra-ui/react";
+import {
+  Button,
+  CloseButton,
+  DataList,
+  Dialog,
+  Heading,
+  VStack,
+} from "@chakra-ui/react";
 import React from "react";
 import { formatAttemptResult } from "@/lib/wca/wcif/attempts";
 import { WithRecordTag } from "@/components/results/TableCells";
 import { LiveResult } from "@/types/live";
 import { Stat } from "@/lib/live/statColumnsForFormat";
 import { TFunction } from "i18next";
+import { useAllRoundsInfo } from "@/providers/RoundInfoProvider";
+import { getRoundName } from "@/lib/wca/live/getRoundName";
 
 export default function LiveResultsMobileModal({
   title,
@@ -23,6 +32,8 @@ export default function LiveResultsMobileModal({
   t: TFunction;
   children?: React.ReactNode;
 }) {
+  const { rounds } = useAllRoundsInfo();
+
   const onOpenChange = ({ open }: { open: boolean }) => {
     if (!open) onClose();
   };
@@ -42,35 +53,46 @@ export default function LiveResultsMobileModal({
           </Dialog.Header>
           <Dialog.Body>
             {title !== undefined && (
-              <DataList.Root orientation="vertical">
-                {children}
+              <VStack align="stretch" gap="4">
+                {children && (
+                  <DataList.Root orientation="vertical">
+                    {children}
+                  </DataList.Root>
+                )}
                 {results.map((r) => (
-                  <React.Fragment key={r.round_wcif_id}>
-                    <DataList.Item>
-                      <DataList.ItemLabel>
-                        {t("competitions.live.results.attempts")}
-                      </DataList.ItemLabel>
-                      <DataList.ItemValue>
-                        {r.attempts
-                          .map((a) => formatAttemptResult(a.value, eventId))
-                          .join(", ")}
-                      </DataList.ItemValue>
-                    </DataList.Item>
-                    {stats.map((stat) => (
-                      <DataList.Item key={stat.i18nKey}>
+                  <VStack key={r.round_wcif_id} align="stretch">
+                    {results.length > 1 && (
+                      <Heading size="md">
+                        {getRoundName(r.round_wcif_id, t, rounds)}
+                      </Heading>
+                    )}
+                    <DataList.Root orientation="vertical">
+                      <DataList.Item>
                         <DataList.ItemLabel>
-                          {t(stat.i18nKey)}
+                          {t("competitions.live.results.attempts")}
                         </DataList.ItemLabel>
                         <DataList.ItemValue>
-                          <WithRecordTag recordTag={r[stat.recordTagField]}>
-                            {formatAttemptResult(r[stat.field], eventId)}
-                          </WithRecordTag>
+                          {r.attempts
+                            .map((a) => formatAttemptResult(a.value, eventId))
+                            .join(", ")}
                         </DataList.ItemValue>
                       </DataList.Item>
-                    ))}
-                  </React.Fragment>
+                      {stats.map((stat) => (
+                        <DataList.Item key={stat.i18nKey}>
+                          <DataList.ItemLabel>
+                            {t(stat.i18nKey)}
+                          </DataList.ItemLabel>
+                          <DataList.ItemValue>
+                            <WithRecordTag recordTag={r[stat.recordTagField]}>
+                              {formatAttemptResult(r[stat.field], eventId)}
+                            </WithRecordTag>
+                          </DataList.ItemValue>
+                        </DataList.Item>
+                      ))}
+                    </DataList.Root>
+                  </VStack>
                 ))}
-              </DataList.Root>
+              </VStack>
             )}
           </Dialog.Body>
           <Dialog.Footer>
