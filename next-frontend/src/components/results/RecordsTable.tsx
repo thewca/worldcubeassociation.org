@@ -175,14 +175,12 @@ function SeparateRecordsTable({ recordsByType }: SeparateRecordsTableProps) {
                   <Table.ColumnHeader>
                     {t("results.table_elements.competition")}
                   </Table.ColumnHeader>
-                  {type === "average" && (
-                    <Table.ColumnHeader
-                      colSpan={ATTEMPT_COLUMN_COUNT}
-                      textAlign="center"
-                    >
-                      {t("results.table_elements.solves")}
-                    </Table.ColumnHeader>
-                  )}
+                  <Table.ColumnHeader
+                    colSpan={ATTEMPT_COLUMN_COUNT}
+                    textAlign="center"
+                  >
+                    {type === "average" && t("results.table_elements.solves")}
+                  </Table.ColumnHeader>
                 </Table.Row>
               </Table.Header>
               <Table.Body>
@@ -193,7 +191,11 @@ function SeparateRecordsTable({ recordsByType }: SeparateRecordsTableProps) {
               {/* The other table's rows, collapsed: they take up no space but still count
                     towards the column widths, so both tables size their columns from the
                     same content and line up. Their own body keeps them out of the striping. */}
-              <Table.Body visibility="collapse" aria-hidden>
+              <Table.Body
+                visibility="collapse"
+                display={{ base: "none", md: "table-row-group" }}
+                aria-hidden
+              >
                 {recordsByType[type === "single" ? "average" : "single"].map(
                   (record) => (
                     <SeparateRecordsRow key={record.id} record={record} t={t} />
