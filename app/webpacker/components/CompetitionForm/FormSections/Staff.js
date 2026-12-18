@@ -6,30 +6,33 @@ import { useStore } from '../../../lib/providers/StoreProvider';
 import { countries } from '../../../lib/wca-data.js.erb';
 
 // Keep in sync with Competition#lead_organizer_enabled?, mirrored here to follow unsaved edits.
-function isLeadOrganizerEnabled(leadOrganizerRegions, countryId, startDate) {
+function isInLeadOrganizerPilot(leadOrganizerRegionsById, countryId, startDate) {
   if (!startDate) return false;
 
-  const competitionRegions = {
+  const regionTypesById = {
     [countryId]: 'Country',
     [countries.byId[countryId]?.continentId]: 'Continent',
   };
 
-  return Object.entries(competitionRegions).some(([regionId, regionType]) => {
-    const pilotRegion = leadOrganizerRegions[regionId];
+  return Object.entries(regionTypesById).some(([regionId, regionType]) => {
+    const pilotRegion = leadOrganizerRegionsById[regionId];
 
     return pilotRegion?.type === regionType && startDate >= pilotRegion.effective_date;
   });
 }
 
 export default function Staff() {
-  const { leadOrganizerRegions } = useStore();
+  const { leadOrganizerRegionsById } = useStore();
   const { startDate, venue: { countryId } } = useFormObject();
 
   const appointedDelegateIds = useFormValue('staffDelegateIds', ['staff']);
   const organizerIds = useFormValue('organizerIds', ['staff']);
 
-  const showsLeadOrganizer = organizerIds.length > 0
-    && isLeadOrganizerEnabled(leadOrganizerRegions, countryId, startDate);
+  const isCompetitionInLeadOrganizerPilot = isInLeadOrganizerPilot(
+    leadOrganizerRegionsById,
+    countryId,
+    startDate,
+  );
 
   return (
     <SubSection section="staff">
@@ -39,7 +42,7 @@ export default function Staff() {
       )}
       <InputUsers id="traineeDelegateIds" traineeOnly ignoreDisabled />
       <InputUsers id="organizerIds" required ignoreDisabled />
-      {showsLeadOrganizer && (
+      {isCompetitionInLeadOrganizerPilot && organizerIds.length > 0 && (
         <InputRadioUser id="leadOrganizerId" options={organizerIds} />
       )}
       <InputString id="contact" mdHint ignoreDisabled />

@@ -11,6 +11,6 @@
   <%= react_component("CompetitionFormCreate", props: {
     competition: @competition.to_form_data,
     isCloning: @competition.being_cloned_from.present?,
-    leadOrganizerRegions: ServerSetting.lead_organizer_regions,
+    leadOrganizerRegionsById: ServerSetting.lead_organizer_regions,
   }) %>
 </div>
