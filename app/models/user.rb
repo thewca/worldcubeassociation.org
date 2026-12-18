@@ -1429,6 +1429,16 @@ class User < ApplicationRecord
     { active_roles: [:metadata, { group: :metadata }] },
   ].freeze
 
+  def private_attributes_for_user(user)
+    return [] if user.nil?
+
+    if user == self || user.can_view_all_users?
+      %w[dob email]
+    else
+      []
+    end
+  end
+
   def serializable_hash(options = nil)
     # NOTE: doing deep_dup is necessary here to avoid changing the inner values
     # of the freezed variables (which would leak PII)!
