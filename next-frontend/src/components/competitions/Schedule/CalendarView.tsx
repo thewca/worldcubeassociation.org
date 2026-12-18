@@ -9,13 +9,12 @@ import {
   Box,
   Em,
   HStack,
-  Portal,
-  Select,
+  IconButton,
   Tabs,
   Text,
   VStack,
-  createListCollection,
 } from "@chakra-ui/react";
+import { LuChevronLeft, LuChevronRight } from "react-icons/lu";
 import { useT } from "@/lib/i18n/useI18n";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { useColorMode } from "@/components/ui/color-mode";
@@ -95,12 +94,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
 
   const dayStart = DateTime.fromISO(activeDayKey, { zone: timeZone });
 
-  const dayCollection = createListCollection({
-    items: dates.map((date, index) => ({
-      value: dayKeys[index],
-      label: date.toLocaleString(DateTime.DATE_HUGE, { locale: lng }),
-    })),
-  });
+  const activeDayIndex = dayKeys.indexOf(activeDayKey);
 
   const isVisibleActivity = (activity: WcifActivity) =>
     ["other", ...activeEventIds].includes(getActivityEventId(activity)) &&
@@ -142,37 +136,31 @@ const CalendarView: React.FC<CalendarViewProps> = ({
               ))}
             </Tabs.List>
           </Tabs.Root>
-          <Select.Root
-            hideFrom="lg"
-            collection={dayCollection}
-            value={[activeDayKey]}
-            onValueChange={(e) => setSelectedDayKey(e.value[0])}
-          >
-            <Select.HiddenSelect />
-            <Select.Label>
-              {t("competitions.competition_info.date")}
-            </Select.Label>
-            <Select.Control>
-              <Select.Trigger>
-                <Select.ValueText />
-              </Select.Trigger>
-              <Select.IndicatorGroup>
-                <Select.Indicator />
-              </Select.IndicatorGroup>
-            </Select.Control>
-            <Portal>
-              <Select.Positioner>
-                <Select.Content>
-                  {dayCollection.items.map((item) => (
-                    <Select.Item key={item.value} item={item}>
-                      {item.label}
-                      <Select.ItemIndicator />
-                    </Select.Item>
-                  ))}
-                </Select.Content>
-              </Select.Positioner>
-            </Portal>
-          </Select.Root>
+          <HStack hideFrom="lg" justify="space-between" gap="2">
+            <IconButton
+              variant="outline"
+              size="sm"
+              aria-label={t("competitions.schedule.previous_day")}
+              disabled={activeDayIndex === 0}
+              onClick={() => setSelectedDayKey(dayKeys[activeDayIndex - 1])}
+            >
+              <LuChevronLeft />
+            </IconButton>
+            <Text fontWeight="semibold" textAlign="center" aria-live="polite">
+              {dates[activeDayIndex].toLocaleString(DateTime.DATE_HUGE, {
+                locale: lng,
+              })}
+            </Text>
+            <IconButton
+              variant="outline"
+              size="sm"
+              aria-label={t("competitions.schedule.next_day")}
+              disabled={activeDayIndex === dates.length - 1}
+              onClick={() => setSelectedDayKey(dayKeys[activeDayIndex + 1])}
+            >
+              <LuChevronRight />
+            </IconButton>
+          </HStack>
         </>
       )}
 
