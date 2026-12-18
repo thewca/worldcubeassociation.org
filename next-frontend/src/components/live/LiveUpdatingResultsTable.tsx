@@ -73,6 +73,9 @@ export default function LiveUpdatingResultsTable({
   const { eventId } = parseActivityCode(roundWcifId);
 
   const roundFinished = state === "locked";
+  const hasEnteredResults = Object.values(liveResultsByRegistrationId)
+    .flat()
+    .some((result) => result.attempts.length > 0);
 
   const enableProjectorView = () => setInProjectorMode(true);
   const disableProjectorView = () => setInProjectorMode(false);
@@ -150,7 +153,7 @@ export default function LiveUpdatingResultsTable({
           )}
         {!isAdminView && (
           <Tooltip content="Projector Mode" showArrow openDelay={200}>
-            <IconButton variant="ghost" onClick={enableProjectorView}>
+            <IconButton variant="outline" onClick={enableProjectorView}>
               <LuGalleryVertical />
             </IconButton>
           </Tooltip>
@@ -165,7 +168,7 @@ export default function LiveUpdatingResultsTable({
             showArrow
             openDelay={200}
           >
-            <IconButton variant="ghost">
+            <IconButton variant="outline">
               <Link asChild>
                 {isAdminView ? (
                   <NextLink
@@ -209,18 +212,22 @@ export default function LiveUpdatingResultsTable({
               showArrow
               openDelay={200}
             >
-              <IconButton variant="ghost">
-                <Link asChild>
-                  <NextLink
-                    href={route({
-                      pathname:
-                        "/competitions/[competitionId]/live/rounds/[roundId]/admin/double-check",
-                      query: { competitionId, roundId: roundWcifId },
-                    })}
-                  >
-                    <LuCheckCheck />
-                  </NextLink>
-                </Link>
+              <IconButton variant="outline" disabled={!hasEnteredResults}>
+                {hasEnteredResults ? (
+                  <Link asChild>
+                    <NextLink
+                      href={route({
+                        pathname:
+                          "/competitions/[competitionId]/live/rounds/[roundId]/admin/double-check",
+                        query: { competitionId, roundId: roundWcifId },
+                      })}
+                    >
+                      <LuCheckCheck />
+                    </NextLink>
+                  </Link>
+                ) : (
+                  <LuCheckCheck />
+                )}
               </IconButton>
             </Tooltip>
           </>

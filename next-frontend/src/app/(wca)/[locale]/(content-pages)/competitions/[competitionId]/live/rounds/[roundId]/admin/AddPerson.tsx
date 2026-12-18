@@ -46,7 +46,12 @@ export default function AddPersonModal({
         disabled={!roundClosed}
       >
         <Dialog.Trigger asChild>
-          <Button variant="outline" disabled={roundClosed}>
+          <Button
+            variant="outline"
+            colorPalette="green"
+            size="sm"
+            disabled={roundClosed}
+          >
             {t("competitions.live.admin.add_competitor.title")}
           </Button>
         </Dialog.Trigger>
