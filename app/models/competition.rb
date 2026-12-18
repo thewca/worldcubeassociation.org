@@ -798,6 +798,13 @@ class Competition < ApplicationRecord
   before_validation :unpack_staff_delegate_ids
   before_validation :unpack_trainee_delegate_ids
 
+  # Removing the Lead Organizer from the organizers also unsets them as Lead Organizer.
+  #   Picking someone who is not an organizer still fails the inclusion validation.
+  before_validation :clear_removed_lead_organizer, unless: :will_save_change_to_lead_organizer_id?
+  private def clear_removed_lead_organizer
+    self.lead_organizer_id = nil unless organizer_ids.include?(lead_organizer_id)
+  end
+
   before_save :set_is_4_pad, if: :will_save_change_to_start_date?, unless: :results_submitted?
   private def set_is_4_pad
     self.is_4_pad = start_date.present? && start_date >= FOUR_PAD_INTRODUCTION_DATE

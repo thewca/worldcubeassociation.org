@@ -2416,6 +2416,14 @@ RSpec.describe Competition do
       expect(competition).to be_invalid_with_errors(lead_organizer_id: ["is not included in the list"])
     end
 
+    it "is unset when they are removed from the organizers" do
+      lead_organizer_competition = create(:competition, organizers: [organizer, create(:user)], lead_organizer: organizer)
+
+      lead_organizer_competition.update!(organizer_ids: lead_organizer_competition.organizer_ids - [organizer.id])
+
+      expect(lead_organizer_competition.reload.lead_organizer).to be_nil
+    end
+
     it "is not copied to a cloned competition" do
       competition.lead_organizer = organizer
 

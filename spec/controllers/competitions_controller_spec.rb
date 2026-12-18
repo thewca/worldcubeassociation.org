@@ -698,6 +698,16 @@ RSpec.describe CompetitionsController do
         expect(comp.extra_registration_requirements).to eq "Extra requirements"
       end
 
+      it "unsets the lead organizer when removing them from the organizers after competition is confirmed" do
+        lead_organizer = create(:user)
+        comp = create(:competition, :confirmed, delegates: [delegate], organizers: [lead_organizer, create(:user)], lead_organizer: lead_organizer)
+        update_params = build_competition_update(comp, staff: { organizerIds: comp.organizer_ids - [lead_organizer.id] })
+        patch :update, params: update_params, as: :json
+        expect(response).to be_successful
+        expect(comp.reload.organizers).not_to include lead_organizer
+        expect(comp.lead_organizer).to be_nil
+      end
+
       it "cannot change the lead organizer after competition is confirmed" do
         comp = create(:competition, :confirmed, :with_organizer, delegates: [delegate])
         update_params = build_competition_update(comp, staff: { leadOrganizerId: comp.organizers.first.id })
