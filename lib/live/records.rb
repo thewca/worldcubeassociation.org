@@ -5,8 +5,8 @@ module Live
   #
   # A result holds the record of its region (its country, its continent or the world) when both are true:
   # - no other result of its round is better in that region (equal values share the record)
-  # - it is at least as good as the standing record of that region
-  # The rules follow WCA Live's RecordTags module.
+  # - it is at least as good as the standing record of that region: the best of the official records and of the
+  #   live records set in earlier rounds of the same event
   module Records
     REGION_COLUMN_BY_SCOPE = {
       national: :country_id,
@@ -15,6 +15,8 @@ module Live
       world: nil,
     }.with_indifferent_access.freeze
 
+    # Any changed result can take a record from or give a record to any other result of the round,
+    # so the records of the whole round are recomputed from scratch instead of patched.
     def self.recompute(round)
       LiveRecord.where(live_result: round.live_results).delete_all
 
@@ -74,6 +76,8 @@ module Live
     # The best standing value of every region, as a nested hash.
     # Official and live records are both reduced to their best value per region with one grouped query each,
     # then merged, so a live record only counts where it beats the official one.
+    # Live records of this round and of later rounds are left out: this round is the one being recomputed,
+    # and later rounds happened after it, so their records cannot be the standard this round is measured against.
     def self.standing_records_by_type_and_scope(round)
       later_round_results = LiveResult.where(round: round.competition_event.rounds.where(number: round.number..))
 
