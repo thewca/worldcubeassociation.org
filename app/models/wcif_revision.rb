@@ -29,9 +29,8 @@ class WcifRevision < ApplicationRecord
       next if name == anchor_name
 
       action = anchor_name.nil? ? :anchor : :rename
-      if action == :anchor && competition.wcif_revisions.where.not(anchor_name: nil).count >= MAX_ANCHORS
-        raise WcaExceptions::BadApiParameter.new("Max number of #{MAX_ANCHORS} anchored revisions has been reached. Please remove an anchored revision and try again.")
-      end
+      too_many_anchors = action == :anchor && competition.wcif_revisions.where.not(anchor_name: nil).count >= MAX_ANCHORS
+      raise WcaExceptions::BadApiParameter.new(I18n.t("competitions.wcif_revisions.errors.too_many_anchors", max_anchors: MAX_ANCHORS)) if too_many_anchors
       raise WcaExceptions::BadApiParameter.new(errors.full_messages.to_sentence) unless update(anchor_name: name)
 
       anchor_history_entries.create!(anchored_by: anchored_by, action: action, anchor_name: name)
@@ -40,7 +39,7 @@ class WcifRevision < ApplicationRecord
 
   def remove_anchor!(anchored_by)
     with_lock do
-      raise WcaExceptions::BadApiParameter.new("This revision is not anchored.") if anchor_name.nil?
+      raise WcaExceptions::BadApiParameter.new(I18n.t("competitions.wcif_revisions.errors.not_anchored")) if anchor_name.nil?
 
       update!(anchor_name: nil)
       anchor_history_entries.create!(anchored_by: anchored_by, action: :remove)
@@ -51,15 +50,15 @@ class WcifRevision < ApplicationRecord
   RESTORABLE_WCIF_KEYS = %w[formatVersion id events schedule persons extensions competitorLimit].freeze
 
   # Results are left out, so a restore never deletes results entered since the revision.
-  def restorable_wcif
+  def restorable_wcif!
     wcif = JSON.parse(wcif_json).slice(*RESTORABLE_WCIF_KEYS)
     wcif_events = wcif["events"].map do |wcif_event|
       wcif_event.merge("rounds" => wcif_event["rounds"].map { it.except("results") })
     end
 
     restored_round_ids = wcif_events.flat_map { it["rounds"].pluck("id") }
-    dropped_round_ids = competition.rounds.includes(:competition_event).where(id: LiveResult.select(:round_id)).map(&:wcif_id) - restored_round_ids
-    raise WcaExceptions::BadApiParameter.new("This revision cannot be restored because it removes rounds that already have results: #{dropped_round_ids.join(', ')}") if dropped_round_ids.any?
+    dropped_rounds = competition.rounds.includes(:competition_event).where(id: LiveResult.select(:round_id)).reject { restored_round_ids.include?(it.wcif_id) }
+    raise WcaExceptions::BadApiParameter.new(I18n.t("competitions.wcif_revisions.errors.removes_rounds_with_results", rounds: dropped_rounds.map(&:name).to_sentence)) if dropped_rounds.any?
 
     wcif.merge("events" => wcif_events)
   end

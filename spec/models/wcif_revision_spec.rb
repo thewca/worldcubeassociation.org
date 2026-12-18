@@ -6,7 +6,8 @@ RSpec.describe WcifRevision do
   let(:competition) { create(:competition, :with_delegate, :visible) }
   let(:delegate) { competition.delegates.first }
   let(:other_user) { create(:user) }
-  let(:revision) { competition.wcif_revisions.create!(revision_number: 1, edited_by: delegate, wcif_json: "{}") }
+  let(:wcif_json) { "{}" }
+  let(:revision) { competition.wcif_revisions.create!(revision_number: 1, edited_by: delegate, wcif_json: wcif_json) }
 
   describe "#anchor!" do
     it "anchors the revision and logs who did it" do
@@ -64,16 +65,18 @@ RSpec.describe WcifRevision do
     end
   end
 
-  describe "#restorable_wcif" do
-    it "keeps only what set_wcif! writes, without the series and the round results" do
-      revision.update!(wcif_json: {
+  describe "#restorable_wcif!" do
+    let(:wcif_json) do
+      {
         "id" => competition.id,
         "series" => { "id" => "Series2026" },
         "registrationInfo" => { "baseEntryFee" => nil },
         "events" => [{ "id" => "333", "rounds" => [{ "id" => "333-r1", "results" => [{ "personId" => 1 }] }] }],
-      }.to_json)
+      }.to_json
+    end
 
-      expect(revision.restorable_wcif).to eq(
+    it "keeps only what set_wcif! imports or requires, without the series and the round results" do
+      expect(revision.restorable_wcif!).to eq(
         "id" => competition.id,
         "events" => [{ "id" => "333", "rounds" => [{ "id" => "333-r1" }] }],
       )

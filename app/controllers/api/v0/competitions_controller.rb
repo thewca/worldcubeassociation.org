@@ -296,7 +296,7 @@ class Api::V0::CompetitionsController < Api::V0::ApiController
 
     wcif = wcif["_json"] || wcif
 
-    save_wcif(competition, wcif)
+    save_wcif!(competition, wcif)
   end
 
   def wcif_revisions
@@ -340,14 +340,14 @@ class Api::V0::CompetitionsController < Api::V0::ApiController
     require_can_edit_wcif!(competition)
 
     revision = wcif_revision_from_params(competition)
-    save_wcif(competition, revision.restorable_wcif, restored_from_revision_number: revision.revision_number)
+    save_wcif!(competition, revision.restorable_wcif!, restored_from_revision_number: revision.revision_number)
   end
 
   private def wcif_revision_from_params(competition)
     competition.wcif_revisions.find_by!(revision_number: params.require(:revision_number))
   end
 
-  private def save_wcif(competition, wcif, restored_from_revision_number: nil)
+  private def save_wcif!(competition, wcif, restored_from_revision_number: nil)
     editing_user = require_user!
     competition.set_wcif!(wcif, editing_user)
     CreateWcifRevisionJob.perform_later(competition, editing_user, doorkeeper_token&.application, restored_from_revision_number: restored_from_revision_number)

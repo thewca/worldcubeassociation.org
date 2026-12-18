@@ -705,12 +705,18 @@ RSpec.describe "API Competitions" do
     let!(:competition) { create(:competition, :with_delegate, :with_organizer, :with_competitor_limit, :visible) }
     let(:organizer) { competition.organizers.first }
 
-    def back_up_wcif(user = organizer, oauth_application = nil)
-      CreateWcifRevisionJob.perform_now(competition, user, oauth_application)
+    def back_up_wcif(editing_user = organizer, oauth_application = nil)
+      CreateWcifRevisionJob.perform_now(competition, editing_user, oauth_application)
     end
 
     def round_result(registration, value)
       { personId: registration.registrant_id, ranking: 1, attempts: Array.new(5) { { value: value } }, best: value, average: value }
+    end
+
+    def wcif_with_333_results(*results)
+      wcif = create_wcif_with_events(%w[333])
+      wcif_event = wcif[:events].sole
+      wcif.merge(events: [wcif_event.merge(rounds: [wcif_event[:rounds].sole.merge(results: results)])])
     end
 
     context "when signed in as a user who cannot manage the competition" do
@@ -811,7 +817,7 @@ RSpec.describe "API Competitions" do
         put api_v0_competition_wcif_revision_anchor_path(competition, 2), params: { name: "Final schedule" }.to_json, headers: headers
 
         expect(response).to have_http_status(:unprocessable_content)
-        expect(response.parsed_body["error"]).to eq "Max number of 1 anchored revisions has been reached. Please remove an anchored revision and try again."
+        expect(response.parsed_body["error"]).to eq "Only 1 revisions can be anchored at a time. Please remove the anchor from another revision to anchor this one."
       end
 
       it "removes an anchor without deleting the revision" do
@@ -836,48 +842,47 @@ RSpec.describe "API Competitions" do
         post api_v0_competition_wcif_revision_restore_path(competition, 1)
 
         expect(response).to have_http_status(:ok)
-        expect(competition.reload.events.map(&:id)).to match_array %w[222 333]
+        expect(competition.reload.event_ids).to match_array %w[222 333]
         expect(CreateWcifRevisionJob).to have_been_enqueued.with(competition, organizer, nil, restored_from_revision_number: 1)
       end
 
-      it "restores a competition without an entry fee" do
-        competition.update_columns(base_entry_fee_lowest_denomination: nil)
-        back_up_wcif
+      context "when the competition has no entry fee" do
+        let!(:competition) { create(:competition, :with_delegate, :with_organizer, :visible, base_entry_fee_lowest_denomination: nil) }
 
-        post api_v0_competition_wcif_revision_restore_path(competition, 1)
+        it "restores a revision" do
+          back_up_wcif
 
-        expect(response).to have_http_status(:ok)
+          post api_v0_competition_wcif_revision_restore_path(competition, 1)
+
+          expect(response).to have_http_status(:ok)
+        end
       end
 
       it "keeps the live results entered since the revision" do
         first_competitor = create(:registration, :accepted, competition: competition)
         second_competitor = create(:registration, :accepted, competition: competition)
-        wcif = create_wcif_with_events(%w[333])
-        wcif[:events][0][:rounds][0][:results] = [round_result(first_competitor, 500)]
-        patch api_v0_competition_update_wcif_path(competition), params: wcif.to_json, headers: headers
+        first_result = round_result(first_competitor, 500)
+        patch api_v0_competition_update_wcif_path(competition), params: wcif_with_333_results(first_result).to_json, headers: headers
         back_up_wcif
-        wcif[:events][0][:rounds][0][:results] << round_result(second_competitor, 600)
-        patch api_v0_competition_update_wcif_path(competition), params: wcif.to_json, headers: headers
+        patch api_v0_competition_update_wcif_path(competition), params: wcif_with_333_results(first_result, round_result(second_competitor, 600)).to_json, headers: headers
 
         post api_v0_competition_wcif_revision_restore_path(competition, 1)
 
         expect(response).to have_http_status(:ok)
         round = competition.reload.competition_events.find_by(event_id: "333").rounds.sole
-        expect(round.live_results.map(&:registration)).to contain_exactly(first_competitor, second_competitor)
+        expect(round.live_results.pluck(:registration_id)).to contain_exactly(first_competitor.id, second_competitor.id)
       end
 
       it "refuses a revision without a round that has results now" do
         competitor = create(:registration, :accepted, competition: competition)
         back_up_wcif
-        wcif = create_wcif_with_events(%w[333])
-        wcif[:events][0][:rounds][0][:results] = [round_result(competitor, 500)]
-        patch api_v0_competition_update_wcif_path(competition), params: wcif.to_json, headers: headers
+        patch api_v0_competition_update_wcif_path(competition), params: wcif_with_333_results(round_result(competitor, 500)).to_json, headers: headers
 
         post api_v0_competition_wcif_revision_restore_path(competition, 1)
 
         expect(response).to have_http_status(:unprocessable_content)
-        expect(response.parsed_body["error"]).to eq "This revision cannot be restored because it removes rounds that already have results: 333-r1"
-        expect(competition.reload.events.map(&:id)).to eq %w[333]
+        expect(response.parsed_body["error"]).to eq "This revision cannot be restored because it removes rounds that already have results: 3x3x3 Cube Final."
+        expect(competition.reload.event_ids).to eq %w[333]
       end
 
       it "returns the error and changes nothing when the revision cannot be restored" do
@@ -890,7 +895,7 @@ RSpec.describe "API Competitions" do
 
         expect(response).to have_http_status(:unprocessable_content)
         expect(response.parsed_body["error"]).to eq "Cannot add events"
-        expect(competition.reload.events.map(&:id)).to eq %w[333]
+        expect(competition.reload.event_ids).to eq %w[333]
       end
 
       context "when the competition is confirmed and part of a series" do
@@ -911,7 +916,7 @@ RSpec.describe "API Competitions" do
       context "when results are submitted" do
         before do
           back_up_wcif
-          competition.update_columns(results_submitted_at: Time.now)
+          competition.update!(results_submitted_at: Time.now)
         end
 
         it "lets only admins restore" do
