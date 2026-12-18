@@ -54,7 +54,10 @@ import { connection } from "next/server";
 import { MediaImage } from "@/components/MediaImage";
 import { getCompetitionInfo } from "@/lib/wca/competitions/getCompetitionInfo";
 import CompetitionShortlist from "@/components/competitions/CompetitionShortlist";
+import ClaimWcaIdAlert from "@/components/ClaimWcaIdAlert";
 import OpenapiError from "@/components/ui/openapiError";
+import { getSession } from "@/auth";
+import { serverClientWithToken } from "@/lib/wca/wcaAPI";
 import { LuX } from "react-icons/lu";
 
 export { generateLocaleStaticParams as generateStaticParams } from "@/lib/i18n/generateLocaleStaticParams";
@@ -634,6 +637,37 @@ async function SignedOutAlert({
   );
 }
 
+async function ClaimWcaIdAlertSection() {
+  const session = await getSession();
+
+  // Users who already have a WCA ID never need to claim one; skipping the API
+  //   call keeps the homepage request-free for most signed-in visitors.
+  if (!session || session.user.wcaId) {
+    return null;
+  }
+
+  const { data, error, response } = await serverClientWithToken(
+    session.accessToken,
+  ).GET("/v1/users/me/should_claim_wca_id");
+
+  if (error) {
+    const { t } = await getT();
+    return (
+      <Box pt={HOMEPAGE_SPACING}>
+        <OpenapiError t={t} response={response} />
+      </Box>
+    );
+  }
+
+  if (!data.should_claim_wca_id) {
+    return null;
+  }
+
+  return (
+    <ClaimWcaIdAlert initialShouldClaimWcaId={data} pt={HOMEPAGE_SPACING} />
+  );
+}
+
 export default function Homepage({
   searchParams,
 }: {
@@ -648,6 +682,9 @@ export default function Homepage({
     >
       <Suspense>
         <SignedOutAlert searchParams={searchParams} />
+      </Suspense>
+      <Suspense>
+        <ClaimWcaIdAlertSection />
       </Suspense>
       <PayloadContents />
     </Box>
