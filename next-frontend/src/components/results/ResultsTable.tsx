@@ -8,6 +8,7 @@ import {
   ATTEMPT_COLUMN_COUNT,
   AttemptsCells,
   PositionCell,
+  podiumPalette,
   RoundNameCell,
   personalBestColor,
   WithRecordTag,
@@ -431,6 +432,11 @@ export function ByCompetitionTable({
 
               const isH2H = competitorResult.ranking_mode === "head_to_head";
 
+              const medalPalette = podiumPalette(
+                competitorResult.pos,
+                roundTypes.byId[competitorResult.round_type_id].final,
+              );
+
               return (
                 <Fragment key={competitorResult.id}>
                   {index === 0 && (
@@ -447,7 +453,10 @@ export function ByCompetitionTable({
                       isSinglePersonalBest={isSinglePB}
                     />
                   ) : (
-                    <Table.Row>
+                    <Table.Row
+                      colorPalette={medalPalette}
+                      bg={medalPalette && "colorPalette.subtle"}
+                    >
                       <RoundNameCell
                         roundTypeId={competitorResult.round_type_id}
                         rankingMode={competitorResult.ranking_mode}
@@ -456,6 +465,7 @@ export function ByCompetitionTable({
                       <PositionCell
                         result={competitorResult}
                         rankingMode={competitorResult.ranking_mode}
+                        medalPalette={medalPalette}
                       />
                       <Table.Cell
                         color={

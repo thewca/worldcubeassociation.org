@@ -536,6 +536,27 @@ const customConfig = defineConfig({
           //   already what Chakra does for yellow in both modes.
           contrast: { value: "black" },
         },
+        // Medal colours for podium places. Not full schemes: a metallic `solid` that reads the
+        //   same in both modes, a `subtle` tint quiet enough to sit behind a table row, and
+        //   an `fg` for text that clears AA on `subtle` and on the page background.
+        gold: {
+          fg: { value: { _light: "#8A6A00", _dark: "#E8C547" } },
+          solid: { value: "#D4AF37" },
+          contrast: { value: "black" },
+          subtle: { value: { _light: "#FBF4DC", _dark: "#3A3115" } },
+        },
+        silver: {
+          fg: { value: { _light: "#596170", _dark: "#C9CED6" } },
+          solid: { value: "#B9BEC6" },
+          contrast: { value: "black" },
+          subtle: { value: { _light: "#EEF0F4", _dark: "#2C3038" } },
+        },
+        bronze: {
+          fg: { value: { _light: "#8E4F1C", _dark: "#E3A26C" } },
+          solid: { value: "#CD8A4E" },
+          contrast: { value: "black" },
+          subtle: { value: { _light: "#F8E9DC", _dark: "#3B2716" } },
+        },
         black: {
           // not a full color scheme, only the necessary colors for badges
           subtle: { value: "{colors.supplementary.text.dark}" },
