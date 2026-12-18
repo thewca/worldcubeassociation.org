@@ -21,6 +21,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/competitions/live/records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the regional records set in live rounds of recently started competitions
+         * @description Lists each result once with its widest record. When a record was broken several times, only the best value is listed, and ties are all listed.
+         */
+        get: operations["getLiveRecords"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/competitions/{competitionId}/registrations": {
         parameters: {
             query?: never;
@@ -1306,6 +1326,24 @@ export interface components {
                 name: string;
                 avatar: components["schemas"]["UserAvatar"];
             }[];
+        };
+        /** @description A regional record set in a live round, before the results are posted. */
+        LiveRecord: {
+            id: number;
+            /** @enum {string} */
+            record_type: "single" | "average";
+            /** @description The record marker, like WR, ER or NR. */
+            record_tag: string;
+            /** @description The attempt result that set the record. */
+            value: number;
+            event_id: string;
+            competition_id: string;
+            /** @description The round in which the record was set. */
+            round_wcif_id: string;
+            /** @description The name of the competitor who set the record. */
+            name: string;
+            /** @description The country of the competitor who set the record. */
+            country_iso2: string;
         };
         /** @enum {string} */
         CompetingStatus: "pending" | "accepted" | "cancelled" | "rejected" | "waiting_list";
@@ -2932,6 +2970,26 @@ export interface operations {
                         in_progress: components["schemas"]["CompetitionIndex"][];
                         past: components["schemas"]["CompetitionIndex"][];
                     };
+                };
+            };
+        };
+    };
+    getLiveRecords: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response, ordered by record scope, event, record type and value */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveRecord"][];
                 };
             };
         };

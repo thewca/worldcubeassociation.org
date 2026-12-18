@@ -7,6 +7,10 @@ class Api::V1::CompetitionsController < Api::V1::ApiController
   # Mirrors the WCA Live landing page, which lists everything from one month back.
   LIVE_COMPETITIONS_LOOKBACK = 1.month
 
+  # Mirrors WCA Live's recent records. Counting from the competition start date makes all records
+  # of one competition disappear at the same time.
+  RECENT_RECORDS_LOOKBACK = 10.days
+
   MANAGE_COMPETITIONS_SCOPE = 'manage_competitions'
 
   def live
@@ -24,6 +28,12 @@ class Api::V1::CompetitionsController < Api::V1::ApiController
       in_progress: in_progress.as_json(Competition::INDEX_SERIALIZE_OPTIONS),
       past: past.reverse.as_json(Competition::INDEX_SERIALIZE_OPTIONS),
     }
+  end
+
+  def live_records
+    live_records = Live::Records.recent(RECENT_RECORDS_LOOKBACK.ago.to_date)
+
+    render json: live_records.as_json(LiveRecord::DEFAULT_SERIALIZE_OPTIONS)
   end
 
   def show

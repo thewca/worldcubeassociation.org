@@ -1,0 +1,39 @@
+type: object
+description: A regional record set in a live round, before the results are posted.
+required:
+  - id
+  - record_type
+  - record_tag
+  - value
+  - event_id
+  - competition_id
+  - round_wcif_id
+  - name
+  - country_iso2
+properties:
+  id:
+    type: integer
+  record_type:
+    type: string
+    enum:
+      - single
+      - average
+  record_tag:
+    type: string
+    description: The record marker, like WR, ER or NR.
+  value:
+    type: integer
+    description: The attempt result that set the record.
+  event_id:
+    type: string
+  competition_id:
+    type: string
+  round_wcif_id:
+    type: string
+    description: The round in which the record was set.
+  name:
+    type: string
+    description: The name of the competitor who set the record.
+  country_iso2:
+    type: string
+    description: The country of the competitor who set the record.

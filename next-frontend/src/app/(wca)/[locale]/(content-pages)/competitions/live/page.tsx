@@ -3,9 +3,11 @@ import { Metadata } from "next";
 import { connection } from "next/server";
 import { getT } from "@/lib/i18n/get18n";
 import { getLiveCompetitions } from "@/lib/wca/live/getLiveCompetitions";
+import { getLiveRecords } from "@/lib/wca/live/getLiveRecords";
 import OpenapiError from "@/components/ui/openapiError";
 import LiveCompetitionsTable from "./LiveCompetitionsTable";
 import LiveCompetitionSearch from "./LiveCompetitionSearch";
+import LiveRecordsTable from "./LiveRecordsTable";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
@@ -20,13 +22,17 @@ export default async function LiveCompetitionsPage() {
   await connection();
   const { t, lng } = await getT();
 
-  const {
-    data: liveCompetitions,
-    error,
-    response,
-  } = await getLiveCompetitions();
+  const [
+    {
+      data: liveCompetitions,
+      error: competitionsError,
+      response: competitionsResponse,
+    },
+    { data: liveRecords, error: recordsError, response: recordsResponse },
+  ] = await Promise.all([getLiveCompetitions(), getLiveRecords()]);
 
-  if (error) return <OpenapiError response={response} t={t} />;
+  if (competitionsError)
+    return <OpenapiError response={competitionsResponse} t={t} />;
 
   const { upcoming, in_progress, past } = liveCompetitions;
 
@@ -71,6 +77,14 @@ export default async function LiveCompetitionsPage() {
           <LiveCompetitionsTable competitions={past} t={t} lng={lng} />
         </Tabs.Content>
       </Tabs.Root>
+      <Heading textStyle="h2">
+        {t("competitions.live.overview.recent_records")}
+      </Heading>
+      {recordsError ? (
+        <OpenapiError response={recordsResponse} t={t} />
+      ) : (
+        <LiveRecordsTable records={liveRecords} t={t} />
+      )}
     </VStack>
   );
 }

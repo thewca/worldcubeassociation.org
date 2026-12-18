@@ -120,6 +120,25 @@ RSpec.describe "API v1 Competitions" do
     end
   end
 
+  describe "GET #live_records" do
+    it "renders recent live records with the round they were set in" do
+      competition = create(:competition, :visible, event_ids: %w[333], starts: 1.day.ago)
+      round = create(:round, competition: competition, event_id: "333", format_id: "a", number: 1, total_number_of_rounds: 1)
+      registration = create(:registration, :accepted, competition: competition, user: create(:user, country_iso2: "US"), event_ids: %w[333])
+      # Without standing records, any live result sets a world record
+      create(:live_result, registration: registration, round: round, best: 900, average: 1000)
+
+      get api_v1_live_records_path
+      expect(response).to be_successful
+
+      expect(response.parsed_body).to contain_exactly(
+        a_hash_including("record_type" => "single", "record_tag" => "WR", "value" => 900, "event_id" => "333",
+                         "competition_id" => competition.id, "round_wcif_id" => "333-r1", "country_iso2" => "US"),
+        a_hash_including("record_type" => "average", "record_tag" => "WR", "value" => 1000),
+      )
+    end
+  end
+
   describe "GET #head_to_head" do
     let!(:competition) { create(:competition, :visible, with_rounds: true, h2h_finals_event_ids: ['333']) }
     let!(:round) { competition.competition_events.find_by(event_id: "333").rounds.first }
