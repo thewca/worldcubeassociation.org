@@ -35,12 +35,19 @@ class SubmitReportNagJob < WcaCronjob
   private
 
     def send_nag(competition)
-      competition.delegate_report.update_attribute(:nag_sent_at, Time.now)
+      mark_sent!(competition.delegate_report, :nag_sent_at)
       CompetitionsMailer.submit_report_nag(competition).deliver_now
     end
 
     def send_reminder(competition)
-      competition.delegate_report.update_attribute(:reminder_sent_at, Time.now)
+      mark_sent!(competition.delegate_report, :reminder_sent_at)
       CompetitionsMailer.submit_report_reminder(competition).deliver_now
+    end
+
+    # Skip validations: an invalid report (e.g. an oversized setup image uploaded before the size limit existed)
+    #   must still record the timestamp, or the email is resent on every run. Raise if the write fails anyway.
+    def mark_sent!(delegate_report, attribute)
+      delegate_report[attribute] = Time.now
+      delegate_report.save!(validate: false)
     end
 end
