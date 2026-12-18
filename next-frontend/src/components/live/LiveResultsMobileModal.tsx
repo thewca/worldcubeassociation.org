@@ -3,41 +3,44 @@ import {
   CloseButton,
   DataList,
   Dialog,
-  HStack,
-  Link,
+  Heading,
   VStack,
 } from "@chakra-ui/react";
-import { route } from "nextjs-routes";
-import countries from "@/lib/wca/data/countries";
 import React from "react";
 import { formatAttemptResult } from "@/lib/wca/wcif/attempts";
 import { WithRecordTag } from "@/components/results/TableCells";
-import { CompetitorWithResults } from "@/lib/live/mergeAndOrderResults";
+import { LiveResult } from "@/types/live";
 import { Stat } from "@/lib/live/statColumnsForFormat";
 import { TFunction } from "i18next";
+import { useAllRoundsInfo } from "@/providers/RoundInfoProvider";
+import { getRoundName } from "@/lib/wca/live/getRoundName";
 
 export default function LiveResultsMobileModal({
-  selectedRow,
-  setSelectedRow,
-  competitionId,
+  title,
+  onClose,
+  results,
   eventId,
   stats,
   t,
+  children,
 }: {
-  selectedRow?: CompetitorWithResults;
-  setSelectedRow: (selectedRow?: CompetitorWithResults) => void;
-  competitionId: string;
+  title?: string;
+  onClose: () => void;
+  results: LiveResult[];
   eventId: string;
   stats: Stat[];
   t: TFunction;
+  children?: React.ReactNode;
 }) {
+  const { rounds } = useAllRoundsInfo();
+
   const onOpenChange = ({ open }: { open: boolean }) => {
-    if (!open) setSelectedRow(undefined);
+    if (!open) onClose();
   };
 
   return (
     <Dialog.Root
-      open={selectedRow !== undefined}
+      open={title !== undefined}
       onOpenChange={onOpenChange}
       placement="center"
     >
@@ -46,68 +49,50 @@ export default function LiveResultsMobileModal({
         <Dialog.Content>
           <Dialog.CloseTrigger />
           <Dialog.Header>
-            <Dialog.Title>{selectedRow?.name}</Dialog.Title>
+            <Dialog.Title>{title}</Dialog.Title>
           </Dialog.Header>
           <Dialog.Body>
-            {selectedRow && (
-              <DataList.Root orientation="vertical">
-                <DataList.Item>
-                  <DataList.ItemLabel>
-                    {t("results.table_elements.name")}
-                  </DataList.ItemLabel>
-                  <DataList.ItemValue>
-                    <VStack>
-                      {selectedRow.name}
-                      <Link
-                        href={route({
-                          pathname:
-                            "/competitions/[competitionId]/live/competitors/[registrationId]",
-                          query: {
-                            competitionId,
-                            registrationId: selectedRow.id.toString(),
-                          },
-                        })}
-                      >
-                        {t("competitions.live.results.all_results")}
-                      </Link>
-                    </VStack>
-                  </DataList.ItemValue>
-                </DataList.Item>
-                <DataList.Item>
-                  <DataList.ItemLabel>{t("common.country")}</DataList.ItemLabel>
-                  <DataList.ItemValue>
-                    <HStack>
-                      {countries.byIso2[selectedRow.country_iso2].name}
-                    </HStack>
-                  </DataList.ItemValue>
-                </DataList.Item>
-                {selectedRow.results.map((r) => (
-                  <React.Fragment key={r.round_wcif_id}>
-                    <DataList.Item>
-                      <DataList.ItemLabel>
-                        {t("competitions.live.results.attempts")}
-                      </DataList.ItemLabel>
-                      <DataList.ItemValue>
-                        {r.attempts
-                          .map((a) => formatAttemptResult(a.value, eventId))
-                          .join(", ")}
-                      </DataList.ItemValue>
-                    </DataList.Item>
-                    {stats.map((stat) => (
-                      <DataList.Item key={stat.i18nKey}>
+            {title !== undefined && (
+              <VStack align="stretch" gap="4">
+                {children && (
+                  <DataList.Root orientation="vertical">
+                    {children}
+                  </DataList.Root>
+                )}
+                {results.map((r) => (
+                  <VStack key={r.round_wcif_id} align="stretch">
+                    {results.length > 1 && (
+                      <Heading size="md">
+                        {getRoundName(r.round_wcif_id, t, rounds)}
+                      </Heading>
+                    )}
+                    <DataList.Root orientation="vertical">
+                      <DataList.Item>
                         <DataList.ItemLabel>
-                          {t(stat.i18nKey)}
+                          {t("competitions.live.results.attempts")}
                         </DataList.ItemLabel>
                         <DataList.ItemValue>
-                          <WithRecordTag recordTag={r[stat.recordTagField]}>
-                            {formatAttemptResult(r[stat.field], eventId)}
-                          </WithRecordTag>
+                          {r.attempts
+                            .map((a) => formatAttemptResult(a.value, eventId))
+                            .join(", ")}
                         </DataList.ItemValue>
                       </DataList.Item>
-                    ))}
-                  </React.Fragment>
+                      {stats.map((stat) => (
+                        <DataList.Item key={stat.i18nKey}>
+                          <DataList.ItemLabel>
+                            {t(stat.i18nKey)}
+                          </DataList.ItemLabel>
+                          <DataList.ItemValue>
+                            <WithRecordTag recordTag={r[stat.recordTagField]}>
+                              {formatAttemptResult(r[stat.field], eventId)}
+                            </WithRecordTag>
+                          </DataList.ItemValue>
+                        </DataList.Item>
+                      ))}
+                    </DataList.Root>
+                  </VStack>
                 ))}
-              </DataList.Root>
+              </VStack>
             )}
           </Dialog.Body>
           <Dialog.Footer>
