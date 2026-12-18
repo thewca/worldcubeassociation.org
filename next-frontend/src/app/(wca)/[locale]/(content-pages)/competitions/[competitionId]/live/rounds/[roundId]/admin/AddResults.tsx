@@ -19,7 +19,7 @@ export default async function AddResults({
       <SimpleGrid columns={16} gap={6}>
         <GridItem colSpan={4} position="sticky" top={4} alignSelf="start">
           <VStack align="stretch" gap={4}>
-            <AttemptsForm header="Add Result" autoFocus />
+            <AttemptsForm autoFocus />
             <RoundLimits />
           </VStack>
         </GridItem>
