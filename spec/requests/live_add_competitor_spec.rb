@@ -20,6 +20,17 @@ RSpec.describe "WCA Live API" do
       expect(LiveResult.where(registration_id: other_registration.id)).to be_empty
     end
 
+    it "refuses to add a competitor to a round that is not open yet" do
+      round = create(:round, competition: competition, event_id: "333")
+      registration = create(:registration, :accepted, competition: competition)
+
+      put api_v1_competition_live_add_competitor_to_round_path(competition.id, round.wcif_id, registration.id)
+
+      expect(response).to have_http_status(:bad_request)
+      expect(response.parsed_body["error"]).to eq Live::ErrorCodes::ROUND_NOT_OPEN
+      expect(round.live_results).to be_empty
+    end
+
     it "adds a competitor to a locked round without touching advancement" do
       registration = create(:registration, :accepted, competition: competition)
       round1 = create(:round, competition: competition, event_id: "333", number: 1, total_number_of_rounds: 2)
