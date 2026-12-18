@@ -2100,7 +2100,7 @@ en:
           organizer_ids: "Competition organizers (they need an account to be listed here)."
           contact_html: "Optional contact information. If you do not fill this in, contact inquiries will be submitted through a form without revealing organizers' emails. %{md}. Example: [Text to display](mailto:some@email.com)"
           lead_delegate_id: "The Lead Delegate is responsible for the administrative aspects of a competition (Results, Report, Dues Invoice)"
-          lead_organizer_id: "Must be an approved Lead Organizer."
+          lead_organizer_id: "The Lead Organizer of a WCA competition is responsible for all organizational aspects of the competition"
         website:
           external_website: "The website of the competition. Must be a valid http(s) url."
           external_registration_page: "The page where the competitors have to register for the competition. Must be a valid http(s) url."
