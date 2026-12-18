@@ -156,7 +156,7 @@ function SeparateRecordsTable({ recordsByType }: SeparateRecordsTableProps) {
           <Heading size={{ base: "xl", md: "2xl" }}>
             {t(`results.selector_elements.type_selector.${type}`)}
           </Heading>
-          <Table.ScrollArea rounded="md">
+          <Table.ScrollArea rounded="md" overflowY="hidden">
             <Table.Root size="xs" striped>
               <Table.Header>
                 <Table.Row>
