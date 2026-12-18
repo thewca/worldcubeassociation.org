@@ -840,6 +840,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
     t.index ["live_result_id"], name: "index_live_attempts_on_live_result_id"
   end
 
+  create_table "live_records", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.bigint "live_result_id", null: false
+    t.string "record_type", null: false
+    t.integer "record_scope", null: false
+    t.integer "value", null: false
+    t.string "event_id", null: false
+    t.string "country_id", null: false
+    t.string "continent_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["continent_id"], name: "index_live_records_on_continent_id"
+    t.index ["country_id"], name: "index_live_records_on_country_id"
+    t.index ["event_id", "record_type", "record_scope"], name: "idx_on_event_id_record_type_record_scope_f273422d94"
+    t.index ["event_id"], name: "index_live_records_on_event_id"
+    t.index ["live_result_id"], name: "index_live_records_on_live_result_id"
+  end
+
   create_table "live_result_history_entries", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
     t.string "action_source", null: false
     t.string "action_type"
@@ -1785,6 +1802,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
   add_foreign_key "h2h_sets", "h2h_matches"
   add_foreign_key "inbox_results", "rounds"
   add_foreign_key "live_attempts", "live_results", on_delete: :cascade
+  add_foreign_key "live_records", "continents"
+  add_foreign_key "live_records", "countries"
+  add_foreign_key "live_records", "events"
+  add_foreign_key "live_records", "live_results", on_delete: :cascade
   add_foreign_key "live_result_history_entries", "live_results", on_delete: :cascade
   add_foreign_key "live_result_history_entries", "users", column: "entered_by_id"
   add_foreign_key "live_results", "rounds", on_delete: :cascade
