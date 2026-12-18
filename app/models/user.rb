@@ -1735,7 +1735,20 @@ class User < ApplicationRecord
       competitions_results_posted.update_all(results_posted_by: new_user.id)
       competitions_announced.update_all(announced_by: new_user.id)
       roles.update_all(user_id: new_user.id)
-      registrations.update_all(user_id: new_user.id)
+
+      # A user can hold only one registration per competition. Where both users registered, the one that
+      # is not cancelled or rejected ends up on new_user and the other one stays on this account.
+      shared_competition_ids = competitions_registered_for_ids & new_user.competitions_registered_for_ids
+      registrations.where.not(competition_id: shared_competition_ids).update_all(user_id: new_user.id)
+
+      swapped_competition_ids = registrations.not_cancelled_or_rejected.where(competition_id: shared_competition_ids).pluck(:competition_id) -
+                                new_user.registrations.not_cancelled_or_rejected.pluck(:competition_id)
+      swapped_out_registrations = Registration.where(id: new_user.registrations.where(competition_id: swapped_competition_ids).ids)
+      # Going through nil avoids a temporary clash on the unique (competition_id, user_id) index.
+      swapped_out_registrations.update_all(user_id: nil)
+      registrations.where(competition_id: swapped_competition_ids).update_all(user_id: new_user.id)
+      swapped_out_registrations.update_all(user_id: id)
+
       trainee_delegate_applications.update_all(applicant_id: new_user.id)
 
       final_wca_id = new_user.wca_id.presence || self.wca_id.presence
@@ -1747,8 +1760,8 @@ class User < ApplicationRecord
       self.update!(wca_id: nil) # Must remove WCA ID before adding it as it is unique in the Users table.
       new_user.update!(wca_id: wca_id_to_be_transferred)
 
-      # After this merge, there won't be any registrations for self as all of
-      # them will be transferred to new_user. So any potential duplicates of
+      # After this merge, self keeps at most cancelled or rejected registrations,
+      # everything else is transferred to new_user. So any potential duplicates of
       # self is no longer valid. There might be some potential duplicates for
       # new_user, but they need to be refetched. But refetching here may look
       # confusing, so removing the potential duplicates of new_user as well.
