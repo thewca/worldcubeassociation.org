@@ -2460,10 +2460,10 @@ class Competition < ApplicationRecord
     V1_DISTINCT_DELEGATE_STATUSES.include?(status) ? status : RolesMetadataDelegateRegions.statuses[:delegate]
   end
 
-  # TODO: add `lead_organizer` once lead organizers are stored
   private def v1_team_roles(member)
     [
       ("organizer" if organizers.include?(member)),
+      ("lead_organizer" if member.id == lead_organizer_id),
       v1_delegate_role(member),
       ("lead_delegate" if member.id == lead_delegate_id),
     ].compact
@@ -2674,6 +2674,7 @@ class Competition < ApplicationRecord
         "leadDelegateId" => lead_delegate_id,
         "traineeDelegateIds" => trainee_delegate_ids,
         "organizerIds" => organizer_ids,
+        "leadOrganizerId" => lead_organizer_id,
         "contact" => contact,
       },
       "championships" => championship_types,
@@ -2782,6 +2783,7 @@ class Competition < ApplicationRecord
         "leadDelegateId" => errors[:lead_delegate_id],
         "traineeDelegateIds" => errors[:trainee_delegate_ids],
         "organizerIds" => errors[:organizer_ids],
+        "leadOrganizerId" => errors[:lead_organizer_id],
         "contact" => errors[:contact],
       },
       "championships" => errors[:championships],
@@ -2957,6 +2959,7 @@ class Competition < ApplicationRecord
       lead_delegate_id: form_data.dig('staff', 'leadDelegateId'),
       trainee_delegate_ids: form_data.dig('staff', 'traineeDelegateIds'),
       organizer_ids: form_data.dig('staff', 'organizerIds'),
+      lead_organizer_id: form_data.dig('staff', 'leadOrganizerId'),
       contact: form_data.dig('staff', 'contact'),
       remarks: form_data['remarks'],
       registration_open: form_data.dig('registration', 'openingDateTime')&.presence,
@@ -3142,6 +3145,7 @@ class Competition < ApplicationRecord
               "items" => { "type" => "integer" },
               "uniqueItems" => true,
             },
+            "leadOrganizerId" => { "type" => %w[integer null] },
             "contact" => { "type" => %w[string null] },
           },
         },

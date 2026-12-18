@@ -9,5 +9,6 @@
     isSeriesPersisted: @competition.competition_series&.persisted? || false,
     areResultsSubmitted: @competition.results_submitted?,
     editingUserId: current_user.id,
+    leadOrganizerRegions: ServerSetting.lead_organizer_regions,
   }) %>
 <% end %>

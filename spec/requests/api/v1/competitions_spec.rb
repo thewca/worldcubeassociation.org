@@ -302,6 +302,15 @@ RSpec.describe "API v1 Competitions" do
                                 })
     end
 
+    it "marks the lead organizer" do
+      competition.update!(lead_organizer: competition.organizers.first)
+
+      get api_v1_competition_path(competition)
+
+      roles_by_id = response.parsed_body["organization_team"].to_h { [it["id"], it["roles"]] }
+      expect(roles_by_id[competition.lead_organizer_id]).to eq %w[organizer lead_organizer]
+    end
+
     it "lists a delegate who also organizes only once" do
       delegate = create(:delegate)
       self_organized_competition = create(:competition, :visible, delegates: [delegate], organizers: [delegate])

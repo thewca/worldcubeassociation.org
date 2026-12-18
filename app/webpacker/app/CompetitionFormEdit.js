@@ -23,6 +23,7 @@ function EditCompetition({
   isAdminView,
   isSeriesPersisted,
   areResultsSubmitted,
+  leadOrganizerRegions,
 }) {
   const originalCompId = competition.competitionId;
   const backendUrl = `${competitionUrl(originalCompId)}?adminView=${isAdminView}`;
@@ -110,6 +111,7 @@ function EditCompetition({
         isAdminView,
         isPersisted: true,
         isSeriesPersisted,
+        leadOrganizerRegions,
       }}
     >
       <EditForm
@@ -134,6 +136,7 @@ export default function Wrapper({
   isAdminView = false,
   isSeriesPersisted = false,
   areResultsSubmitted = false,
+  leadOrganizerRegions = {},
 }) {
   return (
     <WCAQueryClientProvider>
@@ -144,6 +147,7 @@ export default function Wrapper({
         isAdminView={isAdminView}
         isSeriesPersisted={isSeriesPersisted}
         areResultsSubmitted={areResultsSubmitted}
+        leadOrganizerRegions={leadOrganizerRegions}
       />
     </WCAQueryClientProvider>
   );
