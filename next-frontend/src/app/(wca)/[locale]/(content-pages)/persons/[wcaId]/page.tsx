@@ -40,7 +40,7 @@ export default async function PersonOverview({
 }) {
   const { wcaId } = await params;
   const { data: personDetails, error } = await getPersonInfo(wcaId);
-  const { t } = await getT();
+  const { t, lng } = await getT();
 
   if (error) {
     return <Text>{t("errors.next_frontend.load_error.person")}</Text>;
@@ -88,7 +88,35 @@ export default async function PersonOverview({
       ]
     : [];
 
-  const roles = [...teamRoles, ...delegateRoles];
+  // i18n-tasks-use t("enums.user_roles.status.officers.executive_director")
+  // i18n-tasks-use t("enums.user_roles.status.officers.chief_operating_officer")
+  // i18n-tasks-use t("enums.user_roles.status.officers.chair")
+  // i18n-tasks-use t("enums.user_roles.status.officers.vice_chair")
+  // i18n-tasks-use t("enums.user_roles.status.officers.secretary")
+  // i18n-tasks-use t("enums.user_roles.status.officers.treasurer")
+  const officerRoles: ProfileRole[] = personDetails.officer_roles.map(
+    (officerStatus) => ({
+      label: t(`enums.user_roles.status.officers.${officerStatus}`),
+      staffGroup: "officer",
+    }),
+  );
+
+  const languageNames = new Intl.DisplayNames([lng], { type: "language" });
+  const translatorRoles: ProfileRole[] = personDetails.translator_locales.map(
+    (translatorLocale) => ({
+      label: t("persons.show.translator_badge", {
+        language: languageNames.of(translatorLocale) ?? translatorLocale,
+      }),
+      staffGroup: "translator",
+    }),
+  );
+
+  const roles = [
+    ...officerRoles,
+    ...teamRoles,
+    ...delegateRoles,
+    ...translatorRoles,
+  ];
 
   const medalCount =
     personDetails.medals.gold +
