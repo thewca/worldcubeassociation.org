@@ -3,6 +3,7 @@
 class Api::V0::CompetitionsController < Api::V0::ApiController
   # Enable CSRF protection if we use cookies based user instead of OAuth one.
   protect_from_forgery if: -> { current_user.present? }, with: :exception
+  before_action :require_first_party_client!, only: %i[wcif_revisions show_wcif_revision anchor_wcif_revision remove_wcif_revision_anchor restore_wcif_revision]
 
   def index
     managed_by_user = nil
@@ -395,6 +396,10 @@ class Api::V0::CompetitionsController < Api::V0::ApiController
   private def require_scope!(scope)
     require_user!
     raise WcaExceptions::BadApiParameter.new("Missing required scope '#{scope}'") if current_api_user && doorkeeper_token.scopes.exclude?(scope) # If we deal with an OAuth user then check the scopes.
+  end
+
+  private def require_first_party_client!
+    raise WcaExceptions::NotPermitted.new("Not available to third-party apps") if doorkeeper_token.present? && !doorkeeper_token.application&.superapp?
   end
 
   def require_can_manage!(competition)

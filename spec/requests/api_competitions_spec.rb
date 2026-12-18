@@ -739,10 +739,30 @@ RSpec.describe "API Competitions" do
       end
     end
 
-    context "when signed in through an OAuth app with the manage_competitions scope" do
+    context "when signed in through a third-party OAuth app with the manage_competitions scope" do
       before do
         back_up_wcif
-        api_sign_in_as(organizer, scopes: Doorkeeper::OAuth::Scopes.from_array(%w[manage_competitions]))
+        api_sign_in_as(organizer, scopes: Doorkeeper::OAuth::Scopes.from_array(%w[manage_competitions]), application: create(:oauth_application))
+      end
+
+      it "cannot use any revision endpoint" do
+        get api_v0_competition_wcif_revisions_path(competition)
+        expect(response).to have_http_status(:forbidden)
+        get api_v0_competition_wcif_revision_path(competition, 1)
+        expect(response).to have_http_status(:forbidden)
+        put api_v0_competition_wcif_revision_anchor_path(competition, 1), params: { name: "Mine" }.to_json, headers: headers
+        expect(response).to have_http_status(:forbidden)
+        delete api_v0_competition_wcif_revision_anchor_path(competition, 1)
+        expect(response).to have_http_status(:forbidden)
+        post api_v0_competition_wcif_revision_restore_path(competition, 1)
+        expect(response).to have_http_status(:forbidden)
+      end
+    end
+
+    context "when signed in through a superapp with the manage_competitions scope" do
+      before do
+        back_up_wcif
+        api_sign_in_as(organizer, scopes: Doorkeeper::OAuth::Scopes.from_array(%w[manage_competitions]), application: create(:oauth_application, superapp: true))
       end
 
       it "can list revisions" do
