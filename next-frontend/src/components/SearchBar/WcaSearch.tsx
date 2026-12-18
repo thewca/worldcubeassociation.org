@@ -213,7 +213,7 @@ export default function WcaSearch() {
               minW set to avoid strange behaviour on narrower size */}
           <Combobox.Content
             css={{ "& *": { overflowWrap: "anywhere" } }}
-            minW={200}
+            minW="3xs"
           >
             {query.length > 0 && (
               <Combobox.Item item={searchOption} key={itemValue(searchOption)}>
