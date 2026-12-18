@@ -12,7 +12,12 @@ import {
 import { PANEL_PAGES } from '../../../../lib/wca-data.js.erb';
 
 export default function FinalSteps({ ticketDetails }) {
-  const { ticket: { id, metadata: { competition_id: competitionId } } } = ticketDetails;
+  const {
+    ticket: {
+      id,
+      metadata: { status, competition_id: competitionId },
+    },
+  } = ticketDetails;
   const [showPostConfirm, setShowPostConfirm] = useState();
 
   const queryClient = useQueryClient();
@@ -83,7 +88,7 @@ export default function FinalSteps({ ticketDetails }) {
         content="You are about to publish the results, including sending out emails to the competitors. Are you sure?"
         onCancel={() => setShowPostConfirm(false)}
         onConfirm={() => {
-          postResultsMutate({ ticketId: id });
+          postResultsMutate({ ticketId: id, currentStatus: status });
           setShowPostConfirm(false);
         }}
       />

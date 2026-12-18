@@ -11,7 +11,12 @@ import { ticketsCompetitionResultStatuses } from '../../../../lib/wca-data.js.er
 import { updateTicketMetadata } from '../../../../lib/helpers/update-ticket-query-data';
 
 export default function CreateWcaIds({ ticketDetails, currentStakeholder, unfinishedPersons }) {
-  const { ticket: { id, metadata: { competition: { id: competitionId } } } } = ticketDetails;
+  const {
+    ticket: {
+      id,
+      metadata: { status, competition: { id: competitionId } },
+    },
+  } = ticketDetails;
   const queryClient = useQueryClient();
 
   const {
@@ -49,6 +54,7 @@ export default function CreateWcaIds({ ticketDetails, currentStakeholder, unfini
           ticketId: id,
           actingStakeholderId: currentStakeholder.id,
           unfinishedPersons: unfinishedPersonsData,
+          currentStatus: status,
         })}
       />
     </>

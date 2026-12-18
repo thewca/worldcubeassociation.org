@@ -58,7 +58,12 @@ export default function MergeInboxResultsData({
   rowHeaderComponent,
   rowComponent,
 }) {
-  const { ticket: { id, metadata: { competition_id: competitionId } } } = ticketDetails;
+  const {
+    ticket: {
+      id,
+      metadata: { status, competition_id: competitionId },
+    },
+  } = ticketDetails;
 
   const queryClient = useQueryClient();
   const {
@@ -103,6 +108,7 @@ export default function MergeInboxResultsData({
         onClick={() => mergeInboxResultsDataMutate({
           ticketId: id,
           actingStakeholderId: currentStakeholder.id,
+          currentStatus: status,
         })}
       >
         Merge Inbox

@@ -22,5 +22,18 @@ RSpec.describe "Admin Results" do
       expect(competitions[0]["id"]).to eq competition.id
       expect(competitions[0]["posting_user"]["id"]).to eq wrt_member.id
     end
+
+    it "does not overwrite ticket status if it is not submitted" do
+      ticket = create(:tickets_competition_result, competition: competition, status: :created_wca_ids)
+      sign_in wrt_member
+
+      post start_posting_path, params: {
+        'competition_ids' => [competition.id],
+      }
+
+      expect(response).to be_successful
+      expect(ticket.reload.status).to eq "created_wca_ids"
+      expect(competition.reload.posting_by).to eq wrt_member.id
+    end
   end
 end
