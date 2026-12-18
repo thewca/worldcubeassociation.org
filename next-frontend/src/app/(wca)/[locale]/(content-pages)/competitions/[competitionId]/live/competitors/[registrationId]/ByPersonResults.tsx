@@ -105,11 +105,15 @@ function ByPersonByRoundTable({
                 cursor={isMobile ? "pointer" : undefined}
               >
                 <Table.Cell>
-                  <Link
-                    href={`/competitions/${competitionId}/live/rounds/${wcifId}`}
-                  >
-                    {roundName}
-                  </Link>
+                  {isMobile ? (
+                    roundName
+                  ) : (
+                    <Link
+                      href={`/competitions/${competitionId}/live/rounds/${wcifId}`}
+                    >
+                      {roundName}
+                    </Link>
+                  )}
                 </Table.Cell>
                 <LivePositionCell
                   position={global_pos}
