@@ -1429,10 +1429,8 @@ class User < ApplicationRecord
     { active_roles: [:metadata, { group: :metadata }] },
   ].freeze
 
-  def private_attributes_for_user(user)
-    return [] if user.nil?
-
-    if user == self || user.can_view_all_users?
+  def private_attributes_for_user(viewing_user)
+    if viewing_user == self || viewing_user&.can_view_all_users?
       %w[dob email]
     else
       []

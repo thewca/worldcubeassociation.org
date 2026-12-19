@@ -128,14 +128,14 @@ RSpec.describe TicketsController do
 
     it 'includes user email and dob for a results team member' do
       sign_in create(:user, :wrt_member)
-      user = create(:user)
+      user_to_anonymize = create(:user)
 
-      get :details_before_anonymization, params: { userId: user.id }
+      get :details_before_anonymization, params: { userId: user_to_anonymize.id }
 
       expect(response).to be_successful
-      expect(response.parsed_body["user"]["id"]).to eq user.id
-      expect(response.parsed_body["user"]["email"]).to eq user.email
-      expect(response.parsed_body["user"]["dob"]).to eq user.dob.to_s
+      expect(response.parsed_body["user"]["id"]).to eq user_to_anonymize.id
+      expect(response.parsed_body["user"]["email"]).to eq user_to_anonymize.email
+      expect(response.parsed_body["user"]["dob"]).to eq user_to_anonymize.dob.to_s
     end
 
     it 'does not show the details to a regular user' do
