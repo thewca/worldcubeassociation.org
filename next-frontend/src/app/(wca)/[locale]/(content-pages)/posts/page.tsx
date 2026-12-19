@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { Box, Card, Heading, Text, VStack } from "@chakra-ui/react";
+import { Box, Card, Heading, Input, Text, VStack } from "@chakra-ui/react";
 import type { Metadata } from "next";
 import { findCached } from "@/lib/payload/collections";
 import { getT } from "@/lib/i18n/get18n";
@@ -32,13 +32,31 @@ export default async function AnnouncementsPage({
           <Heading textStyle="h1">{t("homepage.announcements")}</Heading>
         </Card.Header>
         <Card.Body>
-          <Suspense fallback={<Loading />}>
-            <AnnouncementsList searchParams={searchParams} />
-          </Suspense>
+          <VStack align="stretch" gap={8}>
+            <Suspense
+              fallback={
+                <Input
+                  disabled
+                  placeholder={t("posts.search")}
+                  aria-label={t("posts.search")}
+                />
+              }
+            >
+              <SearchField searchParams={searchParams} />
+            </Suspense>
+            <Suspense fallback={<Loading />}>
+              <AnnouncementsList searchParams={searchParams} />
+            </Suspense>
+          </VStack>
         </Card.Body>
       </Card.Root>
     </Box>
   );
+}
+
+async function SearchField({ searchParams }: AnnouncementsPageProps) {
+  const { q } = await searchParams;
+  return <AnnouncementsSearch searchQuery={q} />;
 }
 
 async function AnnouncementsList({ searchParams }: AnnouncementsPageProps) {
@@ -66,9 +84,7 @@ async function AnnouncementsList({ searchParams }: AnnouncementsPageProps) {
     : t("posts.no_announcements");
 
   return (
-    <VStack align="stretch" gap={8}>
-      <AnnouncementsSearch searchQuery={q} />
-
+    <>
       {announcements.docs.length === 0 ? (
         <Text>{emptyMessage}</Text>
       ) : (
@@ -87,6 +103,6 @@ async function AnnouncementsList({ searchParams }: AnnouncementsPageProps) {
         pageSize={ANNOUNCEMENTS_PER_PAGE}
         searchQuery={q}
       />
-    </VStack>
+    </>
   );
 }
