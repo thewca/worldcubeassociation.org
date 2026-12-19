@@ -17,26 +17,28 @@ import WCAQueryClientProvider from '../lib/providers/WCAQueryClientProvider';
 
 export default function Wrapper({ loggedInUserId, recaptchaPublicKey }) {
   return (
-    <WCAQueryClientProvider>
-      <ContactEditProfilePage
-        loggedInUserId={loggedInUserId}
-        recaptchaPublicKey={recaptchaPublicKey}
-      />
-    </WCAQueryClientProvider>
+    <Container text>
+      <Header as="h2">{I18n.t('page.contact_edit_profile.title')}</Header>
+      {loggedInUserId ? (
+        <WCAQueryClientProvider>
+          <ContactEditProfilePage recaptchaPublicKey={recaptchaPublicKey} />
+        </WCAQueryClientProvider>
+      ) : (
+        <Message error>
+          <I18nHTMLTranslate i18nKey="page.contact_edit_profile.not_logged_in_error" />
+        </Message>
+      )}
+    </Container>
   );
 }
 
-function ContactEditProfilePage({ loggedInUserId, recaptchaPublicKey }) {
+function ContactEditProfilePage({ recaptchaPublicKey }) {
   const [queryParams] = useQueryParams();
   const editOthersProfileMode = Boolean(queryParams.editOthersProfile);
   const { data: loggedInUserData, isLoading, isError } = useQuery({
     queryKey: ['userData'],
     queryFn: () => fetchJsonOrError(apiV0Urls.users.me.userDetails),
-    enabled: (
-      // If the user is logged in and not editing somebody else's profile,
-      // then we need to fetch their own WCA ID.
-      !!loggedInUserId && !editOthersProfileMode
-    ),
+    enabled: !editOthersProfileMode,
   });
   const { loggedInUserPermissions, loading } = useLoggedInUserPermissions();
   const [inputWcaId, setInputWcaId] = useInputState();
@@ -48,13 +50,6 @@ function ContactEditProfilePage({ loggedInUserId, recaptchaPublicKey }) {
   if (isLoading || loading) return <Loading />;
   if (isError) return <Errored />;
 
-  if (!loggedInUserId) {
-    return (
-      <Message error>
-        <I18nHTMLTranslate i18nKey="page.contact_edit_profile.not_logged_in_error" />
-      </Message>
-    );
-  }
   if (!editOthersProfileMode && loggedInUserData && !wcaId) {
     return (
       <Message error>
@@ -89,8 +84,7 @@ function ContactEditProfilePage({ loggedInUserId, recaptchaPublicKey }) {
   }
 
   return (
-    <Container text>
-      <Header as="h2">{I18n.t('page.contact_edit_profile.title')}</Header>
+    <>
       {editOthersProfileMode && (
         <IdWcaSearch
           model={SEARCH_MODELS.person}
@@ -112,6 +106,6 @@ function ContactEditProfilePage({ loggedInUserId, recaptchaPublicKey }) {
           recaptchaPublicKey={recaptchaPublicKey}
         />
       )}
-    </Container>
+    </>
   );
 }
