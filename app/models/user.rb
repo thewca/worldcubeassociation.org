@@ -1471,11 +1471,7 @@ class User < ApplicationRecord
     roles << "delegate" if competition.staff_delegates.include?(self)
     roles << "trainee-delegate" if competition.trainee_delegates.include?(self)
     roles << "organizer" if competition.organizers.include?(self)
-    authorized_fields = {
-      "birthdate" => dob.to_fs,
-      "email" => email,
-    }
-    {
+    wcif = {
       "name" => name,
       "wcaUserId" => id,
       "wcaId" => wca_id,
@@ -1488,7 +1484,13 @@ class User < ApplicationRecord
       "assignments" => registration&.assignments&.map(&:to_wcif) || [],
       "personalBests" => person&.personal_records&.map { it.to_wcif(version: version) } || [],
       "extensions" => registration&.wcif_extensions&.map(&:to_wcif) || [],
-    }.merge(authorized ? authorized_fields : {})
+    }
+    return wcif unless authorized
+
+    wcif.merge(
+      "birthdate" => dob.to_fs,
+      "email" => email,
+    )
   end
 
   def self.wcif_json_schema(version: Competition::WCIF_STABLE_VERSION)
