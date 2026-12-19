@@ -74,7 +74,6 @@ export default function EventDropdown({
       collection={collection}
       value={selectedEvents}
       onValueChange={onValueChange}
-      positioning={{ sameWidth: false }}
       minW="0"
     >
       <Select.HiddenSelect />
