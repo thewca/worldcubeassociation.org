@@ -526,6 +526,66 @@ RSpec.describe SanityCheck do
         expect(flagged_rounds).to contain_exactly([competition.id, "333", 1, 3])
       end
     end
+
+    context "Rounds missing from the schedule" do
+      let(:sanity_check) { SanityCheck.find(77) }
+
+      it "doesn't flag a competition with every round in the schedule" do
+        competition = create(:competition, :past, :results_posted, :with_valid_schedule, event_ids: %w[333 444])
+
+        flagged_competition_ids = sanity_check.run_query.pluck("competition_id")
+
+        expect(flagged_competition_ids).not_to include(competition.id)
+      end
+
+      it "flags a round missing from the schedule" do
+        competition = create(:competition, :past, :results_posted, :with_valid_schedule, event_ids: %w[333 444], exclude_from_schedule: %w[444])
+
+        flagged_activities = sanity_check.run_query.pluck("competition_id", "event_id", "round_number", "missing_activity_code")
+
+        expect(flagged_activities).to contain_exactly([competition.id, "444", 1, "444-r1"])
+      end
+
+      it "doesn't flag a competition whose results aren't posted" do
+        competition = create(:competition, :past, :with_valid_schedule, event_ids: %w[333 444], exclude_from_schedule: %w[444])
+
+        flagged_competition_ids = sanity_check.run_query.pluck("competition_id")
+
+        expect(flagged_competition_ids).not_to include(competition.id)
+      end
+
+      context "with Fewest Moves" do
+        let!(:competition) { create(:competition, :past, :results_posted, :with_valid_schedule, event_ids: %w[333fm]) }
+        let(:round) { competition.rounds.first }
+        let(:attempt_activity_codes) { (1..round.format.expected_solve_count).map { "333fm-r1-a#{it}" } }
+
+        it "flags every attempt missing from the schedule" do
+          flagged_activity_codes = sanity_check.run_query.pluck("missing_activity_code")
+
+          expect(flagged_activity_codes).to match_array(attempt_activity_codes)
+        end
+
+        it "doesn't flag a round with every attempt in the schedule" do
+          round_activity = round.schedule_activities.first
+          first_unused_wcif_id = ScheduleActivity.maximum(:wcif_id) + 1
+          attempt_activity_codes.each_with_index do |activity_code, index|
+            round_activity.child_activities.create!(
+              venue_room: round_activity.venue_room,
+              round: round,
+              wcif_id: first_unused_wcif_id + index,
+              name: "Attempt #{index + 1}",
+              activity_code: activity_code,
+              start_time: round_activity.start_time,
+              end_time: round_activity.end_time,
+            )
+          end
+
+          flagged_competition_ids = sanity_check.run_query.pluck("competition_id")
+
+          expect(flagged_competition_ids).not_to include(competition.id)
+        end
+      end
+    end
   end
 
   context "Person Data Irregularities" do

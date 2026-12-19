@@ -3433,6 +3433,7 @@ en:
     schedule:
       activity_outside_competition_dates_warning: "The activity '%{activity_name}' (code: %{activity_code}) is scheduled outside the competition's date range in the venue's local timezone. Please update the competition schedule to reflect the actual competition dates."
       regulation_9l_round_overlap_warning: "According to the competition schedule, round %{round_id} starts before round %{previous_round_id} ends. As per Regulation 9l, each round must be completed before the next round of the same event can start. If round %{previous_round_id} actually ended before round %{round_id} started, please update the schedule to show the real times. Otherwise, please explain what happened in your comment to WRT."
+      activity_missing_from_schedule_warning: "The activity %{activity_code} is not in the competition schedule. Please add it to the schedule."
   tickets:
     type:
       edit_person: "Edit Person"

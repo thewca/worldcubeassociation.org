@@ -231,6 +231,8 @@ class Competition < ApplicationRecord
   # Face Turning Octahedron only becomes an official event from this date onwards.
   FTO_INTRODUCTION_DATE = Date.new(2027, 1, 2)
   FOUR_PAD_INTRODUCTION_DATE = Date.new(2027, 1, 1)
+  # All competitions from 2019 onwards are required to have a schedule.
+  SCHEDULE_REQUIRED_AFTER = Date.new(2018, 12, 31)
 
   validates :competitor_limit_enabled, inclusion: { in: [true, false], if: :competitor_limit_required? }
   validates :competitor_limit, numericality: { greater_than_or_equal_to: 1, less_than_or_equal_to: MAX_COMPETITOR_LIMIT, if: :competitor_limit_enabled? }
@@ -395,7 +397,7 @@ class Competition < ApplicationRecord
   # Competitions after 2018-12-31 will have this check. All comps from 2019 onwards required a schedule.
   # Check added per "Support for cancelled competitions" and adding some old cancelled competitions to the website without a schedule.
   def schedule_must_match_rounds
-    errors.add(:competition_events, I18n.t('competitions.errors.schedule_must_match_rounds')) if start_date.present? && start_date > Date.new(2018, 12, 31) && !(no_event_without_rounds? && schedule_includes_rounds?)
+    errors.add(:competition_events, I18n.t('competitions.errors.schedule_must_match_rounds')) if schedule_required? && !(no_event_without_rounds? && schedule_includes_rounds?)
   end
 
   validate :participation_condition_must_be_present_for_all_non_initial_rounds, if: :confirmed_at_changed?, on: :update
@@ -446,7 +448,15 @@ class Competition < ApplicationRecord
     competition_events.map(&:rounds).none?(&:empty?)
   end
 
+  def schedule_required?
+    start_date.present? && start_date > SCHEDULE_REQUIRED_AFTER
+  end
+
   def schedule_includes_rounds?
+    activity_codes_missing_from_schedule.empty?
+  end
+
+  def activity_codes_missing_from_schedule
     # We use activities instead of simply rounds, because for 333mbf and 333fm
     # we want to check all attempts are scheduled!
     expected_activity_codes = rounds.flat_map do |r|
@@ -465,7 +475,7 @@ class Competition < ApplicationRecord
         room.schedule_activities.map(&:all_activity_codes)
       end
     end.flatten
-    (expected_activity_codes - declared_activity_codes).empty?
+    expected_activity_codes - declared_activity_codes
   end
 
   def number_of_days
