@@ -11,6 +11,20 @@ import contactsReducer, { getContactFormInitialState } from '../components/Conta
 import useQueryParams from '../lib/hooks/useQueryParams';
 
 export default function ContactsPage({ recaptchaPublicKey }) {
+  return (
+    <Container text>
+      <Header as="h2">{I18n.t('page.contacts.title')}</Header>
+      <Message visible>
+        <I18nHTMLTranslate
+          i18nKey="page.contacts.faq_note_html"
+        />
+      </Message>
+      <ContactFormContainer recaptchaPublicKey={recaptchaPublicKey} />
+    </Container>
+  );
+}
+
+function ContactFormContainer({ recaptchaPublicKey }) {
   const { data: loggedInUserData, loading } = useLoadedData(apiV0Urls.users.me.userDetails);
   const [queryParams] = useQueryParams();
 
@@ -25,15 +39,7 @@ export default function ContactsPage({ recaptchaPublicKey }) {
         userEmail: loggedInUserData?.user?.email,
       })}
     >
-      <Container text>
-        <Header as="h2">{I18n.t('page.contacts.title')}</Header>
-        <Message visible>
-          <I18nHTMLTranslate
-            i18nKey="page.contacts.faq_note_html"
-          />
-        </Message>
-        <ContactForm loggedInUserData={loggedInUserData} recaptchaPublicKey={recaptchaPublicKey} />
-      </Container>
+      <ContactForm loggedInUserData={loggedInUserData} recaptchaPublicKey={recaptchaPublicKey} />
     </StoreProvider>
   );
 }
