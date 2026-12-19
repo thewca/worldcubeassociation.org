@@ -69,14 +69,14 @@ const ProfileCard: React.FC<ProfileData> = async ({
   // Mirrors `Person#gender_visible?` in Rails: "other" and unrecorded genders are not displayed.
   const isGenderVisible = gender === "m" || gender === "f";
 
-  const hasAchievement = {
+  const achievementFlags = {
     champsPodium: championshipPodiumCount > 0,
     records: recordCount > 0,
     career: startYear !== currentYear,
     medals: medalCount > 0,
   };
 
-  const hasAnyAchievement = Object.values(hasAchievement).includes(true);
+  const hasAnyAchievement = Object.values(achievementFlags).includes(true);
 
   const { t } = await getT();
   const permissions = await getPermissions();
@@ -242,7 +242,7 @@ const ProfileCard: React.FC<ProfileData> = async ({
               rowGap={{ base: 1, xl: 2 }}
               width="full"
             >
-              {hasAchievement.champsPodium && (
+              {achievementFlags.champsPodium && (
                 <Stat.Root variant="achievement">
                   <Stat.Label>
                     {t("persons.show.championship_podiums")}
@@ -253,7 +253,7 @@ const ProfileCard: React.FC<ProfileData> = async ({
                   </Stat.ValueText>
                 </Stat.Root>
               )}
-              {hasAchievement.records && (
+              {achievementFlags.records && (
                 <Stat.Root variant="achievement">
                   <Stat.Label>{t("persons.show.records")}</Stat.Label>
                   <Stat.ValueText>
@@ -264,7 +264,7 @@ const ProfileCard: React.FC<ProfileData> = async ({
                   </Stat.ValueText>
                 </Stat.Root>
               )}
-              {hasAchievement.career && (
+              {achievementFlags.career && (
                 <Stat.Root variant="achievement">
                   <Stat.Label>
                     {t("persons.show.achievements.career")}
@@ -280,7 +280,7 @@ const ProfileCard: React.FC<ProfileData> = async ({
                   </Stat.ValueText>
                 </Stat.Root>
               )}
-              {hasAchievement.medals && (
+              {achievementFlags.medals && (
                 <Stat.Root variant="achievement">
                   <Stat.Label>
                     {t("persons.show.achievements.medals")}
