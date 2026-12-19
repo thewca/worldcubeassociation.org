@@ -1,26 +1,22 @@
-import { SimpleGrid, Stat } from "@chakra-ui/react";
+import { SimpleGrid, type SimpleGridProps, Stat } from "@chakra-ui/react";
 import { DateTime } from "luxon";
 import type { ReactNode } from "react";
 import LocalDateTime from "@/components/LocalDateTime";
 
-// The overview splits into two columns on desktop, so the card can get
-// narrower as the viewport grows. Allow roughly 8rem per stat.
-const wideCard = "@container (min-width: 24rem)";
-const fourStatColumns = "@container (min-width: 32rem)";
-
-export function RegistrationStats({
-  showGuestEntryFee,
+export function RegistrationGrid({
+  columns = 1,
   children,
-}: {
-  showGuestEntryFee: boolean;
-  children: ReactNode;
-}) {
-  const columns = showGuestEntryFee
-    ? { base: 1, [wideCard]: 2, [fourStatColumns]: 4 }
-    : { base: 1, [wideCard]: 3 };
-
+}: Pick<SimpleGridProps, "columns" | "children">) {
   return (
-    <SimpleGrid columns={columns} columnGap="4" rowGap="2">
+    <SimpleGrid
+      columns={columns}
+      gap="4"
+      _container3xl={{
+        gridTemplateColumns:
+          "repeat(3, minmax(0, 1fr)) minmax({sizes.52}, 1fr)",
+        mt: "1.5",
+      }}
+    >
       {children}
     </SimpleGrid>
   );
@@ -40,22 +36,14 @@ export function RegistrationStat({
       variant="competition"
       flexDirection="row"
       justifyContent="space-between"
-      alignItems="center"
       flexWrap="wrap"
-      overflowWrap="anywhere"
-      css={{
-        [wideCard]: {
-          flexDirection: "column",
-          alignItems: "start",
-          justifyContent: "start",
-        },
-      }}
+      _containerSm={{ flexDirection: "column", justifyContent: "start" }}
     >
-      <Stat.Label>
+      <Stat.Label overflowWrap="anywhere">
         {icon}
         {label}
       </Stat.Label>
-      <Stat.ValueText maxW="full">{children}</Stat.ValueText>
+      <Stat.ValueText>{children}</Stat.ValueText>
     </Stat.Root>
   );
 }
@@ -72,15 +60,14 @@ export function RegistrationDate({
   return (
     <Stat.Root
       variant="competition"
-      pt="2.5"
-      gap="0"
-      css={{
-        [wideCard]: {
-          flexDirection: "row",
-          flexWrap: "wrap",
-          justifyContent: "space-between",
-          columnGap: "4",
-        },
+      rowGap="0"
+      columnGap="4"
+      flexWrap="wrap"
+      _containerSm={{ flexDirection: "row", justifyContent: "space-between" }}
+      _container3xl={{
+        flexDirection: "column",
+        justifyContent: "start",
+        rowGap: "1",
       }}
     >
       <Stat.Label textWrap="balance">{children}</Stat.Label>

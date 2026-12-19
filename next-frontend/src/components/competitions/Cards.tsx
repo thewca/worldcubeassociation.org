@@ -4,7 +4,6 @@ import {
   Heading,
   Link,
   SimpleGrid,
-  Stack,
   Text,
   Stat,
   Wrap,
@@ -30,8 +29,8 @@ import MapIcon from "@/components/icons/MapIcon";
 import DetailsIcon from "@/components/icons/DetailsIcon";
 import {
   RegistrationDate,
+  RegistrationGrid,
   RegistrationStat,
-  RegistrationStats,
 } from "@/components/competitions/RegistrationStats";
 import RefundPolicyText from "@/components/competitions/RefundPolicyText";
 import BookmarkButton from "@/components/competitions/BookmarkButton";
@@ -262,6 +261,9 @@ export async function RegistrationCard({
   const showGuestEntryFee =
     hasPaidGuestEntry ||
     (guestEntryFee !== null && guestEntryStatus !== "unclear");
+  const statColumns = showGuestEntryFee
+    ? { base: 1, _containerSm: 2, _containerLg: 4 }
+    : { base: 1, _containerSm: 3 };
 
   return (
     <Card.Root width="full">
@@ -269,13 +271,12 @@ export async function RegistrationCard({
         <Card.Title textStyle="s4">
           {t("competitions.nav.menu.registration")}
         </Card.Title>
-        <RegistrationStats showGuestEntryFee={showGuestEntryFee}>
+        <RegistrationGrid columns={statColumns}>
           <RegistrationStat
             icon={<PaymentIcon />}
             label={t("competitions.competition_info.base_fee")}
           >
             <CurrencyValue
-              wrap="wrap"
               lowestDenomination={
                 registrationInfo.fees.base_entry_lowest_denomination
               }
@@ -297,7 +298,6 @@ export async function RegistrationCard({
             >
               {hasPaidGuestEntry ? (
                 <CurrencyValue
-                  wrap="wrap"
                   lowestDenomination={guestEntryFee}
                   currencyCode={registrationInfo.fees.currency_code}
                 />
@@ -326,9 +326,9 @@ export async function RegistrationCard({
                 : t("simple_form.no")}
             </RegistrationStat>
           )}
-        </RegistrationStats>
+        </RegistrationGrid>
 
-        <Stack gap="2.5" _empty={{ display: "none" }}>
+        <RegistrationGrid>
           <RegistrationDate isoDateTime={registrationInfo.opens_at}>
             {t("competitions.competition_info.registration_opens")}
           </RegistrationDate>
@@ -345,7 +345,7 @@ export async function RegistrationCard({
           >
             {t("competitions.competition_info.waiting_list_deadline")}
           </RegistrationDate>
-        </Stack>
+        </RegistrationGrid>
       </Card.Body>
     </Card.Root>
   );

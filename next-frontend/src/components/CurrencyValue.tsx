@@ -1,17 +1,10 @@
-import {
-  Badge,
-  FormatNumber,
-  HStack,
-  Span,
-  type StackProps,
-} from "@chakra-ui/react";
+import { Badge, FormatNumber, HStack, Span } from "@chakra-ui/react";
 import currencies from "@/lib/wca/data/currencies";
 
 export default function CurrencyValue({
   lowestDenomination,
   currencyCode,
-  wrap,
-}: Pick<StackProps, "wrap"> & {
+}: {
   lowestDenomination: number | null;
   currencyCode: string;
 }) {
@@ -19,7 +12,7 @@ export default function CurrencyValue({
   const amount = (lowestDenomination ?? 0) / currency.subunit_to_unit;
 
   return (
-    <HStack wrap={wrap}>
+    <HStack wrap="wrap">
       <Span>
         {currency.symbol_first && currency.symbol}
         <FormatNumber
