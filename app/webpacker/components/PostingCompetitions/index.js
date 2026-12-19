@@ -18,8 +18,7 @@ import {
 } from '../../lib/requests/routes.js.erb';
 import { ticketsCompetitionResultStatuses } from '../../lib/wca-data.js.erb';
 import getPostingCompetitions from './api/getPostingCompetitions';
-import lockPostingCompetition from './api/lockPostingCompetition';
-import unlockPostingCompetition from './api/unlockPostingCompetition';
+import startPosting from './api/startPosting';
 
 const POSTING_COMPETITIONS_QUERY_KEY = ['posting-competitions'];
 
@@ -34,11 +33,6 @@ const TICKET_STATUS_LABELS = {
   [ticketsCompetitionResultStatuses.created_wca_ids]: 'Created WCA IDs',
   [ticketsCompetitionResultStatuses.posted]: 'Posted',
 };
-
-const UNLOCKABLE_TICKET_STATUSES = [
-  ticketsCompetitionResultStatuses.submitted,
-  ticketsCompetitionResultStatuses.locked_for_posting,
-];
 
 // API errors carry a readable message; a failed network request only has a generic one.
 function errorMessage(error) {
@@ -59,16 +53,11 @@ function StatusCell({ ticketStatus }) {
 
 function AssigneeCell({
   competition,
-  ticketStatus,
-  currentUser,
   isPendingRow,
-  isMutating,
-  onLock,
-  onUnlock,
+  isLocking,
+  onAssign,
 }) {
-  const { posting_user: postingUser } = competition;
-
-  if (!postingUser) {
+  if (!competition.posting_user) {
     return (
       <Table.Cell collapsing>
         <span>None</span>
@@ -78,8 +67,8 @@ function AssigneeCell({
           positive
           compact
           loading={isPendingRow}
-          disabled={isMutating}
-          onClick={() => onLock(competition.id)}
+          disabled={isLocking}
+          onClick={() => onAssign(competition.id)}
         >
           Assign to me
         </Button>
@@ -87,28 +76,9 @@ function AssigneeCell({
     );
   }
 
-  const isAssignedToCurrentUser = postingUser.id === currentUser.id;
-  const isUnlockable = !ticketStatus || UNLOCKABLE_TICKET_STATUSES.includes(ticketStatus);
-
   return (
     <Table.Cell collapsing>
-      <span>{postingUser.name}</span>
-      {isAssignedToCurrentUser && isUnlockable && (
-        <>
-          {' '}
-          <Button
-            size="tiny"
-            basic
-            negative
-            compact
-            icon="unlock"
-            content="Unlock"
-            loading={isPendingRow}
-            disabled={isMutating}
-            onClick={() => onUnlock(competition.id)}
-          />
-        </>
-      )}
+      {competition.posting_user.name}
     </Table.Cell>
   );
 }
@@ -150,55 +120,34 @@ function PostingCompetitionsTable() {
   );
 
   const {
-    mutate: lockCompetition,
+    mutate: assignCompetition,
     isPending: isLocking,
     variables: lockVariables,
     error: lockError,
     reset: resetLock,
   } = useMutation({
-    mutationFn: lockPostingCompetition,
+    mutationFn: startPosting,
     onSuccess: replaceCompetition,
     onError: invalidatePostingCompetitions,
   });
 
-  const {
-    mutate: unlockCompetition,
-    isPending: isUnlocking,
-    variables: unlockVariables,
-    error: unlockError,
-    reset: resetUnlock,
-  } = useMutation({
-    mutationFn: unlockPostingCompetition,
-    onSuccess: replaceCompetition,
-    onError: invalidatePostingCompetitions,
-  });
-
-  const onLock = useCallback((competitionId) => {
-    resetUnlock();
-    lockCompetition({ competitionId });
-  }, [resetUnlock, lockCompetition]);
-
-  const onUnlock = useCallback((competitionId) => {
-    resetLock();
-    unlockCompetition({ competitionId });
-  }, [resetLock, unlockCompetition]);
+  const onAssign = useCallback((competitionId) => {
+    assignCompetition({ competitionId });
+  }, [assignCompetition]);
 
   const onRefresh = useCallback(() => {
     resetLock();
-    resetUnlock();
     refetch();
-  }, [resetLock, resetUnlock, refetch]);
+  }, [resetLock, refetch]);
 
   if (isPending) return <Loading />;
   if (isError) return <Errored componentName="PostingCompetitionsTable" error={error} />;
 
-  const { competitions, current_user: currentUser } = data;
-  const isMutating = isLocking || isUnlocking;
-  const mutationError = lockError ?? unlockError;
+  const { competitions } = data;
 
   return (
     <>
-      {mutationError && <Message negative content={errorMessage(mutationError)} />}
+      {lockError && <Message negative content={errorMessage(lockError)} />}
       <Table celled>
         <Table.Header>
           <Table.Row>
@@ -226,8 +175,7 @@ function PostingCompetitionsTable() {
             </Table.Row>
           )}
           {competitions.map((competition) => {
-            const isPendingRow = (isLocking && lockVariables.competitionId === competition.id)
-              || (isUnlocking && unlockVariables.competitionId === competition.id);
+            const isPendingRow = isLocking && lockVariables.competitionId === competition.id;
             const ticketStatus = competition.result_ticket?.metadata.status;
 
             return (
@@ -280,12 +228,9 @@ function PostingCompetitionsTable() {
                 <StatusCell ticketStatus={ticketStatus} />
                 <AssigneeCell
                   competition={competition}
-                  ticketStatus={ticketStatus}
-                  currentUser={currentUser}
                   isPendingRow={isPendingRow}
-                  isMutating={isMutating}
-                  onLock={onLock}
-                  onUnlock={onUnlock}
+                  isLocking={isLocking}
+                  onAssign={onAssign}
                 />
               </Table.Row>
             );

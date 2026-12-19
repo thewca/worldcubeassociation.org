@@ -365,8 +365,7 @@ Rails.application.routes.draw do
 
   scope 'admin' do
     get '/posting-index' => 'admin/results#posting_index', as: :results_posting_dashboard
-    post '/posting/:competition_id/lock' => 'admin/results#lock_posting', as: :lock_posting
-    delete '/posting/:competition_id/lock' => 'admin/results#unlock_posting', as: :unlock_posting
+    post '/start-posting' => 'admin/results#start_posting'
   end
 
   namespace :api do

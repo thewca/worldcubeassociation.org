@@ -42,7 +42,7 @@ RSpec.describe "Admin Results" do
     end
   end
 
-  describe "POST /admin/posting/:competition_id/lock" do
+  describe "POST /admin/start-posting" do
     let!(:competition) { create(:competition, :with_valid_submitted_results) }
 
     context "with a submitted competition result ticket" do
@@ -51,7 +51,7 @@ RSpec.describe "Admin Results" do
       it "locks the competition, transitions ticket status to locked_for_posting, and returns the updated competition" do
         sign_in wrt_member
 
-        post lock_posting_path(competition)
+        post start_posting_path, params: { competition_id: competition.id }
 
         expect(response).to be_successful
         body = response.parsed_body
@@ -70,7 +70,7 @@ RSpec.describe "Admin Results" do
       it "locks the competition and returns the updated competition" do
         sign_in wrt_member
 
-        post lock_posting_path(competition)
+        post start_posting_path, params: { competition_id: competition.id }
 
         expect(response).to be_successful
         body = response.parsed_body
@@ -87,7 +87,7 @@ RSpec.describe "Admin Results" do
       it "assigns the user without regressing ticket status" do
         sign_in wrt_member
 
-        post lock_posting_path(competition)
+        post start_posting_path, params: { competition_id: competition.id }
 
         expect(response).to be_successful
         expect(response.parsed_body.dig("result_ticket", "metadata", "status")).to eq "warnings_verified"
@@ -102,7 +102,7 @@ RSpec.describe "Admin Results" do
       it "returns conflict and preserves the existing assignee" do
         sign_in wrt_member
 
-        post lock_posting_path(competition)
+        post start_posting_path, params: { competition_id: competition.id }
 
         expect(response).to have_http_status(:conflict)
         expect(response.parsed_body["error"]).to eq "This competition is already locked by #{other_wrt_member.name}."
@@ -116,7 +116,7 @@ RSpec.describe "Admin Results" do
       it "returns conflict" do
         sign_in wrt_member
 
-        post lock_posting_path(competition)
+        post start_posting_path, params: { competition_id: competition.id }
 
         expect(response).to have_http_status(:conflict)
         expect(response.parsed_body["error"]).to eq "This competition is already locked by #{wrt_member.name}."
@@ -132,7 +132,7 @@ RSpec.describe "Admin Results" do
       it "returns unprocessable_content when results are not submitted" do
         sign_in wrt_member
 
-        post lock_posting_path(unsubmitted_competition)
+        post start_posting_path, params: { competition_id: unsubmitted_competition.id }
 
         expect(response).to have_http_status(:unprocessable_content)
         expect(response.parsed_body["error"]).to eq "This competition is not pending posting."
@@ -142,7 +142,7 @@ RSpec.describe "Admin Results" do
       it "returns unprocessable_content when results are already posted" do
         sign_in wrt_member
 
-        post lock_posting_path(posted_competition)
+        post start_posting_path, params: { competition_id: posted_competition.id }
 
         expect(response).to have_http_status(:unprocessable_content)
         expect(response.parsed_body["error"]).to eq "This competition is not pending posting."
@@ -153,128 +153,10 @@ RSpec.describe "Admin Results" do
     it "redirects non-WRT users" do
       sign_in create(:user)
 
-      post lock_posting_path(competition)
+      post start_posting_path, params: { competition_id: competition.id }
 
       expect(response).to redirect_to(root_url)
       expect(competition.reload.posting_user).to be_nil
-    end
-  end
-
-  describe "DELETE /admin/posting/:competition_id/lock" do
-    let!(:competition) { create(:competition, :with_valid_submitted_results, posting_user: wrt_member) }
-
-    context "when assigned to current_user and ticket is locked_for_posting" do
-      let!(:ticket_metadata) { create(:tickets_competition_result, competition: competition, status: :locked_for_posting) }
-
-      it "unlocks the competition, reverts ticket status to submitted, and returns the updated competition" do
-        sign_in wrt_member
-
-        delete unlock_posting_path(competition)
-
-        expect(response).to be_successful
-        body = response.parsed_body
-        expect(body["id"]).to eq competition.id
-        expect(body["posting_user"]).to be_nil
-        expect(body.dig("result_ticket", "id")).to eq ticket_metadata.ticket.id
-        expect(body.dig("result_ticket", "metadata", "status")).to eq "submitted"
-
-        expect(competition.reload.posting_user).to be_nil
-        expect(ticket_metadata.reload).to be_submitted
-      end
-    end
-
-    context "when assigned to current_user without a ticket" do
-      it "unlocks the competition" do
-        sign_in wrt_member
-
-        delete unlock_posting_path(competition)
-
-        expect(response).to be_successful
-        expect(response.parsed_body["posting_user"]).to be_nil
-        expect(competition.reload.posting_user).to be_nil
-      end
-    end
-
-    context "when assigned to current_user and ticket is already submitted" do
-      let!(:ticket_metadata) { create(:tickets_competition_result, competition: competition, status: :submitted) }
-
-      it "unlocks the competition and keeps ticket status as submitted" do
-        sign_in wrt_member
-
-        delete unlock_posting_path(competition)
-
-        expect(response).to be_successful
-        expect(response.parsed_body["posting_user"]).to be_nil
-        expect(response.parsed_body.dig("result_ticket", "metadata", "status")).to eq "submitted"
-        expect(competition.reload.posting_user).to be_nil
-        expect(ticket_metadata.reload).to be_submitted
-      end
-    end
-
-    context "when ticket processing has already started" do
-      let!(:ticket_metadata) { create(:tickets_competition_result, competition: competition, status: :warnings_verified) }
-
-      it "returns unprocessable_content and preserves the lock" do
-        sign_in wrt_member
-
-        delete unlock_posting_path(competition)
-
-        expect(response).to have_http_status(:unprocessable_content)
-        expect(response.parsed_body["error"]).to eq "Cannot unlock competition because processing has already started."
-        expect(competition.reload.posting_user).to eq wrt_member
-        expect(ticket_metadata.reload).to be_warnings_verified
-      end
-    end
-
-    context "when assigned to another WRT member" do
-      let!(:ticket_metadata) { create(:tickets_competition_result, competition: competition, status: :locked_for_posting) }
-
-      it "returns forbidden and preserves the lock" do
-        sign_in other_wrt_member
-
-        delete unlock_posting_path(competition)
-
-        expect(response).to have_http_status(:forbidden)
-        expect(response.parsed_body["error"]).to eq "You can only unlock competitions assigned to you."
-        expect(competition.reload.posting_user).to eq wrt_member
-        expect(ticket_metadata.reload).to be_locked_for_posting
-      end
-    end
-
-    context "when the competition is not locked" do
-      let!(:competition) { create(:competition, :with_valid_submitted_results) }
-
-      it "returns unprocessable_content" do
-        sign_in wrt_member
-
-        delete unlock_posting_path(competition)
-
-        expect(response).to have_http_status(:unprocessable_content)
-        expect(response.parsed_body["error"]).to eq "This competition is not locked."
-      end
-    end
-
-    context "when the competition is not pending posting" do
-      let!(:unsubmitted_competition) { create(:competition, posting_user: wrt_member) }
-
-      it "returns unprocessable_content" do
-        sign_in wrt_member
-
-        delete unlock_posting_path(unsubmitted_competition)
-
-        expect(response).to have_http_status(:unprocessable_content)
-        expect(response.parsed_body["error"]).to eq "This competition is not pending posting."
-        expect(unsubmitted_competition.reload.posting_user).to eq wrt_member
-      end
-    end
-
-    it "redirects non-WRT users" do
-      sign_in create(:user)
-
-      delete unlock_posting_path(competition)
-
-      expect(response).to redirect_to(root_url)
-      expect(competition.reload.posting_user).to eq wrt_member
     end
   end
 end

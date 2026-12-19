@@ -37,18 +37,18 @@ module Admin
       }
     end
 
-    before_action :set_competition, only: %i[lock_posting unlock_posting]
+    def start_posting
+      competition = Competition.find(params.require(:competition_id))
 
-    def lock_posting
-      error_response = @competition.with_lock do
-        if !@competition.pending_posting?
+      error_response = competition.with_lock do
+        if !competition.pending_posting?
           [:unprocessable_content, "This competition is not pending posting."]
-        elsif @competition.posting_user.present?
-          [:conflict, "This competition is already locked by #{@competition.posting_user.name}."]
+        elsif competition.posting_user.present?
+          [:conflict, "This competition is already locked by #{competition.posting_user.name}."]
         else
-          ticket_metadata = @competition.tickets_competition_result&.lock!
+          ticket_metadata = competition.tickets_competition_result&.lock!
           ticket_metadata.update!(status: TicketsCompetitionResult.statuses[:locked_for_posting]) if ticket_metadata&.submitted?
-          @competition.update!(posting_user: current_user)
+          competition.update!(posting_user: current_user)
           nil
         end
       end
@@ -58,35 +58,7 @@ module Admin
         return render status: status, json: { error: message }
       end
 
-      render json: @competition.as_json(POSTING_COMPETITION_SERIALIZE_OPTIONS)
-    end
-
-    def unlock_posting
-      error_response = @competition.with_lock do
-        if !@competition.pending_posting?
-          [:unprocessable_content, "This competition is not pending posting."]
-        elsif @competition.posting_user.nil?
-          [:unprocessable_content, "This competition is not locked."]
-        elsif @competition.posting_user != current_user
-          [:forbidden, "You can only unlock competitions assigned to you."]
-        else
-          ticket_metadata = @competition.tickets_competition_result&.lock!
-          if ticket_metadata.present? && !ticket_metadata.unlockable?
-            [:unprocessable_content, "Cannot unlock competition because processing has already started."]
-          else
-            ticket_metadata.update!(status: TicketsCompetitionResult.statuses[:submitted]) if ticket_metadata&.locked_for_posting?
-            @competition.update!(posting_user: nil)
-            nil
-          end
-        end
-      end
-
-      if error_response
-        status, message = error_response
-        return render status: status, json: { error: message }
-      end
-
-      render json: @competition.as_json(POSTING_COMPETITION_SERIALIZE_OPTIONS)
+      render json: competition.as_json(POSTING_COMPETITION_SERIALIZE_OPTIONS)
     end
 
     def show
@@ -208,10 +180,6 @@ module Admin
       render json: {
         messages: ["Result deleted!"].concat(validator.infos.map(&:to_s)),
       }
-    end
-
-    private def set_competition
-      @competition = Competition.find(params.require(:competition_id))
     end
 
     private def result_params
