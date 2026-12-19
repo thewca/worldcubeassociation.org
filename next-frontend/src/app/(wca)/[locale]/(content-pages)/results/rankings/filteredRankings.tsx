@@ -100,10 +100,12 @@ export default function FilteredRankings() {
             variant="line"
             minW={0}
             overflowX="auto"
+            // Overlap with the full width panel divider
+            mb="-1px"
           >
             <Tabs.List
               aria-label={t("results.rankings.title")}
-              borderBottomWidth="0"
+              borderBottomColor="transparent"
             >
               <Tabs.Trigger value={SHOW_100_PERSONS}>
                 {t("results.selector_elements.show_selector.persons")}
