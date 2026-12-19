@@ -149,6 +149,7 @@ export default async function PersonOverview({
         <GridItem colSpan={{ base: 1, xl: 7 }}>
           <ProfileCard
             name={personDetails.name}
+            previousPersons={personDetails.previous_persons}
             profilePicture={personDetails.avatar}
             roles={roles}
             wcaId={wcaId}
