@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import {
-  Header, Input, Pagination, Table,
+  Header, Input, Pagination, Segment, Table,
 } from 'semantic-ui-react';
+import 'semantic-css/progress';
 import { useQuery } from '@tanstack/react-query';
 import I18n from '../lib/i18n';
 import useDebounce from '../lib/hooks/useDebounce';
 import { getPersons } from '../components/Persons/api/getPersons';
-import Loading from '../components/Requests/Loading';
+import Errored from '../components/Requests/Errored';
 import WCAQueryClientProvider from '../lib/providers/WCAQueryClientProvider';
 import { personUrl } from '../lib/requests/routes.js.erb';
 import { countries } from '../lib/wca-data.js.erb';
@@ -22,20 +23,8 @@ export default function Wrapper() {
 }
 
 function PersonList() {
-  const [query, setQuery] = useState('');
-  const [page, setPage] = useState(1);
+  const [query, setQuery] = useInputState('');
   const [region, setRegion] = useInputState(ALL_REGIONS_VALUE);
-
-  const debouncedSearch = useDebounce(query, 600);
-
-  const { data, isLoading } = useQuery({
-    queryKey: ['persons', debouncedSearch, region, page],
-    queryFn: () => getPersons(page, countries.byIso2[region]?.id ?? region, debouncedSearch),
-  });
-
-  if (isLoading) {
-    return <Loading />;
-  }
 
   return (
     <>
@@ -43,7 +32,40 @@ function PersonList() {
         {I18n.t('layouts.navigation.persons')}
       </Header>
       <RegionSelector region={region} onRegionChange={setRegion} />
-      <Input type="text" placeholder={I18n.t('persons.index.name_or_wca_id')} value={query} onChange={(d) => setQuery(d.target.value)} />
+      <Input type="text" placeholder={I18n.t('persons.index.name_or_wca_id')} value={query} onChange={setQuery} />
+      <PersonResults query={query} region={region} />
+    </>
+  );
+}
+
+function PersonResults({ query, region }) {
+  const [page, setPage] = useState(1);
+  const debouncedSearch = useDebounce(query, 600);
+
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['persons', debouncedSearch, region, page],
+    queryFn: () => getPersons(page, countries.byIso2[region]?.id ?? region, debouncedSearch),
+  });
+
+  if (isLoading) {
+    return (
+      <Segment basic vertical>
+        {/* Let the bar set the track height instead of Bootstrap's fixed .progress height. */}
+        <div
+          className="ui tiny black sliding indeterminate progress"
+          style={{ height: 'auto' }}
+          role="progressbar"
+          aria-label={I18n.t('layouts.navigation.persons')}
+        >
+          <div className="bar" />
+        </div>
+      </Segment>
+    );
+  }
+  if (error) return <Errored error={error} />;
+
+  return (
+    <>
       <Table striped>
         <Table.Header>
           <Table.Row>
