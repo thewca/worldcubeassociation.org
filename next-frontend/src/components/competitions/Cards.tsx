@@ -4,6 +4,7 @@ import {
   Heading,
   Link,
   SimpleGrid,
+  Stack,
   Text,
   Stat,
   Wrap,
@@ -22,13 +23,16 @@ import PaymentIcon from "@/components/icons/PaymentIcon";
 import SpotsLeftIcon from "@/components/icons/SpotsLeftIcon";
 import SpectatorsIcon from "@/components/icons/SpectatorsIcon";
 import OnTheSpotRegistrationIcon from "@/components/icons/OnTheSpotRegistrationIcon";
-import CompRegoCloseDateIcon from "@/components/icons/CompRegoCloseDateIcon";
 import { LabelledEventIcon } from "@/components/EventIcon";
 import { ChakraMarkdown } from "@/components/Markdown";
 import VenueIcon from "@/components/icons/VenueIcon";
 import MapIcon from "@/components/icons/MapIcon";
 import DetailsIcon from "@/components/icons/DetailsIcon";
-import DateTimeStat from "@/components/competitions/DateTimeStat";
+import {
+  RegistrationDate,
+  RegistrationStat,
+  RegistrationStats,
+} from "@/components/competitions/RegistrationStats";
 import RefundPolicyText from "@/components/competitions/RefundPolicyText";
 import BookmarkButton from "@/components/competitions/BookmarkButton";
 import { hasNotPassed, hasPassed } from "@/lib/wca/dates";
@@ -228,10 +232,8 @@ function getCompetitorStat({
 
 export async function RegistrationCard({
   competitionInfo,
-  columns = 2,
 }: {
   competitionInfo: components["schemas"]["V1CompetitionInfo"];
-  columns?: number;
 }) {
   const { t } = await getT();
 
@@ -262,126 +264,88 @@ export async function RegistrationCard({
     (guestEntryFee !== null && guestEntryStatus !== "unclear");
 
   return (
-    <Card.Root>
-      <Card.Body>
+    <Card.Root width="full">
+      <Card.Body containerType="inline-size">
         <Card.Title textStyle="s4">
           {t("competitions.nav.menu.registration")}
         </Card.Title>
-        <SimpleGrid columns={columns} gap="4">
-          <Stat.Root variant="competition">
-            <Stat.Label>
-              <PaymentIcon />
-              {t(
-                "competitions.competition_form.labels.entry_fees.base_entry_fee",
-              )}
-            </Stat.Label>
-            <Stat.ValueText>
-              <CurrencyValue
-                lowestDenomination={
-                  registrationInfo.fees.base_entry_lowest_denomination
-                }
-                currencyCode={registrationInfo.fees.currency_code}
-              />
-            </Stat.ValueText>
-          </Stat.Root>
+        <RegistrationStats showGuestEntryFee={showGuestEntryFee}>
+          <RegistrationStat
+            icon={<PaymentIcon />}
+            label={t("competitions.competition_info.base_fee")}
+          >
+            <CurrencyValue
+              wrap="wrap"
+              lowestDenomination={
+                registrationInfo.fees.base_entry_lowest_denomination
+              }
+              currencyCode={registrationInfo.fees.currency_code}
+            />
+          </RegistrationStat>
 
-          <Stat.Root variant="competition">
-            <Stat.Label>
-              <SpotsLeftIcon />
-              {competitorStat.label}
-            </Stat.Label>
-            <Stat.ValueText>{competitorStat.value}</Stat.ValueText>
-          </Stat.Root>
+          <RegistrationStat
+            icon={<SpotsLeftIcon />}
+            label={competitorStat.label}
+          >
+            {competitorStat.value}
+          </RegistrationStat>
 
           {showGuestEntryFee && (
-            <Stat.Root variant="competition">
-              <Stat.Label>
-                <SpectatorsIcon />
-                {t(
-                  "competitions.competition_form.labels.entry_fees.guest_entry_fee",
-                )}
-              </Stat.Label>
-              <Stat.ValueText>
-                {hasPaidGuestEntry ? (
-                  <CurrencyValue
-                    lowestDenomination={guestEntryFee}
-                    currencyCode={registrationInfo.fees.currency_code}
-                  />
-                ) : (
-                  t(
-                    `competitions.competition_info.guests_free.${guestEntryStatus}`,
-                  )
-                )}
-              </Stat.ValueText>
-            </Stat.Root>
+            <RegistrationStat
+              icon={<SpectatorsIcon />}
+              label={t("competitions.competition_info.guest_fee")}
+            >
+              {hasPaidGuestEntry ? (
+                <CurrencyValue
+                  wrap="wrap"
+                  lowestDenomination={guestEntryFee}
+                  currencyCode={registrationInfo.fees.currency_code}
+                />
+              ) : (
+                t(
+                  `competitions.competition_info.guests_free.${guestEntryStatus}`,
+                )
+              )}
+            </RegistrationStat>
           )}
 
           {showWaitingList ? (
-            <Stat.Root variant="competition">
-              <Stat.Label>
-                <CompetitorsIcon />
-                {t("competitions.competition_info.waiting_list_size")}
-              </Stat.Label>
-              <Stat.ValueText>
-                <FormatNumber value={registrationInfo.waiting_list_count} />
-              </Stat.ValueText>
-            </Stat.Root>
+            <RegistrationStat
+              icon={<CompetitorsIcon />}
+              label={t("competitions.competition_info.waiting_list_size")}
+            >
+              <FormatNumber value={registrationInfo.waiting_list_count} />
+            </RegistrationStat>
           ) : (
-            <Stat.Root variant="competition">
-              <Stat.Label>
-                <OnTheSpotRegistrationIcon />
-                {t(
-                  "competitions.competition_form.labels.registration.allow_on_the_spot",
-                )}
-              </Stat.Label>
-              <Stat.ValueText>
-                {registrationInfo.on_the_spot_registration
-                  ? t("simple_form.yes")
-                  : t("simple_form.no")}
-              </Stat.ValueText>
-            </Stat.Root>
-          )}
-
-          <DateTimeStat
-            icon={<CompRegoOpenDateIcon />}
-            isoDateTime={registrationInfo.opens_at}
-          >
-            {t(
-              "competitions.competition_form.labels.registration.opening_date_time",
-            )}
-          </DateTimeStat>
-
-          <DateTimeStat
-            icon={<CompRegoCloseDateIcon />}
-            isoDateTime={registrationInfo.closes_at}
-          >
-            {t(
-              "competitions.competition_form.labels.registration.closing_date_time",
-            )}
-          </DateTimeStat>
-
-          {registrationInfo.event_change_deadline && (
-            <DateTimeStat
-              icon={<CompRegoCloseDateIcon />}
-              isoDateTime={registrationInfo.event_change_deadline}
+            <RegistrationStat
+              icon={<OnTheSpotRegistrationIcon />}
+              label={t("competitions.competition_info.on_the_spot")}
             >
-              {t(
-                "competitions.competition_form.labels.registration.event_change_deadline_date",
-              )}
-            </DateTimeStat>
+              {registrationInfo.on_the_spot_registration
+                ? t("simple_form.yes")
+                : t("simple_form.no")}
+            </RegistrationStat>
           )}
+        </RegistrationStats>
 
-          {registrationInfo.waiting_list_deadline && (
-            <DateTimeStat
-              icon={<CompRegoCloseDateIcon />}
-              isoDateTime={registrationInfo.waiting_list_deadline}
-            >
-              {t(
-                "competitions.competition_form.labels.registration.waiting_list_deadline_date",
-              )}
-            </DateTimeStat>
-          )}
-        </SimpleGrid>
+        <Stack gap="2.5" _empty={{ display: "none" }}>
+          <RegistrationDate isoDateTime={registrationInfo.opens_at}>
+            {t("competitions.competition_info.registration_opens")}
+          </RegistrationDate>
+          <RegistrationDate isoDateTime={registrationInfo.closes_at}>
+            {t("competitions.competition_info.registration_closes")}
+          </RegistrationDate>
+          <RegistrationDate
+            isoDateTime={registrationInfo.event_change_deadline}
+          >
+            {t("competitions.competition_info.event_change_deadline")}
+          </RegistrationDate>
+          <RegistrationDate
+            isoDateTime={registrationInfo.waiting_list_deadline}
+          >
+            {t("competitions.competition_info.waiting_list_deadline")}
+          </RegistrationDate>
+        </Stack>
       </Card.Body>
     </Card.Root>
   );
