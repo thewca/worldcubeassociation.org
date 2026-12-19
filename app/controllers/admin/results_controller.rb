@@ -38,18 +38,21 @@ module Admin
     end
 
     def start_posting
-      competition = Competition.find(params.require(:competition_id))
+      competition_id = params.require(:competition_id)
 
-      error_response = competition.with_lock do
-        if !competition.pending_posting?
-          [:unprocessable_content, "This competition is not pending posting."]
+      error_response, updated_competition = ActiveRecord::Base.transaction do
+        competition = Competition.pending_posting.lock.find_by(id: competition_id)
+
+        if competition.nil?
+          [[:unprocessable_content, "This competition is not pending posting."], nil]
         elsif competition.posting_user.present?
-          [:conflict, "This competition is already locked by #{competition.posting_user.name}."]
+          [[:conflict, "This competition is already locked by #{competition.posting_user.name}."], nil]
         else
           ticket_metadata = competition.tickets_competition_result&.lock!
+          # Only transition submitted tickets so already-progressed tickets are never regressed.
           ticket_metadata.update!(status: TicketsCompetitionResult.statuses[:locked_for_posting]) if ticket_metadata&.submitted?
           competition.update!(posting_user: current_user)
-          nil
+          [nil, competition]
         end
       end
 
@@ -58,7 +61,7 @@ module Admin
         return render status: status, json: { error: message }
       end
 
-      render json: competition.as_json(POSTING_COMPETITION_SERIALIZE_OPTIONS)
+      render json: updated_competition.as_json(POSTING_COMPETITION_SERIALIZE_OPTIONS)
     end
 
     def show

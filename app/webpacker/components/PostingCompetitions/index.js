@@ -57,6 +57,11 @@ function AssigneeCell({
   isLocking,
   onAssign,
 }) {
+  const handleAssign = useCallback(
+    () => onAssign(competition.id),
+    [onAssign, competition.id],
+  );
+
   if (!competition.posting_user) {
     return (
       <Table.Cell collapsing>
@@ -68,7 +73,7 @@ function AssigneeCell({
           compact
           loading={isPendingRow}
           disabled={isLocking}
-          onClick={() => onAssign(competition.id)}
+          onClick={handleAssign}
         >
           Assign to me
         </Button>
