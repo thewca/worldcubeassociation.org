@@ -1,10 +1,12 @@
 import { getSession } from "@/auth";
+import { signIn } from "@/auth.client";
 import { Alert, Box, Card, VStack } from "@chakra-ui/react";
 import { cache } from "react";
 import { serverClientWithToken } from "@/lib/wca/wcaAPI";
 import RegistrationPanel from "@/app/(wca)/[locale]/(content-pages)/competitions/[competitionId]/(competition)/register/RegistrationPanel";
 import { getCompetitionInfo } from "@/lib/wca/competitions/getCompetitionInfo";
 import { RegistrationCard } from "@/components/competitions/Cards";
+import TransWithLinks from "@/components/TransWithLinks";
 import { ChakraMarkdown } from "@/components/Markdown";
 import OpenapiError from "@/components/ui/openapiError";
 import { getT } from "@/lib/i18n/get18n";
@@ -58,7 +60,17 @@ export default async function RegisterPage({
     return (
       <Alert.Root>
         <Alert.Indicator />
-        <Alert.Content>{t("api.login_message")}</Alert.Content>
+        <Alert.Description>
+          <TransWithLinks
+            i18nKey="registrations.login_message_html"
+            linkProps={{
+              as: "button",
+              type: "button",
+              variant: "underline",
+              onClick: signIn,
+            }}
+          />
+        </Alert.Description>
       </Alert.Root>
     );
   }

@@ -1369,6 +1369,7 @@ en:
       total: "Total"
     new_registration:
       title: "Register for %{comp}"
+    login_message_html: "Please <a>log in</a> to register."
     sign_in: "Sign in"
     profile: "profile"
     register: "Register!"
