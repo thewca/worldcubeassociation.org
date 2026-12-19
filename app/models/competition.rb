@@ -798,6 +798,13 @@ class Competition < ApplicationRecord
   before_validation :unpack_staff_delegate_ids
   before_validation :unpack_trainee_delegate_ids
 
+  # Removing the Lead Organizer from the organizers also unsets them as Lead Organizer.
+  #   Picking someone who is not an organizer still fails the inclusion validation.
+  before_validation :clear_removed_lead_organizer, unless: :will_save_change_to_lead_organizer_id?
+  private def clear_removed_lead_organizer
+    self.lead_organizer_id = nil unless organizer_ids.include?(lead_organizer_id)
+  end
+
   before_save :set_is_4_pad, if: :will_save_change_to_start_date?, unless: :results_submitted?
   private def set_is_4_pad
     self.is_4_pad = start_date.present? && start_date >= FOUR_PAD_INTRODUCTION_DATE
@@ -2460,10 +2467,10 @@ class Competition < ApplicationRecord
     V1_DISTINCT_DELEGATE_STATUSES.include?(status) ? status : RolesMetadataDelegateRegions.statuses[:delegate]
   end
 
-  # TODO: add `lead_organizer` once lead organizers are stored
   private def v1_team_roles(member)
     [
       ("organizer" if organizers.include?(member)),
+      ("lead_organizer" if member.id == lead_organizer_id),
       v1_delegate_role(member),
       ("lead_delegate" if member.id == lead_delegate_id),
     ].compact
@@ -2674,6 +2681,7 @@ class Competition < ApplicationRecord
         "leadDelegateId" => lead_delegate_id,
         "traineeDelegateIds" => trainee_delegate_ids,
         "organizerIds" => organizer_ids,
+        "leadOrganizerId" => lead_organizer_id,
         "contact" => contact,
       },
       "championships" => championship_types,
@@ -2782,6 +2790,7 @@ class Competition < ApplicationRecord
         "leadDelegateId" => errors[:lead_delegate_id],
         "traineeDelegateIds" => errors[:trainee_delegate_ids],
         "organizerIds" => errors[:organizer_ids],
+        "leadOrganizerId" => errors[:lead_organizer_id],
         "contact" => errors[:contact],
       },
       "championships" => errors[:championships],
@@ -2957,6 +2966,7 @@ class Competition < ApplicationRecord
       lead_delegate_id: form_data.dig('staff', 'leadDelegateId'),
       trainee_delegate_ids: form_data.dig('staff', 'traineeDelegateIds'),
       organizer_ids: form_data.dig('staff', 'organizerIds'),
+      lead_organizer_id: form_data.dig('staff', 'leadOrganizerId'),
       contact: form_data.dig('staff', 'contact'),
       remarks: form_data['remarks'],
       registration_open: form_data.dig('registration', 'openingDateTime')&.presence,
@@ -3142,6 +3152,7 @@ class Competition < ApplicationRecord
               "items" => { "type" => "integer" },
               "uniqueItems" => true,
             },
+            "leadOrganizerId" => { "type" => %w[integer null] },
             "contact" => { "type" => %w[string null] },
           },
         },

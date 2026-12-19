@@ -286,6 +286,14 @@ RSpec.describe CompetitionsController do
         expect(competition.reload.delegates).to eq staff_delegates
       end
 
+      it "can change the lead organizer after competition is confirmed" do
+        comp = create(:competition, :confirmed, :with_organizer)
+        new_lead_organizer = comp.organizers.first
+        update_params = build_competition_update(comp, staff: { leadOrganizerId: new_lead_organizer.id })
+        patch :update, params: update_params, as: :json
+        expect(comp.reload.lead_organizer).to eq new_lead_organizer
+      end
+
       it "saving removes nonexistent delegates" do
         # We use 'insert' here to both: skip validations, and skip callbacks.
         CompetitionDelegate.insert({ competition_id: competition.id, delegate_id: -1, created_at: Time.now, updated_at: Time.now })
@@ -368,6 +376,21 @@ RSpec.describe CompetitionsController do
         post :update, params: update_params, as: :json
         competition.reload
         expect(competition.delegates).to eq [new_delegate]
+      end
+
+      it 'can choose the lead organizer' do
+        update_params = build_competition_update(competition, staff: { leadOrganizerId: organizer.id })
+        patch :update, params: update_params, as: :json
+        expect(response).to be_successful
+        expect(competition.reload.lead_organizer).to eq organizer
+      end
+
+      it 'cannot choose a lead organizer who does not organize the competition' do
+        update_params = build_competition_update(competition, staff: { leadOrganizerId: create(:user).id })
+        patch :update, params: update_params, as: :json
+        expect(response).to have_http_status(:bad_request)
+        expect(response.parsed_body['staff']['leadOrganizerId']).to be_present
+        expect(competition.reload.lead_organizer).to be_nil
       end
 
       it 'cannot confirm competition' do
@@ -685,6 +708,23 @@ RSpec.describe CompetitionsController do
         patch :update, params: update_params, as: :json
         comp.reload
         expect(comp.extra_registration_requirements).to eq "Extra requirements"
+      end
+
+      it "unsets the lead organizer when removing them from the organizers after competition is confirmed" do
+        lead_organizer = create(:user)
+        comp = create(:competition, :confirmed, delegates: [delegate], organizers: [lead_organizer, create(:user)], lead_organizer: lead_organizer)
+        update_params = build_competition_update(comp, staff: { organizerIds: comp.organizer_ids - [lead_organizer.id] })
+        patch :update, params: update_params, as: :json
+        expect(response).to be_successful
+        expect(comp.reload.organizers).not_to include lead_organizer
+        expect(comp.lead_organizer).to be_nil
+      end
+
+      it "cannot change the lead organizer after competition is confirmed" do
+        comp = create(:competition, :confirmed, :with_organizer, delegates: [delegate])
+        update_params = build_competition_update(comp, staff: { leadOrganizerId: comp.organizers.first.id })
+        patch :update, params: update_params, as: :json
+        expect(comp.reload.lead_organizer).to be_nil
       end
 
       it "can change general information field before competition is confirmed" do
