@@ -23,7 +23,7 @@ import RegulationsHistoryIcon from "@/components/icons/RegulationsHistoryIcon";
 import NationalChampionshipIcon from "@/components/icons/NationalChampionshipIcon";
 import { LuStar, LuCircleHelp, LuPencil } from "react-icons/lu";
 import WcaFlag from "@/components/WcaFlag";
-import CountryMap from "@/components/CountryMap";
+import CountryMap, { countryName } from "@/components/CountryMap";
 import { getT } from "@/lib/i18n/get18n";
 import RailsLink from "@/components/RailsLink";
 import getPermissions from "@/lib/wca/permissions.server";
@@ -31,6 +31,7 @@ import type { components } from "@/types/openapi";
 
 interface ProfileData {
   name: string;
+  previousPersons: components["schemas"]["V1PersonInfo"]["previous_persons"];
   profilePicture: components["schemas"]["UserAvatar"];
   roles: {
     label: string;
@@ -50,6 +51,7 @@ interface ProfileData {
 
 const ProfileCard: React.FC<ProfileData> = async ({
   name,
+  previousPersons,
   profilePicture,
   roles,
   wcaId,
@@ -131,6 +133,18 @@ const ProfileCard: React.FC<ProfileData> = async ({
               </IconButton>
             )}
           </HStack>
+          {previousPersons.length > 0 && (
+            <Text color="fg.muted">
+              ({t("persons.show.previously")}{" "}
+              {previousPersons
+                .map(
+                  (previousPerson) =>
+                    `${previousPerson.name} - ${countryName(previousPerson.country_iso2, t)}`,
+                )
+                .join(", ")}
+              )
+            </Text>
+          )}
           <Flex direction="row" wrap="wrap" align="start" gap="4px 8px">
             {roles.map((role, index) => (
               <RoleBadge
