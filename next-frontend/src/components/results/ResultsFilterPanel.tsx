@@ -6,15 +6,11 @@ import {
   Float,
   HStack,
   IconButton,
-  Text,
 } from "@chakra-ui/react";
 import { LuFilter } from "react-icons/lu";
 import { useT } from "@/lib/i18n/useI18n";
-import { useLocale } from "@/lib/i18n/LocaleProvider";
-import { getMediumDateString } from "@/lib/wca/dates";
 
 type ResultsFilterPanelProps = {
-  timestamp?: string;
   tabs: ReactNode;
   hasActiveFilters: boolean;
   defaultOpen?: boolean;
@@ -22,40 +18,27 @@ type ResultsFilterPanelProps = {
 };
 
 export default function ResultsFilterPanel({
-  timestamp,
   tabs,
   hasActiveFilters,
   defaultOpen,
   children,
 }: ResultsFilterPanelProps) {
-  const { t } = useT();
-  const lng = useLocale();
-
   return (
-    <>
-      {timestamp && (
-        <Text textStyle={{ base: "xs", md: "body" }} color="fg.muted">
-          {t("results.last_updated_html", {
-            timestamp: getMediumDateString(timestamp, lng),
-          })}
-        </Text>
-      )}
-      <Collapsible.Root
-        width="full"
-        mb={2}
-        overflowPadding
-        lazyMount
-        defaultOpen={defaultOpen}
-      >
-        <HStack justify="space-between" borderBottom="sm" borderColor="border">
-          {tabs}
-          <FilterToggle hasActiveFilters={hasActiveFilters} />
-        </HStack>
-        <Collapsible.Content>
-          <Box py={3}>{children}</Box>
-        </Collapsible.Content>
-      </Collapsible.Root>
-    </>
+    <Collapsible.Root
+      width="full"
+      mb={2}
+      overflowPadding
+      lazyMount
+      defaultOpen={defaultOpen}
+    >
+      <HStack justify="space-between" borderBottom="sm" borderColor="border">
+        {tabs}
+        <FilterToggle hasActiveFilters={hasActiveFilters} />
+      </HStack>
+      <Collapsible.Content>
+        <Box py={3}>{children}</Box>
+      </Collapsible.Content>
+    </Collapsible.Root>
   );
 }
 

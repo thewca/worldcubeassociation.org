@@ -2,6 +2,7 @@
 
 import { Alert, Tabs, VStack } from "@chakra-ui/react";
 import { startTransition, useOptimistic } from "react";
+import LastUpdatedTimestamp from "@/components/results/LastUpdatedTimestamp";
 import Loading from "@/components/ui/loading";
 import { RankingsFilterBox } from "@/components/results/FilterBox";
 import { useT } from "@/lib/i18n/useI18n";
@@ -44,13 +45,22 @@ function createUrl(params: RankingsFilters) {
 }
 
 export default function FilteredRankings() {
-  const api = useAPI();
   const searchParams = useSearchParams();
-  const filters = getRankingsFilters(searchParams);
+  return <RankingsView searchParams={searchParams} />;
+}
+
+export function RankingsView({
+  searchParams,
+}: {
+  searchParams?: URLSearchParams;
+}) {
+  const api = useAPI();
+  const filters = getRankingsFilters(searchParams ?? new URLSearchParams());
   // Accept the next selection even while a cached table is still rendering.
   const [filterState, setFilterState] = useOptimistic(filters);
-  const { data, isFetching, isPlaceholderData, error } = useQuery({
+  const { data, isPending, isPlaceholderData, isLoadingError } = useQuery({
     ...getRankingsQueryOptions(api, filters),
+    enabled: !!searchParams,
     placeholderData: keepPreviousData,
     staleTime: SERVER_SEEDED_STALE_TIME,
   });
@@ -88,10 +98,10 @@ export default function FilteredRankings() {
     (!isByRegion && region !== REGION_WORLD && region !== ALL_REGIONS_VALUE);
 
   return (
-    <VStack align="left" gap={2}>
+    <VStack align="left" gap={2} inert={!searchParams}>
+      {!isLoadingError && <LastUpdatedTimestamp timestamp={data?.timestamp} />}
       <ResultsFilterPanel
         defaultOpen
-        timestamp={data?.timestamp}
         hasActiveFilters={hasActiveFilters}
         tabs={
           <Tabs.Root
@@ -126,8 +136,8 @@ export default function FilteredRankings() {
           hideRegion={isByRegion}
         />
       </ResultsFilterPanel>
-      {isFetching && <Loading />}
-      {error ? (
+      {(isPending || isPlaceholderData) && <Loading />}
+      {isLoadingError ? (
         <Alert.Root status="error">
           <Alert.Title>{t("results.rankings.load_error")}</Alert.Title>
         </Alert.Root>
