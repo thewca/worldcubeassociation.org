@@ -105,6 +105,10 @@ class TicketsCompetitionResult < ApplicationRecord
     competition.name
   end
 
+  def unlockable?
+    submitted? || locked_for_posting?
+  end
+
   DEFAULT_SERIALIZE_OPTIONS = {
     include: {
       competition: { only: %i[id name use_wca_registration results_posted_at], methods: [], include: %i[posted_user] },

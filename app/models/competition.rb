@@ -1480,6 +1480,10 @@ class Competition < ApplicationRecord
     !results_submitted_at.nil?
   end
 
+  def pending_posting?
+    results_submitted_at? && !results_posted_at?
+  end
+
   def user_can_view?(user)
     self.show_at_all? || user&.can_manage_competition?(self)
   end
