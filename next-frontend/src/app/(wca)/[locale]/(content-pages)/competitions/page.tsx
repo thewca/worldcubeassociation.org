@@ -402,6 +402,9 @@ function CompetitionDirectory({
                     eventList={WCA_EVENT_IDS}
                     selectedEvents={filterState.selectedEvents}
                     clearable
+                    onSelectAll={() =>
+                      dispatchFilter({ type: "select_all_events" })
+                    }
                     onEventsChange={(eventIds) =>
                       dispatchFilter({ type: "set_events", eventIds })
                     }

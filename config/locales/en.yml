@@ -1817,6 +1817,7 @@ en:
       all_events: "All"
       all_years: "All Years"
       clear: "Clear"
+      select_all: "Select all"
       select_hint: "Please select events"
       list: "List"
       map: "Map"

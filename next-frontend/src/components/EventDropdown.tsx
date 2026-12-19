@@ -1,6 +1,12 @@
 "use client";
 
-import { createListCollection, Portal, Select, Text } from "@chakra-ui/react";
+import {
+  createListCollection,
+  Portal,
+  Select,
+  Separator,
+  Text,
+} from "@chakra-ui/react";
 import EventIcon from "@/components/EventIcon";
 import { useT } from "@/lib/i18n/useI18n";
 
@@ -10,6 +16,7 @@ interface EventDropdownProps {
   hideFrom?: Select.RootProps["hideFrom"];
   eventList: string[];
   onEventsChange: (eventIds: string[]) => void;
+  onSelectAll?: () => void;
   clearable?: boolean;
   multiple?: boolean;
   placeholder?: string;
@@ -24,6 +31,7 @@ export default function EventDropdown({
   hideFrom,
   eventList,
   onEventsChange,
+  onSelectAll,
   clearable,
   multiple = false,
   placeholder,
@@ -32,6 +40,10 @@ export default function EventDropdown({
   disabledText,
 }: EventDropdownProps) {
   const { t } = useT();
+  const selectAll = {
+    value: "select-all",
+    label: t("competitions.index.select_all"),
+  };
   const events = eventList.map((eventId) => {
     const eventDisabled = disabledEventIds.includes(eventId);
     return {
@@ -41,7 +53,17 @@ export default function EventDropdown({
       label: t(`events.${eventId}`),
     };
   });
-  const collection = createListCollection({ items: events });
+  const collection = createListCollection({
+    items: onSelectAll ? [selectAll, ...events] : events,
+  });
+
+  const onValueChange = ({ value }: Select.ValueChangeDetails) => {
+    if (value.includes(selectAll.value)) {
+      onSelectAll?.();
+    } else {
+      onEventsChange(value);
+    }
+  };
 
   return (
     <Select.Root
@@ -51,7 +73,7 @@ export default function EventDropdown({
       lazyMount
       collection={collection}
       value={selectedEvents}
-      onValueChange={({ value }) => onEventsChange(value)}
+      onValueChange={onValueChange}
       positioning={{ sameWidth: false }}
       minW="0"
     >
@@ -73,6 +95,14 @@ export default function EventDropdown({
       <Portal>
         <Select.Positioner hideFrom={hideFrom}>
           <Select.Content>
+            {onSelectAll && (
+              <>
+                <Select.Item item={selectAll}>
+                  <Select.ItemText>{selectAll.label}</Select.ItemText>
+                </Select.Item>
+                <Separator mx="2" my="1" />
+              </>
+            )}
             {events.map((event) => (
               <Select.Item item={event} key={event.value}>
                 <EventIcon eventId={event.value} t={t} />
