@@ -129,6 +129,8 @@ function NonActionItemContent({ nonActionItem }) {
       return 'There is no user to check for a WCA forum account.';
     case 'user_has_active_oauth_access_grants':
       return 'This user has no active OAuth access grants.';
+    case 'user_owns_oauth_applications':
+      return 'This user does not own any OAuth applications.';
     case 'competitions_with_external_website':
       return 'There are no competitions with external websites.';
     case 'recent_competitions_data_to_be_removed_wca_live':
@@ -191,6 +193,21 @@ function ActionItemContent({ actionItem, messageArgs }) {
                     {grant.application.owner.name}
                   </a>
                 </>
+              </List.Item>
+            ))}
+          </List>
+        </>
+      );
+    case 'user_owns_oauth_applications':
+      return (
+        <>
+          This user owns the following OAuth applications and cannot be anonymized until they
+          are deleted or transferred. Ask the user to delete any unused applications, or contact
+          WST to transfer ownership or delete them:
+          <List ordered>
+            {messageArgs?.oauth_applications?.map((app) => (
+              <List.Item key={app.id}>
+                {`${app.name} (ID: ${app.id}) - ${app.redirect_uri}`}
               </List.Item>
             ))}
           </List>

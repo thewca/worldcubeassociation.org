@@ -195,6 +195,12 @@ class TicketsController < ApplicationController
       users_to_anonymize = User.where(unconfirmed_wca_id: @person.wca_id)
     end
 
+    if users_to_anonymize.joins(:oauth_applications).exists?
+      return render status: :unprocessable_content, json: {
+        error: "Error anonymizing: This user owns OAuth applications and cannot be anonymized until they are deleted or transferred.",
+      }
+    end
+
     ActiveRecord::Base.transaction do
       new_wca_id = @person&.anonymize
       users_to_anonymize.each { it.anonymize(new_wca_id) }
