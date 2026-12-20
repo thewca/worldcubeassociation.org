@@ -3229,7 +3229,7 @@ en:
     title: "WCA Scrambles"
     current_program_html: "The current official scramble program is <i>%{version}</i>. It generates high-quality scramble sequences for all the events of a competition at once."
     download: "Download the official scramble program:"
-    last_change: "Last official change: December 17th, 2026"
+    last_change: "Last official change: December 20th, 2026"
     delegates:
       title: "Important Notes for Delegates"
       current_version_html: 'Official competitions must always use a current version of the official scramble program (see <a href="/regulations#4b">Regulation 4b</a>).'
