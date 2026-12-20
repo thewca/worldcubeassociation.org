@@ -693,6 +693,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/users/me/should_claim_wca_id": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether the current user should be prompted to claim a WCA ID */
+        get: operations["getShouldClaimWcaId"];
+        put?: never;
+        post?: never;
+        /** Dismiss the WCA ID claim prompt for the current user */
+        delete: operations["resetShouldClaimWcaId"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v0/competitions/{competitionId}/": {
         parameters: {
             query?: never;
@@ -2103,6 +2121,10 @@ export interface components {
             latitude: number;
             /** @example 13.405 */
             longitude: number;
+        };
+        ShouldClaimWcaId: {
+            /** @example true */
+            should_claim_wca_id: boolean;
         };
         TeamMembership: {
             id: number;
@@ -3889,6 +3911,48 @@ export interface operations {
                     };
                 };
             };
+        };
+    };
+    getShouldClaimWcaId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The current user's WCA ID claim prompt state */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShouldClaimWcaId"];
+                };
+            };
+            401: components["responses"]["NotLoggedIn"];
+        };
+    };
+    resetShouldClaimWcaId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The WCA ID claim prompt has been dismissed. Dismissing twice is a no-op. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShouldClaimWcaId"];
+                };
+            };
+            401: components["responses"]["NotLoggedIn"];
         };
     };
     competitionById: {

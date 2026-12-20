@@ -350,6 +350,7 @@ en:
         delegate_reports_region: "I only want to receive Delegate Reports for the following region"
         user_preferred_events: "Preferred events"
         otp_attempt: "Enter your two-factor authentication code:"
+        should_claim_wca_id: "Please check this if you have competed in a WCA competition before, so that you can claim your WCA ID."
       #context: a registration to a competition
       registration:
         guests: "Guests"
@@ -513,6 +514,7 @@ en:
         receive_delegate_reports: "If you are a Senior Delegate or Member of the WRC or the WQAC, you receive Delegate Reports by default. Note: the change may take up to 12 hours to take effect."
         delegate_reports_region: "If you want to receive all reports, leave this field blank (the dropdown option at the very top). Note: the change may take up to 12 hours to take effect."
         otp_attempt: "Check your configured mobile application for a one-time password, or input one of your recovery codes."
+        should_claim_wca_id: ""
       dob_contact:
         dob: "Your correct day of birth in the format YYYY-MM-DD"
         document: "To prove your identity and your correct date of birth to us, you have to attach a picture of any legal document (identity card, driver license, student card, passport, birth certificate, ...) where your name and date of birth are visible and understandable for an English speaker (or contact your local WCA Delegate if you don't have such a document). On the identification we need at minimum your name and date of birth; feel free to blur-out/obfuscate any other personal data on the identification."
@@ -715,11 +717,6 @@ en:
     #context: Key used for sign in/sign up
     devise:
       no_account: "No account?"
-      have_competed: "I have competed in a WCA competition."
-      have_never_competed: "I have never competed in a WCA competition."
-      let_us_know: "Please let us know if you have competed in a WCA competition before:"
-      welcome_back: "Welcome back! To create your WCA website account, we need to know the WCA ID under which you competed."
-      welcome_html: "Welcome! Before you can compete in your first WCA competition, we need some additional information for records keeping purposes.<br/><br/>If you are signing up on someone else's behalf, please provide the details of the <strong>competitor</strong>."
       #context: shown below the birthdate field on the sign up page
       dob_privacy: "This information will never be released without your permission."
   layouts:
@@ -1131,6 +1128,13 @@ en:
       info_competed_before: "If you've competed before, you can request to have your WCA ID connected to your account."
       info_never_competed_html: "If you've never competed before, go to a %{comp}! A WCA ID will be created for you when the results from your first competition are published."
       submit_value: "Claim WCA ID"
+      after_sign_in:
+        wca_claim_alert: "During sign up, you informed that you have competed in a WCA competition in past. Do you like to claim your WCA ID?"
+        claim_action: "Yes, claim my WCA ID"
+        do_not_claim_action: "No, this is my first time"
+        reset_success: "Thanks for informing, you won't be asked to claim WCA ID hereafter."
+        reset_error: "Something went wrong. Please try again."
+
     #context: related to editing the avatar thumbnail
     edit_avatar_thumbnail:
       cdn_explanation: "All avatar images are stored in the Cloud, so any changes to the thumbnail can take several minutes to be displayed correctly."
