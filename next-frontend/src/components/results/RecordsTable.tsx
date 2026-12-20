@@ -228,8 +228,8 @@ function MixedRecordsTable({ records }: RecordsTableProps) {
         overflowWrap="anywhere"
       >
         <Table.ColumnGroup>
-          <Table.Column w="16" />
-          <Table.Column w={{ base: "3xs", md: "2xs" }} />
+          <Table.Column w="28" />
+          <Table.Column w={{ base: "44", md: "52" }} />
           <Table.Column w="24" />
           <Table.Column w="32" />
           <Table.Column w="64" />
