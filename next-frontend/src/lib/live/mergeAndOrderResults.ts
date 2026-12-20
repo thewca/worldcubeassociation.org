@@ -4,6 +4,7 @@ import { Format } from "@/lib/wca/data/formats";
 import { orderResults } from "@/lib/live/orderResults";
 import { LiveResultsByRegistrationId } from "@/providers/LiveResultProvider";
 import { LiveResult, LiveRound } from "@/types/live";
+import { getCollator } from "@/lib/i18n/collation";
 
 export type CompetitorWithResults = components["schemas"]["LiveCompetitor"] &
   Pick<LiveRound, "results"> &
@@ -14,6 +15,7 @@ export const mergeAndOrderResults = (
   competitors: Map<number, components["schemas"]["LiveCompetitor"]>,
   format: Format,
   forecastView = false,
+  locale = "en",
 ): CompetitorWithResults[] => {
   const orderedResultsByRegistrationId = _.mapValues(
     resultsByRegistrationId,
@@ -32,11 +34,11 @@ export const mergeAndOrderResults = (
     ]),
   );
   // A missed WebSocket update can leave a result without its competitor.
-  // A fixed locale keeps the server and client order the same.
+  const collator = getCollator(locale);
   const orderTiedByName = (a: LiveResult, b: LiveResult) =>
-    (nameByRegistrationId[a.registration_id] ?? "").localeCompare(
+    collator.compare(
+      nameByRegistrationId[a.registration_id] ?? "",
       nameByRegistrationId[b.registration_id] ?? "",
-      "en",
     );
 
   const globallyOrderedResults = orderResults(
