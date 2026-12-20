@@ -67,6 +67,7 @@ export function SingleEventSelector({
       {title && <RadioCard.Label>{title}</RadioCard.Label>}
       <EventGrid>
         {eventList.map((eventId) => {
+          const currentEventSelected = selectedEvent === eventId;
           return (
             <RadioCard.Item
               key={eventId}
@@ -74,6 +75,9 @@ export function SingleEventSelector({
               bg="bg"
               disabled={disabled}
               _disabled={{ layerStyle: "disabled" }}
+              borderColor={currentEventSelected ? "colorPalette.solid" : "fg"}
+              borderStyle={currentEventSelected ? undefined : "dashed"}
+              opacity={currentEventSelected ? 1 : 0.5}
               value={eventId}
               w="full"
               aspectRatio="1"
@@ -104,6 +108,7 @@ interface MultiEventSelectorProps {
   maxEvents?: number;
   eventsDisabled?: string[];
   disabledText?: (eventId: string) => string;
+  showEventCountText?: boolean;
 }
 
 export function MultiEventSelector({
@@ -114,68 +119,79 @@ export function MultiEventSelector({
   maxEvents = Infinity,
   eventsDisabled = [],
   disabledText = () => "",
+  showEventCountText = false,
 }: MultiEventSelectorProps) {
   const { t } = useT();
 
   return (
-    <CheckboxGroup disabled={disabled}>
-      <EventGrid>
-        {eventList.map((eventId) => {
-          const currentEventSelected = selectedEvents.includes(eventId);
-          const currentEventDisabled = eventsDisabled.includes(eventId);
+    <>
+      <CheckboxGroup disabled={disabled}>
+        <EventGrid>
+          {eventList.map((eventId) => {
+            const currentEventSelected = selectedEvents.includes(eventId);
+            const currentEventDisabled = eventsDisabled.includes(eventId);
 
-          const isDisabled =
-            disabled ||
-            (!currentEventSelected && selectedEvents.length >= maxEvents) ||
-            currentEventDisabled;
+            const isDisabled =
+              disabled ||
+              (!currentEventSelected && selectedEvents.length >= maxEvents) ||
+              currentEventDisabled;
 
-          return (
-            <CheckboxCard.Root
-              key={eventId}
-              variant="surface"
-              colorPalette="green"
-              bg="bg"
-              _checked={{ bg: "colorPalette.subtle" }}
-              align="center"
-              disabled={isDisabled}
-              _disabled={{ layerStyle: "disabled" }}
-              checked={currentEventSelected}
-              onCheckedChange={() => onEventClick(eventId)}
-              w="full"
-              aspectRatio="1"
-            >
-              <CheckboxCard.HiddenInput />
-              <CheckboxCard.Control
-                {...commonControlStyle}
-                alignItems="stretch"
+            return (
+              <CheckboxCard.Root
+                key={eventId}
+                variant="surface"
+                colorPalette="green"
+                bg="bg"
+                _checked={{ bg: "colorPalette.subtle" }}
+                align="center"
+                disabled={isDisabled}
+                _disabled={{ layerStyle: "disabled" }}
+                borderColor={currentEventSelected ? "colorPalette.solid" : "fg"}
+                borderStyle={currentEventSelected ? undefined : "dashed"}
+                opacity={currentEventSelected ? 1 : 0.5}
+                checked={currentEventSelected}
+                onCheckedChange={() => onEventClick(eventId)}
+                w="full"
+                aspectRatio="1"
               >
-                <CheckboxCard.Content
-                  justifyContent="center"
-                  alignItems="center"
+                <CheckboxCard.HiddenInput />
+                <CheckboxCard.Control
+                  {...commonControlStyle}
+                  alignItems="stretch"
                 >
-                  <EventIcon
-                    eventId={eventId}
-                    fontSize="2xl"
-                    t={t}
-                    color={currentEventDisabled ? "#FFBBBB" : undefined}
-                    disabledLabel={
-                      currentEventDisabled ? disabledText(eventId) : undefined
-                    }
-                    p={{ base: 1, lg: 0 }}
-                    fullWidth
-                  />
-                  <VisuallyHidden>
-                    <CheckboxCard.Label>
-                      {t(`events.${eventId}`)}
-                    </CheckboxCard.Label>
-                  </VisuallyHidden>
-                </CheckboxCard.Content>
-              </CheckboxCard.Control>
-            </CheckboxCard.Root>
-          );
+                  <CheckboxCard.HiddenInput />
+                  <CheckboxCard.Control
+                    {...commonControlStyle}
+                    alignItems="stretch"
+                  >
+                    <EventIcon
+                      eventId={eventId}
+                      fontSize="2xl"
+                      t={t}
+                      color={currentEventDisabled ? "#FFBBBB" : undefined}
+                      disabledLabel={
+                        currentEventDisabled ? disabledText(eventId) : undefined
+                      }
+                      p={{ base: 1, lg: 0 }}
+                      fullWidth
+                    />
+                    <VisuallyHidden>
+                      <CheckboxCard.Label>
+                        {t(`events.${eventId}`)}
+                      </CheckboxCard.Label>
+                    </VisuallyHidden>
+                  </CheckboxCard.Control>
+                </CheckboxCard.Control>
+              </CheckboxCard.Root>
+            );
+          })}
+        </EventGrid>
+      </CheckboxGroup>
+      {showEventCountText &&
+        t("registrations.number_events_selected", {
+          count: selectedEvents.length,
         })}
-      </EventGrid>
-    </CheckboxGroup>
+    </>
   );
 }
 
@@ -198,6 +214,7 @@ export function FormEventSelector({
   maxEvents = Infinity,
   eventsDisabled = [],
   disabledText = () => "",
+  showEventCountText = false,
 }: FormEventSelectorProps) {
   const { t } = useT();
   const selectableEventCount = eventList.filter(
@@ -256,6 +273,7 @@ export function FormEventSelector({
         maxEvents={maxEvents}
         eventsDisabled={eventsDisabled}
         disabledText={disabledText}
+        showEventCountText={showEventCountText}
       />
     </Fieldset.Root>
   );
