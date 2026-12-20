@@ -80,9 +80,13 @@ class Competition < ApplicationRecord
   scope :between_dates, ->(start_date, end_date) { where("start_date <= ? AND end_date >= ?", end_date, start_date) }
   scope :end_date_passed_since, ->(num_days) { where(end_date: ...(num_days.days.ago)) }
   scope :belongs_to_region, lambda { |region_id|
-    joins(:country).where(
-      "country_id = :region_id OR countries.continent_id = :region_id", region_id: region_id
-    )
+    region_countries = Country.where(id: region_id).or(Country.where(continent_id: region_id))
+
+    # Multi-location competitions belong to a fictive country like "Multiple Countries (World)",
+    #   so their actual countries are only known through their venues.
+    venues_in_region = CompetitionVenue.where(country: region_countries)
+
+    where(country: region_countries).or(where(id: venues_in_region.select(:competition_id)))
   }
   scope :contains, lambda { |search_term|
     where(
@@ -1744,15 +1748,14 @@ class Competition < ApplicationRecord
       continent = Continent.find(params[:continent])
       raise WcaExceptions::BadApiParameter.new("Invalid continent: '#{params[:continent]}'") unless continent
 
-      competitions = competitions.joins(:country)
-                                 .where(country: { continent: continent })
+      competitions = competitions.belongs_to_region(continent.id)
     end
 
     if params[:country_iso2].present?
       country = Country.find_by(iso2: params[:country_iso2])
       raise WcaExceptions::BadApiParameter.new("Invalid country_iso2: '#{params[:country_iso2]}'") unless country
 
-      competitions = competitions.where(country_id: country.id)
+      competitions = competitions.belongs_to_region(country.id)
     end
 
     if params[:delegate].present?

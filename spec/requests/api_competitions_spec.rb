@@ -722,6 +722,44 @@ RSpec.describe "API Competitions" do
       expect(response_json.length).to eq(6)
     end
 
+    context 'when a competition has venues in multiple countries' do
+      let!(:multi_country_comp) { create(:competition, :visible, country_id: 'XW', city_name: 'Multiple Cities', event_ids: %w[333fm]) }
+      let!(:usa_comp) { create(:competition, :visible, country_id: 'USA', event_ids: %w[333fm]) }
+
+      before do
+        %w[FR BR BR].each.with_index(1) do |country_iso2, wcif_id|
+          multi_country_comp.competition_venues.create!(
+            name: "Venue #{wcif_id}",
+            wcif_id: wcif_id,
+            country_iso2: country_iso2,
+            latitude_microdegrees: 123_456,
+            longitude_microdegrees: 123_456,
+            timezone_id: 'Europe/Paris',
+          )
+        end
+      end
+
+      it 'is listed exactly once when filtering by the country of several venues' do
+        get api_v0_competition_index_path, params: { country_iso2: 'BR', event_ids: %w[333fm] }
+        expect(response.parsed_body.pluck('id')).to eq [multi_country_comp.id]
+      end
+
+      it 'is listed when filtering by the continent of a venue' do
+        get api_v0_competition_index_path, params: { continent: '_South America' }
+        expect(response.parsed_body.pluck('id')).to eq [multi_country_comp.id]
+      end
+
+      it 'is listed when filtering by its own fictive country' do
+        get api_v0_competition_index_path, params: { country_iso2: 'XW' }
+        expect(response.parsed_body.pluck('id')).to eq [multi_country_comp.id]
+      end
+
+      it 'is not listed when filtering by a country without a venue' do
+        get api_v0_competition_index_path, params: { country_iso2: 'US' }
+        expect(response.parsed_body.pluck('id')).to eq [usa_comp.id]
+      end
+    end
+
     it 'takes parameter to filter by scoretaking software' do
       create_list(:competition, 3, :visible, scoretaking_software: :internal)
       create_list(:competition, 2, :visible, scoretaking_software: :wca_live)
