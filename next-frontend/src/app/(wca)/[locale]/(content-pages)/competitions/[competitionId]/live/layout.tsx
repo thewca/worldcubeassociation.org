@@ -4,9 +4,8 @@ import { getT } from "@/lib/i18n/get18n";
 import OpenapiError from "@/components/ui/openapiError";
 import { RoundsInfoProvider } from "@/providers/RoundInfoProvider";
 import LiveTabs from "@/components/competitions/LiveTabs";
-import TabShell from "@/components/competitions/TabShell";
+import TabShell, { TabShellSkeleton } from "@/components/competitions/TabShell";
 import LiveContentWrapper from "@/components/competitions/LiveContentWrapper";
-import Loading from "@/components/ui/loading";
 import { Suspense } from "react";
 
 type LiveLayoutProps = {
@@ -16,7 +15,7 @@ type LiveLayoutProps = {
 
 export default function LiveLayout({ children, params }: LiveLayoutProps) {
   return (
-    <Suspense fallback={<Loading />}>
+    <Suspense fallback={<TabShellSkeleton />}>
       <LiveShell params={params}>{children}</LiveShell>
     </Suspense>
   );

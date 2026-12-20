@@ -1,19 +1,19 @@
-import { HStack, Link as ChakraLink, Table } from "@chakra-ui/react";
-import Link from "next/link";
-import { route } from "nextjs-routes";
+import { LinkOverlay, Table } from "@chakra-ui/react";
 import { TFunction } from "i18next";
-import WcaFlag from "@/components/WcaFlag";
+import LiveCompetitionLink from "./LiveCompetitionLink";
 import { countryName } from "@/components/CountryMap";
 import { formatDateRange } from "@/lib/dates/format";
 import { components } from "@/types/openapi";
 
-type LiveCompetition = Pick<
-  components["schemas"]["CompetitionIndex"],
-  "id" | "name" | "start_date" | "end_date" | "city" | "country_iso2"
->;
+type LiveCompetition = components["schemas"]["CompetitionIndex"];
 
 const locationLabel = (competition: LiveCompetition, t: TFunction) =>
-  `${competition.city}, ${countryName(competition.country_iso2, t)}`;
+  [
+    competition.city,
+    competition.country_iso2 && countryName(competition.country_iso2, t),
+  ]
+    .filter(Boolean)
+    .join(", ");
 
 export default function LiveCompetitionsTable({
   competitions,
@@ -29,25 +29,18 @@ export default function LiveCompetitionsTable({
       <Table.Root size="sm" variant="competitions">
         <Table.Body>
           {competitions.map((competition) => (
-            <Table.Row key={competition.id}>
+            <Table.Row key={competition.id} position="relative">
               <Table.Cell whiteSpace="normal" width="full">
-                <HStack gap="2">
-                  <WcaFlag
-                    code={competition.country_iso2}
-                    size="lg"
-                    flexShrink="0"
+                <LinkOverlay
+                  asChild
+                  textStyle="hyperlink"
+                  focusVisibleRing="outside"
+                >
+                  <LiveCompetitionLink
+                    competition={competition}
+                    flagSize="lg"
                   />
-                  <ChakraLink asChild>
-                    <Link
-                      href={route({
-                        pathname: "/competitions/[competitionId]/live",
-                        query: { competitionId: competition.id },
-                      })}
-                    >
-                      {competition.name}
-                    </Link>
-                  </ChakraLink>
-                </HStack>
+                </LinkOverlay>
               </Table.Cell>
               <Table.Cell>
                 {formatDateRange(

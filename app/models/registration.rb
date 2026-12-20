@@ -21,6 +21,7 @@ class Registration < ApplicationRecord
   scope :non_competing, -> { where(is_competing: false) }
   scope :competing, -> { where(is_competing: true) }
   scope :not_cancelled, -> { where.not(competing_status: 'cancelled') }
+  scope :not_cancelled_or_rejected, -> { where.not(competing_status: %w[cancelled rejected]) }
   scope :with_payments, -> { joins(:registration_payments).distinct }
   scope :wcif_ordered, -> { order(:id) }
   scope :might_attend, -> { where(competing_status: %w[accepted waiting_list]) }

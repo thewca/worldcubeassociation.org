@@ -11,7 +11,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get recent and future competitions using Integrated Live Results, grouped by status */
+        /** Get recent and future competitions, grouped by status */
         get: operations["getLiveCompetitions"];
         put?: never;
         post?: never;
@@ -1291,6 +1291,9 @@ export interface components {
             currency_code: string;
             competitor_limit: number | null;
             championship_types: string[];
+            /** @enum {string} */
+            scoretaking_software: "external" | "wca_live" | "internal";
+            external_website: string | null;
             /** Format: date-time */
             results_submitted_at?: string;
             /** Format: date-time */
@@ -2014,8 +2017,11 @@ export interface components {
             wca_id: string;
             /** @example Tim Reynolds */
             name: string;
-            /** @example m */
-            gender: string;
+            /**
+             * @description Null for a person whose gender was never recorded.
+             * @example m
+             */
+            gender: string | null;
             /** @example US */
             country_iso2: string;
             /**
@@ -2029,6 +2035,20 @@ export interface components {
              */
             delegate_status: string | null;
             teams: components["schemas"]["V1TeamMembership"][];
+            /**
+             * @description The WCA officer positions the person currently holds. Empty for a person without a WCA account.
+             * @example [
+             *       "executive_director"
+             *     ]
+             */
+            officer_roles: ("executive_director" | "chief_operating_officer" | "chair" | "vice_chair" | "secretary" | "treasurer")[];
+            /**
+             * @description The locales the person is currently a WCA translator for. Empty for a person without a WCA account.
+             * @example [
+             *       "pt-BR"
+             *     ]
+             */
+            translator_locales: string[];
             /**
              * Format: uri
              * @example https://www.worldcubeassociation.org/persons/2005REYN01

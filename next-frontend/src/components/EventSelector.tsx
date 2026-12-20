@@ -217,6 +217,10 @@ export function FormEventSelector({
   showEventCountText = false,
 }: FormEventSelectorProps) {
   const { t } = useT();
+  const selectableEventCount = eventList.filter(
+    (eventId) => !eventsDisabled.includes(eventId),
+  ).length;
+  const exceedsEventLimit = selectableEventCount > maxEvents;
 
   return (
     <Fieldset.Root>
@@ -229,7 +233,7 @@ export function FormEventSelector({
           <ButtonGroup size={{ base: "xs", lg: "sm" }}>
             {onAllClick !== undefined && (
               <Tooltip
-                disabled={!Number.isFinite(maxEvents)}
+                disabled={!exceedsEventLimit}
                 content={t(
                   "competitions.registration_v2.register.event_limit",
                   {
@@ -238,7 +242,9 @@ export function FormEventSelector({
                 )}
               >
                 <Button
-                  disabled={disabled || eventList.length >= maxEvents}
+                  disabled={
+                    disabled || selectableEventCount === 0 || exceedsEventLimit
+                  }
                   onClick={onAllClick}
                   colorPalette="blue"
                 >
