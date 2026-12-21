@@ -2406,10 +2406,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@cubing/icons@npm:^3.0.5":
-  version: 3.0.5
-  resolution: "@cubing/icons@npm:3.0.5"
-  checksum: 10c0/79fd2d57da9b8ad6941c1118a339e12b245685ad48c81d8b08217663135563bc7fc0466dc79f21273f51051420f0f1056edffdcfc5e4df9c0e29040020703adf
+"@cubing/icons@npm:^3.1.0":
+  version: 3.1.0
+  resolution: "@cubing/icons@npm:3.1.0"
+  checksum: 10c0/65d7d2a88d6a1dcf95c4345a87281af0cae03d69e3d9334df09549dff2969cdb999e4731afafb4a8ae8ba4d988f2690111ec832a2f7a6454d5c9995dd63cda1e
   languageName: node
   linkType: hard
 
@@ -10402,7 +10402,7 @@ __metadata:
     "@babel/preset-env": "npm:^7.29.14"
     "@babel/preset-react": "npm:^7.29.17"
     "@babel/runtime": "npm:^7.29.20"
-    "@cubing/icons": "npm:^3.0.5"
+    "@cubing/icons": "npm:^3.1.0"
     "@fullcalendar/core": "npm:^6.1.22"
     "@fullcalendar/interaction": "npm:^6.1.22"
     "@fullcalendar/luxon3": "npm:^6.1.22"
