@@ -723,21 +723,22 @@ RSpec.describe "API Competitions" do
     end
 
     context 'when a competition has venues in multiple countries' do
-      let!(:multi_country_comp) { create(:competition, :visible, country_id: 'XW', city_name: 'Multiple Cities', event_ids: %w[333fm]) }
-      let!(:usa_comp) { create(:competition, :visible, country_id: 'USA', event_ids: %w[333fm]) }
-
-      before do
-        %w[FR BR BR].each.with_index(1) do |country_iso2, wcif_id|
-          multi_country_comp.competition_venues.create!(
-            name: "Venue #{wcif_id}",
-            wcif_id: wcif_id,
-            country_iso2: country_iso2,
-            latitude_microdegrees: 123_456,
-            longitude_microdegrees: 123_456,
-            timezone_id: 'Europe/Paris',
-          )
-        end
+      let(:venue_location) { { latitude_microdegrees: 123_456, longitude_microdegrees: 123_456, timezone_id: 'Europe/Paris' } }
+      let!(:multi_country_comp) do
+        create(
+          :competition,
+          :visible,
+          country_id: 'XW',
+          city_name: 'Multiple Cities',
+          event_ids: %w[333fm],
+          competition_venues: [
+            CompetitionVenue.new(name: 'Venue in France', wcif_id: 1, country_iso2: 'FR', **venue_location),
+            CompetitionVenue.new(name: 'First venue in Brazil', wcif_id: 2, country_iso2: 'BR', **venue_location),
+            CompetitionVenue.new(name: 'Second venue in Brazil', wcif_id: 3, country_iso2: 'BR', **venue_location),
+          ],
+        )
       end
+      let!(:usa_comp) { create(:competition, :visible, country_id: 'USA', event_ids: %w[333fm]) }
 
       it 'is listed exactly once when filtering by the country of several venues' do
         get api_v0_competition_index_path, params: { country_iso2: 'BR', event_ids: %w[333fm] }
