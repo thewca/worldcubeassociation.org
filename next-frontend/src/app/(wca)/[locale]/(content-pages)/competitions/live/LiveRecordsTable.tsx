@@ -71,13 +71,15 @@ export default function LiveRecordsTable({
               <Table.Cell>
                 {formatAttemptResult(record.value, record.event_id)}
               </Table.Cell>
-              <Table.Cell width="full">
+              <Table.Cell width={{ base: "full", md: "auto" }}>
                 <HStack gap="2">
                   <WcaFlag code={record.country_iso2} flexShrink="0" />
                   {record.name}
                 </HStack>
               </Table.Cell>
-              <Table.Cell hideBelow="md">{record.competition_name}</Table.Cell>
+              <Table.Cell hideBelow="md" width="full">
+                {record.competition_name}
+              </Table.Cell>
             </Table.Row>
           ))}
         </Table.Body>
