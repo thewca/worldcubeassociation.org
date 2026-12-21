@@ -2516,49 +2516,51 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@full-ui/headless-calendar@npm:7.1.5":
-  version: 7.1.5
-  resolution: "@full-ui/headless-calendar@npm:7.1.5"
+"@full-ui/headless-calendar@npm:7.2.0":
+  version: 7.2.0
+  resolution: "@full-ui/headless-calendar@npm:7.2.0"
   peerDependencies:
     temporal-polyfill: ^1.0.7
-  checksum: 10c0/ecfc9346107a3ee91bf6b95800d360d7050fda0ad953ab60a2bbc7d9bbb6e8e055c29dadd504232c1fb4bb2e98aad440914f02fb94567f692f5bc38cfefd267e
+  checksum: 10c0/d051e0a3e8393807b88477e70e014b5fcb3ff825cbd2f684b6dfac1928d4fb251181323cb73e25ff8af980ace76883a943fd95c75387a85ed76f24bd2bcfe3f1
   languageName: node
   linkType: hard
 
-"@fullcalendar/core@npm:7.1.5":
-  version: 7.1.5
-  resolution: "@fullcalendar/core@npm:7.1.5"
+"@fullcalendar/core@npm:7.2.0":
+  version: 7.2.0
+  resolution: "@fullcalendar/core@npm:7.2.0"
   peerDependencies:
-    "@full-ui/headless-calendar": 7.1.5
+    "@full-ui/headless-calendar": 7.2.0
     temporal-polyfill: ^1.0.7
-  checksum: 10c0/43dbebcc740f45fe78e839afe94ee0e680a83bc32a2fdbce46add0c78ba1e4871417b22f2ee4d5536125a9b5cd84c6ed650ae7b9b190e80066f024dcc409a9b8
+  checksum: 10c0/e04a9e6fbda106a1d4fdd701066c81c2cde53e62134033c65ec79d78c64007787863034e6192a8444ed8a8b3ea12f0ae1427cae9c50d11fabcc5ce0714971b7f
   languageName: node
   linkType: hard
 
-"@fullcalendar/format-luxon3@npm:^7.1.5":
-  version: 7.1.5
-  resolution: "@fullcalendar/format-luxon3@npm:7.1.5"
+"@fullcalendar/format-luxon3@npm:^7.2.0":
+  version: 7.2.0
+  resolution: "@fullcalendar/format-luxon3@npm:7.2.0"
   dependencies:
-    "@full-ui/headless-calendar": "npm:7.1.5"
-    "@fullcalendar/core": "npm:7.1.5"
+    "@full-ui/headless-calendar": "npm:7.2.0"
+    "@fullcalendar/core": "npm:7.2.0"
   peerDependencies:
     luxon: ^3.0.0
     temporal-polyfill: ^1.0.7
-  checksum: 10c0/07c510ed4945fd638d2f639dc8d0fcad1477c78ebfae1b5516d607e2ef4ff4cb3e5f54a96d5a2e465c4c4d79c5fb74cb1d1452b3d2d45c987084f99bfcebbd54
+  checksum: 10c0/311e71cf27b347412483fce844638c38d6f33a6e11fb9b43c53fa413de51bf5ae9151662d8e893925064e4a7e44115045729d76f8d1a4447e3941d4d8b124585
   languageName: node
   linkType: hard
 
-"@fullcalendar/react@npm:^7.1.5":
-  version: 7.1.5
-  resolution: "@fullcalendar/react@npm:7.1.5"
+"@fullcalendar/react@npm:^7.2.0":
+  version: 7.2.0
+  resolution: "@fullcalendar/react@npm:7.2.0"
   dependencies:
-    "@full-ui/headless-calendar": "npm:7.1.5"
-    "@fullcalendar/core": "npm:7.1.5"
+    "@full-ui/headless-calendar": "npm:7.2.0"
+    "@fullcalendar/core": "npm:7.2.0"
   peerDependencies:
     react: ^17 || ^18 || ^19
     react-dom: ^17 || ^18 || ^19
     temporal-polyfill: ^1.0.7
-  checksum: 10c0/d3d2c5729cac8929e778e174e8d62a4e5ec128cae96e7d1a85ccaff2a39cc7f77969218085763a60142f388f04c72e5cd7b109d018d4161359badea4c11009de
+  bin:
+    fullcalendar-react: bin/fork.js
+  checksum: 10c0/74a4a516c296bf60b0d938b1db99130865db9b430516cfd1f3e4df150de1c9ff5ef2ccbc7ede809363e9dd3922b45de524988b6a2d1fa0389ee4849cc6563a6b
   languageName: node
   linkType: hard
 
@@ -13086,8 +13088,8 @@ __metadata:
     "@emotion/cache": "npm:^11.14.0"
     "@emotion/react": "npm:^11.14.0"
     "@eslint/eslintrc": "npm:^3"
-    "@fullcalendar/format-luxon3": "npm:^7.1.5"
-    "@fullcalendar/react": "npm:^7.1.5"
+    "@fullcalendar/format-luxon3": "npm:^7.2.0"
+    "@fullcalendar/react": "npm:^7.2.0"
     "@newrelic/native-metrics": "npm:^13.1.0"
     "@payloadcms/db-mongodb": "npm:3.96.0"
     "@payloadcms/db-sqlite": "npm:3.96.0"
