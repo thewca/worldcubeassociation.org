@@ -5,9 +5,9 @@ import TransWithLinks from "@/components/TransWithLinks";
 
 export { generateLocaleStaticParams as generateStaticParams } from "@/lib/i18n/generateLocaleStaticParams";
 
-const LATEST_VERSION = "TNoodle-WCA-1.2.3";
+const LATEST_VERSION = "TNoodle-WCA-1.3.1";
 const LATEST_JARFILE =
-  "https://github.com/thewca/tnoodle/releases/download/v1.2.3/TNoodle-WCA-1.2.3.jar";
+  "https://github.com/thewca/tnoodle/releases/download/v1.3.1/TNoodle-WCA-1.3.1.jar";
 
 const OFFICIAL_RELEASES = [
   { tag: "v0.7.4", name: "TNoodle-0.7.4", date: "2013-01-01" },
@@ -41,6 +41,8 @@ const OFFICIAL_RELEASES = [
   { tag: "v1.2.1", name: "TNoodle-WCA-1.2.1", date: "2024-01-02" },
   { tag: "v1.2.2", name: "TNoodle-WCA-1.2.2", date: "2024-01-22" },
   { tag: "v1.2.3", name: "TNoodle-WCA-1.2.3", date: "2025-12-17" },
+  { tag: "v1.3.0", name: "TNoodle-WCA-1.3.0", date: "2026-12-15" },
+  { tag: "v1.3.1", name: "TNoodle-WCA-1.3.1", date: "2026-12-20" },
 ];
 
 export async function generateMetadata(): Promise<Metadata> {

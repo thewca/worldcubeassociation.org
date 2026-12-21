@@ -74,7 +74,7 @@ function SegmentedField({
   const collection = createListCollection({ items });
 
   return (
-    <Field.Root>
+    <Field.Root w="auto">
       <Field.Label>{label}</Field.Label>
       <SegmentGroup.Root
         hideBelow="sm"
@@ -246,6 +246,7 @@ function FilterBox({
       )}
       <Stack
         direction={{ base: "column", sm: "row" }}
+        flexWrap="wrap"
         gap={{ base: 2, md: 4 }}
         justifySelf={{ md: "start" }}
       >

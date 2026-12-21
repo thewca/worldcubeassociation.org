@@ -41,7 +41,7 @@ export default function AddPersonModal({
   return (
     <Dialog.Root lazyMount open={open} onOpenChange={(e) => setOpen(e.open)}>
       <Dialog.Trigger asChild>
-        <Button variant="outline">
+        <Button variant="outline" colorPalette="green" size="sm">
           {t("competitions.live.admin.add_competitor.title")}
         </Button>
       </Dialog.Trigger>

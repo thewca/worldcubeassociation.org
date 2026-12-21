@@ -119,6 +119,7 @@ export default function CompetingStep({
               maxEvents={maxEvents}
               eventsDisabled={eventsDisabled}
               disabledText={qualificationFor}
+              showEventCountText
               onEventClick={(eventId) =>
                 field.handleChange((prevSelected) =>
                   toggleEvent(eventId, prevSelected),

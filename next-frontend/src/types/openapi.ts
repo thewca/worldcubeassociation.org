@@ -439,6 +439,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/competitions/{competitionId}/live/rounds/{roundId}/double_check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the results of a round in the order they should be double-checked */
+        get: operations["doubleCheckRound"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/competitions/{competitionId}/live/rounds/{roundId}/next_if_quit": {
         parameters: {
             query?: never;
@@ -2036,6 +2053,20 @@ export interface components {
             delegate_status: string | null;
             teams: components["schemas"]["V1TeamMembership"][];
             /**
+             * @description The WCA officer positions the person currently holds. Empty for a person without a WCA account.
+             * @example [
+             *       "executive_director"
+             *     ]
+             */
+            officer_roles: ("executive_director" | "chief_operating_officer" | "chair" | "vice_chair" | "secretary" | "treasurer")[];
+            /**
+             * @description The locales the person is currently a WCA translator for. Empty for a person without a WCA account.
+             * @example [
+             *       "pt-BR"
+             *     ]
+             */
+            translator_locales: string[];
+            /**
              * Format: uri
              * @example https://www.worldcubeassociation.org/persons/2005REYN01
              */
@@ -3445,6 +3476,36 @@ export interface operations {
                 };
                 content?: never;
             };
+        };
+    };
+    doubleCheckRound: {
+        parameters: {
+            query?: {
+                /** @description Only return results whose attempts were last entered by this user */
+                user_id?: number;
+            };
+            header?: never;
+            path: {
+                competitionId: string;
+                roundId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Results ordered by when their attempts were last entered (newest first), and everyone who last entered a result in this round */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        results: components["schemas"]["RoundLiveResult"][];
+                        scoretakers: components["schemas"]["Scoretaker"][];
+                    };
+                };
+            };
+            403: components["responses"]["NotPermitted"];
         };
     };
     getNextCompetitor: {

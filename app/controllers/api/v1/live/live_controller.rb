@@ -253,6 +253,21 @@ class Api::V1::Live::LiveController < Api::V1::ApiController
     render json: { status: "ok", next_advancing: to_advance_competitor.map(&:to_live_json) }
   end
 
+  def double_check
+    round = Round.find_by_wcif_id!(params.require(:round_id), @competition.id)
+
+    require_scoretake!(@competition)
+
+    results = round.live_results.includes(:live_attempts, :event, :last_scoretaker).reorder(last_attempt_entered_at: :desc)
+    scoretaker_id = params[:user_id].presence&.to_i
+    results_to_check = scoretaker_id.present? ? results.filter { it.last_scoretaker&.id == scoretaker_id } : results
+
+    # Built by hand because User#serializable_hash runs extra queries per user
+    scoretakers = results.filter_map(&:last_scoretaker).uniq.map { { user_id: it.id, name: it.name } }
+
+    render json: { results: results_to_check, scoretakers: scoretakers }
+  end
+
   def can_be_added_to_round
     round = Round.find_by_wcif_id!(params.require(:round_id), @competition.id)
     colinked_rounds = round.colinked_rounds

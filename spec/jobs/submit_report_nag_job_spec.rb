@@ -48,4 +48,38 @@ RSpec.describe SubmitReportNagJob do
       SubmitReportNagJob.perform_now
     end.to change { ActionMailer::Base.deliveries.length }.by(0)
   end
+
+  context "when the delegate report fails validation" do
+    # Simulates a report that became invalid after it was saved, e.g. a setup image uploaded before a size limit existed.
+    def invalidate_report!(competition)
+      expect(competition.delegate_report.update_column(:schedule_url, "not a url")).to be(true)
+      expect(competition.delegate_report.reload).not_to be_valid
+    end
+
+    it "sends the report reminder only once" do
+      competition = create(:competition, :visible, starts: 6.days.ago)
+      invalidate_report!(competition)
+
+      expect do
+        SubmitReportNagJob.perform_now
+      end.to change { ActionMailer::Base.deliveries.length }.by(1)
+
+      expect do
+        SubmitReportNagJob.perform_now
+      end.not_to(change { ActionMailer::Base.deliveries.length })
+    end
+
+    it "sends the report nag only once" do
+      competition = create(:competition, :visible, starts: 3.weeks.ago)
+      invalidate_report!(competition)
+
+      expect do
+        SubmitReportNagJob.perform_now
+      end.to change { ActionMailer::Base.deliveries.length }.by(1)
+
+      expect do
+        SubmitReportNagJob.perform_now
+      end.not_to(change { ActionMailer::Base.deliveries.length })
+    end
+  end
 end

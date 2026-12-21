@@ -9,6 +9,8 @@ required:
   - delegate_status
   - url
   - teams
+  - officer_roles
+  - translator_locales
   - avatar
   - competition_count
   - event_ids_with_results
@@ -44,6 +46,19 @@ properties:
     type: array
     items:
       $ref: '../users/V1TeamMembership.yaml'
+  officer_roles:
+    type: array
+    description: The WCA officer positions the person currently holds. Empty for a person without a WCA account.
+    items:
+      type: string
+      enum: [executive_director, chief_operating_officer, chair, vice_chair, secretary, treasurer]
+    example: ["executive_director"]
+  translator_locales:
+    type: array
+    description: The locales the person is currently a WCA translator for. Empty for a person without a WCA account.
+    items:
+      type: string
+    example: ["pt-BR"]
   url:
     type: string
     format: uri
