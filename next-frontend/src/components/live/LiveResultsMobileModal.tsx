@@ -24,7 +24,7 @@ export default function LiveResultsMobileModal({
   t,
   children,
 }: {
-  title?: string;
+  title?: React.ReactNode;
   onClose: () => void;
   results: LiveResult[];
   eventId: string;

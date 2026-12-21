@@ -13,6 +13,7 @@ import { statColumnsForFormat } from "@/lib/live/statColumnsForFormat";
 import { parseActivityCode } from "@/lib/wca/wcif/rounds";
 import { useT } from "@/lib/i18n/useI18n";
 import _ from "lodash";
+import { route } from "nextjs-routes";
 import { getRoundName } from "@/lib/wca/live/getRoundName";
 import { Fragment, useState } from "react";
 import events from "@/lib/wca/data/events";
@@ -65,8 +66,6 @@ function ByPersonByRoundTable({
     { fallback: "md" },
   );
 
-  const selectedRoundName =
-    selectedResult && getRoundName(selectedResult.round_wcif_id, t, rounds);
   const selectedStats = selectedResult
     ? statColumnsForFormat(
         formats.byId[roundsByWcifId[selectedResult.round_wcif_id].format],
@@ -138,7 +137,24 @@ function ByPersonByRoundTable({
       </Table.Root>
       {isMobile && (
         <LiveResultsMobileModal
-          title={selectedRoundName}
+          title={
+            selectedResult && (
+              <Link
+                fontSize="inherit"
+                fontWeight="inherit"
+                href={route({
+                  pathname:
+                    "/competitions/[competitionId]/live/rounds/[roundId]",
+                  query: {
+                    competitionId,
+                    roundId: selectedResult.round_wcif_id,
+                  },
+                })}
+              >
+                {getRoundName(selectedResult.round_wcif_id, t, rounds)}
+              </Link>
+            )
+          }
           onClose={() => setSelectedResult(undefined)}
           results={selectedResult ? [selectedResult] : []}
           eventId={parseActivityCode(rounds[0].id).eventId}
