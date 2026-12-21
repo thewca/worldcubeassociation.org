@@ -18,14 +18,15 @@ import {
   Alert,
   Box,
   Button,
-  Group,
   Link,
+  Stack,
   Text,
   VStack,
 } from "@chakra-ui/react";
 import { useT } from "@/lib/i18n/useI18n";
 import { FormEventSelector } from "@/components/EventSelector";
 import WcaDocsIcon from "@/components/icons/WcaDocsIcon";
+import { Tooltip } from "@/components/ui/tooltip";
 
 interface ScheduleProps {
   wcifSchedule: WcifSchedule;
@@ -117,38 +118,33 @@ export default function Schedule({
 
   return (
     <VStack gap="3" alignItems="stretch">
-      <Alert.Root status="info" variant="surface">
-        <Alert.Content>
-          <Alert.Title>
-            <Group justify="space-between" w="full">
-              <Text>{t("competitions.competition_info.pdf.download_pdf")}</Text>
-              <Button variant="outline" size="xs" asChild>
-                <Link href={pdfLink} color="inherit" textDecoration="none">
-                  <WcaDocsIcon />
-                  {t("competitions.competition_info.pdf.download")}
-                </Link>
-              </Button>
-            </Group>
-          </Alert.Title>
-        </Alert.Content>
-      </Alert.Root>
+      <Stack
+        direction={{ base: "column", md: "row" }}
+        justify="space-between"
+        align={{ base: "stretch", md: "center" }}
+        gap="3"
+      >
+        <Text textStyle="sm" color="fg.muted">
+          {t("competitions.schedule.schedule_change_warning")}
+        </Text>
+        <Tooltip content={t("competitions.competition_info.pdf.download_pdf")}>
+          <Button variant="outline" size="sm" flexShrink={0} asChild>
+            <Link href={pdfLink} color="inherit" textDecoration="none">
+              <WcaDocsIcon />
+              {t("competitions.competition_info.pdf.download")}
+            </Link>
+          </Button>
+        </Tooltip>
+      </Stack>
+
       {timeZoneCount > 1 && (
-        <Alert.Root status="warning">
-          <Alert.Content>
-            <Alert.Title>
-              {t("competitions.schedule.multiple_timezones_available")}
-            </Alert.Title>
-          </Alert.Content>
+        <Alert.Root status="warning" size="sm">
+          <Alert.Indicator />
+          <Alert.Title>
+            {t("competitions.schedule.multiple_timezones_available")}
+          </Alert.Title>
         </Alert.Root>
       )}
-
-      <Alert.Root status="info" colorPalette="gray">
-        <Alert.Content>
-          <Alert.Title>
-            {t("competitions.schedule.schedule_change_warning")}
-          </Alert.Title>
-        </Alert.Content>
-      </Alert.Root>
 
       <VenuesAndRooms
         wcifVenues={venues}

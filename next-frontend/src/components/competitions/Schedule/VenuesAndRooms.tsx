@@ -4,12 +4,12 @@ import React, { useState } from "react";
 import {
   Button,
   Heading,
-  Alert,
   Box,
   HStack,
   Link,
   Select,
   Portal,
+  Text,
   createListCollection,
   CheckboxGroup,
   CheckboxCard,
@@ -24,7 +24,7 @@ import {
   type WcifVenue,
 } from "@/lib/wca/wcif/activities";
 import { googleMapsPlaceUrl } from "@/lib/wca/maps";
-import { LuGlobe } from "react-icons/lu";
+import { LuGlobe, LuMapPin } from "react-icons/lu";
 
 interface VenuesAndRoomsProps {
   wcifVenues: WcifVenue[];
@@ -239,58 +239,49 @@ function VenueInfo({ activeVenue, venueCount }: VenueInfoProps) {
 
   if (activeVenue === undefined) {
     return (
-      <Alert.Root status="info" colorPalette="gray">
-        <Alert.Content>
-          <Alert.Description>
-            {t("competitions.schedule.venue_selection_all", {
-              venueCount,
-            })}
-          </Alert.Description>
-        </Alert.Content>
-      </Alert.Root>
+      <Text textStyle="sm" color="fg.muted">
+        {t("competitions.schedule.venue_selection_all", { venueCount })}
+      </Text>
     );
   }
 
-  const { name, timezone } = activeVenue || {};
+  const { name, timezone } = activeVenue;
 
-  const latitude = toDegrees(activeVenue?.latitudeMicrodegrees);
-  const longitude = toDegrees(activeVenue?.longitudeMicrodegrees);
+  const latitude = toDegrees(activeVenue.latitudeMicrodegrees);
+  const longitude = toDegrees(activeVenue.longitudeMicrodegrees);
 
   const mapLink = googleMapsPlaceUrl(latitude, longitude);
 
   return (
-    <Alert.Root status="info" colorPalette="gray">
-      <Alert.Content>
-        <Alert.Title>
-          {/* `Trans` parses the interpolated string as markup, so the venue name (user input)
-              stays in its own variable and only gets filled into the link text afterwards. */}
-          <Trans
-            t={t}
-            i18nKey="competitions.schedule.venue_selection_html"
-            count={venueCount}
-            values={{
-              venue_name: "<venueLink>%{venueLinkText}</venueLink>",
-              venueLinkText: name,
-            }}
-            components={{
-              venueLink: (
-                <Link
-                  href={mapLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  display="inline"
-                />
-              ),
-            }}
-          />
-        </Alert.Title>
-        <Alert.Description>
-          {t("competitions.schedule.timezone_message", {
-            timezone,
-            interpolation: { escapeValue: false },
-          })}
-        </Alert.Description>
-      </Alert.Content>
-    </Alert.Root>
+    <HStack align="start" gap="2" textStyle="sm" color="fg.muted">
+      <LuMapPin style={{ flexShrink: 0, marginTop: "0.2em" }} />
+      <Text>
+        {/* `Trans` parses the interpolated string as markup, so the venue name (user input)
+            stays in its own variable and only gets filled into the link text afterwards. */}
+        <Trans
+          t={t}
+          i18nKey="competitions.schedule.venue_selection_html"
+          count={venueCount}
+          values={{
+            venue_name: "<venueLink>%{venueLinkText}</venueLink>",
+            venueLinkText: name,
+          }}
+          components={{
+            venueLink: (
+              <Link
+                href={mapLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                display="inline"
+              />
+            ),
+          }}
+        />{" "}
+        {t("competitions.schedule.timezone_message", {
+          timezone,
+          interpolation: { escapeValue: false },
+        })}
+      </Text>
+    </HStack>
   );
 }
