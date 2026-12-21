@@ -73,7 +73,7 @@ export default function LiveRecordsTable({
               </Table.Cell>
               <Table.Cell width={{ base: "full", md: "auto" }}>
                 <HStack gap="2">
-                  <WcaFlag code={record.country_iso2} flexShrink="0" />
+                  <WcaFlag code={record.country_iso2} minW="5" />
                   {record.name}
                 </HStack>
               </Table.Cell>
