@@ -1654,7 +1654,7 @@ en:
             one: "Add Competitor to both Rounds in the Dual Round."
             other: "Add Competitor to Round, as the second Round of the dual round is not open you will need to add them separately."
           event_edit_warning: "This competitor is not registered for this event, and the competition no longer allows event changes to registrations. Adding them will still work, but make sure this is intended."
-          round_closed: "You cannot add a competitor to a round that is already closed"
+          locked_round_warning: "This round is locked, and adding a competitor's results will not change who has advanced to the next round. Close the next round before adding a new competitor to this one if you want advancement to change."
           failure: "Failed to add competitor"
           registered_for_event: "Registered for this event"
           not_registered_for_event: "Not registered for this event"

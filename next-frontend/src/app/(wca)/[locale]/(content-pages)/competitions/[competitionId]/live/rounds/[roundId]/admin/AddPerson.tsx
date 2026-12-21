@@ -20,7 +20,6 @@ import Loading from "@/components/ui/loading";
 import { RegistrationData } from "@/types/registrations";
 import { hasNotPassedOrNull } from "@/lib/wca/dates";
 import { normalizeForSearch } from "@/lib/live/normalizeForSearch";
-import { Tooltip } from "@/components/ui/tooltip";
 import _ from "lodash";
 
 export default function AddPersonModal({
@@ -41,21 +40,11 @@ export default function AddPersonModal({
 
   return (
     <Dialog.Root lazyMount open={open} onOpenChange={(e) => setOpen(e.open)}>
-      <Tooltip
-        content={t("competitions.live.admin.add_competitor.round_closed")}
-        disabled={!roundClosed}
-      >
-        <Dialog.Trigger asChild>
-          <Button
-            variant="outline"
-            colorPalette="green"
-            size="sm"
-            disabled={roundClosed}
-          >
-            {t("competitions.live.admin.add_competitor.title")}
-          </Button>
-        </Dialog.Trigger>
-      </Tooltip>
+      <Dialog.Trigger asChild>
+        <Button variant="outline" colorPalette="green" size="sm">
+          {t("competitions.live.admin.add_competitor.title")}
+        </Button>
+      </Dialog.Trigger>
       <Portal>
         <Dialog.Backdrop />
         <Dialog.Positioner>
@@ -66,6 +55,16 @@ export default function AddPersonModal({
               </Dialog.Title>
             </Dialog.Header>
             <Dialog.Body>
+              {roundClosed && (
+                <Alert.Root status="warning" mb="4">
+                  <Alert.Indicator />
+                  <Alert.Content>
+                    {t(
+                      "competitions.live.admin.add_competitor.locked_round_warning",
+                    )}
+                  </Alert.Content>
+                </Alert.Root>
+              )}
               <AddPerson
                 competitionId={competitionId}
                 competitors={competitors}
@@ -214,7 +213,8 @@ function AddPersonCombobox({
         {t(
           `competitions.live.admin.add_competitor.${isDualRound ? "multiple_rounds" : "single_round"}`,
           {
-            count: coLinkedStatus.filter((s) => s === "open").length,
+            count: coLinkedStatus.filter((s) => ["open", "locked"].includes(s))
+              .length,
           },
         )}
       </Text>
