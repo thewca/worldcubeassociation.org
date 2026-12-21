@@ -1538,6 +1538,7 @@ en:
     live:
       title: "Live Results"
       combined_title: "Combined Dual Rounds"
+      scoretaking_title: "Scoretaking - %{round_name}"
       overview:
         #context: tab listing competitions that have not started yet
         upcoming: "Upcoming"

@@ -39,7 +39,7 @@ import formats from "@/lib/wca/data/formats";
 import { FocusScope, useFocusManager } from "@react-aria/focus";
 
 interface AttemptsFormProps {
-  header: string;
+  header?: string;
   autoFocus?: boolean;
 }
 
@@ -182,7 +182,7 @@ export default function AttemptsForm({
           inputBehavior="autohighlight"
         >
           <Combobox.Label>
-            <Heading size="2xl">{header}</Heading>
+            {header && <Heading size="2xl">{header}</Heading>}
           </Combobox.Label>
           <Combobox.Control>
             <Combobox.Context>
