@@ -276,18 +276,19 @@ class Api::V1::Live::LiveController < Api::V1::ApiController
 
     require_scoretake!(@competition)
 
+    # Competitors take part in every round of a linked round, so we add them to all of those that have already been opened
     rounds = round.linked_round.present? ? round.linked_round.rounds : round.rounds
 
-    round_states = rounds.index_with(&:lifecycle_state).select { |_, state| [Round::STATE_OPEN, Round::STATE_LOCKED].include?(state) }
+    rounds_with_states = rounds.index_with(&:lifecycle_state).filter { |_, state| Round::ADDABLE_STATES.include?(state) }
 
-    return render json: { error: Live::ErrorCodes::ROUND_NOT_OPEN }, status: :bad_request if round_states.empty?
+    return render json: { error: Live::ErrorCodes::ROUND_NOT_OPEN }, status: :bad_request if rounds_with_states.empty?
 
     ActiveRecord::Base.transaction do
-      round_states.each do |r, state|
+      rounds_with_states.each do |r, state|
         locked = state == Round::STATE_LOCKED
 
         Live::DiffHelper.broadcast_changes(r) do
-          r.create_empty_live_result(registration.id).update!(locked_by: (authenticated_user if locked))
+          r.create_empty_live_result(registration.id, locked_by: (authenticated_user if locked))
           r.recompute_live_columns(skip_advancing: locked)
         end
       end
