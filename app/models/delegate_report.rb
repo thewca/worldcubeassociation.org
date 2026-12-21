@@ -75,8 +75,19 @@ class DelegateReport < ApplicationRecord
   validates :wrc_incidents, presence: true, if: :wrc_feedback_requested
   validates :wic_incidents, presence: true, if: :wic_feedback_requested
 
-  validates :setup_images, blob: { content_type: :web_image, size_range: 1..MAX_UPLOAD_SIZE },
+  validates :setup_images, blob: { content_type: :web_image },
                            length: { minimum: :required_setup_images_count, if: %i[posted? requires_setup_images?] }
+
+  validate :new_setup_images_within_size_limit
+  private def new_setup_images_within_size_limit
+    self.setup_images.reject { it.blob.persisted? }.each do |image|
+      if image.blob.byte_size < 1
+        errors.add(:setup_images, :min_size_error, min_size: ActiveSupport::NumberHelper.number_to_human_size(1), filename: image.blob.filename.to_s)
+      elsif image.blob.byte_size > MAX_UPLOAD_SIZE
+        errors.add(:setup_images, :max_size_error, max_size: ActiveSupport::NumberHelper.number_to_human_size(MAX_UPLOAD_SIZE), filename: image.blob.filename.to_s)
+      end
+    end
+  end
 
   def schedule_and_discussion_urls_required?
     posted? && created_at > Date.new(2019, 7, 21)

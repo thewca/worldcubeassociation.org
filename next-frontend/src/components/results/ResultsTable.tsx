@@ -527,6 +527,7 @@ function CompetitionNameRow({
                   competitionId: result.competition_id,
                 },
               })}
+              prefetch={false}
             >
               <Text as="span" fontSize="md" fontWeight="bold">
                 {result.competition_short_name}

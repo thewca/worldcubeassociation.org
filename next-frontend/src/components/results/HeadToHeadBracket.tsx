@@ -251,6 +251,7 @@ function CompetitorRow({
               pathname: "/persons/[wcaId]",
               query: { wcaId: competitor.wca_id },
             })}
+            prefetch={false}
           >
             {competitor.name}
           </NextLink>

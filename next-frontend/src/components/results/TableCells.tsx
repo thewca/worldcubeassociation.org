@@ -171,6 +171,9 @@ interface AttemptsCellProps {
   eventId: string;
   // Only head-to-head tables need more, when a set holds more than five attempts.
   attemptCount?: number;
+  // Splits the remaining width evenly between the attempts in fixed-layout tables. Auto-layout
+  //   tables should pass "auto": five 20% cells claim the whole table and squeeze the other columns.
+  cellWidth?: Table.CellProps["width"];
 }
 
 export function AttemptsCells({
@@ -179,12 +182,13 @@ export function AttemptsCells({
   worstResultIndex,
   eventId,
   attemptCount = ATTEMPT_COLUMN_COUNT,
+  cellWidth = "1/5",
 }: AttemptsCellProps) {
   return _.times(attemptCount).map((a) => {
     const attempt = attempts[a];
     const key = `attempt-${attempt}-${a}`;
 
-    if (!attempt) return <Table.Cell key={key} width="1/5" />;
+    if (!attempt) return <Table.Cell key={key} width={cellWidth} />;
 
     const formatted = formatAttemptResult(attempt, eventId);
     const isBracketed =
@@ -195,7 +199,7 @@ export function AttemptsCells({
       // One Cell per Solve of an Average. The exact same result may occur multiple times
       //   in the same average (think FMC), so we use the iteration index as key.
       //   Record badges belong to the single and average columns, never to a solve.
-      <Table.Cell key={key} textAlign="end" width="1/5">
+      <Table.Cell key={key} textAlign="end" width={cellWidth}>
         {isBracketed ? `(${formatted})` : formatted}
         {/* An unbracketed time ends with an invisible ")", so its last digit lines
                 up with the last digit of a bracketed time in the same column. */}
