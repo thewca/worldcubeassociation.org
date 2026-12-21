@@ -1591,6 +1591,10 @@ en:
         results_view: "Results View"
         double_check: "Double Check"
         double_check_description: "Here you can iterate over results ordered by entry time (newest first). When doing double-check you can place a scorecard next to the form to quickly compare attempt results. For optimal experience make sure to always put entered/updated scorecard at the top of the pile."
+        #context: label of a dropdown to only double-check results entered by one person
+        double_check_scoretaker_filter: "Entered by"
+        #context: placeholder of the dropdown when no person is selected
+        double_check_all_scoretakers: "Everyone"
         #context: placeholder of a search field for competitors
         type_to_search: "Type to search"
         #context: shown in place of the cutoff for rounds that don't have one

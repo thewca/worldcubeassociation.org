@@ -439,6 +439,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/competitions/{competitionId}/live/rounds/{roundId}/double_check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the results of a round in the order they should be double-checked */
+        get: operations["doubleCheckRound"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/competitions/{competitionId}/live/rounds/{roundId}/next_if_quit": {
         parameters: {
             query?: never;
@@ -3459,6 +3476,36 @@ export interface operations {
                 };
                 content?: never;
             };
+        };
+    };
+    doubleCheckRound: {
+        parameters: {
+            query?: {
+                /** @description Only return results whose attempts were last entered by this user */
+                user_id?: number;
+            };
+            header?: never;
+            path: {
+                competitionId: string;
+                roundId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Results ordered by when their attempts were last entered (newest first), and everyone who last entered a result in this round */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        results: components["schemas"]["RoundLiveResult"][];
+                        scoretakers: components["schemas"]["Scoretaker"][];
+                    };
+                };
+            };
+            403: components["responses"]["NotPermitted"];
         };
     };
     getNextCompetitor: {
