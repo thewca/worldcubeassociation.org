@@ -460,7 +460,7 @@ export function InfoCard({
                   lng,
                 )}
             </Stat.ValueText>
-            <Stat.HelpText>
+            <Stat.HelpText hideFrom="lg">
               <Link asChild colorPalette="blue" textStyle="sm">
                 <NextLink
                   href={route({
@@ -468,7 +468,7 @@ export function InfoCard({
                     query: { competitionId: competitionInfo.id },
                   })}
                 >
-                  {t("competitions.competition_info.view_schedule")}{" "}
+                  {t("competitions.competition_info.view_schedule")}
                   <LuArrowRight />
                 </NextLink>
               </Link>
