@@ -313,9 +313,9 @@ GEM
     glob (0.4.1)
     globalid (1.5.0)
       activesupport (>= 6.1)
-    google-apis-admin_directory_v1 (0.83.0)
+    google-apis-admin_directory_v1 (0.84.0)
       google-apis-core (>= 0.15.0, < 2.a)
-    google-apis-core (1.4.4)
+    google-apis-core (1.4.7)
       addressable (~> 2.9)
       faraday (~> 2.13)
       faraday-follow_redirects (~> 0.3)
@@ -355,7 +355,7 @@ GEM
     google-protobuf (4.36.2-x86_64-linux-musl)
       bigdecimal
       rake (~> 13.3)
-    googleauth (1.17.10)
+    googleauth (1.18.0)
       faraday (>= 1.0, < 3.a)
       google-cloud-env (~> 2.2)
       google-logging-utils (~> 0.1)
@@ -514,7 +514,7 @@ GEM
     mysql2 (0.5.7)
       bigdecimal
     nenv (0.3.0)
-    net-http (0.11.0)
+    net-http (0.11.1)
       net-protocol (>= 0.3.0)
       uri (>= 0.11.1)
     net-http-persistent (4.0.8)
@@ -872,7 +872,7 @@ GEM
       fugit (~> 1.8, >= 1.11.1)
       globalid (>= 1.0.1)
       sidekiq (>= 6.5.0)
-    signet (0.22.4)
+    signet (0.22.6)
       addressable (~> 2.8)
       faraday (>= 0.17.5, < 3.a)
       jwt (>= 2.2.2, < 4.0)
@@ -942,7 +942,7 @@ GEM
       unicode-emoji (~> 4.3)
     unicode-emoji (4.3.0)
     uniform_notifier (1.18.1)
-    uri (1.1.3)
+    uri (1.1.4)
     useragent (0.16.11)
     valid_email (0.2.1)
       activemodel
@@ -1250,8 +1250,8 @@ CHECKSUMS
   fugit (1.12.1) sha256=5898f478ede9b415f0804e42b8f3fd53f814bd85eebffceebdbc34e1107aaf68
   glob (0.4.1) sha256=e68e50419ffb7f896b39a483c1a37e7a1aa8f1a8c8ea13961f8cd1b50f40715d
   globalid (1.5.0) sha256=2b38ddb12f0765feba4a38b71032d8917ee341aaec0931f5d362eb5b192de4a3
-  google-apis-admin_directory_v1 (0.83.0) sha256=c8967f0e3b27f9a6c48700e76cc3060e75fd80835dbb563ac54b3d0c492c2602
-  google-apis-core (1.4.4) sha256=1b1b95b90cd8c24a0842734a01001573effb44e790707a40bf87f66ef9d9589d
+  google-apis-admin_directory_v1 (0.84.0) sha256=0fd512e323d913e073165f912c568727a708882729889bd87105eaeef9baccf3
+  google-apis-core (1.4.7) sha256=e9bb25a81ec8142ffeb7dc68300e90e66bf1b247dee8f75eb37aae10d971056b
   google-cloud-env (2.4.3) sha256=e135d0701a6c9b8622e966a2ac98c55907819ef7be5196aa192e1836bf2d699a
   google-logging-utils (0.2.2) sha256=ad2436ef22e918e2b1c3ad2bbaf5949f42f5389d49fd37e41b43bbdd3068e27c
   google-protobuf (4.36.2) sha256=2f8daff50ae14aad36ab0ccdcf284065fa71d726c444efe114e6db82ffe62494
@@ -1263,7 +1263,7 @@ CHECKSUMS
   google-protobuf (4.36.2-x86_64-darwin) sha256=8d1bd2a344f7f589703b202ad2ee4cca8ef731b4ced45782ef92d385967384ba
   google-protobuf (4.36.2-x86_64-linux-gnu) sha256=d25a820873e423f1d209ae8c672a4a28b019e2429debd0901d26670a0b4e14db
   google-protobuf (4.36.2-x86_64-linux-musl) sha256=0fa17686c896da96a60a705e56ddc7d4ff56413f52787c655bd4c9fb33ffe14f
-  googleauth (1.17.10) sha256=c5b546ae7de156e32d6bc7830505c4fa7ccdad11c65ecf078d617f6c30f047b9
+  googleauth (1.18.0) sha256=aeba2c3e935384f0745f9b720b7dbc0e705e1c29c7e68d0b445f1251c004d336
   guard (2.18.0) sha256=12f2b801a0c8d41e7480ab5c2c4283e439fbe0ac7574a0da1dee82ec484a1eff
   guard-compat (1.2.1) sha256=3ad21ab0070107f92edfd82610b5cdc2fb8e368851e72362ada9703443d646fe
   guard-rspec (4.7.3) sha256=a47ba03cbd1e3c71e6ae8645cea97e203098a248aede507461a43e906e2f75ca
@@ -1330,7 +1330,7 @@ CHECKSUMS
   multipart-post (2.4.1) sha256=9872d03a8e552020ca096adadbf5e3cb1cd1cdd6acd3c161136b8a5737cdb4a8
   mysql2 (0.5.7) sha256=ba09ede515a0ae8a7192040a1b778c0fb0f025fa5877e9be895cd325fa5e9d7b
   nenv (0.3.0) sha256=d9de6d8fb7072228463bf61843159419c969edb34b3cef51832b516ae7972765
-  net-http (0.11.0) sha256=852c8f8f52c1d97923d49b773355d84fb2b8fb5122f0598181c1e5efec00ccbf
+  net-http (0.11.1) sha256=2d9b4c8547220c22943efa35447b324a8f84151a98a15159ff62f608981aac48
   net-http-persistent (4.0.8) sha256=ef3de8319d691537b329053fae3a33195f8b070bbbfae8bf1a58c796081960e6
   net-imap (0.6.8) sha256=eb30bb62227b64a3af6b518b04b2375113d69f68f15de59b0193b07d98acf6d9
   net-pop (0.1.2) sha256=848b4e982013c15b2f0382792268763b748cce91c9e91e36b0f27ed26420dff3
@@ -1467,7 +1467,7 @@ CHECKSUMS
   shoryuken (7.0.4) sha256=576fcf514d7776fa930108efa04f69c3b5c596d5223dfc54ebe8ee852c228c25
   sidekiq (8.1.7) sha256=91ad48c7e6c32e1846bf1d5b74c27948758049b93fed0cb539f8d586c7de3415
   sidekiq-cron (2.4.0) sha256=25595c5aee0c16d13a89466e5108af047fa4cfbf388199b39e1a600ca39472d4
-  signet (0.22.4) sha256=67ca7eb706eb8cbeeed194c0b37e50ed965adfc1b0f25cdb355474ff9399f99b
+  signet (0.22.6) sha256=7cb7dec9f3f66bd409483cea3fe1dd46def42b19425c8bee0eb73cec72fddcc9
   simple_form (5.4.1) sha256=58c3d229034c7e5545035c3271b6f030ef730c340b9d7d8eb730e0a385b20808
   simplecov (1.3.2) sha256=2a22ec1759f1b8db60881a2e038758956fc69ef93ed669be0bde0678de6d0e85
   simplecov-lcov (0.9.0) sha256=7a77a31e200a595ed4b0249493056efd0c920601f53d2ef135ca34ee796346cd
@@ -1505,7 +1505,7 @@ CHECKSUMS
   unicode-display_width (3.3.0) sha256=4b7aa66a4b11db50f6f7e98411215cd0dd10eaecb665d36eec5bcacb3fa0b613
   unicode-emoji (4.3.0) sha256=11c02fa73290378c066bb0562cd4c87d8e1b706fbbe0059ca12746a4244de8ce
   uniform_notifier (1.18.1) sha256=3745b83a6ed88daa5cf08c662f5b8786a8c438c21e103466519f1c6e641fd204
-  uri (1.1.3) sha256=7b986f923a60080ee7ca286604c8649f22a9f29a96792e1d18e72fab40cef1bc
+  uri (1.1.4) sha256=06e7fcaad4d0798128e6e083cd41f73fcfcc2e287b69bbcdabd8a61b01dc5099
   useragent (0.16.11) sha256=700e6413ad4bb954bb63547fa098dddf7b0ebe75b40cc6f93b8d54255b173844
   valid_email (0.2.1) sha256=79b06a7cc67a4aaeac731c940df775c4092623c455667e86d2a706acd3e9604f
   vault (0.20.1) sha256=169cede8b9ea5f21c975ea92f7618c0d777d9d983afc06f2ddd39b3dd571d660
