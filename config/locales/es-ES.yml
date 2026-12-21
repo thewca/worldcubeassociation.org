@@ -2141,8 +2141,6 @@ es-ES:
             Este competidor no se ha registrado a esta categoría y la
             competición ya no permite cambios de categorías. Se le podrá añadir
             siempre que se haga intencionadamente.
-          round_closed: No puedes añadir a un competidor a una ronda que ya ha 
-            sido cerrada
           title: Añadir competidor
           all_added: Todos los competidores ya forman parte de la ronda
           failure: Error al añadir al competidor
