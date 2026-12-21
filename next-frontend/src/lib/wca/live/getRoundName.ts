@@ -1,4 +1,8 @@
-import { getRoundTypeId, parseActivityCode } from "@/lib/wca/wcif/rounds";
+import {
+  FINAL_ROUND_TYPE_IDS,
+  getRoundTypeId,
+  parseActivityCode,
+} from "@/lib/wca/wcif/rounds";
 import _ from "lodash";
 import { TFunction } from "i18next";
 import { LiveRoundAdminBase } from "@/types/live";
@@ -6,11 +10,9 @@ import events from "@/lib/wca/data/events";
 import { useAllRoundsInfo, useRoundInfo } from "@/providers/RoundInfoProvider";
 import { useT } from "@/lib/i18n/useI18n";
 
-export function getRoundName(
+function liveRoundTypeId(
   roundWcifId: string,
-  t: TFunction,
   rounds: Pick<LiveRoundAdminBase, "id" | "cutoff">[],
-  withEvent = false,
 ) {
   const roundsByEventId = _.groupBy(
     rounds,
@@ -21,16 +23,33 @@ export function getRoundName(
 
   const { eventId, roundNumber } = parseActivityCode(round.id);
 
-  const roundTypeId = getRoundTypeId(
+  return getRoundTypeId(
     roundNumber!,
     roundsByEventId[eventId].length,
     !!round.cutoff,
   );
+}
+
+export function getRoundName(
+  roundWcifId: string,
+  t: TFunction,
+  rounds: Pick<LiveRoundAdminBase, "id" | "cutoff">[],
+  withEvent = false,
+) {
+  const roundTypeId = liveRoundTypeId(roundWcifId, rounds);
+  const { eventId } = parseActivityCode(roundWcifId);
 
   const roundName = t(`rounds.${roundTypeId}.name`);
   const eventOrEmpty = withEvent ? [events.byId[eventId].name] : [];
 
   return [...eventOrEmpty, roundName].join(" - ");
+}
+
+export function isFinalRound(
+  roundWcifId: string,
+  rounds: Pick<LiveRoundAdminBase, "id" | "cutoff">[],
+) {
+  return FINAL_ROUND_TYPE_IDS.includes(liveRoundTypeId(roundWcifId, rounds));
 }
 
 export function useRoundName() {

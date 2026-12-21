@@ -31,6 +31,9 @@ export type WcifRoundBase = components["schemas"]["BaseWcifRound"];
 
 export type RoundTypeId = "1" | "2" | "3" | "c" | "d" | "e" | "f" | "g";
 
+// What `getRoundTypeId` returns for an event's last round.
+export const FINAL_ROUND_TYPE_IDS: RoundTypeId[] = ["c", "f"];
+
 export const getRoundTypeId = (
   roundNumber: number,
   totalNumberOfRounds: number,

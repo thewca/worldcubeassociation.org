@@ -10638,6 +10638,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"html-to-image@npm:^1.11.13":
+  version: 1.11.13
+  resolution: "html-to-image@npm:1.11.13"
+  checksum: 10c0/03bd7192d87b99499e37ff12a8e2b41ddce4cf8e33a93dfadff18df0f213434c7f1ba8328db2158f4805da07b7aec3c90aec3152908281153217e86784218b10
+  languageName: node
+  linkType: hard
+
 "html-url-attributes@npm:^3.0.0":
   version: 3.0.1
   resolution: "html-url-attributes@npm:3.0.1"
@@ -13113,6 +13120,7 @@ __metadata:
     eslint-config-prettier: "npm:^10.2.0"
     eslint-plugin-prettier: "npm:^5.5.7"
     graphql: "npm:^17.1.0"
+    html-to-image: "npm:^1.11.13"
     i18next: "npm:^27.2.12"
     i18next-browser-languagedetector: "npm:^8.3.1"
     i18next-resources-to-backend: "npm:^1.3.0"
