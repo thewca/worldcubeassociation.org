@@ -80,13 +80,17 @@ class Competition < ApplicationRecord
   scope :between_dates, ->(start_date, end_date) { where("start_date <= ? AND end_date >= ?", end_date, start_date) }
   scope :end_date_passed_since, ->(num_days) { where(end_date: ...(num_days.days.ago)) }
   scope :belongs_to_region, lambda { |region_id|
-    region_countries = Country.where(id: region_id).or(Country.where(continent_id: region_id))
+    region_countries = Country.c_values.select { |country| region_id.in?([country.id, country.continent_id]) }
 
     # Multi-location competitions belong to a fictive country like "Multiple Countries (World)",
     #   so their actual countries are only known through their venues.
-    venues_in_region = CompetitionVenue.where(country: region_countries)
+    multi_location_competition_ids = CompetitionVenue.joins(:competition)
+                                                     .where(competitions: { country_id: Country::FICTIVE_IDS })
+                                                     .where(country_iso2: region_countries.map(&:iso2))
+                                                     .distinct
+                                                     .pluck(:competition_id)
 
-    where(country: region_countries).or(where(id: venues_in_region.select(:competition_id)))
+    where(country_id: region_countries.map(&:id)).or(where(id: multi_location_competition_ids))
   }
   scope :contains, lambda { |search_term|
     where(
