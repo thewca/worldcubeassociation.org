@@ -66,11 +66,9 @@ class Api::V0::Results::RankingsController < Api::V0::Results::ResultsController
                     competitions.cell_name competition_name,
                     competitions.country_id competition_country_id
                   FROM (
-                    SELECT results.id
-                    FROM results
+                    #{select_result_ids_sql}
                     #{'JOIN persons ON results.person_id = persons.wca_id and persons.sub_id = 1' if @gender_condition.present?}
                     WHERE average > 0
-                      #{four_pad_condition}
                       #{@event_condition}
                       #{@region_condition}
                       #{@gender_condition}
@@ -89,11 +87,9 @@ class Api::V0::Results::RankingsController < Api::V0::Results::ResultsController
                     competitions.cell_name competition_name,
                     competitions.country_id competition_country_id
                   FROM (
-                    SELECT results.id
-                    FROM results
+                    #{select_result_ids_sql}
                     #{'JOIN persons ON results.person_id = persons.wca_id and persons.sub_id = 1' if @gender_condition.present?}
                     WHERE best > 0
-                      #{four_pad_condition}
                       #{@event_condition}
                       #{@region_condition}
                       #{@gender_condition}
@@ -160,6 +156,13 @@ class Api::V0::Results::RankingsController < Api::V0::Results::ResultsController
 
   private def four_pad_requested?
     ActiveRecord::Type::Boolean.new.cast(params[:is_4_pad])
+  end
+
+  private def select_result_ids_sql
+    return "SELECT results.id FROM results" unless four_pad_requested?
+
+    # Without STRAIGHT_JOIN, MySQL walks all results of the event (or all persons of a gender) looking for the few 4-pad ones.
+    "SELECT STRAIGHT_JOIN results.id FROM competitions JOIN results ON results.competition_id = competitions.id AND competitions.is_4_pad"
   end
 
   private def require_four_pad_filterable_event!

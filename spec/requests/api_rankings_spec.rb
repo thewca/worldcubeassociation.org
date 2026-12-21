@@ -57,6 +57,18 @@ RSpec.describe "API Rankings" do
           expect(response.parsed_body["rankings"].pluck("id").uniq).to eq [four_pad_result.id]
         end
       end
+
+      it "only returns 4-pad results when showing 100 average results" do
+        get "/api/v0/results/rankings/222/average", params: { show: "100 results", is_4_pad: true }
+
+        expect(response.parsed_body["rankings"].pluck("id")).to eq [four_pad_result.id]
+      end
+
+      it "combines the 4-pad filter with region and gender filters" do
+        get "/api/v0/results/rankings/222/average", params: { show: "100 results", is_4_pad: true, gender: "Male", region: four_pad_result.country.iso2 }
+
+        expect(response.parsed_body["rankings"].pluck("id")).to eq [four_pad_result.id]
+      end
     end
   end
 end
