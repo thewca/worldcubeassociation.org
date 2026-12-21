@@ -281,6 +281,12 @@ function GroupItem({
   const groupIcon = groupIcons[group] || <LuFileQuestion />;
   const [openSubmenuKey, setOpenSubmenuKey] = useState<string>();
 
+  const toggleSubmenu = (menuKey: string) =>
+    setOpenSubmenuKey((prev) => (prev === menuKey ? undefined : menuKey));
+
+  const closeSubmenu = (menuKey: string) =>
+    setOpenSubmenuKey((prev) => (prev === menuKey ? undefined : prev));
+
   return (
     <Menu.Root positioning={{ placement: "top", gutter: 12 }}>
       <Menu.Trigger asChild>
@@ -334,16 +340,8 @@ function GroupItem({
                       tab={tab}
                       isItemActive={isActive}
                       isOpen={openSubmenuKey === tab.menuKey}
-                      onToggle={() =>
-                        setOpenSubmenuKey((prev) =>
-                          prev === tab.menuKey ? undefined : tab.menuKey,
-                        )
-                      }
-                      onClose={() =>
-                        setOpenSubmenuKey((prev) =>
-                          prev === tab.menuKey ? undefined : prev,
-                        )
-                      }
+                      onToggle={() => toggleSubmenu(tab.menuKey)}
+                      onClose={() => closeSubmenu(tab.menuKey)}
                       activeMenuKey={activeMenuKey}
                       t={t}
                       isAdminRoute={isAdminRoute}
