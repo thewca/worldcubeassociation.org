@@ -62,7 +62,6 @@ class Api::V1::CompetitionsController < Api::V1::ApiController
 
     viewing_user = authenticated_user if token_has_scope?(MANAGE_COMPETITIONS_SCOPE)
 
-    expires_now
     render json: I18n.with_locale(locale) { competition.to_v1_warnings_json(viewing_user) }
   end
 

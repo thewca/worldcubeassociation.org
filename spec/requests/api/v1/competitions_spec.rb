@@ -467,7 +467,7 @@ RSpec.describe "API v1 Competitions" do
       get api_v1_competition_warnings_path(unannounced_competition)
 
       expect(response).to be_successful
-      expect(response.headers["Cache-Control"]).to include("no-cache")
+      expect(response.headers["Cache-Control"]).to include("private")
       expect(response.parsed_body.pluck("id")).to include("invisible", "events")
     end
 
