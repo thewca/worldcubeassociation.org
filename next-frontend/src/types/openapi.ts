@@ -4101,7 +4101,7 @@ export interface operations {
                 region?: string;
                 show?: string;
                 gender?: string;
-                /** @description Only include results achieved with a 4-pad timer */
+                /** @description For sprint events (2x2, Clock, Pyraminx, Skewb): Only include results achieved with a 4-pad timer. Returns an error for non-sprint events. */
                 is_4_pad?: boolean;
             };
             header?: never;

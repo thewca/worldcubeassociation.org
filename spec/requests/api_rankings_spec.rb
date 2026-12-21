@@ -33,6 +33,13 @@ RSpec.describe "API Rankings" do
       expect(response).to have_http_status(:unprocessable_content)
     end
 
+    it "rejects is_4_pad for an event without 4-pad rankings" do
+      get "/api/v0/results/rankings/333/single", params: { is_4_pad: true }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body["error"]).to eq "4-pad rankings are only available for: 222, clock, pyram, skewb"
+    end
+
     context "with is_4_pad", :clean_db_with_truncation do
       let(:four_pad_competition) { create(:competition, event_ids: %w[222]).tap { it.update!(is_4_pad: true) } }
       let!(:four_pad_result) { create(:result, event_id: "222", best: 900, average: 1000, competition: four_pad_competition) }

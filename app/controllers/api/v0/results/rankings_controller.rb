@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class Api::V0::Results::RankingsController < Api::V0::Results::ResultsController
+  before_action :require_four_pad_filterable_event!, if: :four_pad_requested?
+
   def index
     support_old_links!
 
@@ -17,7 +19,7 @@ class Api::V0::Results::RankingsController < Api::V0::Results::ResultsController
     raise WcaExceptions::BadApiParameter.new("Unknown ranking type, must be one of: #{@types.join(', ')}", json_property: :type) if @types.exclude?(params[:type])
 
     record_timestamp = ComputeAuxiliaryData.successful_start_date || Date.current
-    is_4_pad = ActiveRecord::Type::Boolean.new.cast(params[:is_4_pad])
+    is_4_pad = four_pad_requested?
     cache_params = ResultsController.compute_cache_key(MODE_RANKINGS_NEXT, **params_for_cache, is_4_pad: ("4-pad" if is_4_pad))
 
     is_average = params[:type] == @types[1]
@@ -154,5 +156,15 @@ class Api::V0::Results::RankingsController < Api::V0::Results::ResultsController
       rankings: rankings,
       timestamp: record_timestamp,
     }
+  end
+
+  private def four_pad_requested?
+    ActiveRecord::Type::Boolean.new.cast(params[:is_4_pad])
+  end
+
+  private def require_four_pad_filterable_event!
+    return if Event::FOUR_PAD_FILTERABLE_EVENT_IDS.include?(params[:event_id])
+
+    raise WcaExceptions::BadApiParameter.new("4-pad rankings are only available for: #{Event::FOUR_PAD_FILTERABLE_EVENT_IDS.join(', ')}", json_property: :is_4_pad)
   end
 end

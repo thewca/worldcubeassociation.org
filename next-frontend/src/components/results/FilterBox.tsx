@@ -11,7 +11,7 @@ import {
 import { useT } from "@/lib/i18n/useI18n";
 import RegionSelector from "@/components/RegionSelector";
 import { SingleEventSelector } from "@/components/EventSelector";
-import events, { FOUR_PAD_EVENT_IDS } from "@/lib/wca/data/events";
+import events, { FOUR_PAD_FILTERABLE_EVENT_IDS } from "@/lib/wca/data/events";
 
 type FilterState = {
   event: string;
@@ -229,7 +229,7 @@ export function RankingsFilterBox({
           ]}
           onChange={filterActions.setShow}
         />
-        {FOUR_PAD_EVENT_IDS.includes(filterState.event) && (
+        {FOUR_PAD_FILTERABLE_EVENT_IDS.includes(filterState.event) && (
           <SegmentedField
             label={t(
               "results.selector_elements.timer_type_selector.timer_type",
