@@ -225,6 +225,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/competitions/{competitionId}/warnings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the warnings shown above a competition's pages
+         * @description The same warnings the Rails competition page shows: missing setup (events, schedule, cutoffs…) for unannounced competitions, results that are not posted yet, and reminders for the competition's Delegates. The list depends on who is asking, so the response is never cached. Visibility follows `GET /v1/competitions/{competitionId}`.
+         */
+        get: operations["v1CompetitionWarnings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/competitions/{competitionId}/head-to-head": {
         parameters: {
             query?: never;
@@ -1714,6 +1734,18 @@ export interface components {
             ranking_mode: components["schemas"]["RankingMode"];
             /** @description The competitors placed first to third by `global_pos`, ties included, so this can hold more or fewer than three results. `pos` is the position within whichever round holds the competitor's better result and does not order this list. */
             results: components["schemas"]["V1RoundResult"][];
+        };
+        V1CompetitionWarning: {
+            /**
+             * @description Stable identifier of the warning, unique within one response.
+             * @example announcement
+             */
+            id: string;
+            /**
+             * @description The warning, translated into the requested locale.
+             * @example This competition is visible to the public but hasn't been announced yet.
+             */
+            message: string;
         };
         H2hMatchCompetitor: {
             user_id: number;
@@ -3232,6 +3264,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["V1CompetitionPodium"][];
+                };
+            };
+            404: components["responses"]["CompetitionNotFound"];
+        };
+    };
+    v1CompetitionWarnings: {
+        parameters: {
+            query?: {
+                /** @description Locale to translate the messages into. Falls back to English when unknown. */
+                locale?: string;
+            };
+            header?: never;
+            path: {
+                competitionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V1CompetitionWarning"][];
                 };
             };
             404: components["responses"]["CompetitionNotFound"];

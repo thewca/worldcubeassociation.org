@@ -54,6 +54,18 @@ class Api::V1::CompetitionsController < Api::V1::ApiController
     render json: competition.to_v1_podiums_json
   end
 
+  def warnings
+    competition = competition_from_params
+    # API requests ignore the client language, so the caller names the locale explicitly.
+    requested_locale = params.require(:locale).to_sym if params[:locale].present?
+    locale = requested_locale.presence_in(I18n.available_locales) || I18n.default_locale
+
+    viewing_user = authenticated_user if token_has_scope?(MANAGE_COMPETITIONS_SCOPE)
+
+    expires_now
+    render json: I18n.with_locale(locale) { competition.to_v1_warnings_json(viewing_user) }
+  end
+
   def head_to_head
     competition = competition_from_params
     rounds = competition.rounds

@@ -1,6 +1,7 @@
 import CompetitionMenu, {
   AwaitingResultsAlert,
 } from "@/components/competitions/CompetitionMenu";
+import CompetitionWarnings from "@/components/competitions/CompetitionWarnings";
 import TabShell, { TabShellSkeleton } from "@/components/competitions/TabShell";
 import TabMenuSkeleton from "@/components/competitions/TabMenuSkeleton";
 import { Box } from "@chakra-ui/react";
@@ -28,6 +29,9 @@ export default async function CompetitionTabsLayout({
             </Suspense>
           }
         >
+          <Suspense>
+            <CompetitionWarnings params={params} />
+          </Suspense>
           <Suspense>
             <AwaitingResultsAlert params={params} />
           </Suspense>

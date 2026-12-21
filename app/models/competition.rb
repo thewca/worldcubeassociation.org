@@ -659,6 +659,17 @@ class Competition < ApplicationRecord
     warnings
   end
 
+  def to_v1_warnings_json(viewing_user)
+    reminders = {
+      submit_results: (I18n.t('competitions.messages.submit_results_reminder') if user_should_post_competition_results?(viewing_user)),
+      delegate_report: (I18n.t('competitions.messages.delegate_report_reminder') if user_should_post_delegate_report?(viewing_user)),
+    }.compact
+
+    reminders.merge(warnings_for(viewing_user)).map do |id, message|
+      { "id" => id.to_s, "message" => message }
+    end
+  end
+
   # @deprecated Fully transitioned to React. Keeping the method here because the test cases are interesting,
   #   and I want to "save" them until we can do proper React component testing (signed GB 2025-02-14)
   def registration_full_message
