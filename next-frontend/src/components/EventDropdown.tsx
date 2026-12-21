@@ -42,7 +42,7 @@ export default function EventDropdown({
   const { t } = useT();
   const selectAll = {
     value: "select-all",
-    label: t("competitions.index.select_all"),
+    label: t("competitions.index.select_all_events"),
   };
   const events = eventList.map((eventId) => {
     const eventDisabled = disabledEventIds.includes(eventId);
