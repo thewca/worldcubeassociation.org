@@ -7,6 +7,7 @@ import {
   IconButton,
   Progress,
   Stack,
+  Text,
   VStack,
 } from "@chakra-ui/react";
 import Loading from "@/components/ui/loading";
@@ -17,9 +18,11 @@ import AttemptsForm from "@/components/live/AttemptsForm";
 import { useResultsAdmin } from "@/providers/LiveResultAdminProvider";
 import { LuChevronLeft, LuChevronRight } from "react-icons/lu";
 import { useRoundName } from "@/lib/wca/live/getRoundName";
-import DoubleCheckInfo from "./DoubleCheckInfo";
+import { InfoTip } from "@/components/ui/toggle-tip";
+import { useT } from "@/lib/i18n/useI18n";
 
 export default function DoubleCheck({ results }: { results: LiveResult[] }) {
+  const { t } = useT();
   const roundName = useRoundName();
 
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -70,7 +73,13 @@ export default function DoubleCheck({ results }: { results: LiveResult[] }) {
             ) : (
               <AttemptsForm
                 header="Double Check Result"
-                headerAction={<DoubleCheckInfo />}
+                headerAction={
+                  <InfoTip>
+                    <Text maxW="xs">
+                      {t("competitions.live.admin.double_check_description")}
+                    </Text>
+                  </InfoTip>
+                }
                 allowsBatchMode={false}
               />
             )}
