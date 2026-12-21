@@ -1,4 +1,4 @@
-import { SimpleGrid, GridItem } from "@chakra-ui/react";
+import { SimpleGrid, GridItem, VStack } from "@chakra-ui/react";
 import AttemptsForm from "@/components/live/AttemptsForm";
 import LiveUpdatingResultsTable from "@/components/live/LiveUpdatingResultsTable";
 import RoundNameHeader from "./RoundNameHeader";
@@ -13,10 +13,9 @@ export default async function AddResults({
 }) {
   return (
     <>
+      <RoundNameHeader />
       <RoundLockedAlert />
       <InsufficientCompetitorAlert />
-      <RoundNameHeader />
-      <RoundLimits />
       <SimpleGrid columns={{ base: 1, md: 16 }} gap={6}>
         <GridItem
           colSpan={{ base: 1, md: 4 }}
@@ -24,7 +23,10 @@ export default async function AddResults({
           top={4}
           alignSelf="start"
         >
-          <AttemptsForm header="Add Result" autoFocus />
+          <VStack align="stretch" gap={4}>
+            <AttemptsForm autoFocus />
+            <RoundLimits />
+          </VStack>
         </GridItem>
 
         <GridItem colSpan={{ base: 1, md: 12 }}>

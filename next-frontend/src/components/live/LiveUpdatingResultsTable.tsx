@@ -2,7 +2,6 @@
 
 import LiveResultsTable from "@/components/live/LiveResultsTable";
 import {
-  Heading,
   HStack,
   Spacer,
   IconButton,
@@ -34,6 +33,7 @@ import { InfoTip } from "@/components/ui/toggle-tip";
 import RoundLimits from "@/app/(wca)/[locale]/(content-pages)/competitions/[competitionId]/live/rounds/[roundId]/admin/RoundLimits";
 import { useT } from "@/lib/i18n/useI18n";
 import { forecastViewSupported } from "@/lib/live/forecastviewSupported";
+import { PageHeader } from "@/components/competitions/PageContent";
 
 export default function LiveUpdatingResultsTable({
   competitionId,
@@ -97,16 +97,15 @@ export default function LiveUpdatingResultsTable({
   return (
     <VStack align="left">
       <HStack wrap="wrap">
-        <HStack w={{ base: "full", md: "auto" }}>
-          <Heading textStyle={{ sm: "h3", md: "h2", lg: "h1" }}>
-            {title}
-          </Heading>
-          {!isAdminView && (
-            <InfoTip>
-              <RoundLimits />
-            </InfoTip>
-          )}
-        </HStack>
+        {!isAdminView && (
+          <HStack w={{ base: "full", md: "auto" }}>
+            <PageHeader title={title}>
+              <InfoTip>
+                <RoundLimits />
+              </InfoTip>
+            </PageHeader>
+          </HStack>
+        )}
         {isAdminView && <ConnectionPulse connectionState={connectionState} />}
         <Spacer flex={1} hideBelow="md" />
         {!isAdminView && <ConnectionPulse connectionState={connectionState} />}
