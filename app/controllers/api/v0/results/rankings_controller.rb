@@ -32,6 +32,8 @@ class Api::V0::Results::RankingsController < Api::V0::Results::ResultsController
     show = splitted_show_param[0].to_i
     is_persons = splitted_show_param[1] == "persons"
     is_results = splitted_show_param[1] == "results"
+    raise WcaExceptions::BadApiParameter.new("Unknown show value, must be '100 persons', '100 results' or 'by region'", json_property: :show) if [is_persons, is_results, is_by_region].none?
+
     limit_condition = "LIMIT #{show}"
 
     query = if is_persons

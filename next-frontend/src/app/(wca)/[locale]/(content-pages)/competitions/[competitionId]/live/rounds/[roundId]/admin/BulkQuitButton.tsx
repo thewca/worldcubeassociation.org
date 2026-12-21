@@ -11,6 +11,7 @@ import useAPI from "@/lib/wca/useAPI";
 import { toaster } from "@/components/ui/toaster";
 import { useT } from "@/lib/i18n/useI18n";
 import { Tooltip } from "@/components/ui/tooltip";
+import showLiveError from "@/lib/wca/live/showLiveError";
 
 type SortColumn = "registrant_id" | "name";
 type SortDirection = "asc" | "desc";
@@ -86,12 +87,8 @@ export default function BulkQuitButton({
           type: "success",
         });
       },
-      onError: () => {
-        toaster.create({
-          description: t("competitions.live.admin.quit.bulk.failure"),
-          type: "error",
-        });
-      },
+      onError: (error) =>
+        showLiveError(t, error, t("competitions.live.admin.quit.bulk.failure")),
     },
   );
 

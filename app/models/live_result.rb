@@ -10,6 +10,9 @@ class LiveResult < ApplicationRecord
   alias_method :attempts, :live_attempts
 
   has_many :live_result_history_entries, dependent: :delete_all
+  has_one :last_scoretaking_entry, -> { action_type_scoretaking.order(entered_at: :desc) }, class_name: "LiveResultHistoryEntry", inverse_of: :live_result
+  has_one :last_scoretaker, through: :last_scoretaking_entry, source: :entered_by
+  has_many :live_records, dependent: :destroy
 
   after_save :trigger_recompute, if: :should_recompute?
 

@@ -228,12 +228,15 @@ class Round < ApplicationRecord
   end
 
   def clear_round!(clearing_user)
-    LiveAttempt.where(live_result_id: live_result_ids).delete_all
-    # We have to use update_all here because live_attempts_count is write protected
-    live_results.update_all(best: 0, average: 0, live_attempts_count: 0, advancing: false, advancing_questionable: false, single_record_tag: nil, average_record_tag: nil).tap do
-      # live_results were changed via raw SQL, refresh the loaded association so lifecycle_state is accurate
-      live_results.reset
-      self.bulk_insert_history(live_result_ids, clearing_user, action_type: :cleared)
+    self.transaction do
+      LiveAttempt.where(live_result_id: live_result_ids).delete_all
+      LiveRecord.where(live_result_id: live_result_ids).delete_all
+      # We have to use update_all here because live_attempts_count is write protected
+      live_results.update_all(best: 0, average: 0, live_attempts_count: 0, advancing: false, advancing_questionable: false, single_record_tag: nil, average_record_tag: nil).tap do
+        # live_results were changed via raw SQL, refresh the loaded association so lifecycle_state is accurate
+        live_results.reset
+        self.bulk_insert_history(live_result_ids, clearing_user, action_type: :cleared)
+      end
     end
   end
 
@@ -273,11 +276,25 @@ class Round < ApplicationRecord
       recompute_local_pos
       recompute_global_pos
       recompute_advancing unless skip_advancing
+      Live::Records.recompute(self)
+      recompute_later_round_records
     end
 
     # We need to reset because live results are changed directly on SQL level for more optimized queries
     live_results.reset
     linked_round&.live_results&.reset
+  end
+
+  # A changed result also changes the standing records that later rounds of the event are compared against
+  private def recompute_later_round_records
+    competition_event.rounds.where(number: number.next..).order(:number).each do |later_round|
+      later_round.with_lock do
+        Live::DiffHelper.broadcast_changes(later_round) do
+          Live::Records.recompute(later_round)
+          later_round.live_results.reset
+        end
+      end
+    end
   end
 
   def target_participation_condition
@@ -691,13 +708,6 @@ class Round < ApplicationRecord
   STATE_PENDING = "pending"
   STATE_BLOCKED = "blocked"
 
-  # Keyed by the clause of https://www.worldcubeassociation.org/regulations/#9m each message describes
-  INSUFFICIENT_COMPETITORS_MESSAGES = {
-    "9m1" => "a round with 99 or fewer competitors must have at most two subsequent rounds",
-    "9m2" => "a round with 15 or fewer competitors must have at most one subsequent round",
-    "9m3" => "a round with 7 or fewer competitors must not have subsequent rounds",
-  }.freeze
-
   # Minimum number of competitors a previous round needs to satisfy each clause
   MIN_COMPETITORS_PER_CLAUSE = {
     "9m1" => 100,
@@ -834,6 +844,12 @@ class Round < ApplicationRecord
         end
       end
     end
+  end
+
+  # Emptying a later round this way would leave the previous round locked with nobody advancing,
+  #   which `close_round!` avoids by unlocking it
+  def quitting_empties_round?(registration_ids)
+    !first_round? && (live_results.pluck(:registration_id) - registration_ids).empty?
   end
 
   def bulk_quit_from_round!(registration_ids, quitting_user, to_advance: nil)

@@ -317,6 +317,18 @@ RSpec.describe CompetitionsController do
         expect(CompetitionOrganizer.where(competition_id: "NewId2015").map(&:id).sort).to eq cos.map(&:id).sort
       end
 
+      it "can change competition id when scrambles have been uploaded" do
+        scramble_file_upload = ScrambleFileUpload.create!(competition: competition, uploaded_by: create(:user).id, uploaded_at: Time.now, raw_wcif: "{}")
+        external_scramble_set = ExternalScrambleSet.create!(competition: competition, scramble_file_upload: scramble_file_upload, event_id: "333", round_number: 1, scramble_set_number: 1)
+
+        update_params = build_competition_update(competition, competitionId: "NewId2015", staff: { staffDelegateIds: competition.delegates.map(&:id) })
+        patch :update, params: update_params, as: :json
+
+        expect(response).to be_successful
+        expect(scramble_file_upload.reload.competition_id).to eq "NewId2015"
+        expect(external_scramble_set.reload.competition_id).to eq "NewId2015"
+      end
+
       it "can change extra registration requirements field after competition is confirmed" do
         comp = create(:competition, :confirmed, :future)
         new_requirements = "New extra requirements"

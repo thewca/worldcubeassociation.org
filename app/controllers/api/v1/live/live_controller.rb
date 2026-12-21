@@ -19,12 +19,12 @@ class Api::V1::Live::LiveController < Api::V1::ApiController
     live_result = round.live_results.find_by(registration_id: registration_id)
 
     if live_result.blank?
-      return render json: { status: "round is not open" }, status: :unprocessable_content unless round.live_results.any?
+      return render json: { error: Live::ErrorCodes::ROUND_NOT_OPEN }, status: :unprocessable_content unless round.live_results.any?
 
-      return render json: { status: "user is not part of this round" }, status: :unprocessable_content
+      return render json: { error: Live::ErrorCodes::COMPETITOR_NOT_IN_ROUND }, status: :unprocessable_content
     end
 
-    return render json: { status: "Values cannot be 0, please omit them instead" }, status: :unprocessable_content if results.any? { it[:value].to_i.zero? }
+    return render json: { error: Live::ErrorCodes::ZERO_ATTEMPT_VALUE }, status: :unprocessable_content if results.any? { it[:value].to_i.zero? }
 
     UpdateLiveResultJob.perform_later(live_result, results, authenticated_user.id)
 
@@ -39,7 +39,7 @@ class Api::V1::Live::LiveController < Api::V1::ApiController
 
     require_scoretake!(@competition)
 
-    return render json: { status: "round is not open" }, status: :unprocessable_content unless round.live_results.any?
+    return render json: { error: Live::ErrorCodes::ROUND_NOT_OPEN }, status: :unprocessable_content unless round.live_results.any?
 
     job_entries = entries.map do |entry|
       registration_id = entry[:registration_id]
@@ -47,9 +47,9 @@ class Api::V1::Live::LiveController < Api::V1::ApiController
 
       live_result = round.live_results.find_by(registration_id: registration_id)
 
-      return render json: { status: "user is not part of this round", registration_id: registration_id }, status: :unprocessable_content if live_result.blank?
+      return render json: { error: Live::ErrorCodes::COMPETITOR_NOT_IN_ROUND, registration_id: registration_id }, status: :unprocessable_content if live_result.blank?
 
-      return render json: { status: "Values cannot be 0, please omit them instead", registration_id: registration_id }, status: :unprocessable_content if results.any? { it[:value].to_i.zero? }
+      return render json: { error: Live::ErrorCodes::ZERO_ATTEMPT_VALUE, registration_id: registration_id }, status: :unprocessable_content if results.any? { it[:value].to_i.zero? }
 
       { live_result: live_result, results: results }
     end
@@ -107,14 +107,13 @@ class Api::V1::Live::LiveController < Api::V1::ApiController
 
     round = Round.find_by_wcif_id!(wcif_id, @competition.id)
 
-    # TODO: Move these to actual error codes at one point
     require_scoretake!(@competition)
 
     state = round.lifecycle_state
 
-    return render json: { status: "round is locked" }, status: :bad_request if state == Round::STATE_LOCKED
+    return render json: { error: Live::ErrorCodes::ROUND_LOCKED }, status: :bad_request if state == Round::STATE_LOCKED
 
-    return render json: { status: "round is not open" }, status: :bad_request if state != Round::STATE_OPEN
+    return render json: { error: Live::ErrorCodes::ROUND_NOT_OPEN }, status: :bad_request if state != Round::STATE_OPEN
 
     recreated_rows = round.clear_round!(authenticated_user)
 
@@ -131,15 +130,15 @@ class Api::V1::Live::LiveController < Api::V1::ApiController
 
     state = round.lifecycle_state
 
-    return render json: { status: "round is locked" }, status: :bad_request if state == Round::STATE_LOCKED
+    return render json: { error: Live::ErrorCodes::ROUND_LOCKED }, status: :bad_request if state == Round::STATE_LOCKED
 
-    return render json: { status: "round is not open" }, status: :bad_request if state != Round::STATE_OPEN
+    return render json: { error: Live::ErrorCodes::ROUND_NOT_OPEN }, status: :bad_request if state != Round::STATE_OPEN
 
-    return render json: { status: "round has results entered" }, status: :bad_request if round.completed_competitors.positive?
+    return render json: { error: Live::ErrorCodes::ROUND_HAS_RESULTS }, status: :bad_request if round.completed_competitors.positive?
 
-    deleted_count = round.close_round!(authenticated_user)
+    round.close_round!(authenticated_user)
 
-    render json: { status: "ok", deleted_count: deleted_count }
+    render json: { status: "ok", rounds: rounds_with_participation_source(round).map(&:to_live_info_json) }
   end
 
   def clear_competitor
@@ -171,23 +170,24 @@ class Api::V1::Live::LiveController < Api::V1::ApiController
 
     round = Round.find_by_wcif_id!(wcif_id, @competition.id, includes: [:live_results])
 
-    # TODO: Move these to actual error codes at one point
     require_scoretake!(@competition)
 
     state = round.lifecycle_state
 
-    return render json: { status: "score taking is not finished in the previous round" }, status: :bad_request if state == Round::STATE_PENDING
+    return render json: { error: Live::ErrorCodes::PREVIOUS_ROUND_NOT_FINISHED }, status: :bad_request if state == Round::STATE_PENDING
 
-    return render json: { status: "round already open" }, status: :bad_request if [Round::STATE_OPEN, Round::STATE_LOCKED].include?(state)
+    return render json: { error: Live::ErrorCodes::ROUND_ALREADY_OPEN }, status: :bad_request if [Round::STATE_OPEN, Round::STATE_LOCKED].include?(state)
 
     if state == Round::STATE_BLOCKED
       violation = round.insufficient_competitors_violation
-      return render json: { status: "regulation #{violation}: #{Round::INSUFFICIENT_COMPETITORS_MESSAGES[violation]}" }, status: :bad_request
+      return render json: { error: Live::ErrorCodes::REGULATION_9M_VIOLATIONS[violation] }, status: :bad_request
     end
 
-    created_rows, locked_rows = round.open_and_lock_previous(authenticated_user)
+    return render json: { error: Live::ErrorCodes::NO_COMPETITORS_ADVANCING }, status: :bad_request if round.participation_source.advancing_competitor_ids.empty?
 
-    render json: { status: "ok", locked_rows: locked_rows, created_rows: created_rows, state: round.lifecycle_state }
+    round.open_and_lock_previous(authenticated_user)
+
+    render json: { status: "ok", rounds: rounds_with_participation_source(round).map(&:to_live_info_json) }
   end
 
   def quit_competitor
@@ -200,13 +200,15 @@ class Api::V1::Live::LiveController < Api::V1::ApiController
     round = Round.find_by_wcif_id!(wcif_id, @competition.id, includes: [:live_results])
     result = round.live_results.find_by!(registration_id: registration_id)
 
-    return render json: { status: "Can't advance next for first rounds" }, status: :bad_request if advancing_ids.present? && round.first_round?
+    return render json: { error: Live::ErrorCodes::CANNOT_ADVANCE_IN_FIRST_ROUND }, status: :bad_request if advancing_ids.present? && round.first_round?
 
-    return render json: { status: "Cannot quit competitor with results" }, status: :bad_request if result.live_attempts.any?
+    return render json: { error: Live::ErrorCodes::COMPETITOR_HAS_RESULTS }, status: :bad_request if result.live_attempts.any?
+
+    return render json: { error: Live::ErrorCodes::QUITTING_EMPTIES_ROUND }, status: :bad_request if advancing_ids.blank? && round.quitting_empties_round?([registration_id.to_i])
 
     to_advance = round.next_participating_without(registration_id) if advancing_ids.present?
 
-    return render json: { status: "The advancing competitor doesn't match who should be advancing.", should_advance: to_advance }, status: :bad_request if advancing_ids.present? && advancing_ids.map(&:to_i) != to_advance&.pluck(:registration_id)
+    return render json: { error: Live::ErrorCodes::ADVANCING_COMPETITORS_MISMATCH, should_advance: to_advance }, status: :bad_request if advancing_ids.present? && advancing_ids.map(&:to_i) != to_advance&.pluck(:registration_id)
 
     quit_count = round.quit_from_round!(registration_id, authenticated_user, to_advance: to_advance)
 
@@ -223,12 +225,13 @@ class Api::V1::Live::LiveController < Api::V1::ApiController
     round = Round.find_by_wcif_id!(wcif_id, @competition.id, includes: [:live_results])
     results = round.live_results.where(registration_id: registration_ids).includes(:live_attempts)
 
-    return render json: { status: "Cannot quit competitor with results" }, status: :bad_request if results.any? { |r| r.live_attempts.any? }
-    return render json: { status: "Can't advance next for first rounds" }, status: :bad_request if advancing_ids.present? && round.first_round?
+    return render json: { error: Live::ErrorCodes::COMPETITOR_HAS_RESULTS }, status: :bad_request if results.any? { |r| r.live_attempts.any? }
+    return render json: { error: Live::ErrorCodes::CANNOT_ADVANCE_IN_FIRST_ROUND }, status: :bad_request if advancing_ids.present? && round.first_round?
+    return render json: { error: Live::ErrorCodes::QUITTING_EMPTIES_ROUND }, status: :bad_request if advancing_ids.blank? && round.quitting_empties_round?(registration_ids)
 
     to_advance = round.next_participating_without(registration_ids) if advancing_ids.present?
 
-    return render json: { status: "The advancing competitors don't match who should be advancing.", should_advance: to_advance }, status: :bad_request if advancing_ids.present? && advancing_ids.map(&:to_i) != to_advance&.pluck(:registration_id)
+    return render json: { error: Live::ErrorCodes::ADVANCING_COMPETITORS_MISMATCH, should_advance: to_advance }, status: :bad_request if advancing_ids.present? && advancing_ids.map(&:to_i) != to_advance&.pluck(:registration_id)
 
     quit_count = round.bulk_quit_from_round!(registration_ids, authenticated_user, to_advance: to_advance)
 
@@ -248,6 +251,21 @@ class Api::V1::Live::LiveController < Api::V1::ApiController
     to_advance_competitor = @competition.registrations.find(to_advance.pluck(:registration_id))
 
     render json: { status: "ok", next_advancing: to_advance_competitor.map(&:to_live_json) }
+  end
+
+  def double_check
+    round = Round.find_by_wcif_id!(params.require(:round_id), @competition.id)
+
+    require_scoretake!(@competition)
+
+    results = round.live_results.includes(:live_attempts, :event, :last_scoretaker).reorder(last_attempt_entered_at: :desc)
+    scoretaker_id = params[:user_id].presence&.to_i
+    results_to_check = scoretaker_id.present? ? results.filter { it.last_scoretaker&.id == scoretaker_id } : results
+
+    # Built by hand because User#serializable_hash runs extra queries per user
+    scoretakers = results.filter_map(&:last_scoretaker).uniq.map { { user_id: it.id, name: it.name } }
+
+    render json: { results: results_to_check, scoretakers: scoretakers }
   end
 
   def can_be_added_to_round
@@ -277,9 +295,14 @@ class Api::V1::Live::LiveController < Api::V1::ApiController
 
     open_rounds = rounds.select { |r| r.lifecycle_state == Round::STATE_OPEN }
 
-    open_rounds.each do |r|
-      Live::DiffHelper.broadcast_changes(r) do
-        r.create_empty_live_result(registration.id)
+    return render json: { error: Live::ErrorCodes::ROUND_NOT_OPEN }, status: :bad_request if open_rounds.empty?
+
+    ActiveRecord::Base.transaction do
+      open_rounds.each do |r|
+        Live::DiffHelper.broadcast_changes(r) do
+          r.create_empty_live_result(registration.id)
+          r.recompute_live_columns
+        end
       end
     end
 
@@ -287,6 +310,14 @@ class Api::V1::Live::LiveController < Api::V1::ApiController
   end
 
   private
+
+    # Opening and closing a round also locks or unlocks the round(s) it draws its competitors from
+    def rounds_with_participation_source(round)
+      previous_rounds = round.first_round? ? [] : round.participation_source.rounds
+
+      # The lifecycle changes were written with `update_all`/`insert_all`, so loaded associations are stale
+      [round, *previous_rounds].map(&:reload)
+    end
 
     def competition_from_params
       @competition = Competition.find(params.require(:competition_id))

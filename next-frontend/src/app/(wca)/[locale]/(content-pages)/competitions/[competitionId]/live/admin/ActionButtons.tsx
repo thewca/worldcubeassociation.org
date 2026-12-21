@@ -8,6 +8,7 @@ import { LiveRoundState } from "@/types/live";
 import { useT } from "@/lib/i18n/useI18n";
 import { useConfirm } from "@/providers/ConfirmProvider";
 import { useAllRoundsInfo } from "@/providers/RoundInfoProvider";
+import showLiveError from "@/lib/wca/live/showLiveError";
 
 export default function ActionButtons({
   state,
@@ -23,6 +24,7 @@ export default function ActionButtons({
   blockedCompetitorCount?: number;
 }) {
   const api = useAPI();
+  const { t } = useT();
   const { setRoundState } = useAllRoundsInfo();
 
   const { isPending: isPendingOpen, mutate: openRound } = api.useMutation(
@@ -34,18 +36,12 @@ export default function ActionButtons({
           description: "Round Opened",
           type: "success",
         });
-        setRoundState(roundId, data.state, {
-          total_competitors: data.created_rows,
-          completed_competitors: 0,
-        });
+        data.rounds.forEach((round) =>
+          setRoundState(round.id, round.state, round),
+        );
       },
-      onError: (error) => {
-        toaster.create({
-          description:
-            "status" in error ? error.status : "Round opening failed.",
-          type: "error",
-        });
-      },
+      onError: (error) =>
+        showLiveError(t, error, t("competitions.live.admin.open_failure")),
     },
   );
 
@@ -62,12 +58,8 @@ export default function ActionButtons({
           completed_competitors: 0,
         });
       },
-      onError: () => {
-        toaster.create({
-          description: "Round clearing failed",
-          type: "error",
-        });
-      },
+      onError: (error) =>
+        showLiveError(t, error, t("competitions.live.admin.clear_failure")),
     },
   );
 
@@ -75,23 +67,19 @@ export default function ActionButtons({
     "delete",
     "/v1/competitions/{competitionId}/live/rounds/{roundId}/close",
     {
-      onSuccess: () => {
+      onSuccess: (data) => {
         toaster.create({
           description: "Round Closed",
           type: "success",
         });
-        setRoundState(roundId, "ready");
+        data.rounds.forEach((round) =>
+          setRoundState(round.id, round.state, round),
+        );
       },
-      onError: () => {
-        toaster.create({
-          description: "Round closing failed",
-          type: "error",
-        });
-      },
+      onError: (error) =>
+        showLiveError(t, error, t("competitions.live.admin.close_failure")),
     },
   );
-
-  const { t } = useT();
 
   const confirm = useConfirm();
 

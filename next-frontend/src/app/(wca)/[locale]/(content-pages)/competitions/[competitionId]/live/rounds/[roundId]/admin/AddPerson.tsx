@@ -21,6 +21,7 @@ import { RegistrationData } from "@/types/registrations";
 import { hasNotPassedOrNull } from "@/lib/wca/dates";
 import { normalizeForSearch } from "@/lib/live/normalizeForSearch";
 import { Tooltip } from "@/components/ui/tooltip";
+import _ from "lodash";
 
 export default function AddPersonModal({
   competitionId,
@@ -45,7 +46,12 @@ export default function AddPersonModal({
         disabled={!roundClosed}
       >
         <Dialog.Trigger asChild>
-          <Button variant="outline" disabled={roundClosed}>
+          <Button
+            variant="outline"
+            colorPalette="green"
+            size="sm"
+            disabled={roundClosed}
+          >
             {t("competitions.live.admin.add_competitor.title")}
           </Button>
         </Dialog.Trigger>
@@ -182,6 +188,26 @@ function AddPersonCombobox({
 
   const isDualRound = coLinkedStatus.length > 0;
 
+  const [competitorsRegisteredForEvent, competitorsNotRegisteredForEvent] =
+    _.partition(collection.items, (competitor) =>
+      competitor.competing.event_ids.includes(eventId),
+    );
+
+  const itemGroups = [
+    {
+      key: "registered_for_event",
+      label: t("competitions.live.admin.add_competitor.registered_for_event"),
+      items: competitorsRegisteredForEvent,
+    },
+    {
+      key: "not_registered_for_event",
+      label: t(
+        "competitions.live.admin.add_competitor.not_registered_for_event",
+      ),
+      items: competitorsNotRegisteredForEvent,
+    },
+  ].filter((group) => group.items.length > 0);
+
   return (
     <VStack>
       <Text>
@@ -218,11 +244,16 @@ function AddPersonCombobox({
             <Combobox.Empty>
               {t("competitions.live.admin.add_competitor.all_added")}
             </Combobox.Empty>
-            {collection.items.map((item) => (
-              <Combobox.Item item={item} key={item.id}>
-                {`${item.user.name} (${item.registrant_id})`}
-                <Combobox.ItemIndicator />
-              </Combobox.Item>
+            {itemGroups.map((group) => (
+              <Combobox.ItemGroup key={group.key}>
+                <Combobox.ItemGroupLabel>{group.label}</Combobox.ItemGroupLabel>
+                {group.items.map((item) => (
+                  <Combobox.Item item={item} key={item.id}>
+                    {`${item.user.name} (${item.registrant_id})`}
+                    <Combobox.ItemIndicator />
+                  </Combobox.Item>
+                ))}
+              </Combobox.ItemGroup>
             ))}
           </Combobox.Content>
         </Combobox.Positioner>

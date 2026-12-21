@@ -17,6 +17,7 @@ class Competition < ApplicationRecord
   has_many :competition_delegates, dependent: :delete_all
   has_many :delegates, -> { includes(:delegate_roles, :delegate_role_metadata).distinct }, through: :competition_delegates
   belongs_to :lead_delegate, class_name: "User", optional: true
+  belongs_to :lead_organizer, class_name: "User", optional: true
   has_many :competition_organizers, dependent: :delete_all
   has_many :organizers, through: :competition_organizers
   has_many :media, class_name: "CompetitionMedium", dependent: :delete_all
@@ -49,6 +50,7 @@ class Competition < ApplicationRecord
   has_many :accepted_registrations, -> { accepted }, class_name: "Registration", foreign_key: "competition_id", inverse_of: :competition
   has_many :accepted_newcomers, -> { where(wca_id: nil) }, through: :accepted_registrations, source: :user
   has_many :duplicate_checker_job_runs, dependent: :delete_all
+  has_many :wcif_revisions, -> { order(:revision_number) }, dependent: :destroy, inverse_of: :competition
   has_one :tickets_competition_result
   has_one :result_ticket, through: :tickets_competition_result, source: :ticket
 
@@ -201,6 +203,7 @@ class Competition < ApplicationRecord
     posting_by
     main_event_id
     lead_delegate_id
+    lead_organizer_id
     waiting_list_deadline_date
     event_change_deadline_date
     competition_series_id
@@ -277,6 +280,7 @@ class Competition < ApplicationRecord
   validates :event_restrictions_reason, presence: true, if: :event_restrictions?
   validates :main_event_id, inclusion: { in: :event_ids, allow_nil: true }
   validates :lead_delegate_id, presence: { if: :lead_delegate_required? }, inclusion: { in: :delegate_ids, allow_nil: true }
+  validates :lead_organizer_id, inclusion: { in: :organizer_ids, allow_nil: true }
 
   # Validations are used to show form errors to the user. If string columns aren't validated for length, it produces an unexplained error for the user
   validates :name, length: { maximum: MAX_NAME_LENGTH }
@@ -764,7 +768,9 @@ class Competition < ApplicationRecord
              'duplicate_checker_job_runs',
              'tickets_competition_result',
              'result_ticket',
-             'lead_delegate'
+             'lead_delegate',
+             'lead_organizer',
+             'wcif_revisions'
           # Do nothing as they shouldn't be cloned.
         when 'organizers'
           clone.organizers = organizers
@@ -1851,10 +1857,12 @@ class Competition < ApplicationRecord
     # Respect other `includes` associations that might have been specified ahead of time
     previous_includes = competitions.includes_values
 
+    # `id` breaks ties between equal sort values, so that paginated results
+    #   neither repeat nor skip competitions across pages
     competitions.includes(
       :events, # serialized via the `event_ids` method, one query per competition otherwise
       *previous_includes,
-    ).order(**order)
+    ).order(**order, id: :asc)
   end
 
   def competing_step_parameters(current_user)
@@ -2327,7 +2335,8 @@ class Competition < ApplicationRecord
   }.freeze
 
   INDEX_SERIALIZE_OPTIONS = {
-    only: %w[id name start_date end_date registration_open registration_close venue venue_address competitor_limit main_event_id base_entry_fee_lowest_denomination currency_code],
+    only: %w[id name start_date end_date registration_open registration_close venue venue_address competitor_limit main_event_id base_entry_fee_lowest_denomination currency_code
+             scoretaking_software external_website],
     methods: %w[short_display_name city country_iso2 event_ids latitude_degrees longitude_degrees announced_at championship_types],
     include: {},
   }.freeze
