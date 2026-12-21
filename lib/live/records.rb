@@ -149,7 +149,7 @@ module Live
     def self.recent(since)
       live_records = LiveRecord.joins(live_result: { round: :competition })
                                .where(competitions: { start_date: since.. })
-                               .includes(live_result: [:user, { round: :competition_event }])
+                               .includes(live_result: [:user, { round: %i[competition_event competition] }])
 
       widest_records = live_records.group_by { [it.live_result_id, it.record_type] }
                                    .values

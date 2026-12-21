@@ -82,8 +82,10 @@ export default async function LiveCompetitionsPage() {
       </Heading>
       {recordsError ? (
         <OpenapiError response={recordsResponse} t={t} />
-      ) : (
+      ) : liveRecords.length > 0 ? (
         <LiveRecordsTable records={liveRecords} t={t} />
+      ) : (
+        <Text>{t("competitions.live.overview.no_recent_records")}</Text>
       )}
     </VStack>
   );

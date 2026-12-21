@@ -7,6 +7,7 @@ required:
   - value
   - event_id
   - competition_id
+  - competition_name
   - round_wcif_id
   - name
   - country_iso2
@@ -27,6 +28,8 @@ properties:
   event_id:
     type: string
   competition_id:
+    type: string
+  competition_name:
     type: string
   round_wcif_id:
     type: string

@@ -63,7 +63,7 @@ class LiveResult < ApplicationRecord
     super(DEFAULT_SERIALIZE_OPTIONS.merge(options || {}))
   end
 
-  delegate :event_id, :format_id, :round_type_id, :competition_id, to: :round
+  delegate :event_id, :format_id, :round_type_id, :competition_id, :competition_name, to: :round
   delegate :registrant_id, to: :registration
 
   def event

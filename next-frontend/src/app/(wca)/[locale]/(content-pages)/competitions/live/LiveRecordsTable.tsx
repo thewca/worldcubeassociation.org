@@ -3,7 +3,7 @@ import { TFunction } from "i18next";
 import Link from "next/link";
 import { route } from "nextjs-routes";
 import WcaFlag from "@/components/WcaFlag";
-import { WithRecordTag } from "@/components/results/TableCells";
+import { RecordTag } from "@/components/results/TableCells";
 import { formatAttemptResult } from "@/lib/wca/wcif/attempts";
 import { components } from "@/types/openapi";
 
@@ -27,10 +27,39 @@ export default function LiveRecordsTable({
 }) {
   return (
     <Table.ScrollArea maxH="xs">
-      <Table.Root size="sm" variant="competitions">
+      <Table.Root size="sm" striped stickyHeader whiteSpace="nowrap">
+        <Table.Header>
+          <Table.Row>
+            <Table.ColumnHeader>
+              {t("competitions.live.overview.record")}
+            </Table.ColumnHeader>
+            <Table.ColumnHeader>
+              {t("results.table_elements.event")}
+            </Table.ColumnHeader>
+            <Table.ColumnHeader>
+              {t("results.selector_elements.type_selector.type")}
+            </Table.ColumnHeader>
+            <Table.ColumnHeader>
+              {t("results.table_elements.result")}
+            </Table.ColumnHeader>
+            <Table.ColumnHeader>
+              {t("competitions.live.results.competitor")}
+            </Table.ColumnHeader>
+            <Table.ColumnHeader hideBelow="md">
+              {t("results.table_elements.competition")}
+            </Table.ColumnHeader>
+          </Table.Row>
+        </Table.Header>
         <Table.Body>
           {records.map((record) => (
-            <Table.Row key={record.id} position="relative">
+            <Table.Row
+              key={record.id}
+              position="relative"
+              _hover={{ "& td": { bg: "colorPalette.muted" } }}
+            >
+              <Table.Cell>
+                <RecordTag recordTag={record.record_tag} />
+              </Table.Cell>
               <Table.Cell>
                 <LinkOverlay asChild focusVisibleRing="outside">
                   <Link href={roundHref(record)}>
@@ -40,9 +69,7 @@ export default function LiveRecordsTable({
               </Table.Cell>
               <Table.Cell>{t(`common.${record.record_type}`)}</Table.Cell>
               <Table.Cell>
-                <WithRecordTag recordTag={record.record_tag}>
-                  {formatAttemptResult(record.value, record.event_id)}
-                </WithRecordTag>
+                {formatAttemptResult(record.value, record.event_id)}
               </Table.Cell>
               <Table.Cell width="full">
                 <HStack gap="2">
@@ -50,6 +77,7 @@ export default function LiveRecordsTable({
                   {record.name}
                 </HStack>
               </Table.Cell>
+              <Table.Cell hideBelow="md">{record.competition_name}</Table.Cell>
             </Table.Row>
           ))}
         </Table.Body>

@@ -1338,6 +1338,7 @@ export interface components {
             value: number;
             event_id: string;
             competition_id: string;
+            competition_name: string;
             /** @description The round in which the record was set. */
             round_wcif_id: string;
             /** @description The name of the competitor who set the record. */
