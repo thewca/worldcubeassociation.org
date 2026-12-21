@@ -37,6 +37,16 @@ RSpec.describe "WCA Live API" do
       expect(response.parsed_body["scoretakers"].pluck("user_id")).to contain_exactly(first_scoretaker.id, second_scoretaker.id)
     end
 
+    it "orders by entry time even when the ranking order is different" do
+      round.live_results.find_by!(registration: registration_two).update!(global_pos: 1)
+      round.live_results.find_by!(registration: registration_one).update!(global_pos: 2)
+      round.live_results.find_by!(registration: registration_three).update!(global_pos: 3)
+
+      get api_v1_competition_live_live_round_double_check_path(competition.id, round.wcif_id)
+
+      expect(response.parsed_body["results"].pluck("registration_id")).to eq [registration_three.id, registration_one.id, registration_two.id]
+    end
+
     it "only returns results last entered by the given user" do
       get api_v1_competition_live_live_round_double_check_path(competition.id, round.wcif_id, user_id: first_scoretaker.id)
 

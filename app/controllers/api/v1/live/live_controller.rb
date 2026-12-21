@@ -260,7 +260,7 @@ class Api::V1::Live::LiveController < Api::V1::ApiController
 
     require_scoretake!(@competition)
 
-    results = round.live_results.includes(:live_attempts, :event, :last_scoretaker).order(last_attempt_entered_at: :desc)
+    results = round.live_results.includes(:live_attempts, :event, :last_scoretaker).reorder(last_attempt_entered_at: :desc)
     scoretaker_id = params[:user_id].presence&.to_i
     results_to_check = scoretaker_id.present? ? results.filter { it.last_scoretaker&.id == scoretaker_id } : results
 
