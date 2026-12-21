@@ -2050,8 +2050,6 @@ sl:
         show_combined: Prikaži združene rezultate
         forecast_view: Prikaz napovedi
         processing: Shranjevanje
-      errors:
-        round_closed: Krog še ni odprt
       combined_title: Dvojna kroga
       overview:
         upcoming: Prihodnja

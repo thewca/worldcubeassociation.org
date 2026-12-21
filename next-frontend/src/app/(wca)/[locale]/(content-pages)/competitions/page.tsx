@@ -3,6 +3,7 @@
 import {
   Box,
   Button,
+  ButtonGroup,
   Card,
   Checkbox,
   ClientOnly,
@@ -49,6 +50,7 @@ import {
   Dispatch,
   ReactNode,
   SetStateAction,
+  Suspense,
   useEffect,
   useReducer,
   useState,
@@ -147,12 +149,33 @@ const REGISTRATION_STATUS_KEY = [
   labelKey: string;
 }[];
 
+type SelectableRegistrationStatus = Exclude<RegistrationStatus, "all">;
+
 export default function CompetitionsPage() {
+  return (
+    <Suspense fallback={<CompetitionDirectory searchParams={null} />}>
+      <FilteredCompetitionDirectory />
+    </Suspense>
+  );
+}
+
+function FilteredCompetitionDirectory() {
+  const searchParams = useSearchParams();
+  return <CompetitionDirectory searchParams={searchParams} />;
+}
+
+function CompetitionDirectory({
+  searchParams,
+}: {
+  searchParams: URLSearchParams | null;
+}) {
   const session = useSession();
   const [location, setLocation] = useState<GeoCoordinates>();
   // Purely client side: the registration key doubles as a filter over what is already loaded.
-  const [registrationStatus, setRegistrationStatus] =
-    useState<RegistrationStatus>("all");
+  // Empty means "all": no status is being filtered for.
+  const [registrationStatuses, setRegistrationStatuses] = useState<
+    SelectableRegistrationStatus[]
+  >([]);
   const [distanceUnit, setDistanceUnit] = useState(DEFAULT_DISTANCE_UNIT);
   // Held as a string because that is what NumberInput controls, and it lets the field go
   // empty while the competitor is typing.
@@ -162,11 +185,11 @@ export default function CompetitionsPage() {
 
   const api = useAPI();
 
-  const searchParams = useSearchParams();
-
+  // Show the filters while the URL resolves, but only fetch results for the actual URL.
+  const isLoadingFilters = searchParams === null;
   const [filterState, dispatchFilterState] = useReducer(
     competitionFilterReducer,
-    searchParams,
+    searchParams ?? new URLSearchParams(),
     createFilterState,
   );
 
@@ -180,6 +203,8 @@ export default function CompetitionsPage() {
   );
 
   const dispatchFilter = (action: CompetitionFilterAction) => {
+    if (isLoadingFilters) return;
+
     dispatchFilterState(action);
     debouncedUpdateSearchParams(
       new URLSearchParams(searchParams),
@@ -199,10 +224,9 @@ export default function CompetitionsPage() {
 
   const debouncedFilterState = useDebounce(filterState, DEBOUNCE_MS);
 
-  const querySearchParams = createSearchParams(
-    debouncedFilterState,
-    canViewAdminDetails,
-  );
+  const querySearchParams = isLoadingFilters
+    ? undefined
+    : createSearchParams(debouncedFilterState, canViewAdminDetails);
 
   const {
     data: rawCompetitionData,
@@ -218,6 +242,7 @@ export default function CompetitionsPage() {
       },
     },
     {
+      enabled: !isLoadingFilters,
       pageParamName: "page",
       getNextPageParam: (previousPage, allPages) => {
         // Continue until less than a full page of data is fetched,
@@ -274,11 +299,12 @@ export default function CompetitionsPage() {
       : loadedCompetitions;
 
   const competitionsFiltered =
-    registrationStatus === "all"
+    registrationStatuses.length === 0
       ? competitionsDistanceFiltered
-      : competitionsDistanceFiltered.filter(
-          (competition) =>
-            getRegistrationStatus(competition) === registrationStatus,
+      : competitionsDistanceFiltered.filter((competition) =>
+          registrationStatuses.some(
+            (status) => getRegistrationStatus(competition) === status,
+          ),
         );
 
   const showInProgressSection = debouncedFilterState.timeOrder === "present";
@@ -331,7 +357,7 @@ export default function CompetitionsPage() {
                   </Text>
                 </HStack>
               </Card.Title>
-              <Tabs.List>
+              <Tabs.List inert={isLoadingFilters}>
                 <Tabs.Trigger value="list">
                   <ListIcon />
                   {t("competitions.index.list")}
@@ -343,8 +369,8 @@ export default function CompetitionsPage() {
               </Tabs.List>
             </Stack>
           </Card.Header>
-          <Card.Body asChild pb={0}>
-            <Collapsible.Root asChild>
+          <Card.Body asChild pb={0} inert={isLoadingFilters}>
+            <Collapsible.Root asChild lazyMount>
               <VStack gap="2" borderBottom="black">
                 <Box hideBelow="lg" width="full">
                   <FormEventSelector
@@ -422,8 +448,8 @@ export default function CompetitionsPage() {
                   gap={{ base: 3, md: undefined }}
                 >
                   <RegistrationSelect
-                    registrationStatus={registrationStatus}
-                    setRegistrationStatus={setRegistrationStatus}
+                    registrationStatuses={registrationStatuses}
+                    setRegistrationStatuses={setRegistrationStatuses}
                     t={t}
                   />
 
@@ -575,7 +601,7 @@ export default function CompetitionsPage() {
                 </Table.Root>
               </Table.ScrollArea>
               <ListViewFooter
-                isLoading={competitionsIsFetching}
+                isLoading={isLoadingFilters || competitionsIsFetching}
                 hasMoreCompsToLoad={hasMoreCompsToLoad}
                 numCompetitions={competitionsFiltered.length}
                 bottomRef={bottomRef}
@@ -1083,48 +1109,70 @@ function SortOrderSelect({
 }
 
 function RegistrationSelect({
-  registrationStatus,
-  setRegistrationStatus,
+  registrationStatuses,
+  setRegistrationStatuses,
   t,
 }: {
-  registrationStatus: RegistrationStatus;
-  setRegistrationStatus: Dispatch<SetStateAction<RegistrationStatus>>;
+  registrationStatuses: SelectableRegistrationStatus[];
+  setRegistrationStatuses: Dispatch<
+    SetStateAction<SelectableRegistrationStatus[]>
+  >;
   t: TFunction;
 }) {
+  const isChecked = (status: RegistrationStatus) =>
+    status === "all"
+      ? registrationStatuses.length === 0
+      : registrationStatuses.includes(status);
+
+  const toggleStatus = (status: RegistrationStatus) =>
+    setRegistrationStatuses((current) => {
+      if (status === "all") {
+        return [];
+      }
+
+      const next = _.xor(current, [status]);
+
+      // Ticking every individual status is the same as not filtering at all.
+      return next.length === REGISTRATION_STATUS_KEY.length - 1 ? [] : next;
+    });
+
   return (
     <Stack>
       <Text fontWeight="bold">{t("competitions.index.registration_key")}</Text>
       {/* Currently disabled until we have accepted registrations as part of the API https://github.com/thewca/worldcubeassociation.org/pull/15651 */}
       {/* full: <CompRegoFullButOpenOrangeIcon /> */}
-      <SegmentGroup.Root
-        value={registrationStatus}
-        onValueChange={(e) =>
-          setRegistrationStatus(e.value as RegistrationStatus)
-        }
+      <ButtonGroup
+        attached
+        bg="bg.muted"
+        rounded="l2"
+        shadow="inset"
+        role="group"
+        aria-label={t("competitions.index.registration_key")}
       >
-        <SegmentGroup.Indicator />
         {REGISTRATION_STATUS_KEY.map(({ status, icon, labelKey }) => (
-          <SegmentGroup.Item
+          <Button
             key={status}
-            value={status}
-            flex="1 1 0"
-            minWidth="max-content"
-            justifyContent="center"
+            variant="ghost"
+            fontWeight="normal"
+            color="fg"
+            aria-pressed={isChecked(status)}
+            onClick={() => toggleStatus(status)}
+            _pressed={{
+              bg: { _light: "bg", _dark: "bg.emphasized" },
+              shadow: "sm",
+            }}
           >
-            <SegmentGroup.ItemText>
-              <Stack
-                direction="row"
-                gap={{ base: 1.5, md: 3 }}
-                fontSize={{ base: "2xs", sm: "xs", md: "sm" }}
-                align="center"
-              >
-                {icon} {t(labelKey)}
-              </Stack>
-            </SegmentGroup.ItemText>
-            <SegmentGroup.ItemHiddenInput />
-          </SegmentGroup.Item>
+            <Stack
+              direction="row"
+              gap={{ base: 1.5, md: 3 }}
+              fontSize={{ base: "2xs", sm: "xs", md: "sm" }}
+              align="center"
+            >
+              {icon} {t(labelKey)}
+            </Stack>
+          </Button>
         ))}
-      </SegmentGroup.Root>
+      </ButtonGroup>
     </Stack>
   );
 }

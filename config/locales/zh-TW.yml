@@ -1383,8 +1383,6 @@ zh-TW:
       results:
         competitor: 參賽者
         mean: 平均
-      errors:
-        round_closed: 該輪還未開啟
     my_competitions:
       title: 我的比賽
       disclaimer: 只有使用WCA報名系統的比賽才會顯示在這。如果您的比賽沒有顯示在此，請檢查比賽網站的參賽者名單。

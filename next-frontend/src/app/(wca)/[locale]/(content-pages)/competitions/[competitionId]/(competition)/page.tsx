@@ -27,7 +27,7 @@ export default async function CompetitionOverView({
 }
 
 async function GeneralPage({ competitionId }: { competitionId: string }) {
-  const { t } = await getT();
+  const { t, lng } = await getT();
   const {
     data: competitionInfo,
     error,
@@ -48,6 +48,14 @@ async function GeneralPage({ competitionId }: { competitionId: string }) {
       { params: { path: { competitionId } } },
     ));
 
+  const isFree =
+    !competitionInfo.registration_info.fees.base_entry_lowest_denomination;
+
+  const noPolicy =
+    competitionInfo.registration_info.refund_policy.percent === null;
+
+  const showRefundPolicy = !isFree && !noPolicy;
+
   return (
     // Two columns only from `lg`: at `md` the tab sidebar appears and takes 3xs of the
     //   row, which leaves each of two columns narrower than the cards in them.
@@ -61,6 +69,7 @@ async function GeneralPage({ competitionId }: { competitionId: string }) {
           competitionInfo={competitionInfo}
           bookmark={bookmarkRequest?.data}
           t={t}
+          lng={lng}
         />
         <RegistrationCard competitionInfo={competitionInfo} />
         <EventCard competitionInfo={competitionInfo} />
@@ -71,7 +80,9 @@ async function GeneralPage({ competitionId }: { competitionId: string }) {
           <VenueDetailsCard competitionInfo={competitionInfo} />
           <MarkdownFirstImage content={competitionInfo.information} />
         </Stack>
-        <RefundPolicyCard competitionInfo={competitionInfo} />
+        {showRefundPolicy && (
+          <RefundPolicyCard competitionInfo={competitionInfo} />
+        )}
       </VStack>
       <GridItem colSpan={{ base: 1, lg: 2 }}>
         <AdditionalInformationCard competitionInfo={competitionInfo} />

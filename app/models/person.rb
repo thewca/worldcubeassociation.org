@@ -275,6 +275,14 @@ class Person < ApplicationRecord
     user&.team_roles&.map(&:v1_team_membership) || []
   end
 
+  def officer_roles
+    user&.officer_role_metadata&.map(&:status) || []
+  end
+
+  def translator_locales
+    user&.translators&.map(&:locale) || []
+  end
+
   # Singles are the base because there is never an average without a single.
   def ranks_by_event
     ranks_average_by_event = ranks_average.index_by(&:event_id)
@@ -332,7 +340,7 @@ class Person < ApplicationRecord
   V1_SERIALIZE_OPTIONS = {
     skip_legacy_user_fields: true,
     only: %w[wca_id name gender],
-    methods: %w[url country_iso2 user_id delegate_status teams competition_count event_ids_with_results medals records completed_solves_count],
+    methods: %w[url country_iso2 user_id delegate_status teams officer_roles translator_locales competition_count event_ids_with_results medals records completed_solves_count],
     include: {
       avatar: UserAvatar::V1_SERIALIZE_OPTIONS,
       previous_persons: { skip_legacy_user_fields: true, only: %w[name], methods: %w[country_iso2] },

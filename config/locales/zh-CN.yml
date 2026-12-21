@@ -1479,8 +1479,6 @@ zh-CN:
         show_combined: 显示合并成绩
         forecast_view: 预测视图
         processing: 处理中
-      errors:
-        round_closed: 该轮尚未开始
       overview:
         upcoming: 即将推出
         in_progress: 现在
@@ -2536,8 +2534,8 @@ zh-CN:
         explanation_title: 个人资料成就说明
         explanation: 参赛者可以解锁显示在个人资料上的“成就”。这些成就主要基于成绩，但不仅限于成绩。
         badges_intro: 目前可以获得或显示的徽章有：
-        career: 职业生涯
-        career_length: 职业生涯长度
+        career: 生涯
+        career_length: 生涯长度
         years:
           other: 年
         medals: 奖牌

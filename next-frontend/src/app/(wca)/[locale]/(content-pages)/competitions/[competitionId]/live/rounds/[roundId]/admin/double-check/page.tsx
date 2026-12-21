@@ -6,12 +6,15 @@ import { LiveResultAdminProvider } from "@/providers/LiveResultAdminProvider";
 
 import OpenapiError from "@/components/ui/openapiError";
 import { getT } from "@/lib/i18n/get18n";
-import { VStack } from "@chakra-ui/react";
+import { Button, VStack } from "@chakra-ui/react";
 import { getSession } from "@/auth";
 import { serializableServerClientWithToken } from "@/lib/wca/wcaAPI";
 import ScoretakerFilter from "@/app/(wca)/[locale]/(content-pages)/competitions/[competitionId]/live/rounds/[roundId]/admin/double-check/ScoretakerFilter";
 import RoundOpenCheck from "@/components/live/RoundOpenCheck";
 import { RoundInfoProvider } from "@/providers/RoundInfoProvider";
+import NextLink from "next/link";
+import { route } from "nextjs-routes";
+import { LuArrowLeft } from "react-icons/lu";
 
 export default async function DoubleCheckPage({
   params,
@@ -62,6 +65,18 @@ export default async function DoubleCheckPage({
           item={competitionId}
         >
           <VStack gap="6" alignItems="stretch">
+            <Button asChild variant="outline" alignSelf="start">
+              <NextLink
+                href={route({
+                  pathname:
+                    "/competitions/[competitionId]/live/rounds/[roundId]/admin",
+                  query: { competitionId, roundId },
+                })}
+              >
+                <LuArrowLeft />
+                {t("competitions.live.admin.admin_view")}
+              </NextLink>
+            </Button>
             <ScoretakerFilter
               competitionId={competitionId}
               roundId={roundId}

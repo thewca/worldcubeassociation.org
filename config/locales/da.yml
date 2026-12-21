@@ -1643,9 +1643,9 @@ da:
       is_bookmarked: Du har gemt denne konkurrence
       number_of_bookmarks: Antal gange gemt
       name: Navn
-      location: Område
-      location_and_venue: Område og lokale
-      name_and_location: Navn og område
+      location: By
+      location_and_venue: By og lokale
+      name_and_location: Navn og by
       delegates: Delegeret/delegerede
       announced: Annonceret
       report_posted: Rapport offentliggjort
@@ -1679,6 +1679,7 @@ da:
       h2h_winner: '%{winner} vandt head-to-head-finalen i disciplinen %{event_name}.'
       h2h_first_runner_up: '%{first_runner_up} blev nummer to'
       h2h_second_runner_up: '%{second_runner_up} blev nummer tre.'
+      multiple_locations: Flere lokaler
     index:
       title: Konkurrencer
       all_events: Alle
@@ -1732,7 +1733,7 @@ da:
       select_hint: Vælg discipliner
       event: Disciplin
       name: Navn
-      location: Område
+      location: Land og by
       location_placeholder: Indtast en adresse
       use_my_location: Brug min placering
       location_sign_in_required: Log ind for at søge efter en adresse
@@ -2245,7 +2246,7 @@ da:
       name: Navn
       delegates: Delegeret/delegerede
       date: Dato
-      location: Område
+      location: By
       distance: Afstand
       before: før
       after: efter
@@ -2547,8 +2548,6 @@ da:
         show_combined: Vis kombinerede resultater
         forecast_view: Prognosevisning
         processing: Behandles
-      errors:
-        round_closed: Runden er endnu ikke åben
     registration_v2:
       register:
         panel:

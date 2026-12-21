@@ -968,6 +968,12 @@ RSpec.describe "Competition WCIF" do
         end.to raise_error(JSON::Schema::ValidationError)
       end
     end
+
+    it "renders the public WCIF when a person has no birthdate" do
+      organizer.update_columns(dob: nil)
+
+      expect(competition.to_wcif["persons"]).to include(a_hash_including("wcaUserId" => organizer.id))
+    end
   end
 
   describe "#set_wcif_competitor_limit!" do

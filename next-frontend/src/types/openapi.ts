@@ -11,7 +11,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get recent and future competitions using Integrated Live Results, grouped by status */
+        /** Get recent and future competitions, grouped by status */
         get: operations["getLiveCompetitions"];
         put?: never;
         post?: never;
@@ -1308,6 +1308,9 @@ export interface components {
             currency_code: string;
             competitor_limit: number | null;
             championship_types: string[];
+            /** @enum {string} */
+            scoretaking_software: "external" | "wca_live" | "internal";
+            external_website: string | null;
             /** Format: date-time */
             results_submitted_at?: string;
             /** Format: date-time */
@@ -2031,8 +2034,11 @@ export interface components {
             wca_id: string;
             /** @example Tim Reynolds */
             name: string;
-            /** @example m */
-            gender: string;
+            /**
+             * @description Null for a person whose gender was never recorded.
+             * @example m
+             */
+            gender: string | null;
             /** @example US */
             country_iso2: string;
             /**
@@ -2046,6 +2052,20 @@ export interface components {
              */
             delegate_status: string | null;
             teams: components["schemas"]["V1TeamMembership"][];
+            /**
+             * @description The WCA officer positions the person currently holds. Empty for a person without a WCA account.
+             * @example [
+             *       "executive_director"
+             *     ]
+             */
+            officer_roles: ("executive_director" | "chief_operating_officer" | "chair" | "vice_chair" | "secretary" | "treasurer")[];
+            /**
+             * @description The locales the person is currently a WCA translator for. Empty for a person without a WCA account.
+             * @example [
+             *       "pt-BR"
+             *     ]
+             */
+            translator_locales: string[];
             /**
              * Format: uri
              * @example https://www.worldcubeassociation.org/persons/2005REYN01
@@ -2849,8 +2869,14 @@ export interface components {
             };
             content: {
                 "application/json": {
-                    /** @enum {string} */
-                    status: "round is not open" | "user is not part of this round" | "Values cannot be 0, please omit them instead";
+                    /**
+                     * @description Numeric live results error code:
+                     *     - `-2000`: The round is not open
+                     *     - `-3000`: The competitor is not part of this round
+                     *     - `-3001`: Attempt values cannot be 0, omit them instead
+                     * @enum {integer}
+                     */
+                    error: -2000 | -3000 | -3001;
                     /** @description The rejected entry of a batch submission */
                     registration_id?: number;
                 };
@@ -2871,6 +2897,8 @@ export interface components {
                      *     - `-1003`: Opening the round would violate Regulation 9m1
                      *     - `-1004`: Opening the round would violate Regulation 9m2
                      *     - `-1005`: Opening the round would violate Regulation 9m3
+                     *     - `-1006`: The round is locked because the next round is open
+                     *     - `-1007`: The round already has results entered
                      *     - `-2000`: The round is not open
                      *     - `-2001`: The competitor already has results
                      *     - `-2002`: Competitors cannot be advanced in a first round
@@ -2878,7 +2906,7 @@ export interface components {
                      *     - `-2004`: Quitting would remove every competitor from the round
                      * @enum {integer}
                      */
-                    error: -1000 | -1001 | -1002 | -1003 | -1004 | -1005 | -2000 | -2001 | -2002 | -2003 | -2004;
+                    error: -1000 | -1001 | -1002 | -1003 | -1004 | -1005 | -1006 | -1007 | -2000 | -2001 | -2002 | -2003 | -2004;
                     /** @description The competitors that should advance instead, only sent with error `-2003` */
                     should_advance?: components["schemas"]["RoundLiveResult"][];
                 };
@@ -3652,6 +3680,7 @@ export interface operations {
                     };
                 };
             };
+            400: components["responses"]["LiveError"];
         };
     };
     closeRound: {
@@ -3678,6 +3707,7 @@ export interface operations {
                     };
                 };
             };
+            400: components["responses"]["LiveError"];
         };
     };
     openRound: {
