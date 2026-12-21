@@ -10,6 +10,7 @@ class LiveResult < ApplicationRecord
   alias_method :attempts, :live_attempts
 
   has_many :live_result_history_entries, dependent: :delete_all
+  has_many :live_records, dependent: :destroy
 
   after_save :trigger_recompute, if: :should_recompute?
 

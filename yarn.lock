@@ -1459,10 +1459,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@babel/runtime@npm:^7.29.19":
-  version: 7.29.19
-  resolution: "@babel/runtime@npm:7.29.19"
-  checksum: 10c0/c14c0706ebb0fc3047cd82ae1a1c3084d4e9a19af5df7fb7fd3d94db3382feb6f466dc13de4bfea5aa39603faabefd694ef55cb1478078ad319612ccf89fb527
+"@babel/runtime@npm:^7.29.20":
+  version: 7.29.20
+  resolution: "@babel/runtime@npm:7.29.20"
+  checksum: 10c0/33ee4d1d255812ee17f6d8db14a0bcef7a123bb6b28efb239f01b39f6bc2ec5bfc92050b5763e22ab7b46a4a5e4d7143b472f8008c5d558816c268b9ae770cc7
   languageName: node
   linkType: hard
 
@@ -2406,10 +2406,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@cubing/icons@npm:^3.0.5":
-  version: 3.0.5
-  resolution: "@cubing/icons@npm:3.0.5"
-  checksum: 10c0/79fd2d57da9b8ad6941c1118a339e12b245685ad48c81d8b08217663135563bc7fc0466dc79f21273f51051420f0f1056edffdcfc5e4df9c0e29040020703adf
+"@cubing/icons@npm:^3.1.0":
+  version: 3.1.0
+  resolution: "@cubing/icons@npm:3.1.0"
+  checksum: 10c0/65d7d2a88d6a1dcf95c4345a87281af0cae03d69e3d9334df09549dff2969cdb999e4731afafb4a8ae8ba4d988f2690111ec832a2f7a6454d5c9995dd63cda1e
   languageName: node
   linkType: hard
 
@@ -3472,25 +3472,25 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tanstack/query-core@npm:5.108.7":
-  version: 5.108.7
-  resolution: "@tanstack/query-core@npm:5.108.7"
-  checksum: 10c0/9205cbd14ecd24cdfa2efd7b3a849d4718d636588f0ee5f6c35a329535335021305a708a5b09bdb72ada636cf55d834594541c07897e1dd9e6ee6945c3543aa7
+"@tanstack/query-core@npm:5.108.9":
+  version: 5.108.9
+  resolution: "@tanstack/query-core@npm:5.108.9"
+  checksum: 10c0/d6a8dd6de4fd5bc8b4cb46d738dea3788d485f7077e00627c432a32eb361bcfe82770e949e627d3a6035bc7c519252cbadef46a36c7c89a45dd39c63553dd790
   languageName: node
   linkType: hard
 
-"@tanstack/react-query@npm:^5.108.7":
-  version: 5.108.7
-  resolution: "@tanstack/react-query@npm:5.108.7"
+"@tanstack/react-query@npm:^5.108.9":
+  version: 5.108.9
+  resolution: "@tanstack/react-query@npm:5.108.9"
   dependencies:
-    "@tanstack/query-core": "npm:5.108.7"
+    "@tanstack/query-core": "npm:5.108.9"
   peerDependencies:
     "@types/react": ^18 || ^19
     react: ^18 || ^19
   peerDependenciesMeta:
     "@types/react":
       optional: true
-  checksum: 10c0/43890f46444d0da6f26cd310b5acca50b4c2678e80657621097f1a7f0a75e82b6a59bc7281ed8f0c4561f1cca3f22b9fe47c54f5fe5088c250bd184bd269ed66
+  checksum: 10c0/d47a65023fdb5f2dcd9d9581d049be1be04651ffc1a6b03e170f1a2ac30ed8b88ade8a87fe50332e95115ccb21a4fe71fd4a9038f08ec653313cb0ebcc5eb077
   languageName: node
   linkType: hard
 
@@ -6448,10 +6448,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"flag-icons@npm:^7.8.0":
-  version: 7.8.0
-  resolution: "flag-icons@npm:7.8.0"
-  checksum: 10c0/74290d82d38d315aa67db2abcacb0070c2db4169635e0035a15a06bd44646770d164259121a994886b8aaf4aab54c86fb4661879e9750ceafc28c4dd908a6061
+"flag-icons@npm:^7.9.0":
+  version: 7.9.0
+  resolution: "flag-icons@npm:7.9.0"
+  checksum: 10c0/ba8ffb6ba84511402eef17d67c961af8ef53f1a4dad4e504695787fd8f26aa751a1479d4928ccd1d596bb845e30baf5e9b25490ec9ea55126e30023c9521311d
   languageName: node
   linkType: hard
 
@@ -7596,7 +7596,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"js-yaml@npm:^5.4.1, js-yaml@npm:^5.5.0":
+"js-yaml@npm:^5.4.1":
   version: 5.5.0
   resolution: "js-yaml@npm:5.5.0"
   dependencies:
@@ -7604,6 +7604,17 @@ __metadata:
   bin:
     js-yaml: bin/js-yaml.mjs
   checksum: 10c0/311619f44dd788657e9b81d4b5c60ff367441f364045e3796bc604a41f25819852748fb173ae82f2553d53cb609d7fdb79e0a74148892cb2c085eebe91839b53
+  languageName: node
+  linkType: hard
+
+"js-yaml@npm:^5.6.1":
+  version: 5.6.1
+  resolution: "js-yaml@npm:5.6.1"
+  dependencies:
+    argparse: "npm:^3.0.3"
+  bin:
+    js-yaml: bin/js-yaml.mjs
+  checksum: 10c0/6b73683797aa43b6cc2aacbf6ab1fb1e3e59d9731ebf83d516921ccb2c5b05f19d4ccd296be8b2d3a70d517182cf68acb69a995bc1925cdf284442b16da36fc9
   languageName: node
   linkType: hard
 
@@ -10401,8 +10412,8 @@ __metadata:
     "@babel/plugin-transform-runtime": "npm:^7.29.18"
     "@babel/preset-env": "npm:^7.29.14"
     "@babel/preset-react": "npm:^7.29.17"
-    "@babel/runtime": "npm:^7.29.19"
-    "@cubing/icons": "npm:^3.0.5"
+    "@babel/runtime": "npm:^7.29.20"
+    "@cubing/icons": "npm:^3.1.0"
     "@fullcalendar/core": "npm:^6.1.22"
     "@fullcalendar/interaction": "npm:^6.1.22"
     "@fullcalendar/luxon3": "npm:^6.1.22"
@@ -10414,7 +10425,7 @@ __metadata:
     "@rails/ujs": "npm:^7.1.600"
     "@stripe/react-stripe-js": "npm:^8.0.0"
     "@stripe/stripe-js": "npm:^10.5.0"
-    "@tanstack/react-query": "npm:^5.108.7"
+    "@tanstack/react-query": "npm:^5.108.9"
     "@tanstack/react-table": "npm:^8.21.3"
     autonumeric: "npm:^4.10.10"
     autosize: "npm:^6.0.1"
@@ -10440,10 +10451,10 @@ __metadata:
     eslint-plugin-react-hooks: "npm:^5.2.0"
     expose-loader: "npm:^5.0.1"
     file-loader: "npm:^6.2.0"
-    flag-icons: "npm:^7.8.0"
+    flag-icons: "npm:^7.9.0"
     i18n-js: "npm:^4.5.4"
     jquery: "npm:3.7.1"
-    js-yaml: "npm:^5.5.0"
+    js-yaml: "npm:^5.6.1"
     jshint: "npm:^2.13.6"
     leaflet: "npm:^1.9.4"
     leaflet-geosearch: "npm:^5.4.0"
@@ -10483,7 +10494,7 @@ __metadata:
     stylelint-scss: "npm:^7.5.0"
     terser-webpack-plugin: "npm:^5.6.1"
     webpack: "npm:^5.113.0"
-    webpack-assets-manifest: "npm:^6.5.6"
+    webpack-assets-manifest: "npm:^6.5.7"
     webpack-bundle-analyzer: "npm:^5.4.3"
     webpack-cli: "npm:^7.3.1"
     webpack-dev-server: "npm:^5.2.7"
@@ -10647,7 +10658,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"schema-utils@npm:^4.8.2, schema-utils@npm:^4.8.3, schema-utils@npm:^4.8.5":
+"schema-utils@npm:^4.8.2, schema-utils@npm:^4.8.5":
   version: 4.8.5
   resolution: "schema-utils@npm:4.8.5"
   dependencies:
@@ -10663,6 +10674,25 @@ __metadata:
   bin:
     schema-utils: bin/schema-utils.js
   checksum: 10c0/fc8b01eef99310cb51efdc7af01d3c00a663f3f1a8f5971165a108ff27a7d1e2eb9300e947456de60bfcd5384a0892ce14054ab64b692fc9c1f60aef97c30d56
+  languageName: node
+  linkType: hard
+
+"schema-utils@npm:^4.8.7":
+  version: 4.8.7
+  resolution: "schema-utils@npm:4.8.7"
+  dependencies:
+    "@types/json-schema": "npm:^7.0.15"
+    ajv: "npm:^8.20.0"
+    ajv-formats: "npm:^3.0.1"
+    ajv-keywords: "npm:^5.1.0"
+  peerDependencies:
+    webpack: ^5.0.0
+  peerDependenciesMeta:
+    webpack:
+      optional: true
+  bin:
+    schema-utils: bin/schema-utils.js
+  checksum: 10c0/99cc0692636d4266ffa040fd0e3e5000744c8024322c81ed7738122b2b06c0373f776c26e69caaba0234e5dfb0b2439b8ab06c0201a28f759cce4956d461103c
   languageName: node
   linkType: hard
 
@@ -10708,11 +10738,11 @@ __metadata:
   linkType: hard
 
 "semver@npm:^6.3.0, semver@npm:^6.3.1":
-  version: 6.3.1
-  resolution: "semver@npm:6.3.1"
+  version: 6.3.2
+  resolution: "semver@npm:6.3.2"
   bin:
     semver: bin/semver.js
-  checksum: 10c0/e3d79b609071caa78bcb6ce2ad81c7966a46a7431d9d58b8800cfa9cb6a63699b3899a0e4bcce36167a284578212d9ae6942b6929ba4aa5015c079a67751d42d
+  checksum: 10c0/210073b9a7ca6e854ae003d2a735937ac9bce09b34975f28e1dd4c9fce41c1ebfa11aa2babf25ed72c1c79037db39ef7cfba441d05888d558745f47becc14c8f
   languageName: node
   linkType: hard
 
@@ -11568,6 +11598,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"tapable@npm:^2.3.6":
+  version: 2.3.6
+  resolution: "tapable@npm:2.3.6"
+  checksum: 10c0/68452c4d7aa5c43d7fca2e6ae6e34681f6a82aa6f3aaf1ce3d61d56aa1450ee3bd1c3d5d6abb515b498ab1bcb5edc7ef433d016373b55ea6f8f34dabab34064a
+  languageName: node
+  linkType: hard
+
 "tar@npm:^6.1.11, tar@npm:^6.1.2":
   version: 6.2.1
   resolution: "tar@npm:6.2.1"
@@ -12034,17 +12071,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"webpack-assets-manifest@npm:^6.5.6":
-  version: 6.5.6
-  resolution: "webpack-assets-manifest@npm:6.5.6"
+"webpack-assets-manifest@npm:^6.5.7":
+  version: 6.5.7
+  resolution: "webpack-assets-manifest@npm:6.5.7"
   dependencies:
     deepmerge: "npm:^4.3.1"
     proper-lockfile: "npm:^4.1.2"
-    schema-utils: "npm:^4.8.3"
-    tapable: "npm:^2.3.4"
+    schema-utils: "npm:^4.8.7"
+    tapable: "npm:^2.3.6"
   peerDependencies:
     webpack: ^5.61.0
-  checksum: 10c0/9ede2bf0ae07731d547bc0fc44b09b83c3910eb7ead24a4b48cdc0fd4471b501131334a99c8e4a1594f22b30cd1508d28262b3764fb0357aaf17fe316eb8bc6b
+  checksum: 10c0/b2c04afe16d7f1b981037e3001d7eed20e533adbc738c6941573f238dc39846f23c442e4e21b29e6981840a4e22333e065494f5f61ee0bdd81aedf1aa6fcd7f7
   languageName: node
   linkType: hard
 

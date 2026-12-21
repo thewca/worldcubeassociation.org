@@ -94,6 +94,7 @@ module DatabaseDumper
           posting_by
           main_event_id
           lead_delegate_id
+          lead_organizer_id
           cancelled_at
           cancelled_by
           waiting_list_deadline_date
@@ -468,6 +469,7 @@ module DatabaseDumper
         ],
       ),
     }.freeze,
+    "live_records" => :skip_all_rows,
     "live_results" => :skip_all_rows,
     "live_result_history_entries" => :skip_all_rows,
     "live_attempts" => :skip_all_rows,
@@ -875,6 +877,7 @@ module DatabaseDumper
       ),
     }.freeze,
     "wcif_extensions" => :skip_all_rows,
+    "wcif_revisions" => :skip_all_rows,
     "assignments" => :skip_all_rows,
     "paypal_records" => :skip_all_rows,
     "stripe_records" => :skip_all_rows,

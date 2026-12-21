@@ -120,7 +120,9 @@ export default function FilteredScrambles({
                                       })
                                     : scramble.scramble_num}
                                 </Table.Cell>
-                                <Table.Cell>{scramble.scramble}</Table.Cell>
+                                <Table.Cell whiteSpace="pre-line">
+                                  {scramble.scramble}
+                                </Table.Cell>
                               </Table.Row>
                             )),
                         )}

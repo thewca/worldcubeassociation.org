@@ -30,11 +30,11 @@ type FilterActions = {
 };
 
 interface FilterBoxProps {
-  variant: "records" | "rankings";
+  hideRegion?: boolean;
   filterState: FilterState;
   filterActions: FilterActions;
   eventPicker: React.ReactElement;
-  children: React.ReactElement;
+  children: React.ReactNode;
 }
 
 interface RecordsFilterBoxProps {
@@ -46,20 +46,18 @@ interface RecordsFilterBoxProps {
 }
 
 interface RankingsFilterBoxProps {
+  hideRegion: boolean;
   filterState: FilterState & {
     event: string;
     rankingType: string;
-    show: string;
   };
   filterActions: FilterActions & {
     setEvent: (event: string) => void;
-    setShow: (show: string) => void;
     setType: (type: string) => void;
   };
 }
 
 interface SegmentedFieldProps {
-  breakpoint?: "sm" | "md";
   label: string;
   value: string;
   items: { label: string; value: string }[];
@@ -68,7 +66,6 @@ interface SegmentedFieldProps {
 
 // Use a select on narrow screens where the segmented controls don't fit.
 function SegmentedField({
-  breakpoint = "md",
   label,
   value,
   items,
@@ -77,10 +74,10 @@ function SegmentedField({
   const collection = createListCollection({ items });
 
   return (
-    <Field.Root>
+    <Field.Root w="auto">
       <Field.Label>{label}</Field.Label>
       <SegmentGroup.Root
-        hideBelow={breakpoint}
+        hideBelow="sm"
         value={value}
         onValueChange={(e) => onChange(e.value!)}
         size="md"
@@ -89,7 +86,7 @@ function SegmentedField({
         <SegmentGroup.Items items={items} />
       </SegmentGroup.Root>
       <Select.Root
-        hideFrom={breakpoint}
+        hideFrom="sm"
         collection={collection}
         value={[value]}
         onValueChange={({ value }) => value[0] && onChange(value[0])}
@@ -138,7 +135,6 @@ export function RecordsFilterBox({
 
   return (
     <FilterBox
-      variant="records"
       filterState={filterState}
       filterActions={filterActions}
       eventPicker={
@@ -150,51 +146,25 @@ export function RecordsFilterBox({
         />
       }
     >
-      <Stack
-        direction={{ base: "column", sm: "row" }}
-        gap={{ base: 2, md: 4 }}
-        justifySelf={{ md: "start" }}
-      >
+      {filterState.view === "current" && (
         <SegmentedField
-          breakpoint="sm"
-          label={t("results.selector_elements.gender_selector.gender")}
-          value={filterState.gender}
+          label={t("results.records.group_by")}
+          value={filterState.groupBy}
           items={[
-            {
-              value: "All",
-              label: t("results.selector_elements.gender_selector.gender_all"),
-            },
-            {
-              value: "Male",
-              label: t("results.selector_elements.gender_selector.male"),
-            },
-            {
-              value: "Female",
-              label: t("results.selector_elements.gender_selector.female"),
-            },
+            { value: "event", label: t("results.table_elements.event") },
+            { value: "type", label: t("results.records.single_average") },
           ]}
-          onChange={filterActions.setGender}
+          onChange={(value) =>
+            filterActions.setGroupBy(value === "type" ? "type" : "event")
+          }
         />
-        {filterState.view === "current" && (
-          <SegmentedField
-            breakpoint="sm"
-            label={t("results.records.group_by")}
-            value={filterState.groupBy}
-            items={[
-              { value: "event", label: t("results.table_elements.event") },
-              { value: "type", label: t("results.records.single_average") },
-            ]}
-            onChange={(value) =>
-              filterActions.setGroupBy(value === "type" ? "type" : "event")
-            }
-          />
-        )}
-      </Stack>
+      )}
     </FilterBox>
   );
 }
 
 export function RankingsFilterBox({
+  hideRegion,
   filterState,
   filterActions,
 }: RankingsFilterBoxProps) {
@@ -216,7 +186,7 @@ export function RankingsFilterBox({
 
   return (
     <FilterBox
-      variant="rankings"
+      hideRegion={hideRegion}
       filterState={filterState}
       filterActions={filterActions}
       eventPicker={
@@ -227,13 +197,59 @@ export function RankingsFilterBox({
         />
       }
     >
-      <Stack direction={{ base: "column", md: "row" }}>
-        <SegmentedField
-          label={t("results.selector_elements.type_selector.type")}
-          value={filterState.rankingType}
-          items={rankingTypeItems}
-          onChange={filterActions.setType}
+      <SegmentedField
+        label={t("results.selector_elements.type_selector.type")}
+        value={filterState.rankingType}
+        items={rankingTypeItems}
+        onChange={filterActions.setType}
+      />
+    </FilterBox>
+  );
+}
+
+function FilterBox({
+  hideRegion,
+  filterState,
+  filterActions,
+  eventPicker,
+  children,
+}: FilterBoxProps) {
+  const { t } = useT();
+
+  return (
+    <Grid
+      bg="bg"
+      w="full"
+      p={{ base: 4, md: 6 }}
+      borderRadius="md"
+      boxShadow="sm"
+      templateColumns={{
+        base: "minmax(0, 1fr)",
+        md: hideRegion
+          ? undefined
+          : "minmax(0, {sizes.sm}) minmax(max-content, 1fr)",
+      }}
+      gap={2}
+      columnGap={{ md: 4 }}
+    >
+      <GridItem gridColumn="1 / -1" minW={0}>
+        {eventPicker}
+      </GridItem>
+      {!hideRegion && (
+        <RegionSelector
+          region={filterState.region}
+          onRegionChange={filterActions.setRegion}
+          label={t("common.country")}
+          t={t}
+          name={t("delegates_page.all_regions")}
         />
+      )}
+      <Stack
+        direction={{ base: "column", sm: "row" }}
+        flexWrap="wrap"
+        gap={{ base: 2, md: 4 }}
+        justifySelf={{ md: "start" }}
+      >
         <SegmentedField
           label={t("results.selector_elements.gender_selector.gender")}
           value={filterState.gender}
@@ -253,69 +269,8 @@ export function RankingsFilterBox({
           ]}
           onChange={filterActions.setGender}
         />
-        <SegmentedField
-          label={t("results.selector_elements.show_selector.show")}
-          value={filterState.show}
-          items={[
-            {
-              value: "100 persons",
-              label: t("results.selector_elements.show_selector.persons"),
-            },
-            {
-              value: "100 results",
-              label: t("results.selector_elements.show_selector.results"),
-            },
-            {
-              value: "by region",
-              label: t("results.selector_elements.show_selector.by_region"),
-            },
-          ]}
-          onChange={filterActions.setShow}
-        />
+        {children}
       </Stack>
-    </FilterBox>
-  );
-}
-
-function FilterBox({
-  variant,
-  filterState,
-  filterActions,
-  eventPicker,
-  children,
-}: FilterBoxProps) {
-  const { t } = useT();
-  const isRecords = variant === "records";
-
-  return (
-    <Grid
-      bg="bg"
-      w="full"
-      p={{ base: 4, md: 6 }}
-      borderRadius="md"
-      boxShadow={isRecords ? "sm" : "md"}
-      borderWidth={isRecords ? "0" : "1px"}
-      borderColor="gray.100"
-      templateColumns={{
-        base: "minmax(0, 1fr)",
-        md: isRecords
-          ? "minmax(0, {sizes.sm}) minmax(max-content, 1fr)"
-          : undefined,
-      }}
-      gap={2}
-      columnGap={{ md: 4 }}
-    >
-      <GridItem gridColumn="1 / -1" minW={0}>
-        {eventPicker}
-      </GridItem>
-      <RegionSelector
-        region={filterState.region}
-        onRegionChange={filterActions.setRegion}
-        label={t("common.country")}
-        t={t}
-        name={t("delegates_page.all_regions")}
-      />
-      {children}
     </Grid>
   );
 }
