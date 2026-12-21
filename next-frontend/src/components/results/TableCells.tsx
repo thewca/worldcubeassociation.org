@@ -109,6 +109,12 @@ function RecordBadge({
   );
 }
 
+export function RecordTag({ recordTag }: { recordTag: string }) {
+  const badge = recordTagBadge(recordTag);
+
+  return badge && <RecordBadge badge={badge} size="sm" />;
+}
+
 // Renders the record badge as a superscript floating off the top-right corner
 // of its content, without overflowing the surrounding text's line box.
 export function WithRecordTag({

@@ -13,6 +13,7 @@ class Round < ApplicationRecord
 
   has_one :competition, through: :competition_event
   delegate :competition_id, to: :competition_event
+  delegate :name, to: :competition, prefix: true
 
   has_many :h2h_matches, -> { order(:match_number) }, inverse_of: :round
   alias_method :matches, :h2h_matches

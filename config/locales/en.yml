@@ -1548,6 +1548,11 @@ en:
         past_month: "Past month"
         no_upcoming: "There are no upcoming competitions with live results."
         search: "Search competitions"
+        #context: heading of the list of records set in live results of recent competitions
+        recent_records: "Recent records"
+        no_recent_records: "There are no recent records."
+        #context: column heading above record markers like WR or NR
+        record: "Record"
       manage_rounds: "Manage Rounds"
       incompatible:
         external: "This competition is using external scoretaking software - please consult the competition information to find out where to view live scores."

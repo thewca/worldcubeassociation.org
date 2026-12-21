@@ -247,4 +247,45 @@ RSpec.describe Live::Records do
 
     expect { CompetitionResultsImport.post_results(competition, scoretaker) }.to change(LiveRecord, :count).to(0)
   end
+
+  describe ".recent" do
+    def recent_single_records
+      described_class.recent(1.day.ago.to_date).filter(&:record_type_single?)
+    end
+
+    it "lists a result once with its widest record" do
+      live_result = enter_result(registration, 400)
+
+      expect(recent_single_records.map { [it.live_result, it.record_scope] }).to eq [[live_result, "world"]]
+    end
+
+    context "with two rounds" do
+      let(:round) { create(:round, competition: competition, event_id: "333", format_id: "a", number: 1, total_number_of_rounds: 2) }
+      let!(:second_round) do
+        create(:round, competition: competition, event_id: "333", format_id: "a", number: 2, total_number_of_rounds: 2,
+                       participation_source: round, participation_condition: ResultConditions::Ranking.new(scope: "single", value: 8))
+      end
+
+      it "lists only the best value of a record that was broken twice" do
+        enter_result(registration, 900)
+        second_round_result = enter_result(other_registration, 850, into_round: second_round)
+
+        expect(recent_single_records.map(&:live_result)).to eq [second_round_result]
+      end
+    end
+
+    it "lists records of different regions separately" do
+      us_result = enter_result(registration, 900)
+      ca_registration = create(:registration, :accepted, competition: competition, user: create(:user, country_iso2: "CA"), event_ids: %w[333])
+      ca_result = enter_result(ca_registration, 950)
+
+      expect(recent_single_records.map(&:live_result)).to contain_exactly(us_result, ca_result)
+    end
+
+    it "does not list records of competitions that started before the given date" do
+      enter_result(registration, 900)
+
+      expect(described_class.recent(competition.start_date + 1.day)).to be_empty
+    end
+  end
 end

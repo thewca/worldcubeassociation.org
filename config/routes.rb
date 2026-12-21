@@ -377,6 +377,7 @@ Rails.application.routes.draw do
       get '/persons/:wca_id/records' => 'persons#records', as: :person_records
       get '/geocoding/search' => 'geocoding#search', as: :geocoding_search
       get '/competitions/live' => 'competitions#live', as: :live_competitions
+      get '/competitions/live/records' => 'competitions#live_records', as: :live_records
 
       resources :competitions, only: %i[show] do
         get '/results' => 'competitions#results', as: :results
