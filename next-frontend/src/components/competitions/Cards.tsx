@@ -35,6 +35,9 @@ import { connection } from "next/server";
 import { googleMapsPlaceUrl } from "@/lib/wca/maps";
 import { formatDateRange } from "@/lib/dates/format";
 import type { ReactNode } from "react";
+import NextLink from "next/link";
+import { LuArrowRight } from "react-icons/lu";
+import { route } from "nextjs-routes";
 
 export async function VenueDetailsCard({
   competitionInfo,
@@ -457,6 +460,19 @@ export function InfoCard({
                   lng,
                 )}
             </Stat.ValueText>
+            <Stat.HelpText>
+              <Link asChild colorPalette="blue" textStyle="sm">
+                <NextLink
+                  href={route({
+                    pathname: "/competitions/[competitionId]/schedule",
+                    query: { competitionId: competitionInfo.id },
+                  })}
+                >
+                  {t("competitions.competition_info.view_schedule")}{" "}
+                  <LuArrowRight />
+                </NextLink>
+              </Link>
+            </Stat.HelpText>
           </Stat.Root>
 
           <Stat.Root variant="competition">
