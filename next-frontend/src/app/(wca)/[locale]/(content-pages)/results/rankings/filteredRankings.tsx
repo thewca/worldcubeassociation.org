@@ -5,6 +5,7 @@ import { VStack } from "@chakra-ui/react";
 import Loading from "@/components/ui/loading";
 import { RankingsFilterBox } from "@/components/results/FilterBox";
 import { useT } from "@/lib/i18n/useI18n";
+import { FOUR_PAD_FILTERABLE_EVENT_IDS } from "@/lib/wca/data/events";
 import { getMediumDateString } from "@/lib/wca/dates";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import RankingsTable from "@/components/results/RankingsTable";
@@ -23,6 +24,9 @@ type FilterParams = {
 
 function createUrl(params: FilterParams) {
   const { event, region, gender, show, rankingType, is4Pad } = params;
+  const applies4PadFilter =
+    is4Pad && FOUR_PAD_FILTERABLE_EVENT_IDS.includes(event);
+
   return route({
     pathname: "/results/rankings",
     query: {
@@ -31,7 +35,7 @@ function createUrl(params: FilterParams) {
       gender,
       show,
       type: rankingType,
-      is_4_pad: is4Pad ? "true" : undefined,
+      is_4_pad: applies4PadFilter ? "true" : undefined,
     },
   });
 }
