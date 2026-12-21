@@ -144,8 +144,8 @@ GEM
     aws-sdk-kms (1.145.0)
       aws-sdk-core (~> 3, >= 3.270.0)
       aws-sigv4 (~> 1.5)
-    aws-sdk-rds (1.339.0)
-      aws-sdk-core (~> 3, >= 3.270.0)
+    aws-sdk-rds (1.343.0)
+      aws-sdk-core (~> 3, >= 3.277.0)
       aws-sigv4 (~> 1.5)
     aws-sdk-s3 (1.245.2)
       aws-sdk-core (~> 3, >= 3.269.0)
@@ -1163,7 +1163,7 @@ CHECKSUMS
   aws-sdk-cloudfront (1.175.0) sha256=35811d374b9435354cd1a905bc17d800a8cf7561126cf3af13f7228cc73f7bae
   aws-sdk-core (3.277.0) sha256=ca7416bdbf39c72360c18e44c316989a7c4b0655916e6cf661631417f0be42da
   aws-sdk-kms (1.145.0) sha256=ddbe86fca434f9a28bd0480b68fc0ce8bae555b6fd41b370bb00caa2dcf58853
-  aws-sdk-rds (1.339.0) sha256=f6861a673af9d89901cd526c2fef0588541c9bdd83837e27a465217847e7c159
+  aws-sdk-rds (1.343.0) sha256=2d172d6c2b832d898c7d4f55ea78d5f29132c7611e22905f51d8f7f5c1da1bff
   aws-sdk-s3 (1.245.2) sha256=df02d9a5d969728c8c6f3b48e783646a839215dca6c5242cea45eb14144fad7a
   aws-sdk-sqs (1.131.0) sha256=836c9fb4a23cbca4d0b947ec9b1e7e396d483da134e7939611bdd62058baaa33
   aws-sigv4 (1.12.1) sha256=6973ff95cb0fd0dc58ba26e90e9510a2219525d07620c8babeb70ef831826c00
