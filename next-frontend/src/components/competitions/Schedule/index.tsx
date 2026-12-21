@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import CalendarView from "./CalendarView";
 import TableView from "./TableView";
 import TimeZoneSelector from "./TimeZoneSelector";
-import VenuesAndRooms from "./VenuesAndRooms";
+import { RoomFilter, VenueInfo, VenueSelector } from "./VenuesAndRooms";
 import ViewSelector from "./ViewSelector";
 import {
   earliestWithLongestTieBreaker,
@@ -66,16 +66,6 @@ export default function Schedule({
   const uniqueTimeZones = [...new Set(venues.map((venue) => venue.timezone))];
   const timeZoneCount = uniqueTimeZones.length;
 
-  const setActiveVenueIndexAndUpdateTimeZone = (newIndex: number) => {
-    // First tab represents "all" and has index -1
-    if (newIndex >= 0 && followVenueSelection) {
-      const venueTimeZone = venues[newIndex].timezone;
-      setActiveTimeZone(venueTimeZone);
-    }
-
-    setActiveVenueIndex(newIndex);
-  };
-
   // rooms
 
   const roomsOfActiveVenues = activeVenues.flatMap((venue) => venue.rooms);
@@ -83,6 +73,23 @@ export default function Schedule({
   const activeRooms = roomsOfActiveVenues.filter((room) =>
     activeRoomIds.asSet.has(room.id),
   );
+
+  const hasRoomFilter = roomsOfActiveVenues.length > 1;
+
+  const changeVenue = (newIndex: number) => {
+    // -1 represents "all venues"
+    const newVenues = newIndex >= 0 ? [venues[newIndex]] : venues;
+
+    activeRoomIds.update(
+      newVenues.flatMap((venue) => venue.rooms).map((room) => room.id),
+    );
+
+    if (newIndex >= 0 && followVenueSelection) {
+      setActiveTimeZone(venues[newIndex].timezone);
+    }
+
+    setActiveVenueIndex(newIndex);
+  };
 
   // events
 
@@ -137,6 +144,16 @@ export default function Schedule({
         </Tooltip>
       </Stack>
 
+      {venueCount > 1 && (
+        <VenueSelector
+          wcifVenues={venues}
+          activeVenueIndex={activeVenueIndex}
+          setActiveVenueIndex={changeVenue}
+        />
+      )}
+
+      <VenueInfo activeVenue={activeVenueOrNull} venueCount={venueCount} />
+
       {timeZoneCount > 1 && (
         <Alert.Root status="warning" size="sm">
           <Alert.Indicator />
@@ -146,18 +163,18 @@ export default function Schedule({
         </Alert.Root>
       )}
 
-      <VenuesAndRooms
-        wcifVenues={venues}
-        activeVenue={activeVenueOrNull}
-        activeVenueIndex={activeVenueIndex}
-        setActiveVenueIndex={setActiveVenueIndexAndUpdateTimeZone}
-        rooms={roomsOfActiveVenues}
-        activeRoomIds={activeRoomIds.asArray}
-        updateRooms={activeRoomIds.update}
-        toggleRoom={activeRoomIds.toggle}
-        clearRooms={activeRoomIds.clear}
-        setActiveTimeZone={setActiveTimeZone}
-      />
+      {hasRoomFilter && (
+        <RoomFilter
+          wcifVenues={venues}
+          rooms={roomsOfActiveVenues}
+          activeRoomIds={activeRoomIds.asArray}
+          updateRooms={activeRoomIds.update}
+          toggleRoom={activeRoomIds.toggle}
+          clearRooms={activeRoomIds.clear}
+          showVenueName={activeVenueOrNull === undefined && venueCount > 1}
+          setActiveTimeZone={setActiveTimeZone}
+        />
+      )}
 
       <Box border="sm" borderRadius="l3" padding="4">
         <FormEventSelector
