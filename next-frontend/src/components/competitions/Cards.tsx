@@ -7,6 +7,7 @@ import {
   Text,
   Stat,
   Wrap,
+  Button,
 } from "@chakra-ui/react";
 import BookmarkIcon from "@/components/icons/BookmarkIcon";
 import CompRegoOpenDateIcon from "@/components/icons/CompRegoOpenDateIcon";
@@ -460,19 +461,6 @@ export function InfoCard({
                   lng,
                 )}
             </Stat.ValueText>
-            <Stat.HelpText hideFrom="lg">
-              <Link asChild colorPalette="blue" textStyle="sm">
-                <NextLink
-                  href={route({
-                    pathname: "/competitions/[competitionId]/schedule",
-                    query: { competitionId: competitionInfo.id },
-                  })}
-                >
-                  {t("competitions.competition_info.view_schedule")}
-                  <LuArrowRight />
-                </NextLink>
-              </Link>
-            </Stat.HelpText>
           </Stat.Root>
 
           <Stat.Root variant="competition">
@@ -518,6 +506,19 @@ export function InfoCard({
             </Stat.ValueText>
           </Stat.Root>
         </SimpleGrid>
+        <Button hideFrom="lg" asChild>
+          <Link asChild textStyle="sm">
+            <NextLink
+              href={route({
+                pathname: "/competitions/[competitionId]/schedule",
+                query: { competitionId: competitionInfo.id },
+              })}
+            >
+              {t("competitions.competition_info.view_schedule")}
+              <LuArrowRight />
+            </NextLink>
+          </Link>
+        </Button>
       </Card.Body>
     </Card.Root>
   );
