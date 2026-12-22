@@ -29,5 +29,6 @@ module Live
     # Result entry errors
     COMPETITOR_NOT_IN_ROUND = -3000
     ZERO_ATTEMPT_VALUE = -3001
+    NO_ATTEMPTS = -3002
   end
 end

@@ -2917,9 +2917,10 @@ export interface components {
                      *     - `-2000`: The round is not open
                      *     - `-3000`: The competitor is not part of this round
                      *     - `-3001`: Attempt values cannot be 0, omit them instead
+                     *     - `-3002`: At least one attempt is required, clear the result instead
                      * @enum {integer}
                      */
-                    error: -2000 | -3000 | -3001;
+                    error: -2000 | -3000 | -3001 | -3002;
                     /** @description The rejected entry of a batch submission */
                     registration_id?: number;
                 };
