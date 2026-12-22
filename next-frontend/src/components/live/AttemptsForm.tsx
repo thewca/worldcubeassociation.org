@@ -239,7 +239,11 @@ export default function AttemptsForm({
           </AttemptFieldsNav>
           <Button
             onClick={confirmSubmission}
-            disabled={isPending || !hasChanges}
+            disabled={
+              isPending ||
+              !hasChanges ||
+              (batchMode && attempts.every((a) => a === 0))
+            }
           >
             {batchMode
               ? t("competitions.live.admin.add_to_batch")
