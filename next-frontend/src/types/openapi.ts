@@ -673,6 +673,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/results/records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get regional records
+         * @description The records of one region, either the ones currently standing or every record ever set there. Ties are returned as separate records. Public: no authentication required.
+         */
+        get: operations["v1Records"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/geocoding/search": {
         parameters: {
             query?: never;
@@ -2096,6 +2116,26 @@ export interface components {
         };
         V1PersonResults: components["schemas"]["V1PersonResult"][];
         V1Results: components["schemas"]["V1Result"][];
+        /** @description A record set within one region. A world record is also a continental and a national record, so it appears once per region it was set in. */
+        V1RegionalRecord: {
+            /** @example 1042 */
+            id: number;
+            /** @example 333 */
+            event_id: string;
+            /** @enum {string} */
+            record_type: "single" | "average";
+            /** @example 305 */
+            value: number;
+            /**
+             * Format: date
+             * @example 2025-06-12
+             */
+            record_date: string;
+            /** @example 6709306 */
+            result_id: number;
+            /** @description The result that set the record. Only present when requested with `include_results`. */
+            result?: components["schemas"]["V1Result"];
+        };
         GeocodedLocation: {
             /** @example Berlin, Germany */
             formatted_address: string;
@@ -3850,6 +3890,43 @@ export interface operations {
             };
             /** @description No person with this WCA ID */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1Records: {
+        parameters: {
+            query?: {
+                /** @description `world`, a continent ID or a country ISO2 code. */
+                region?: string;
+                event_id?: string;
+                /** @description `current` returns the standing records, `history` every record set, newest first. */
+                view?: "current" | "history";
+                /** @description Only return records set by competitors of this gender. */
+                gender?: "m" | "f" | "o";
+                /** @description Include the result that set each record. */
+                include_results?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successfully retrieved records */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V1RegionalRecord"][];
+                };
+            };
+            /** @description Unknown region, view or gender */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

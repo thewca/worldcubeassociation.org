@@ -1,0 +1,56 @@
+get:
+  summary: Get regional records
+  description: >-
+    The records of one region, either the ones currently standing or every record ever set there.
+    Ties are returned as separate records. Public: no authentication required.
+  tags:
+    - results
+  operationId: v1Records
+  parameters:
+    - in: query
+      name: region
+      description: '`world`, a continent ID or a country ISO2 code.'
+      schema:
+        type: string
+        default: world
+        example: _Europe
+    - in: query
+      name: event_id
+      schema:
+        type: string
+        example: "333"
+    - in: query
+      name: view
+      description: '`current` returns the standing records, `history` every record set, newest first.'
+      schema:
+        type: string
+        enum:
+          - current
+          - history
+        default: current
+    - in: query
+      name: gender
+      description: Only return records set by competitors of this gender.
+      schema:
+        type: string
+        enum:
+          - m
+          - f
+          - o
+    - in: query
+      name: include_results
+      description: Include the result that set each record.
+      schema:
+        type: boolean
+        default: false
+  responses:
+    '200':
+      description: Successfully retrieved records
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: '../../schemas/results/V1RegionalRecord.yaml'
+    '422':
+      description: Unknown region, view or gender

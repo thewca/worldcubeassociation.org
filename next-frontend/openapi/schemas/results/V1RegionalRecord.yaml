@@ -1,0 +1,36 @@
+type: object
+description: >-
+  A record set within one region. A world record is also a continental and a national record, so
+  it appears once per region it was set in.
+required:
+  - id
+  - event_id
+  - record_type
+  - value
+  - record_date
+  - result_id
+properties:
+  id:
+    type: integer
+    example: 1042
+  event_id:
+    type: string
+    example: "333"
+  record_type:
+    type: string
+    enum:
+      - single
+      - average
+  value:
+    type: integer
+    example: 305
+  record_date:
+    type: string
+    format: date
+    example: "2025-06-12"
+  result_id:
+    type: integer
+    example: 6709306
+  result:
+    description: The result that set the record. Only present when requested with `include_results`.
+    $ref: './V1Result.yaml'

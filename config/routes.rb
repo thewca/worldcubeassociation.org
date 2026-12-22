@@ -378,6 +378,10 @@ Rails.application.routes.draw do
       get '/geocoding/search' => 'geocoding#search', as: :geocoding_search
       get '/competitions/live' => 'competitions#live', as: :live_competitions
 
+      namespace :results do
+        get '/records' => 'records#index', as: :records
+      end
+
       resources :competitions, only: %i[show] do
         get '/results' => 'competitions#results', as: :results
         get '/podiums' => 'competitions#podiums', as: :podiums
