@@ -76,15 +76,6 @@ const markWithKeyboard = async (
 describe("BulkQuitButton", () => {
   beforeEach(() => {
     mocks.bulkQuit.mockClear();
-    Element.prototype.scrollTo = vi.fn();
-    vi.stubGlobal(
-      "ResizeObserver",
-      class {
-        observe() {}
-        unobserve() {}
-        disconnect() {}
-      },
-    );
   });
 
   it("sorts competitors by name by default", async () => {
@@ -116,6 +107,34 @@ describe("BulkQuitButton", () => {
     expect(mocks.bulkQuit).toHaveBeenCalledWith(
       expect.objectContaining({ body: { registration_ids: [101, 102] } }),
     );
+  });
+
+  it("removes marked competitors from the search options", async () => {
+    const input = await openDialog();
+
+    await markWithKeyboard(input, "zoe", "Zoe");
+    search(input, "zoe");
+
+    expect(
+      await screen.findByText("search_results.index.not_found.generic"),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("option")).not.toBeInTheDocument();
+  });
+
+  it("says when all competitors are marked for quitting", async () => {
+    const input = await openDialog();
+
+    fireEvent.click(
+      screen.getByRole("checkbox", {
+        name: "competitions.live.admin.quit.bulk.select_all",
+      }),
+    );
+    search(input, "a");
+
+    expect(
+      await screen.findByText("competitions.live.admin.quit.bulk.all_marked"),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("option")).not.toBeInTheDocument();
   });
 
   it("does not offer competitors who are not eligible for quitting", async () => {

@@ -50,7 +50,9 @@ export default function BulkQuitCombobox({
       <Combobox.Positioner>
         <Combobox.Content>
           <Combobox.Empty>
-            {t("search_results.index.not_found.generic")}
+            {competitors.length === 0
+              ? t("competitions.live.admin.quit.bulk.all_marked")
+              : t("search_results.index.not_found.generic")}
           </Combobox.Empty>
           {collection.items.map((competitor) => (
             <Combobox.Item item={competitor} key={competitor.id}>

@@ -1636,6 +1636,7 @@ en:
             failure: "Failed to bulk quit competitors"
             menu: "Bulk Quit"
             select_all: "Select all"
+            all_marked: "All competitors are marked for quitting."
             id: "ID"
             name: "Name"
           quit_menu: "Quit"
