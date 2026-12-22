@@ -2,6 +2,7 @@ import { HStack, LinkOverlay, Table } from "@chakra-ui/react";
 import { TFunction } from "i18next";
 import Link from "next/link";
 import { route } from "nextjs-routes";
+import EventName from "@/components/EventName";
 import WcaFlag from "@/components/WcaFlag";
 import { RecordTag } from "@/components/results/TableCells";
 import { formatAttemptResult } from "@/lib/wca/wcif/attempts";
@@ -63,7 +64,7 @@ export default function LiveRecordsTable({
               <Table.Cell>
                 <LinkOverlay asChild focusVisibleRing="outside">
                   <Link href={roundHref(record)}>
-                    {t(`events.${record.event_id}`)}
+                    <EventName eventId={record.event_id} t={t} />
                   </Link>
                 </LinkOverlay>
               </Table.Cell>
