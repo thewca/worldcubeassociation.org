@@ -246,6 +246,7 @@ export function EventSelector({
         disabled={props.disabled}
         disabledEventIds={props.disabledEventIds}
         disabledText={props.disabledText}
+        atLimit={selectedEvents.length >= (props.maxEvents ?? Infinity)}
       />
       {props.multiple ? (
         <MultiEventGridSelector {...props} />
