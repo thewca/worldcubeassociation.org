@@ -5,6 +5,8 @@ import {
   Combobox,
   createListCollection,
   Heading,
+  HStack,
+  Kbd,
   Portal,
   VStack,
   Text,
@@ -37,8 +39,10 @@ import formats from "@/lib/wca/data/formats";
 import { FocusScope, useFocusManager } from "@react-aria/focus";
 
 interface AttemptsFormProps {
-  header: string;
+  header?: string;
+  headerAction?: ReactNode;
   autoFocus?: boolean;
+  allowsBatchMode?: boolean;
 }
 
 const toCompetitorString = (competitor: LiveCompetitor) =>
@@ -46,7 +50,9 @@ const toCompetitorString = (competitor: LiveCompetitor) =>
 
 export default function AttemptsForm({
   header,
+  headerAction,
   autoFocus = false,
+  allowsBatchMode = true,
 }: AttemptsFormProps) {
   const { t } = useT();
 
@@ -79,6 +85,7 @@ export default function AttemptsForm({
   const { competitors } = useLiveResults();
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const submitButtonRef = useRef<HTMLButtonElement>(null);
   const attemptFieldsRef = useRef<AttemptFieldsNavHandle>(null);
 
   const [filterText, setFilterText] = useState("");
@@ -150,8 +157,18 @@ export default function AttemptsForm({
       ? average(attempts, eventId)
       : SKIPPED_VALUE;
 
+  const submitOnCtrlEnter = (e: KeyboardEvent<HTMLFormElement>) => {
+    if (e.key !== "Enter" || !(e.ctrlKey || e.metaKey)) return;
+
+    e.preventDefault();
+    // Attempts are only committed on blur. Clicking the button after the flushed
+    // re-render submits with the fresh attempts and respects its disabled state.
+    flushSync(() => (e.target as HTMLElement).blur());
+    submitButtonRef.current?.click();
+  };
+
   return (
-    <form onSubmit={(e) => e.preventDefault()}>
+    <form onSubmit={(e) => e.preventDefault()} onKeyDown={submitOnCtrlEnter}>
       <VStack align="left">
         <Combobox.Root
           collection={collection}
@@ -167,16 +184,19 @@ export default function AttemptsForm({
           }}
           value={registrationId ? [registrationId.toString()] : []}
           inputBehavior="autohighlight"
+          autoFocus={shouldAutoFocus}
         >
-          <Combobox.Label>
-            <Heading size="2xl">{header}</Heading>
-          </Combobox.Label>
+          <HStack>
+            <Combobox.Label>
+              {header && <Heading size="2xl">{header}</Heading>}
+            </Combobox.Label>
+            {headerAction}
+          </HStack>
           <Combobox.Control>
             <Combobox.Context>
               {(api) => (
                 <Combobox.Input
                   ref={inputRef}
-                  autoFocus={shouldAutoFocus}
                   onFocus={(e) => e.currentTarget.select()}
                   placeholder={t("competitions.live.admin.type_to_search")}
                   onKeyDown={(e) => {
@@ -238,12 +258,23 @@ export default function AttemptsForm({
             ))}
           </AttemptFieldsNav>
           <Button
+            ref={submitButtonRef}
             onClick={confirmSubmission}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowUp") {
+                e.preventDefault();
+                attemptFieldsRef.current?.focusPrevious(e.currentTarget);
+              }
+            }}
             disabled={isPending || !hasChanges}
           >
             {batchMode
               ? t("competitions.live.admin.add_to_batch")
               : t("competitions.live.admin.submit_results")}
+            <HStack gap="1" hideBelow="md">
+              <Kbd>{t("competitions.live.admin.keys.ctrl")}</Kbd>+
+              <Kbd>{t("competitions.live.admin.keys.enter")}</Kbd>
+            </HStack>
           </Button>
           {batchMode && (
             <Button
@@ -254,7 +285,7 @@ export default function AttemptsForm({
             </Button>
           )}
         </FocusScope>
-        {selectedCompetitor && (
+        {selectedCompetitor && bestResult !== SKIPPED_VALUE && (
           <StatGroup justifyContent="space-between">
             <Stat.Root flex="0" alignItems="flex-start">
               <Stat.Label>{t("common.best")}</Stat.Label>
@@ -272,13 +303,18 @@ export default function AttemptsForm({
             )}
           </StatGroup>
         )}
-        <Checkbox.Root checked={batchMode} onCheckedChange={batchConfirmation}>
-          <Checkbox.HiddenInput />
-          <Checkbox.Control />
-          <Checkbox.Label>
-            {t("competitions.live.admin.batch_mode")}
-          </Checkbox.Label>
-        </Checkbox.Root>
+        {allowsBatchMode && (
+          <Checkbox.Root
+            checked={batchMode}
+            onCheckedChange={batchConfirmation}
+          >
+            <Checkbox.HiddenInput />
+            <Checkbox.Control />
+            <Checkbox.Label>
+              {t("competitions.live.admin.batch_mode")}
+            </Checkbox.Label>
+          </Checkbox.Root>
+        )}
       </VStack>
     </form>
   );
@@ -286,6 +322,7 @@ export default function AttemptsForm({
 
 interface AttemptFieldsNavHandle {
   focusFirst: () => void;
+  focusPrevious: (from: HTMLElement) => void;
 }
 
 interface AttemptFieldsNavProps {
@@ -303,7 +340,10 @@ function AttemptFieldsNav({
 
   useImperativeHandle(
     ref,
-    () => ({ focusFirst: () => focusManager?.focusFirst() }),
+    () => ({
+      focusFirst: () => focusManager?.focusFirst(),
+      focusPrevious: (from) => focusManager?.focusPrevious({ from }),
+    }),
     [focusManager],
   );
 

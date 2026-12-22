@@ -265,12 +265,11 @@ export default function Schedule({
                   />
                 )}
                 <FormEventSelector
+                  multiple
                   title={t("competitions.competition_form.events")}
                   eventList={availableEventIds}
                   selectedEvents={activeEventIds.asArray}
-                  onEventClick={activeEventIds.toggle}
-                  onAllClick={() => activeEventIds.update(availableEventIds)}
-                  onClearClick={activeEventIds.clear}
+                  onEventsChange={activeEventIds.update}
                   showBreakBeforeButtons={false}
                 />
               </VStack>

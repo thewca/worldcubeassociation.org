@@ -17,7 +17,7 @@ module AuxiliaryDataComputation
         quoted_field = connection.quote_column_name(field)
         table_name = "concise_#{table_kind}_results#{'_4_pad' if only_4_pad}"
         quoted_table_name = connection.quote_table_name(table_name)
-        four_pad_condition = ActiveRecord::Base.sanitize_sql_array(["AND rrl.is_4_pad AND rrl.event_id IN (?)", Event::FOUR_PAD_EVENT_IDS]) if only_4_pad
+        four_pad_condition = ActiveRecord::Base.sanitize_sql_array(["AND rrl.is_4_pad AND rrl.event_id IN (?)", Event::FOUR_PAD_FILTERABLE_EVENT_IDS]) if only_4_pad
 
         # Cleanup step: If we have merged profiles (for example, because of newcomers who aren't really newcomers)
         #   then there might be orphaned rows in the concise_* tables containing the old pre-merge WCA ID.

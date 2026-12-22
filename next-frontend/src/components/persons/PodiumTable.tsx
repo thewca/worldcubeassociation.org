@@ -5,6 +5,7 @@ import _ from "lodash";
 import { components } from "@/types/openapi";
 import { getT } from "@/lib/i18n/get18n";
 import EventIcon from "@/components/EventIcon";
+import EventName from "@/components/EventName";
 import {
   ATTEMPT_COLUMN_COUNT,
   AttemptsCells,
@@ -86,6 +87,7 @@ function CompetitionPodiumRows({ results }: { results: Result[] }) {
                 pathname: "/competitions/[competitionId]",
                 query: { competitionId },
               })}
+              prefetch={false}
             >
               {name}
             </NextLink>
@@ -112,7 +114,7 @@ async function PodiumResultRow({ result }: { result: Result }) {
       <Table.Cell>
         <HStack gap={2}>
           <EventIcon eventId={result.event_id} t={t} />{" "}
-          {t(`events.${result.event_id}`)}
+          <EventName eventId={result.event_id} t={t} />
         </HStack>
       </Table.Cell>
       <Table.Cell>{result.pos}</Table.Cell>

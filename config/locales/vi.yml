@@ -1928,7 +1928,6 @@ vi:
             Thí sinh chưa đăng ký nội dung này và thời gian chỉnh sửa nội dung
             thi đấu đã đóng. Bạn vẫn có thể thêm thí sinh này, nhưng hãy đảm bảo
             bạn chắc chắn muốn làm như vậy.
-          round_closed: Bạn không thể thêm thí sinh vào vòng thi đã đóng
         first_timer: Thí sinh mới
       results:
         competitor: Thí sinh

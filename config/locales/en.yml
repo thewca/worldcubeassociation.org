@@ -91,6 +91,30 @@ en:
     magic: "Magic"
     mmagic: "Master Magic"
     333mbo: "3x3x3 Multi-Blind Old Style"
+    #context: short event names, used where space is limited
+    short:
+      "333": "3x3"
+      "222": "2x2"
+      "444": "4x4"
+      "555": "5x5"
+      "666": "6x6"
+      "777": "7x7"
+      333bf: "3BLD"
+      333fm: "FMC"
+      333oh: "3x3 OH"
+      333ft: "Feet"
+      clock: "Clock"
+      minx: "Megaminx"
+      pyram: "Pyraminx"
+      skewb: "Skewb"
+      sq1: "Square-1"
+      444bf: "4BLD"
+      555bf: "5BLD"
+      333mbf: "MBLD"
+      fto: "FTO"
+      magic: "Magic"
+      mmagic: "Master Magic"
+      333mbo: "MBLD Old Style"
   #context: Formats name
   formats:
     "1": "Best of 1"
@@ -1377,6 +1401,9 @@ en:
     update: "Update Registration"
     delete_confirm: "Are you sure you want to delete your registration?"
     delete_registration: "Delete Registration"
+    number_events_selected:
+      one: "%{count} event selected"
+      other: "%{count} events selected"
     will_open_html: "Registration will open in <strong>%{days}</strong> on %{time}."
     will_close_html: "Registration closes in <strong>%{days}</strong> on %{time}."
     closed_html: "Registration closed <strong>%{days}</strong> ago on %{time}."
@@ -1535,6 +1562,7 @@ en:
     live:
       title: "Live Results"
       combined_title: "Combined Dual Rounds"
+      scoretaking_title: "Scoretaking - %{round_name}"
       overview:
         #context: tab listing competitions that have not started yet
         upcoming: "Upcoming"
@@ -1544,6 +1572,11 @@ en:
         past_month: "Past month"
         no_upcoming: "There are no upcoming competitions with live results."
         search: "Search competitions"
+        #context: heading of the list of records set in live results of recent competitions
+        recent_records: "Recent records"
+        no_recent_records: "There are no recent records."
+        #context: column heading above record markers like WR or NR
+        record: "Record"
       manage_rounds: "Manage Rounds"
       incompatible:
         external: "This competition is using external scoretaking software - please consult the competition information to find out where to view live scores."
@@ -1587,6 +1620,10 @@ en:
         results_view: "Results View"
         double_check: "Double Check"
         double_check_description: "Here you can iterate over results ordered by entry time (newest first). When doing double-check you can place a scorecard next to the form to quickly compare attempt results. For optimal experience make sure to always put entered/updated scorecard at the top of the pile."
+        #context: label of a dropdown to only double-check results entered by one person
+        double_check_scoretaker_filter: "Entered by"
+        #context: placeholder of the dropdown when no person is selected
+        double_check_all_scoretakers: "Everyone"
         #context: placeholder of a search field for competitors
         type_to_search: "Type to search"
         #context: shown in place of the cutoff for rounds that don't have one
@@ -1603,6 +1640,10 @@ en:
         remove_from_batch: "Remove from Batch"
         batch_mode: "Batch Mode"
         submit_batch: "Submit Batch (%{count})"
+        #context: keyboard key labels for the shortcut hint on the submit button
+        keys:
+          ctrl: "Ctrl"
+          enter: "Enter"
         warnings:
           omitted: "You've omitted attempt %{attempt_number}. Make sure it's intentional."
           DNS: "There's at least one DNS followed by a valid result. Please ensure it is indeed a DNS and not a DNF."
@@ -1642,7 +1683,7 @@ en:
             one: "Add Competitor to both Rounds in the Dual Round."
             other: "Add Competitor to Round, as the second Round of the dual round is not open you will need to add them separately."
           event_edit_warning: "This competitor is not registered for this event, and the competition no longer allows event changes to registrations. Adding them will still work, but make sure this is intended."
-          round_closed: "You cannot add a competitor to a round that is already closed"
+          locked_round_warning: "This round is locked, and adding a competitor's results will not change who has advanced to the next round. Close the next round before adding a new competitor to this one if you want advancement to change."
           failure: "Failed to add competitor"
           registered_for_event: "Registered for this event"
           not_registered_for_event: "Not registered for this event"
@@ -1813,6 +1854,7 @@ en:
       all_events: "All"
       all_years: "All Years"
       clear: "Clear"
+      select_all_events: "All events"
       select_hint: "Please select events"
       list: "List"
       map: "Map"
@@ -2652,6 +2694,10 @@ en:
         gender_all: "All"
         male: "Male"
         female: "Female"
+      timer_type_selector:
+        timer_type: "Timer Type"
+        all: "All"
+        four_pad_only: "4-Pad Only"
     table_elements:
       name: "Name"
       result: "Result"
@@ -2739,6 +2785,8 @@ en:
         leader: "%{team} Leader"
         senior_member: "%{team} Senior Member"
         member: "%{team} Member"
+      #context: role badge on a profile for a WCA translator; %{language} is the language name, like "Portuguese (Brazil)"
+      translator_badge: "Translator (%{language})"
       #context: levels of records a person has broken, shown next to the number of records
       record_levels:
         world: "World"
@@ -3223,7 +3271,7 @@ en:
     title: "WCA Scrambles"
     current_program_html: "The current official scramble program is <i>%{version}</i>. It generates high-quality scramble sequences for all the events of a competition at once."
     download: "Download the official scramble program:"
-    last_change: "Last official change: January 1st, 2026"
+    last_change: "Last official change: December 20th, 2026"
     delegates:
       title: "Important Notes for Delegates"
       current_version_html: 'Official competitions must always use a current version of the official scramble program (see <a href="/regulations#4b">Regulation 4b</a>).'
