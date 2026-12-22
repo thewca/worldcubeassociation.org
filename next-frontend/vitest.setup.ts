@@ -13,7 +13,9 @@ global.matchMedia =
     };
   };
 
-Element.prototype.scrollTo = Element.prototype.scrollTo || function () {};
+if (typeof Element !== "undefined") {
+  Element.prototype.scrollTo = Element.prototype.scrollTo || function () {};
+}
 
 global.ResizeObserver =
   global.ResizeObserver ||
