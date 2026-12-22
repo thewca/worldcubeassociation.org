@@ -170,7 +170,9 @@ export function RoomFilter({
   const showTimeZoneButton =
     new Set(rooms.map((room) => venueForRoom(room.id)?.timezone)).size > 1;
 
-  const useTimeZoneLabel = t("competitions.schedule.rooms_panel.use_time_zone");
+  const timeZoneButtonLabel = t(
+    "competitions.schedule.rooms_panel.use_time_zone",
+  );
 
   return (
     <Fieldset.Root>
@@ -222,9 +224,9 @@ export function RoomFilter({
                   )}
                 </CheckboxCard.Content>
                 {showTimeZoneButton && (
-                  <Tooltip content={useTimeZoneLabel}>
+                  <Tooltip content={timeZoneButtonLabel}>
                     <IconButton
-                      aria-label={useTimeZoneLabel}
+                      aria-label={timeZoneButtonLabel}
                       variant="ghost"
                       size="xs"
                       onClick={(e) => {
