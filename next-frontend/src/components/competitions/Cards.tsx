@@ -506,7 +506,7 @@ export function InfoCard({
             </Stat.ValueText>
           </Stat.Root>
         </SimpleGrid>
-        <Button hideFrom="lg" asChild>
+        <Button hideFrom="md" asChild>
           <Link asChild textStyle="sm">
             <NextLink
               href={route({
