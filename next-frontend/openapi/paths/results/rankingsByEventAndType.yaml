@@ -23,6 +23,11 @@ get:
       name: gender
       schema:
         type: string
+    - in: query
+      name: is_4_pad
+      schema:
+        type: boolean
+      description: "For sprint events (2x2, Clock, Pyraminx, Skewb): Only include results achieved with a 4-pad timer. Returns an error for non-sprint events."
   operationId: getRankings
   responses:
     "200":

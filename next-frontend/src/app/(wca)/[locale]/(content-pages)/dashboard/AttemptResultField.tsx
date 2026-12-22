@@ -104,6 +104,26 @@ const SUPPRESS_SPACE = (e: KeyboardEvent<HTMLInputElement>) => {
   if (e.key === " ") e.preventDefault();
 };
 
+const TIME_SEPARATORS = [":", "."];
+
+// The caret positions on either side of a separator insert digits at the same spot,
+// so stepping over a separator moves on to the next digit straight away.
+const skipTimeSeparators = (e: KeyboardEvent<HTMLInputElement>) => {
+  const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+  const input = e.currentTarget;
+  const caret = input.selectionStart;
+
+  if (!step || e.shiftKey || caret === null || caret !== input.selectionEnd)
+    return;
+
+  const crossedChar = input.value[step < 0 ? caret - 1 : caret];
+
+  if (TIME_SEPARATORS.includes(crossedChar)) {
+    e.preventDefault();
+    input.setSelectionRange(caret + 2 * step, caret + 2 * step);
+  }
+};
+
 export interface AttemptResultProps {
   value: number;
   onChange: (value: number) => void;
@@ -135,7 +155,10 @@ export function TimeField({
         spellCheck={false}
         placeholder={placeholder}
         disabled={disabled}
-        onKeyDown={SUPPRESS_SPACE}
+        onKeyDown={(e) => {
+          SUPPRESS_SPACE(e);
+          skipTimeSeparators(e);
+        }}
         {...binding}
       />
     </Field.Root>

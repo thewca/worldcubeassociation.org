@@ -16,7 +16,7 @@ import {
   FormEventSelector,
   SingleEventSelector,
 } from "@/components/EventSelector";
-import events from "@/lib/wca/data/events";
+import events, { FOUR_PAD_FILTERABLE_EVENT_IDS } from "@/lib/wca/data/events";
 import type { RecordsFilters } from "@/lib/wca/results/records";
 
 type FilterState = {
@@ -50,10 +50,12 @@ interface RankingsFilterBoxProps {
   filterState: FilterState & {
     event: string;
     rankingType: string;
+    is4Pad: boolean;
   };
   filterActions: FilterActions & {
     setEvent: (event: string) => void;
     setType: (type: string) => void;
+    setIs4Pad: (is4Pad: boolean) => void;
   };
 }
 
@@ -74,7 +76,7 @@ function SegmentedField({
   const collection = createListCollection({ items });
 
   return (
-    <Field.Root>
+    <Field.Root w="auto">
       <Field.Label>{label}</Field.Label>
       <SegmentGroup.Root
         hideBelow="sm"
@@ -203,6 +205,25 @@ export function RankingsFilterBox({
         items={rankingTypeItems}
         onChange={filterActions.setType}
       />
+      {FOUR_PAD_FILTERABLE_EVENT_IDS.includes(filterState.event) && (
+        <SegmentedField
+          label={t("results.selector_elements.timer_type_selector.timer_type")}
+          value={filterState.is4Pad ? "4pad" : "all"}
+          items={[
+            {
+              value: "all",
+              label: t("results.selector_elements.timer_type_selector.all"),
+            },
+            {
+              value: "4pad",
+              label: t(
+                "results.selector_elements.timer_type_selector.four_pad_only",
+              ),
+            },
+          ]}
+          onChange={(value) => filterActions.setIs4Pad(value === "4pad")}
+        />
+      )}
     </FilterBox>
   );
 }
@@ -246,6 +267,7 @@ function FilterBox({
       )}
       <Stack
         direction={{ base: "column", sm: "row" }}
+        flexWrap="wrap"
         gap={{ base: 2, md: 4 }}
         justifySelf={{ md: "start" }}
       >
