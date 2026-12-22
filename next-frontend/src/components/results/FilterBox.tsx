@@ -8,14 +8,10 @@ import {
   createListCollection,
   SegmentGroup,
 } from "@chakra-ui/react";
-import _ from "lodash";
 import { startTransition, useOptimistic } from "react";
 import { useT } from "@/lib/i18n/useI18n";
 import RegionSelector from "@/components/RegionSelector";
-import {
-  FormEventSelector,
-  SingleEventSelector,
-} from "@/components/EventSelector";
+import { EventSelector, FormEventSelector } from "@/components/EventSelector";
 import events, { FOUR_PAD_FILTERABLE_EVENT_IDS } from "@/lib/wca/data/events";
 import type { RecordsFilters } from "@/lib/wca/results/records";
 
@@ -141,10 +137,11 @@ export function RecordsFilterBox({
       filterActions={filterActions}
       eventPicker={
         <FormEventSelector
+          multiple
+          showSelectAll={false}
           title={t("competitions.competition_form.events")}
           selectedEvents={eventIds}
-          onEventClick={(eventId) => selectEvents(_.xor(eventIds, [eventId]))}
-          onClearClick={() => selectEvents([])}
+          onEventsChange={selectEvents}
         />
       }
     >
@@ -180,7 +177,7 @@ export function RankingsFilterBox({
     label: t(`results.selector_elements.type_selector.${value}`),
   }));
 
-  const handleEventClick = (eventId: string) => {
+  const handleEventChange = (eventId: string) => {
     if (eventId !== filterState.event) {
       filterActions.setEvent(eventId);
     }
@@ -192,10 +189,10 @@ export function RankingsFilterBox({
       filterState={filterState}
       filterActions={filterActions}
       eventPicker={
-        <SingleEventSelector
+        <EventSelector
           title={t("competitions.competition_form.events")}
           selectedEvent={filterState.event}
-          onEventClick={handleEventClick}
+          onEventChange={handleEventChange}
         />
       }
     >

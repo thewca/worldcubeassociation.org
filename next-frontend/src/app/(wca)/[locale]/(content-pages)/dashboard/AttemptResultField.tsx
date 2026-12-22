@@ -107,7 +107,7 @@ const SUPPRESS_SPACE = (e: KeyboardEvent<HTMLInputElement>) => {
 const TIME_SEPARATORS = [":", "."];
 
 // The caret positions on either side of a separator insert digits at the same spot,
-// so stepping over a separator moves on to the next digit straight away.
+// so the caret only ever stops in front of a separator, never right behind it.
 const skipTimeSeparators = (e: KeyboardEvent<HTMLInputElement>) => {
   const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
   const input = e.currentTarget;
@@ -116,11 +116,12 @@ const skipTimeSeparators = (e: KeyboardEvent<HTMLInputElement>) => {
   if (!step || e.shiftKey || caret === null || caret !== input.selectionEnd)
     return;
 
-  const crossedChar = input.value[step < 0 ? caret - 1 : caret];
+  const nextCaret = caret + step;
+  const charBeforeNextCaret = input.value[nextCaret - 1];
 
-  if (TIME_SEPARATORS.includes(crossedChar)) {
+  if (TIME_SEPARATORS.includes(charBeforeNextCaret)) {
     e.preventDefault();
-    input.setSelectionRange(caret + 2 * step, caret + 2 * step);
+    input.setSelectionRange(nextCaret + step, nextCaret + step);
   }
 };
 
