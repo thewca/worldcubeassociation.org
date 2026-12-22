@@ -67,6 +67,13 @@ interface CalendarViewProps {
 // FullCalendar build has no resource (= room) columns, and this keeps a single
 // time axis with aligned columns.
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
+
+// Those consecutive dates aren't the actual competition day, so one of them may
+// have a DST change that the real day doesn't. Drawing the same wall-clock times
+// in UTC, which has no DST, avoids shifting activities.
+const toGridTime = (time: DateTime) =>
+  time.setZone("UTC", { keepLocalTime: true });
+
 const MIN_ROOM_COLUMN_WIDTH_PX = 200;
 
 const CalendarView: React.FC<CalendarViewProps> = ({
@@ -230,8 +237,10 @@ function RoomColumnsCalendar({
       return [
         {
           title: eventName,
-          start: clippedStart.plus({ days: columnIndex }).toISO()!,
-          end: clippedEnd.plus({ days: columnIndex }).toISO()!,
+          start: toGridTime(clippedStart)
+            .plus({ days: columnIndex })
+            .toJSDate(),
+          end: toGridTime(clippedEnd).plus({ days: columnIndex }).toJSDate(),
           color: eventColor,
           contrastColor: getTextColor(eventColor),
         },
@@ -270,8 +279,10 @@ function RoomColumnsCalendar({
               roomsForDay: {
                 type: "timeGrid",
                 visibleRange: {
-                  start: dayStart.toISO()!,
-                  end: dayStart.plus({ days: rooms.length }).toISO()!,
+                  start: toGridTime(dayStart).toJSDate(),
+                  end: toGridTime(dayStart)
+                    .plus({ days: rooms.length })
+                    .toJSDate(),
                 },
               },
             }}
@@ -294,7 +305,7 @@ function RoomColumnsCalendar({
             slotDuration="00:15:00"
             height="auto"
             locale={lng}
-            timeZone={timeZone}
+            timeZone="UTC"
             events={fcActivities}
           />
         </Box>
