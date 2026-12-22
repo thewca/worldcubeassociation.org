@@ -13,6 +13,7 @@ import {
   createListCollection,
   CheckboxGroup,
   CheckboxCard,
+  Icon,
 } from "@chakra-ui/react";
 import { getTextColor } from "@/lib/wca/calendar";
 import { useT } from "@/lib/i18n/useI18n";
@@ -254,7 +255,9 @@ function VenueInfo({ activeVenue, venueCount }: VenueInfoProps) {
 
   return (
     <HStack align="start" gap="2" textStyle="sm" color="fg.muted">
-      <LuMapPin style={{ flexShrink: 0, marginTop: "0.2em" }} />
+      <Icon flexShrink={0} mt="0.5">
+        <LuMapPin />
+      </Icon>
       <Text>
         {/* `Trans` parses the interpolated string as markup, so the venue name (user input)
             stays in its own variable and only gets filled into the link text afterwards. */}
