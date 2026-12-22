@@ -1830,6 +1830,7 @@ en:
       all_events: "All"
       all_years: "All Years"
       clear: "Clear"
+      select_all_events: "All events"
       select_hint: "Please select events"
       list: "List"
       map: "Map"

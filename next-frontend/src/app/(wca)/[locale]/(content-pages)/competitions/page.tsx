@@ -90,6 +90,7 @@ import {
   isInProgress,
   type RegistrationStatus,
 } from "@/lib/wca/competitions/statusUtils";
+import { WCA_EVENT_IDS } from "@/lib/wca/data/events";
 import { nonFutureCompetitionYears } from "@/lib/wca/data/competitions";
 import _ from "lodash";
 import NationalChampionshipIcon from "@/components/icons/NationalChampionshipIcon";
@@ -388,14 +389,21 @@ function CompetitionDirectory({
                   columns={{ base: 1, lg: 2 }}
                   rowGap="0"
                 >
-                  <Box hideFrom="lg" minW="0">
-                    <EventDropdown
-                      selectedEvents={filterState.selectedEvents}
-                      onEventsChange={(eventIds) =>
-                        dispatchFilter({ type: "set_events", eventIds })
-                      }
-                    />
-                  </Box>
+                  <EventDropdown
+                    hideFrom="lg"
+                    title={t("competitions.index.event")}
+                    placeholder={t("competitions.index.all_events")}
+                    multiple
+                    eventList={WCA_EVENT_IDS}
+                    selectedEvents={filterState.selectedEvents}
+                    clearable
+                    onSelectAll={() =>
+                      dispatchFilter({ type: "select_all_events" })
+                    }
+                    onEventsChange={(eventIds) =>
+                      dispatchFilter({ type: "set_events", eventIds })
+                    }
+                  />
                   <RegionSelector
                     t={t}
                     label={t("activerecord.attributes.user.region")}
