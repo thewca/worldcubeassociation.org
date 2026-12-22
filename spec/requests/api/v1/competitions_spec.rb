@@ -303,6 +303,7 @@ RSpec.describe "API v1 Competitions" do
     end
 
     it "marks the lead organizer" do
+      ServerSetting.create!(name: ServerSetting::LEAD_ORGANIZER_REGIONS, value: { "USA" => { type: "Country", effective_date: "2000-01-01" } }.to_json)
       lead_organizer = create(:user)
       lead_organizer_competition = create(:competition, :visible, organizers: [lead_organizer], lead_organizer: lead_organizer)
 

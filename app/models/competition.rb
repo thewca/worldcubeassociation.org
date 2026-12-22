@@ -280,7 +280,7 @@ class Competition < ApplicationRecord
   validates :event_restrictions_reason, presence: true, if: :event_restrictions?
   validates :main_event_id, inclusion: { in: :event_ids, allow_nil: true }
   validates :lead_delegate_id, presence: { if: :lead_delegate_required? }, inclusion: { in: :delegate_ids, allow_nil: true }
-  validates :lead_organizer_id, inclusion: { in: :organizer_ids, allow_nil: true }
+  validates :lead_organizer_id, inclusion: { in: :organizer_ids, allow_nil: true }, if: :will_save_change_to_lead_organizer_id?
 
   # Validations are used to show form errors to the user. If string columns aren't validated for length, it produces an unexplained error for the user
   validates :name, length: { maximum: MAX_NAME_LENGTH }
@@ -798,13 +798,6 @@ class Competition < ApplicationRecord
   before_validation :unpack_staff_delegate_ids
   before_validation :unpack_trainee_delegate_ids
 
-  # Removing the Lead Organizer from the organizers also unsets them as Lead Organizer.
-  #   Picking someone who is not an organizer still fails the inclusion validation.
-  before_validation :clear_removed_lead_organizer, unless: :will_save_change_to_lead_organizer_id?
-  private def clear_removed_lead_organizer
-    self.lead_organizer_id = nil unless organizer_ids.include?(lead_organizer_id)
-  end
-
   before_save :set_is_4_pad, if: :will_save_change_to_start_date?, unless: :results_submitted?
   private def set_is_4_pad
     self.is_4_pad = start_date.present? && start_date >= FOUR_PAD_INTRODUCTION_DATE
@@ -985,6 +978,16 @@ class Competition < ApplicationRecord
     organizers.each do |organizer|
       errors.add(:organizer_ids, "#{organizer.name}: #{organizer.cannot_organize_competition_reasons.to_sentence}") if organizer&.cannot_organize_competition_reasons.present?
     end
+  end
+
+  validate :lead_organizer_only_in_pilot, if: :will_save_change_to_lead_organizer_id?
+  private def lead_organizer_only_in_pilot
+    errors.add(:lead_organizer_id, I18n.t('competitions.errors.lead_organizer_not_in_pilot')) if lead_organizer_id.present? && !lead_organizer_enabled?
+  end
+
+  validate :lead_organizer_stays_organizer, unless: :will_save_change_to_lead_organizer_id?
+  private def lead_organizer_stays_organizer
+    errors.add(:organizer_ids, I18n.t('competitions.errors.lead_organizer_removed')) if lead_organizer_id.present? && organizer_ids.exclude?(lead_organizer_id)
   end
 
   validate :registration_must_close_after_it_opens
