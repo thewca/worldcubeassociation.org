@@ -49,8 +49,8 @@ class Api::V1::Live::LiveController < Api::V1::ApiController
 
       return render json: { error: Live::ErrorCodes::COMPETITOR_NOT_IN_ROUND, registration_id: registration_id }, status: :unprocessable_content if live_result.blank?
 
+      return render json: { error: Live::ErrorCodes::NO_ATTEMPTS, registration_id: registration_id }, status: :unprocessable_content if results.blank?
       return render json: { error: Live::ErrorCodes::ZERO_ATTEMPT_VALUE, registration_id: registration_id }, status: :unprocessable_content if results.any? { it[:value].to_i.zero? }
-      return render json: { error: Live::ErrorCodes::NO_ATTEMPTS, registration_id: registration_id }, status: :unprocessable_content if results.empty?
 
       { live_result: live_result, results: results }
     end
