@@ -60,17 +60,19 @@ export default async function RegisterPage({
     return (
       <Alert.Root>
         <Alert.Indicator />
-        <Alert.Description>
-          <TransWithLinks
-            i18nKey="registrations.login_message_html"
-            linkProps={{
-              as: "button",
-              type: "button",
-              variant: "underline",
-              onClick: signIn,
-            }}
-          />
-        </Alert.Description>
+        <Alert.Content>
+          <Alert.Description>
+            <TransWithLinks
+              i18nKey="registrations.login_message_html"
+              linkProps={{
+                as: "button",
+                type: "button",
+                variant: "underline",
+                onClick: signIn,
+              }}
+            />
+          </Alert.Description>
+        </Alert.Content>
       </Alert.Root>
     );
   }
