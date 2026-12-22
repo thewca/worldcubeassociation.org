@@ -92,7 +92,7 @@ const UserBadge: React.FC<UserBadgeData> = ({
             {roles && (
               <HStack direction="row" wrap="wrap" gap="4px 8px" marginTop="4px">
                 {roles.map((role, index) => (
-                  <Stack key={index}>
+                  <Stack key={index} alignItems="start">
                     <Text color="fg.muted">{role.teamText}</Text>
                     <RoleBadge
                       teamRole={role.teamRole}
