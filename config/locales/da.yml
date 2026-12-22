@@ -1424,6 +1424,9 @@ da:
       action: Handling
       changes: Ændringer
       title: Tilmeldingshistorik
+    number_events_selected:
+      one: '%{count} disciplin valgt'
+      other: '%{count} discipliner valgt'
   competitions:
     messages:
       not_visible: Denne konkurrence er ikke offentlig.
@@ -2505,8 +2508,7 @@ da:
             konkurrencen tillader ikke længere ændringer af tilmeldte 
             discipliner. Du kan stadig tilføje deltageren, men kontrollér, at 
             det er tilsigtet.
-          round_closed: Du kan ikke tilføje en deltager til en runde, der 
-            allerede er lukket
+          failure: Kunne ikke tilføje deltager
       connection:
         initialized: Forbindelsen oprettes
         connected: Forbundet, modtager løbende resultatopdateringer
@@ -2949,6 +2951,7 @@ da:
       h2h_summary:
         one: '%{count} kamp · %{wins}V %{losses}T'
         other: '%{count} kampe · %{wins}V %{losses}T'
+      translator_badge: Oversætter (%{language})
   posts:
     confirm_delete_post: >-
       Er du sikker på, at du vil slette dette opslag? Handlingen kan ikke fortrydes.
@@ -4482,3 +4485,6 @@ da:
         WCA-relaterede aktiviteter.
       '3': Du kan købe vores merchandise over hele verden. Vi har butikker i 
         Europa, Amerika og Indien, og flere er snart på vej!
+  panel:
+    pages:
+      translators: Oversættere

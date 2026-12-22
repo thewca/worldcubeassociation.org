@@ -1,6 +1,13 @@
 "use client";
 
-import { Table, useBreakpointValue } from "@chakra-ui/react";
+import {
+  DataList,
+  Link,
+  Table,
+  useBreakpointValue,
+  VStack,
+} from "@chakra-ui/react";
+import { route } from "nextjs-routes";
 import formats from "@/lib/wca/data/formats";
 import { statColumnsForFormat } from "@/lib/live/statColumnsForFormat";
 import {
@@ -219,13 +226,46 @@ export default function LiveResultsTable({
       )}
       {isMobile && (
         <LiveResultsMobileModal
-          selectedRow={selectedRow}
-          setSelectedRow={setSelectedRow}
-          competitionId={competitionId}
+          title={selectedRow?.name}
+          onClose={() => setSelectedRow(undefined)}
+          results={selectedRow?.results ?? []}
           eventId={eventId}
           stats={stats}
           t={t}
-        />
+        >
+          {selectedRow && (
+            <>
+              <DataList.Item>
+                <DataList.ItemLabel>
+                  {t("results.table_elements.name")}
+                </DataList.ItemLabel>
+                <DataList.ItemValue>
+                  <VStack>
+                    {selectedRow.name}
+                    <Link
+                      href={route({
+                        pathname:
+                          "/competitions/[competitionId]/live/competitors/[registrationId]",
+                        query: {
+                          competitionId,
+                          registrationId: selectedRow.id.toString(),
+                        },
+                      })}
+                    >
+                      {t("competitions.live.results.all_results")}
+                    </Link>
+                  </VStack>
+                </DataList.ItemValue>
+              </DataList.Item>
+              <DataList.Item>
+                <DataList.ItemLabel>{t("common.country")}</DataList.ItemLabel>
+                <DataList.ItemValue>
+                  {t(`countries.${selectedRow.country_iso2}`)}
+                </DataList.ItemValue>
+              </DataList.Item>
+            </>
+          )}
+        </LiveResultsMobileModal>
       )}
     </>
   );

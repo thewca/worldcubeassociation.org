@@ -1457,7 +1457,6 @@ zh-CN:
           multiple_rounds:
             other: 将参赛者添加到本轮；由于双重轮的第二轮尚未开放，你需要稍后单独添加。
           event_edit_warning: 该参赛者未报名此项目，且比赛已不允许修改报名项目。仍可将其添加，但请确认这是有意操作。
-          round_closed: 你无法将参赛选手添加到已结束轮次中
           title: 添加参赛者
           all_added: 本轮已包含所有参赛者
         double_check_description: 

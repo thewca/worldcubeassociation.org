@@ -39,8 +39,10 @@ import formats from "@/lib/wca/data/formats";
 import { FocusScope, useFocusManager } from "@react-aria/focus";
 
 interface AttemptsFormProps {
-  header: string;
+  header?: string;
+  headerAction?: ReactNode;
   autoFocus?: boolean;
+  allowsBatchMode?: boolean;
 }
 
 const toCompetitorString = (competitor: LiveCompetitor) =>
@@ -48,7 +50,9 @@ const toCompetitorString = (competitor: LiveCompetitor) =>
 
 export default function AttemptsForm({
   header,
+  headerAction,
   autoFocus = false,
+  allowsBatchMode = true,
 }: AttemptsFormProps) {
   const { t } = useT();
 
@@ -180,16 +184,19 @@ export default function AttemptsForm({
           }}
           value={registrationId ? [registrationId.toString()] : []}
           inputBehavior="autohighlight"
+          autoFocus={shouldAutoFocus}
         >
-          <Combobox.Label>
-            <Heading size="2xl">{header}</Heading>
-          </Combobox.Label>
+          <HStack>
+            <Combobox.Label>
+              {header && <Heading size="2xl">{header}</Heading>}
+            </Combobox.Label>
+            {headerAction}
+          </HStack>
           <Combobox.Control>
             <Combobox.Context>
               {(api) => (
                 <Combobox.Input
                   ref={inputRef}
-                  autoFocus={shouldAutoFocus}
                   onFocus={(e) => e.currentTarget.select()}
                   placeholder={t("competitions.live.admin.type_to_search")}
                   onKeyDown={(e) => {
@@ -278,7 +285,7 @@ export default function AttemptsForm({
             </Button>
           )}
         </FocusScope>
-        {selectedCompetitor && (
+        {selectedCompetitor && bestResult !== SKIPPED_VALUE && (
           <StatGroup justifyContent="space-between">
             <Stat.Root flex="0" alignItems="flex-start">
               <Stat.Label>{t("common.best")}</Stat.Label>
@@ -296,13 +303,18 @@ export default function AttemptsForm({
             )}
           </StatGroup>
         )}
-        <Checkbox.Root checked={batchMode} onCheckedChange={batchConfirmation}>
-          <Checkbox.HiddenInput />
-          <Checkbox.Control />
-          <Checkbox.Label>
-            {t("competitions.live.admin.batch_mode")}
-          </Checkbox.Label>
-        </Checkbox.Root>
+        {allowsBatchMode && (
+          <Checkbox.Root
+            checked={batchMode}
+            onCheckedChange={batchConfirmation}
+          >
+            <Checkbox.HiddenInput />
+            <Checkbox.Control />
+            <Checkbox.Label>
+              {t("competitions.live.admin.batch_mode")}
+            </Checkbox.Label>
+          </Checkbox.Root>
+        )}
       </VStack>
     </form>
   );
