@@ -178,12 +178,11 @@ export default function Schedule({
 
       <Box border="sm" borderRadius="l3" padding="4">
         <FormEventSelector
+          multiple
           title={t("competitions.competition_form.events")}
           eventList={availableEventIds}
           selectedEvents={activeEventIds.asArray}
-          onEventClick={activeEventIds.toggle}
-          onAllClick={() => activeEventIds.update(availableEventIds)}
-          onClearClick={activeEventIds.clear}
+          onEventsChange={activeEventIds.update}
           showBreakBeforeButtons={false}
         />
       </Box>

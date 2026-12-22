@@ -14,6 +14,8 @@ servers:
 paths:
   /v1/competitions/live:
     $ref: 'paths/competitions/liveCompetitions.yaml'
+  /v1/competitions/live/records:
+    $ref: 'paths/competitions/liveRecords.yaml'
   /v1/competitions/{competitionId}/registrations:
     $ref: 'paths/registrations/registrationsByCompetition.yaml'
   /v1/competitions/{competitionId}/registrations/{userId}:
@@ -52,6 +54,8 @@ paths:
     $ref: 'paths/competitions/live/LiveResultsByRound.yaml'
   /v1/competitions/{competitionId}/live/rounds/{roundId}/batch:
     $ref: 'paths/competitions/live/BatchSubmitLiveResults.yaml'
+  /v1/competitions/{competitionId}/live/rounds/{roundId}/double_check:
+    $ref: 'paths/competitions/live/DoubleCheckRound.yaml'
   /v1/competitions/{competitionId}/live/rounds/{roundId}/next_if_quit:
     $ref: 'paths/competitions/live/GetNextCompetitorIfQuit.yaml'
   /v1/competitions/{competitionId}/live/rounds/{roundId}/addable_competitors:

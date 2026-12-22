@@ -2058,8 +2058,6 @@ eu:
             Lehiakide honek ez du proba honetarako izena eman, eta lehiaketak ez
             du uzten erregistroetako probak aldatzea dagoeneko. Probak gehitu
             daitezke oraindik, baina ziurta ezazu lehiakideak hau nahi duela.
-          round_closed: Ezin duzu lehiakiderik gehitu dagoeneko itxita dagoen 
-            txanda batera
           title: Gehitu lehiakidea
           all_added: Lehiakide guztiek txandan parte hartzen dute dagoeneko
         double_check_description: Hemen, emaitzak sartu diren hurrenkeran miatu 

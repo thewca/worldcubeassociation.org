@@ -5,6 +5,7 @@ import { startTransition, useOptimistic } from "react";
 import Loading from "@/components/ui/loading";
 import { RankingsFilterBox } from "@/components/results/FilterBox";
 import { useT } from "@/lib/i18n/useI18n";
+import { FOUR_PAD_FILTERABLE_EVENT_IDS } from "@/lib/wca/data/events";
 import ResultsFilterPanel from "@/components/results/ResultsFilterPanel";
 import { ALL_REGIONS_VALUE } from "@/components/RegionSelector";
 import RankingsTable from "@/components/results/RankingsTable";
@@ -27,7 +28,10 @@ import {
 } from "@/lib/wca/results/filterDefaults";
 
 function createUrl(params: RankingsFilters) {
-  const { event, region, gender, show, rankingType } = params;
+  const { event, region, gender, show, rankingType, is4Pad } = params;
+  const applies4PadFilter =
+    is4Pad && FOUR_PAD_FILTERABLE_EVENT_IDS.includes(event);
+
   return route({
     pathname: "/results/rankings",
     query: {
@@ -39,6 +43,7 @@ function createUrl(params: RankingsFilters) {
       gender: gender === GENDER_ALL ? undefined : gender,
       show: show === SHOW_100_PERSONS ? undefined : show,
       type: rankingType === DEFAULT_RANKING_TYPE ? undefined : rankingType,
+      is_4_pad: applies4PadFilter ? "true" : undefined,
     },
   });
 }
@@ -76,15 +81,17 @@ export default function FilteredRankings() {
     setGender: (gender: string) => updateFilters({ gender }),
     setShow: (show: string) => updateFilters({ show }),
     setType: (rankingType: string) => updateFilters({ rankingType }),
+    setIs4Pad: (is4Pad: boolean) => updateFilters({ is4Pad }),
   };
 
   const { t } = useT();
-  const { event, region, gender, show, rankingType } = filterState;
+  const { event, region, gender, show, rankingType, is4Pad } = filterState;
   const isByRegion = show === "by region";
   const hasActiveFilters =
     event !== DEFAULT_RANKING_EVENT ||
     gender !== GENDER_ALL ||
     rankingType !== DEFAULT_RANKING_TYPE ||
+    is4Pad ||
     (!isByRegion && region !== REGION_WORLD && region !== ALL_REGIONS_VALUE);
 
   return (
@@ -100,10 +107,12 @@ export default function FilteredRankings() {
             variant="line"
             minW={0}
             overflowX="auto"
+            // Overlap with the full width panel divider
+            mb="-1px"
           >
             <Tabs.List
               aria-label={t("results.rankings.title")}
-              borderBottomWidth="0"
+              borderBottomColor="transparent"
             >
               <Tabs.Trigger value={SHOW_100_PERSONS}>
                 {t("results.selector_elements.show_selector.persons")}

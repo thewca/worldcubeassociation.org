@@ -253,6 +253,21 @@ class Api::V1::Live::LiveController < Api::V1::ApiController
     render json: { status: "ok", next_advancing: to_advance_competitor.map(&:to_live_json) }
   end
 
+  def double_check
+    round = Round.find_by_wcif_id!(params.require(:round_id), @competition.id)
+
+    require_scoretake!(@competition)
+
+    results = round.live_results.includes(:live_attempts, :event, :last_scoretaker).reorder(last_attempt_entered_at: :desc)
+    scoretaker_id = params[:user_id].presence&.to_i
+    results_to_check = scoretaker_id.present? ? results.filter { it.last_scoretaker&.id == scoretaker_id } : results
+
+    # Built by hand because User#serializable_hash runs extra queries per user
+    scoretakers = results.filter_map(&:last_scoretaker).uniq.map { { user_id: it.id, name: it.name } }
+
+    render json: { results: results_to_check, scoretakers: scoretakers }
+  end
+
   def can_be_added_to_round
     round = Round.find_by_wcif_id!(params.require(:round_id), @competition.id)
     colinked_rounds = round.colinked_rounds
@@ -276,17 +291,20 @@ class Api::V1::Live::LiveController < Api::V1::ApiController
 
     require_scoretake!(@competition)
 
+    # Competitors take part in every round of a linked round, so we add them to all of those that have already been opened
     rounds = round.linked_round.present? ? round.linked_round.rounds : round.rounds
 
-    open_rounds = rounds.select { |r| r.lifecycle_state == Round::STATE_OPEN }
+    rounds_with_states = rounds.index_with(&:lifecycle_state).filter { |_, state| Round::ADDABLE_STATES.include?(state) }
 
-    return render json: { error: Live::ErrorCodes::ROUND_NOT_OPEN }, status: :bad_request if open_rounds.empty?
+    return render json: { error: Live::ErrorCodes::ROUND_NOT_OPEN }, status: :bad_request if rounds_with_states.empty?
 
     ActiveRecord::Base.transaction do
-      open_rounds.each do |r|
+      rounds_with_states.each do |r, state|
+        locked = state == Round::STATE_LOCKED
+
         Live::DiffHelper.broadcast_changes(r) do
-          r.create_empty_live_result(registration.id)
-          r.recompute_live_columns
+          r.create_empty_live_result(registration.id, locked_by: (authenticated_user if locked))
+          r.recompute_live_columns(skip_advancing: locked)
         end
       end
     end

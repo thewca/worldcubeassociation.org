@@ -1,0 +1,17 @@
+get:
+  summary: Get the regional records set in live rounds of recently started competitions
+  description: >-
+    Lists each result once with its widest record. When a record was broken several times,
+    only the best value is listed, and ties are all listed.
+  operationId: getLiveRecords
+  tags:
+    - live
+  responses:
+    '200':
+      description: Successful response, ordered by record scope, event, record type and value
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: "../../schemas/live/LiveRecord.yaml"
