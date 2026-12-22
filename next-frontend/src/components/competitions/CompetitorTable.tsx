@@ -125,6 +125,85 @@ function TotalsRow({
   );
 }
 
+function CompetitorRow({
+  registration,
+  index,
+  measureElement,
+  eventIds,
+  competitionId,
+  linkToLive,
+  loggedUserId,
+  t,
+}: {
+  registration: Registration;
+  index: number;
+  measureElement: React.Ref<HTMLTableRowElement>;
+  eventIds: string[];
+  competitionId: string;
+  linkToLive: boolean;
+  loggedUserId?: number;
+  t: TFunction;
+}) {
+  const isLoggedUser = registration.user_id === loggedUserId;
+  return (
+    <Table.Row
+      ref={measureElement}
+      data-index={index}
+      aria-rowindex={HEADER_ROW_COUNT + index + 1}
+      colorPalette="blue"
+      data-selected={isLoggedUser ? "" : undefined}
+      _selected={{ "& td": { bg: "colorPalette.subtle" } }}
+      aria-current={isLoggedUser ? "true" : undefined}
+    >
+      {linkToLive ? (
+        <Table.Cell>
+          <Link
+            href={route({
+              pathname:
+                "/competitions/[competitionId]/live/competitors/[registrationId]",
+              query: {
+                registrationId: registration.id.toString(),
+                competitionId: competitionId,
+              },
+            })}
+          >
+            <Text fontWeight="medium">{registration.user.name}</Text>
+          </Link>
+        </Table.Cell>
+      ) : (
+        <Table.Cell>
+          {registration.user.wca_id ? (
+            <Link
+              href={route({
+                pathname: "/persons/[wcaId]",
+                query: { wcaId: registration.user.wca_id },
+              })}
+            >
+              <Text fontWeight="medium">{registration.user.name}</Text>
+            </Link>
+          ) : (
+            <Text fontWeight="medium">{registration.user.name}</Text>
+          )}
+        </Table.Cell>
+      )}
+      <Table.Cell>
+        <Center>
+          <RegionFlag code={registration.user.country_iso2} t={t} />
+        </Center>
+      </Table.Cell>
+
+      {eventIds.map((eventId) => (
+        <Table.Cell key={eventId} textAlign="center">
+          {registration.competing.event_ids.includes(eventId) ? (
+            <LabelledEventIcon eventId={eventId} t={t} />
+          ) : null}
+        </Table.Cell>
+      ))}
+      <Table.Cell>{registration.competing.event_ids.length}</Table.Cell>
+    </Table.Row>
+  );
+}
+
 export default function CompetitorTable({
   eventIds,
   registrations,
@@ -228,71 +307,19 @@ export default function CompetitorTable({
 
         <Table.Body ref={observeBody}>
           <SpacerRow height={paddingTop} columnCount={columnCount} />
-          {rows.map(({ key, index, competitor: registration }) => {
-            const isLoggedUser = registration.user_id === loggedUserId;
-            return (
-              <Table.Row
-                key={key}
-                ref={measureElement}
-                data-index={index}
-                aria-rowindex={HEADER_ROW_COUNT + index + 1}
-                colorPalette="blue"
-                data-selected={isLoggedUser ? "" : undefined}
-                _selected={{ "& td": { bg: "colorPalette.subtle" } }}
-                aria-current={isLoggedUser ? "true" : undefined}
-              >
-                {linkToLive ? (
-                  <Table.Cell>
-                    <Link
-                      href={route({
-                        pathname:
-                          "/competitions/[competitionId]/live/competitors/[registrationId]",
-                        query: {
-                          registrationId: registration.id.toString(),
-                          competitionId: competitionId,
-                        },
-                      })}
-                    >
-                      <Text fontWeight="medium">{registration.user.name}</Text>
-                    </Link>
-                  </Table.Cell>
-                ) : (
-                  <Table.Cell>
-                    {registration.user.wca_id ? (
-                      <Link
-                        href={route({
-                          pathname: "/persons/[wcaId]",
-                          query: { wcaId: registration.user.wca_id },
-                        })}
-                      >
-                        <Text fontWeight="medium">
-                          {registration.user.name}
-                        </Text>
-                      </Link>
-                    ) : (
-                      <Text fontWeight="medium">{registration.user.name}</Text>
-                    )}
-                  </Table.Cell>
-                )}
-                <Table.Cell>
-                  <Center>
-                    <RegionFlag code={registration.user.country_iso2} t={t} />
-                  </Center>
-                </Table.Cell>
-
-                {eventIds.map((eventId) => (
-                  <Table.Cell key={eventId} textAlign="center">
-                    {registration.competing.event_ids.includes(eventId) ? (
-                      <LabelledEventIcon eventId={eventId} t={t} />
-                    ) : null}
-                  </Table.Cell>
-                ))}
-                <Table.Cell>
-                  {registration.competing.event_ids.length}
-                </Table.Cell>
-              </Table.Row>
-            );
-          })}
+          {rows.map(({ key, index, competitor: registration }) => (
+            <CompetitorRow
+              key={key}
+              registration={registration}
+              index={index}
+              measureElement={measureElement}
+              eventIds={eventIds}
+              competitionId={competitionId}
+              linkToLive={linkToLive}
+              loggedUserId={loggedUserId}
+              t={t}
+            />
+          ))}
           <SpacerRow height={paddingBottom} columnCount={columnCount} />
         </Table.Body>
       </Table.Root>

@@ -8,7 +8,7 @@ import type { components } from "@/types/openapi";
 
 type Competitor = Pick<components["schemas"]["RegistrationDataV2"], "user_id">;
 
-const OVERSCAN = 20;
+const OVERSCAN = 40;
 
 // Render one extra competitor row if needed to keep striping consistent
 function stripedRangeExtractor(range: Range) {
