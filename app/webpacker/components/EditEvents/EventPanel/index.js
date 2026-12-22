@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 import {
   Button,
   Card,
   Header,
   Icon,
+  Message,
   Segment,
 } from 'semantic-ui-react';
 import cn from 'classnames';
@@ -32,6 +33,8 @@ export default function EventPanel({
   const dispatch = useDispatch();
   const confirm = useConfirm();
 
+  const [roundCountError, setRoundCountError] = useState(null);
+
   const disabled = !canUpdateEvents;
   const event = events.byId[wcifEvent.id];
 
@@ -53,6 +56,16 @@ export default function EventPanel({
 
   const setRoundCount = (newRoundCount) => {
     const roundsToRemoveCount = wcifEvent.rounds.length - newRoundCount;
+    const removesDualRound = wcifEvent.rounds
+      .slice(newRoundCount)
+      .some((round) => round.linkedRounds);
+
+    if (removesDualRound) {
+      setRoundCountError('Cannot reduce number of rounds while using Dual Rounds. Please change the advancement condition first.');
+      return;
+    }
+
+    setRoundCountError(null);
 
     if (roundsToRemoveCount > 0) {
       // remove the rounds
@@ -137,6 +150,13 @@ export default function EventPanel({
           </Button.Group>
         </Segment>
       </Card.Content>
+      {roundCountError && (
+        <Card.Content>
+          <Message negative onDismiss={() => setRoundCountError(null)}>
+            {roundCountError}
+          </Message>
+        </Card.Content>
+      )}
       {wcifEvent.rounds !== null && (
         <>
           <Card.Content>
