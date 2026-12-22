@@ -88,7 +88,7 @@ function ResultContent({ item, t }: { item: ComboItem; t: TFunction }) {
           search_string: item.search,
         }}
         components={{
-          b: <Text as="b" fontWeight="bold" overflowWrap="anywhere" />,
+          b: <Text as="b" overflowWrap="anywhere" />,
         }}
       />
     );
