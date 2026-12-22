@@ -6,6 +6,8 @@ import useAPI from "@/lib/wca/useAPI";
 import Loading from "@/components/ui/loading";
 import { toaster } from "@/components/ui/toaster";
 import { useT } from "@/lib/i18n/useI18n";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { getCollator } from "@/lib/i18n/collation";
 
 export default function ScoretakerManager({
   competitionId,
@@ -14,6 +16,7 @@ export default function ScoretakerManager({
 }) {
   const api = useAPI();
   const { t } = useT();
+  const collator = getCollator(useLocale());
 
   const { data: registrations, isFetching } = api.useQuery(
     "get",
@@ -76,7 +79,7 @@ export default function ScoretakerManager({
           </Table.Header>
           <Table.Body>
             {registrations
-              .toSorted((a, b) => a.user.name.localeCompare(b.user.name))
+              .toSorted((a, b) => collator.compare(a.user.name, b.user.name))
               .map((registration) => {
                 const isScoretaker = scoretakerIds.has(registration.user.id);
                 return (

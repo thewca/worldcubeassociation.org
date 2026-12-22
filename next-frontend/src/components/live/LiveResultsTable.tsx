@@ -30,6 +30,7 @@ import LiveResultsMobileModal from "@/components/live/LiveResultsMobileModal";
 import ResultMenu, { ClickPosition } from "@/components/live/Admin/ResultMenu";
 import { useResultsAdminOptional } from "@/providers/LiveResultAdminProvider";
 import { useT } from "@/lib/i18n/useI18n";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 
 export default function LiveResultsTable({
   resultsByRegistrationId,
@@ -59,6 +60,7 @@ export default function LiveResultsTable({
   forecastView?: boolean;
 }) {
   const { t } = useT();
+  const locale = useLocale();
 
   const [selectedRow, setSelectedRow] = useState<CompetitorWithResults>();
   const [selectedResult, setSelectedResult] = useState<{
@@ -85,6 +87,7 @@ export default function LiveResultsTable({
     competitors,
     format,
     forecastView,
+    locale,
   ).filter((c) => !pendingRegistrationIds.has(c.id));
 
   const stats = statColumnsForFormat(format);

@@ -10,26 +10,13 @@ import { RegionFlag } from "@/components/WcaFlag";
 import { countryName } from "@/components/CountryMap";
 import { components } from "@/types/openapi";
 import { TFunction } from "i18next";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { getCollator } from "@/lib/i18n/collation";
 
 type Registration = components["schemas"]["RegistrationDataV2"];
 
 type SortColumn = "name" | "country" | "total";
 type SortOrder = "asc" | "desc";
-
-const sortKeyFor = (
-  column: SortColumn,
-  t: TFunction,
-): ((registration: Registration) => string | number) => {
-  switch (column) {
-    case "name":
-      return (registration) => registration.user.name.toLowerCase();
-    case "country":
-      return (registration) =>
-        countryName(registration.user.country_iso2, t).toLowerCase();
-    case "total":
-      return (registration) => registration.competing.event_ids.length;
-  }
-};
 
 function SortableColumnHeader({
   column,
@@ -137,6 +124,8 @@ export default function CompetitorTable({
   competitionId: string;
   loggedUserId?: number;
 }) {
+  const locale = useLocale();
+  const collator = getCollator(locale);
   const [sortColumn, setSortColumn] = useState<SortColumn>("name");
   const [sortOrder, setSortOrder] = useState<SortOrder>("asc");
 
@@ -148,12 +137,28 @@ export default function CompetitorTable({
     setSortOrder(isSameColumn && isAscending ? "desc" : "asc");
   };
 
+  const compareByColumn = (a: Registration, b: Registration) => {
+    switch (sortColumn) {
+      case "name":
+        return collator.compare(a.user.name, b.user.name);
+      case "country":
+        return collator.compare(
+          countryName(a.user.country_iso2, t),
+          countryName(b.user.country_iso2, t),
+        );
+      case "total":
+        return a.competing.event_ids.length - b.competing.event_ids.length;
+    }
+  };
+
   // Name is always the tie-breaker, so equal countries or totals still list alphabetically.
-  const orderedRegistrations = _.orderBy(
-    registrations,
-    [sortKeyFor(sortColumn, t), sortKeyFor("name", t)],
-    [sortOrder, "asc"],
-  );
+  const orderedRegistrations = registrations.toSorted((a, b) => {
+    const comparison = compareByColumn(a, b);
+    if (comparison === 0) {
+      return collator.compare(a.user.name, b.user.name);
+    }
+    return sortOrder === "asc" ? comparison : -comparison;
+  });
 
   return (
     <Table.ScrollArea>

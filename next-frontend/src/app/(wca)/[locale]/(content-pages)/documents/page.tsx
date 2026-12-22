@@ -12,6 +12,7 @@ import _ from "lodash";
 import IconDisplay from "@/components/IconDisplay";
 import { Metadata } from "next";
 import { getT } from "@/lib/i18n/get18n";
+import { getCollator } from "@/lib/i18n/collation";
 
 export { generateLocaleStaticParams as generateStaticParams } from "@/lib/i18n/generateLocaleStaticParams";
 
@@ -23,7 +24,8 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 export default async function Documents() {
-  const { t } = await getT();
+  const { t, lng } = await getT();
+  const collator = getCollator(lng);
 
   const documentsResult = await getCachedGlobal("documents-page");
 
@@ -67,7 +69,7 @@ export default async function Documents() {
               <Accordion.ItemBody>
                 <List.Root ps="10">
                   {docs
-                    .toSorted((a, b) => a.title.localeCompare(b.title))
+                    .toSorted((a, b) => collator.compare(a.title, b.title))
                     .map((doc) => (
                       <List.Item key={doc.id}>
                         <Link href={doc.link} variant="underline">

@@ -12,6 +12,8 @@ import { toaster } from "@/components/ui/toaster";
 import { useT } from "@/lib/i18n/useI18n";
 import { Tooltip } from "@/components/ui/tooltip";
 import showLiveError from "@/lib/wca/live/showLiveError";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { getCollator } from "@/lib/i18n/collation";
 
 type SortColumn = "registrant_id" | "name";
 type SortDirection = "asc" | "desc";
@@ -28,6 +30,7 @@ export default function BulkQuitButton({
   const { batchAttemptsByRegistrationId } = useResultsAdmin();
   const api = useAPI();
   const { t } = useT();
+  const collator = getCollator(useLocale());
 
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<Set<number>>(new Set());
@@ -50,7 +53,7 @@ export default function BulkQuitButton({
   const compareCompetitors = (a: LiveCompetitor, b: LiveCompetitor) =>
     sort.column === "registrant_id"
       ? a.registrant_id - b.registrant_id
-      : a.name.localeCompare(b.name);
+      : collator.compare(a.name, b.name);
 
   const orderedCompetitors = emptyCompetitors.toSorted((a, b) =>
     sort.direction === "asc"
