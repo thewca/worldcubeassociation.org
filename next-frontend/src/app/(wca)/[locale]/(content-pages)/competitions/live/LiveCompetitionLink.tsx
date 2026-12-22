@@ -68,7 +68,7 @@ export default function LiveCompetitionLink({
     query: { competitionId: competition.id },
   });
   return (
-    <Link {...props} href={href}>
+    <Link {...props} href={href} prefetch={false}>
       {content}
     </Link>
   );

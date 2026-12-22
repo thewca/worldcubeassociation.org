@@ -14,6 +14,7 @@ import { StaffGroup, StaffStatus } from "@/components/RoleBadge";
 import _ from "lodash";
 import { Metadata } from "next";
 import { getT } from "@/lib/i18n/get18n";
+import { route, type RouteLiteral } from "nextjs-routes";
 
 type TitleProps = {
   params: Promise<{ wcaId: string }>;
@@ -40,7 +41,7 @@ export default async function PersonOverview({
 }) {
   const { wcaId } = await params;
   const { data: personDetails, error } = await getPersonInfo(wcaId);
-  const { t } = await getT();
+  const { t, lng } = await getT();
 
   if (error) {
     return <Text>{t("errors.next_frontend.load_error.person")}</Text>;
@@ -54,6 +55,7 @@ export default async function PersonOverview({
     label: string;
     staffGroup: StaffGroup;
     staffStatus?: StaffStatus;
+    href?: RouteLiteral;
   };
 
   const teamRoles: ProfileRole[] = personDetails.teams.map((team) => {
@@ -73,6 +75,10 @@ export default async function PersonOverview({
       }),
       staffGroup: "team",
       staffStatus: team.status,
+      href: route({
+        pathname: "/teams-committees",
+        query: { team: team.friendly_id },
+      }),
     };
   });
 
@@ -84,11 +90,40 @@ export default async function PersonOverview({
           ),
           staffGroup: "delegate",
           staffStatus: personDetails.delegate_status as StaffStatus,
+          href: route({ pathname: "/delegates" }),
         },
       ]
     : [];
 
-  const roles = [...teamRoles, ...delegateRoles];
+  // i18n-tasks-use t("enums.user_roles.status.officers.executive_director")
+  // i18n-tasks-use t("enums.user_roles.status.officers.chief_operating_officer")
+  // i18n-tasks-use t("enums.user_roles.status.officers.chair")
+  // i18n-tasks-use t("enums.user_roles.status.officers.vice_chair")
+  // i18n-tasks-use t("enums.user_roles.status.officers.secretary")
+  // i18n-tasks-use t("enums.user_roles.status.officers.treasurer")
+  const officerRoles: ProfileRole[] = personDetails.officer_roles.map(
+    (officerStatus) => ({
+      label: t(`enums.user_roles.status.officers.${officerStatus}`),
+      staffGroup: "officer",
+    }),
+  );
+
+  const languageNames = new Intl.DisplayNames([lng], { type: "language" });
+  const translatorRoles: ProfileRole[] = personDetails.translator_locales.map(
+    (translatorLocale) => ({
+      label: t("persons.show.translator_badge", {
+        language: languageNames.of(translatorLocale) ?? translatorLocale,
+      }),
+      staffGroup: "translator",
+    }),
+  );
+
+  const roles = [
+    ...officerRoles,
+    ...teamRoles,
+    ...delegateRoles,
+    ...translatorRoles,
+  ];
 
   const medalCount =
     personDetails.medals.gold +
@@ -121,6 +156,7 @@ export default async function PersonOverview({
         <GridItem colSpan={{ base: 1, xl: 7 }}>
           <ProfileCard
             name={personDetails.name}
+            previousPersons={personDetails.previous_persons}
             profilePicture={personDetails.avatar}
             roles={roles}
             wcaId={wcaId}

@@ -54,14 +54,10 @@ const TabCompetitors: React.FC<CompetitorData> = ({
         <Card.Title>
           <FormEventSelector
             title={t("competitions.competition_info.events")}
-            selectedEvents={psychSheetEvent ? [psychSheetEvent] : []}
+            selectedEvent={psychSheetEvent}
             eventList={eventIds}
-            onEventClick={setPsychSheetEvent}
-            onClearClick={
-              psychSheetEvent === null
-                ? undefined
-                : () => setPsychSheetEvent(null)
-            }
+            onEventChange={setPsychSheetEvent}
+            clearable={psychSheetEvent !== null}
           />
         </Card.Title>
         <Table.ScrollArea borderWidth="1px" maxW="full">

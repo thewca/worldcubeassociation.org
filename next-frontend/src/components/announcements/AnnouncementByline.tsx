@@ -1,4 +1,5 @@
 import { ClientOnly } from "@chakra-ui/react";
+import { DateTime } from "luxon";
 import LocalDateTime from "@/components/LocalDateTime";
 import { Announcement } from "@/types/payload";
 
@@ -8,11 +9,17 @@ export default function AnnouncementByline({
 }: {
   announcement: Announcement;
 }) {
-  // Luxon's ISO parser reads the clock. Defer the date so the announcement can
-  // prerender and the browser can format it in the visitor's time zone.
+  // Payload's admin picker stores a date-only value as 12:00 UTC on the chosen
+  // day, so format it in UTC: the visitor's zone could move it a day ahead.
+  // Luxon's ISO parser reads the clock, so defer the date to let the
+  // announcement prerender.
   return (
     <ClientOnly>
-      <LocalDateTime isoDateTime={announcement.publishedAt} />
+      <LocalDateTime
+        isoDateTime={announcement.publishedAt}
+        format={DateTime.DATE_FULL}
+        timeZone="utc"
+      />
     </ClientOnly>
   );
 }
