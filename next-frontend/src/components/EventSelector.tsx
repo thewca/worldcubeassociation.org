@@ -20,7 +20,7 @@ import EventDropdown from "@/components/EventDropdown";
 import type { MergeExclusive } from "@/lib/types/objects";
 import type { MouseEvent, ReactNode } from "react";
 
-const MOBILE_BREAKPOINT = "lg";
+const MOBILE_BREAKPOINT = "md";
 
 interface CommonEventSelectorProps {
   title?: string;
