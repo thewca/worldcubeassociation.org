@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { SpacerRow } from "./SpacerRow";
+import { useVirtualCompetitorRows } from "@/lib/hooks/useVirtualCompetitorRows";
 import _ from "lodash";
 import { Button, Center, Icon, Link, Table, Text } from "@chakra-ui/react";
 import { LuArrowDown, LuArrowUp } from "react-icons/lu";
@@ -12,6 +14,9 @@ import { components } from "@/types/openapi";
 import { TFunction } from "i18next";
 
 type Registration = components["schemas"]["RegistrationDataV2"];
+
+const HEADER_ROW_COUNT = 2;
+const ESTIMATED_ROW_HEIGHT = 38;
 
 type SortColumn = "name" | "country" | "total";
 type SortOrder = "asc" | "desc";
@@ -111,7 +116,7 @@ function TotalsRow({
       </Table.Cell>
       <Table.Cell textAlign="center">{countryCount}</Table.Cell>
       {eventIds.map((eventId) => (
-        <Table.Cell key={eventId} textAlign="center">
+        <Table.Cell key={eventId} textAlign="center" px={0}>
           {registrationCountByEvent[eventId]}
         </Table.Cell>
       ))}
@@ -155,9 +160,31 @@ export default function CompetitorTable({
     [sortOrder, "asc"],
   );
 
+  const columnCount = eventIds.length + 3; // Name, region and total.
+
+  const { rows, measureElement, paddingTop, paddingBottom, observeBody } =
+    useVirtualCompetitorRows({
+      competitors: orderedRegistrations,
+      estimatedRowHeight: ESTIMATED_ROW_HEIGHT,
+    });
+
   return (
     <Table.ScrollArea>
-      <Table.Root width="100%" size="sm" striped>
+      <Table.Root
+        tableLayout="fixed"
+        whiteSpace="normal"
+        size="sm"
+        striped
+        aria-rowcount={HEADER_ROW_COUNT + registrations.length}
+      >
+        <Table.ColumnGroup>
+          <Table.Column w="80" />
+          <Table.Column w="28" />
+          {eventIds.length > 0 && (
+            <Table.Column span={eventIds.length} w="10" />
+          )}
+          <Table.Column w="28" />
+        </Table.ColumnGroup>
         <Table.Header>
           <Table.Row>
             <SortableColumnHeader
@@ -199,12 +226,16 @@ export default function CompetitorTable({
           <TotalsRow eventIds={eventIds} registrations={registrations} t={t} />
         </Table.Header>
 
-        <Table.Body>
-          {orderedRegistrations.map((registration) => {
+        <Table.Body ref={observeBody}>
+          <SpacerRow height={paddingTop} columnCount={columnCount} />
+          {rows.map(({ key, index, competitor: registration }) => {
             const isLoggedUser = registration.user_id === loggedUserId;
             return (
               <Table.Row
-                key={registration.id}
+                key={key}
+                ref={measureElement}
+                data-index={index}
+                aria-rowindex={HEADER_ROW_COUNT + index + 1}
                 colorPalette="blue"
                 data-selected={isLoggedUser ? "" : undefined}
                 _selected={{ "& td": { bg: "colorPalette.subtle" } }}
@@ -262,6 +293,7 @@ export default function CompetitorTable({
               </Table.Row>
             );
           })}
+          <SpacerRow height={paddingBottom} columnCount={columnCount} />
         </Table.Body>
       </Table.Root>
     </Table.ScrollArea>
