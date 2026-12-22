@@ -7,6 +7,12 @@ import {
 } from "@/lib/wca/wcif/attempts";
 import { WcifCutoff, WcifTimeLimit } from "@/lib/wca/wcif/rounds";
 import { TFunction } from "i18next";
+import { components } from "@/types/openapi";
+
+type WorldRecord = Pick<
+  components["schemas"]["V1RegionalRecord"],
+  "record_type" | "value"
+>;
 
 /**
  * Removes trailing skipped attempt results from the given list.
@@ -125,6 +131,39 @@ export function attemptResultsWarning(
         });
       }
     }
+  }
+  return null;
+}
+
+/**
+ * Returns a warning if the given best or average breaks or ties a world record.
+ * Ported from WCA Live's `attemptResultsWarning`.
+ */
+export function worldRecordWarning(
+  bestResult: number,
+  averageResult: number,
+  eventId: string,
+  worldRecords: WorldRecord[],
+  t: TFunction,
+) {
+  const breaksWorldRecord = (
+    value: number,
+    recordType: WorldRecord["record_type"],
+  ) =>
+    value > SKIPPED_VALUE &&
+    worldRecords.some(
+      (record) => record.record_type === recordType && value <= record.value,
+    );
+
+  if (breaksWorldRecord(bestResult, "single")) {
+    return t("competitions.live.admin.warnings.world_record_single", {
+      result: formatAttemptResult(bestResult, eventId),
+    });
+  }
+  if (breaksWorldRecord(averageResult, "average")) {
+    return t("competitions.live.admin.warnings.world_record_average", {
+      result: formatAttemptResult(averageResult, eventId),
+    });
   }
   return null;
 }

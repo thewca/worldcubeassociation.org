@@ -7,6 +7,7 @@ import {
   autocompleteMbldDecodedValue,
   autocompleteTimeAttemptResult,
   autocompleteFmAttemptResult,
+  worldRecordWarning,
 } from "./attempt-result";
 import { DNF_VALUE, DNS_VALUE } from "@/lib/wca/wcif/attempts";
 import i18next from "@/lib/i18n/i18n";
@@ -230,5 +231,45 @@ describe("applyCutoff", () => {
       resultValue: 800,
     };
     expect(applyCutoff(attempts, cutoff)).toEqual([1000, 799, 1200, 1000, 900]);
+  });
+});
+
+describe("worldRecordWarning", () => {
+  const t = i18next.getFixedT("en", defaultNamespace);
+  const worldRecords = [
+    { record_type: "single" as const, value: 300 },
+    { record_type: "average" as const, value: 400 },
+  ];
+
+  it("returns a warning if the best breaks the world record single", () => {
+    expect(worldRecordWarning(290, 500, "333", worldRecords, t)).toMatch(
+      "competitions.live.admin.warnings.world_record_single",
+    );
+  });
+
+  it("returns a warning if the best ties the world record single", () => {
+    expect(worldRecordWarning(300, 500, "333", worldRecords, t)).toMatch(
+      "competitions.live.admin.warnings.world_record_single",
+    );
+  });
+
+  it("returns a warning if the average breaks the world record average", () => {
+    expect(worldRecordWarning(350, 390, "333", worldRecords, t)).toMatch(
+      "competitions.live.admin.warnings.world_record_average",
+    );
+  });
+
+  it("returns null if neither best nor average reaches a world record", () => {
+    expect(worldRecordWarning(350, 450, "333", worldRecords, t)).toBeNull();
+  });
+
+  it("returns null for incomplete results", () => {
+    expect(
+      worldRecordWarning(DNF_VALUE, DNF_VALUE, "333", worldRecords, t),
+    ).toBeNull();
+  });
+
+  it("returns null if the event has no world records", () => {
+    expect(worldRecordWarning(100, 100, "333", [], t)).toBeNull();
   });
 });

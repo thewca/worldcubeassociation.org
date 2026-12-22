@@ -27,7 +27,11 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import type { KeyboardEvent, ReactNode, Ref } from "react";
-import { attemptResultsWarning, meetsCutoff } from "@/lib/live/attempt-result";
+import {
+  attemptResultsWarning,
+  meetsCutoff,
+  worldRecordWarning,
+} from "@/lib/live/attempt-result";
 import { normalizeForSearch } from "@/lib/live/normalizeForSearch";
 import { average, best } from "@/lib/wca/results/attempts";
 import { formatAttemptResult, SKIPPED_VALUE } from "@/lib/wca/wcif/attempts";
@@ -37,6 +41,7 @@ import { useRoundInfo } from "@/providers/RoundInfoProvider";
 import { parseActivityCode } from "@/lib/wca/wcif/rounds";
 import formats from "@/lib/wca/data/formats";
 import { FocusScope, useFocusManager } from "@react-aria/focus";
+import useAPI from "@/lib/wca/useAPI";
 
 interface AttemptsFormProps {
   header: string;
@@ -78,6 +83,14 @@ export default function AttemptsForm({
 
   const confirm = useConfirm();
 
+  const api = useAPI();
+  // Empty until loaded, so submitting before then skips the world record check.
+  const { data: worldRecords = [] } = api.useQuery(
+    "get",
+    "/v1/results/records",
+    { params: { query: { region: "world", event_id: eventId } } },
+  );
+
   const { competitors } = useLiveResults();
 
   const inputRef = useRef<HTMLInputElement>(null);
@@ -114,19 +127,46 @@ export default function AttemptsForm({
     ? toCompetitorString(selectedCompetitor)
     : "";
 
+  const bestResult = best(attempts);
+  // `average` only supports Mo3/Ao5-shaped attempt counts and throws otherwise.
+  const averageResult =
+    attempts.length === 3 || attempts.length === 5
+      ? average(attempts, eventId)
+      : SKIPPED_VALUE;
+
   const confirmSubmission = useCallback(() => {
-    const submissionWarning = attemptResultsWarning(attempts, eventId, t);
+    const recordWarning = worldRecordWarning(
+      bestResult,
+      averageResult,
+      eventId,
+      worldRecords,
+      t,
+    );
+    const submissionWarning =
+      recordWarning ?? attemptResultsWarning(attempts, eventId, t);
     const refocusInput = () => inputRef.current?.focus();
 
     if (submissionWarning) {
       confirm({
         content: <Text>{submissionWarning}</Text>,
         confirmButton: "Submit",
+        requireInput: recordWarning
+          ? t("competitions.live.admin.warnings.world_record_keyword")
+          : null,
       }).then(() => handleSubmit(refocusInput));
     } else {
       handleSubmit(refocusInput);
     }
-  }, [attempts, eventId, t, handleSubmit, confirm]);
+  }, [
+    attempts,
+    bestResult,
+    averageResult,
+    eventId,
+    worldRecords,
+    t,
+    handleSubmit,
+    confirm,
+  ]);
 
   const batchConfirmation = useCallback(
     (e: Checkbox.CheckedChangeDetails) => {
@@ -145,13 +185,6 @@ export default function AttemptsForm({
   );
 
   const hasMetCutoff = meetsCutoff(attempts, cutoff);
-
-  const bestResult = best(attempts);
-  // `average` only supports Mo3/Ao5-shaped attempt counts and throws otherwise.
-  const averageResult =
-    attempts.length === 3 || attempts.length === 5
-      ? average(attempts, eventId)
-      : SKIPPED_VALUE;
 
   const submitOnCtrlEnter = (e: KeyboardEvent<HTMLFormElement>) => {
     if (e.key !== "Enter" || !(e.ctrlKey || e.metaKey)) return;
