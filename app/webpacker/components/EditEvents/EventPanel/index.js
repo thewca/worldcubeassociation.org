@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 
 import {
   Button,
@@ -33,10 +33,20 @@ export default function EventPanel({
   const dispatch = useDispatch();
   const confirm = useConfirm();
 
-  const [roundCountError, setRoundCountError] = useState(null);
+  const [refusedRoundCount, setRefusedRoundCount] = useState(null);
 
   const disabled = !canUpdateEvents;
   const event = events.byId[wcifEvent.id];
+
+  const removesDualRound = (newRoundCount) => wcifEvent.rounds
+    .slice(newRoundCount)
+    .some((round) => round.linkedRounds);
+
+  const showRoundCountError = refusedRoundCount !== null
+    && wcifEvent.rounds !== null
+    && removesDualRound(refusedRoundCount);
+
+  const dismissRoundCountError = useCallback(() => setRefusedRoundCount(null), []);
 
   const handleRemoveEvent = () => {
     if (wcifEvent.rounds && wcifEvent.rounds.length > 0) {
@@ -56,16 +66,13 @@ export default function EventPanel({
 
   const setRoundCount = (newRoundCount) => {
     const roundsToRemoveCount = wcifEvent.rounds.length - newRoundCount;
-    const removesDualRound = wcifEvent.rounds
-      .slice(newRoundCount)
-      .some((round) => round.linkedRounds);
 
-    if (removesDualRound) {
-      setRoundCountError('Cannot reduce number of rounds while using Dual Rounds. Please change the advancement condition first.');
+    if (removesDualRound(newRoundCount)) {
+      setRefusedRoundCount(newRoundCount);
       return;
     }
 
-    setRoundCountError(null);
+    setRefusedRoundCount(null);
 
     if (roundsToRemoveCount > 0) {
       // remove the rounds
@@ -150,10 +157,10 @@ export default function EventPanel({
           </Button.Group>
         </Segment>
       </Card.Content>
-      {roundCountError && (
+      {showRoundCountError && (
         <Card.Content>
-          <Message negative onDismiss={() => setRoundCountError(null)}>
-            {roundCountError}
+          <Message negative onDismiss={dismissRoundCountError}>
+            {I18n.t('competitions.events.dual_round_reduce_round_count')}
           </Message>
         </Card.Content>
       )}
