@@ -13,6 +13,7 @@ module Live
 
       advancing_ids = advancement_determining_condition.apply(results_with_potential).pluck(:registration_id)
       max_advancing = advancement_determining_condition.max_qualifying(results_with_potential)
+      eliminated_ids = results_with_potential.select { it.complete? && !it.best.positive? }.pluck(:registration_id)
 
       results_to_update = advancement_source.live_results.globally_ranked.not_locked
 
@@ -25,6 +26,8 @@ module Live
           ["advancing = FALSE, advancing_questionable = (global_pos <= ?)", max_advancing],
         )
       end
+
+      results_to_update.where(registration_id: eliminated_ids).update_all(advancing_questionable: false)
     end
 
     # DNF and DNS are equally worst results (Regulations 9f7 and 9f15), so rankings flatten
