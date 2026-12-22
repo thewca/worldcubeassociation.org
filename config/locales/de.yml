@@ -2771,8 +2771,6 @@ de:
             Disziplinen in den Anmeldungen nicht mehr möglich. Du kannst ihn 
             trotzdem hinzufügen, aber vergewissere dich, dass dies beabsichtigt 
             ist.
-          round_closed: Du kannst Teilnehmende nicht zu einer bereits 
-            abgeschlossenen Runde hinzufügen
           title: Teilnehmende hinzufügen
           all_added: Alle Teilnehmenden sind bereits in dieser Runde
         double_check_description: Hier kannst du die Ergebnisse in der 

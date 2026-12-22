@@ -2141,8 +2141,6 @@ es-ES:
             Este competidor no se ha registrado a esta categoría y la
             competición ya no permite cambios de categorías. Se le podrá añadir
             siempre que se haga intencionadamente.
-          round_closed: No puedes añadir a un competidor a una ronda que ya ha 
-            sido cerrada
           title: Añadir competidor
           all_added: Todos los competidores ya forman parte de la ronda
           failure: Error al añadir al competidor
@@ -5057,7 +5055,7 @@ es-ES:
       <i>%{version}</i>. Genera secuencias de mezcla de alta calidad para todas 
       las categorías de una competición a la vez.
     download: 'Descarga el programa de mezclas oficial:'
-    last_change: 'Último cambio oficial: 17 de diciembre de 2026'
+    last_change: 'Último cambio oficial: 20 de diciembre de 2026'
     delegates:
       title: Notas importantes para Delegados
       current_version_html: Las competiciones oficiales siempre tienen que usar 

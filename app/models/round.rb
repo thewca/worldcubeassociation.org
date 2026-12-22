@@ -13,6 +13,7 @@ class Round < ApplicationRecord
 
   has_one :competition, through: :competition_event
   delegate :competition_id, to: :competition_event
+  delegate :name, to: :competition, prefix: true
 
   has_many :h2h_matches, -> { order(:match_number) }, inverse_of: :round
   alias_method :matches, :h2h_matches
@@ -261,9 +262,9 @@ class Round < ApplicationRecord
     inserted_ids.count
   end
 
-  def create_empty_live_result(registration_id)
+  def create_empty_live_result(registration_id, locked_by: nil)
     live_results.find_or_create_by(registration_id: registration_id) do |lr|
-      lr.assign_attributes(LiveResult.empty_result_attributes(registration_id, id))
+      lr.assign_attributes(locked_by: locked_by, **LiveResult.empty_result_attributes(registration_id, id))
     end
   end
 
@@ -707,6 +708,8 @@ class Round < ApplicationRecord
   STATE_READY = "ready"
   STATE_PENDING = "pending"
   STATE_BLOCKED = "blocked"
+
+  ADDABLE_STATES = [STATE_OPEN, STATE_LOCKED].freeze
 
   # Minimum number of competitors a previous round needs to satisfy each clause
   MIN_COMPETITORS_PER_CLAUSE = {
