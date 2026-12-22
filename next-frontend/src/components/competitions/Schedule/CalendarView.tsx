@@ -174,7 +174,6 @@ const CalendarView: React.FC<CalendarViewProps> = ({
         calendarStart={calendarStart}
         calendarEnd={calendarEnd}
         wcifEvents={wcifEvents}
-        noActivitiesText={t("competitions.schedule.no_activities")}
       />
     </VStack>
   );
@@ -190,7 +189,6 @@ interface RoomColumnsCalendarProps {
   calendarStart: string;
   calendarEnd: string;
   wcifEvents: WcifEvent[];
-  noActivitiesText: string;
 }
 
 function RoomColumnsCalendar({
@@ -203,7 +201,6 @@ function RoomColumnsCalendar({
   calendarStart,
   calendarEnd,
   wcifEvents,
-  noActivitiesText,
 }: RoomColumnsCalendarProps) {
   const { t } = useT();
   const lng = useLocale();
@@ -327,7 +324,9 @@ function RoomColumnsCalendar({
           />
         </Box>
       </Box>
-      {fcActivities.length === 0 && <Em>{noActivitiesText}</Em>}
+      {fcActivities.length === 0 && (
+        <Em>{t("competitions.schedule.no_activities")}</Em>
+      )}
     </>
   );
 }
