@@ -1576,6 +1576,8 @@ en:
         #context: heading of the list of records set in live results of recent competitions
         recent_records: "Recent records"
         no_recent_records: "There are no recent records."
+        #context: button linking to the WCA Live page where competition managers import their competitions
+        import_to_wca_live: "Import to WCA Live"
         #context: column heading above record markers like WR or NR
         record: "Record"
       manage_rounds: "Manage Rounds"

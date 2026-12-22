@@ -1,10 +1,21 @@
-import { HStack, Heading, Tabs, Text, VStack } from "@chakra-ui/react";
+import {
+  Button,
+  HStack,
+  Heading,
+  Icon,
+  Link as ChakraLink,
+  Tabs,
+  Text,
+  VStack,
+} from "@chakra-ui/react";
 import { Metadata } from "next";
 import { connection } from "next/server";
+import { LuExternalLink } from "react-icons/lu";
 import { getT } from "@/lib/i18n/get18n";
 import { getLiveCompetitions } from "@/lib/wca/live/getLiveCompetitions";
 import { getLiveRecords } from "@/lib/wca/live/getLiveRecords";
 import OpenapiError from "@/components/ui/openapiError";
+import getPermissions from "@/lib/wca/permissions.server";
 import LiveCompetitionsTable from "./LiveCompetitionsTable";
 import LiveCompetitionSearch from "./LiveCompetitionSearch";
 import LiveRecordsTable from "./LiveRecordsTable";
@@ -29,7 +40,12 @@ export default async function LiveCompetitionsPage() {
       response: competitionsResponse,
     },
     { data: liveRecords, error: recordsError, response: recordsResponse },
-  ] = await Promise.all([getLiveCompetitions(), getLiveRecords()]);
+    permissions,
+  ] = await Promise.all([
+    getLiveCompetitions(),
+    getLiveRecords(),
+    getPermissions(),
+  ]);
 
   if (competitionsError)
     return <OpenapiError response={competitionsResponse} t={t} />;
@@ -45,7 +61,24 @@ export default async function LiveCompetitionsPage() {
     <VStack align="stretch" gap="4" width="full">
       <HStack justifyContent="space-between" wrap="wrap" gap="4">
         <Heading textStyle="h1">{t("competitions.live.title")}</Heading>
-        <LiveCompetitionSearch />
+        <HStack gap="4" wrap="wrap">
+          {permissions?.canAdministerAnyCompetition() && (
+            <Button asChild variant="outline">
+              <ChakraLink
+                href="https://live.worldcubeassociation.org/my-competitions"
+                target="_blank"
+                rel="noopener noreferrer"
+                unstyled
+              >
+                {t("competitions.live.overview.import_to_wca_live")}
+                <Icon size="xs" aria-hidden asChild>
+                  <LuExternalLink />
+                </Icon>
+              </ChakraLink>
+            </Button>
+          )}
+          <LiveCompetitionSearch />
+        </HStack>
       </HStack>
       <Tabs.Root defaultValue={defaultTab} variant="enclosed" fitted lazyMount>
         <Tabs.List>
