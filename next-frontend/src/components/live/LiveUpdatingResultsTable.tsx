@@ -100,7 +100,7 @@ export default function LiveUpdatingResultsTable({
         {!isAdminView && (
           <HStack w={{ base: "full", md: "auto" }}>
             <PageHeader title={title}>
-              <InfoTip>
+              <InfoTip size={{ base: "xs", md: "md" }}>
                 <RoundLimits />
               </InfoTip>
             </PageHeader>
