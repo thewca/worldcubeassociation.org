@@ -2,6 +2,7 @@
 
 import createCache from "@emotion/cache";
 import { CacheProvider } from "@emotion/react";
+import _ from "lodash";
 import { useServerInsertedHTML } from "next/navigation";
 import { useState } from "react";
 
@@ -29,13 +30,13 @@ function createRegistry() {
   return { cache, flush };
 }
 
-let browserRegistry: ReturnType<typeof createRegistry> | undefined;
+const getBrowserRegistry = _.once(createRegistry);
 
 function getRegistry() {
   if (typeof window === "undefined") return createRegistry();
 
   // A second cache after a root layout remount would break the CSS layer order.
-  return (browserRegistry ??= createRegistry());
+  return getBrowserRegistry();
 }
 
 export function EmotionRegistry({ children }: { children: React.ReactNode }) {
