@@ -716,7 +716,7 @@ RSpec.describe CompetitionsController do
         update_params = build_competition_update(comp, staff: { organizerIds: comp.organizer_ids - [lead_organizer.id] })
         patch :update, params: update_params, as: :json
         expect(response).to have_http_status(:bad_request)
-        expect(response.parsed_body['staff']['organizerIds']).to eq [I18n.t('competitions.errors.lead_organizer_removed')]
+        expect(response.parsed_body['staff']['organizerIds']).to eq [I18n.t('competitions.errors.lead_organizer_removal_blocked')]
         expect(comp.reload.organizers).to include lead_organizer
         expect(comp.lead_organizer).to eq lead_organizer
       end

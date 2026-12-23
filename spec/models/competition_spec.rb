@@ -2438,7 +2438,7 @@ RSpec.describe Competition do
       lead_organizer_competition = create(:competition, organizers: [organizer, create(:user)], lead_organizer: organizer)
       lead_organizer_competition.organizer_ids = lead_organizer_competition.organizer_ids - [organizer.id]
 
-      expect(lead_organizer_competition).to be_invalid_with_errors(organizer_ids: [I18n.t('competitions.errors.lead_organizer_removed')])
+      expect(lead_organizer_competition).to be_invalid_with_errors(organizer_ids: [I18n.t('competitions.errors.lead_organizer_removal_blocked')])
     end
 
     it "is not copied to a cloned competition" do

@@ -982,12 +982,12 @@ class Competition < ApplicationRecord
 
   validate :lead_organizer_only_in_pilot, if: :will_save_change_to_lead_organizer_id?
   private def lead_organizer_only_in_pilot
-    errors.add(:lead_organizer_id, I18n.t('competitions.errors.lead_organizer_not_in_pilot')) if lead_organizer_id.present? && !lead_organizer_enabled?
+    errors.add(:lead_organizer_id, I18n.t('competitions.errors.not_in_lead_organizer_pilot')) if lead_organizer_id.present? && !lead_organizer_enabled?
   end
 
   validate :lead_organizer_stays_organizer, unless: :will_save_change_to_lead_organizer_id?
   private def lead_organizer_stays_organizer
-    errors.add(:organizer_ids, I18n.t('competitions.errors.lead_organizer_removed')) if lead_organizer_id.present? && organizer_ids.exclude?(lead_organizer_id)
+    errors.add(:organizer_ids, I18n.t('competitions.errors.lead_organizer_removal_blocked')) if lead_organizer_id.present? && organizer_ids.exclude?(lead_organizer_id)
   end
 
   validate :registration_must_close_after_it_opens
