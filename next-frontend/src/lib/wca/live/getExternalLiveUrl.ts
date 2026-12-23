@@ -1,7 +1,9 @@
 import { parseActivityCode } from "@/lib/wca/wcif/rounds";
 import type { components } from "@/types/openapi";
 
-const WCA_LIVE_LINK_URL = "https://live.worldcubeassociation.org/link";
+const WCA_LIVE_URL = "https://live.worldcubeassociation.org";
+const WCA_LIVE_LINK_URL = `${WCA_LIVE_URL}/link`;
+export const WCA_LIVE_COMPETITIONS_URL = `${WCA_LIVE_URL}/competitions/`;
 const CUBING_CHINA_HOSTS = new Set(["cubing.com", "cubingchina.com"]);
 
 export function getExternalLiveUrl({
