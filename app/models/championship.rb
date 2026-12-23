@@ -20,15 +20,19 @@ class Championship < ApplicationRecord
                                 inclusion: { in: CHAMPIONSHIP_TYPES }
 
   def name
-    return I18n.t('competitions.competition_form.championship_types.world') if world?
+    I18nUtils.translate_message(name_message)
+  end
 
-    return I18n.t('competitions.competition_form.championship_types.greater_china') if greater_china?
+  def name_message
+    return { key: 'competitions.competition_form.championship_types.world' } if world?
 
-    return I18n.t('competitions.competition_form.championship_types.continental', continent: continent.name) if continent
+    return { key: 'competitions.competition_form.championship_types.greater_china' } if greater_china?
 
-    return I18n.t('competitions.competition_form.championship_types.national', country: country.name) if country
+    return { key: 'competitions.competition_form.championship_types.continental', params: { continent: continent.name_message } } if continent
 
-    I18n.t('competitions.competition_form.championship_types.generic', type: championship_type)
+    return { key: 'competitions.competition_form.championship_types.national', params: { country: country.name_message } } if country
+
+    { key: 'competitions.competition_form.championship_types.generic', params: { type: championship_type } }
   end
 
   def country

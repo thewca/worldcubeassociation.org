@@ -1735,17 +1735,28 @@ export interface components {
             /** @description The competitors placed first to third by `global_pos`, ties included, so this can hold more or fewer than three results. `pos` is the position within whichever round holds the competitor's better result and does not order this list. */
             results: components["schemas"]["V1RoundResult"][];
         };
-        V1CompetitionWarning: {
+        /** @description A translation key and its interpolation params, for the client to translate. A param that is itself a message (like an event name) has to be translated first. */
+        TranslatableMessage: {
+            /** @example competitions.messages.cutoff_is_too_fast */
+            key: string;
+            /**
+             * @example {
+             *       "round_number": 1,
+             *       "event": {
+             *         "key": "events.333"
+             *       }
+             *     }
+             */
+            params?: {
+                [key: string]: string | number | components["schemas"]["TranslatableMessage"];
+            };
+        };
+        V1CompetitionWarning: components["schemas"]["TranslatableMessage"] & {
             /**
              * @description Stable identifier of the warning, unique within one response.
              * @example announcement
              */
             id: string;
-            /**
-             * @description The warning, translated into the requested locale.
-             * @example This competition is visible to the public but hasn't been announced yet.
-             */
-            message: string;
         };
         H2hMatchCompetitor: {
             user_id: number;
@@ -3271,10 +3282,7 @@ export interface operations {
     };
     v1CompetitionWarnings: {
         parameters: {
-            query?: {
-                /** @description Locale to translate the messages into. Falls back to English when unknown. */
-                locale?: string;
-            };
+            query?: never;
             header?: never;
             path: {
                 competitionId: string;

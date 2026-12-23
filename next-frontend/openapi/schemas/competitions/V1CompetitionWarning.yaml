@@ -1,13 +1,10 @@
-type: object
-required:
-  - id
-  - message
-properties:
-  id:
-    type: string
-    description: Stable identifier of the warning, unique within one response.
-    example: announcement
-  message:
-    type: string
-    description: The warning, translated into the requested locale.
-    example: "This competition is visible to the public but hasn't been announced yet."
+allOf:
+  - $ref: '../wca/TranslatableMessage.yaml'
+  - type: object
+    required:
+      - id
+    properties:
+      id:
+        type: string
+        description: Stable identifier of the warning, unique within one response.
+        example: announcement

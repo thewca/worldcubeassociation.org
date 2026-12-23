@@ -451,7 +451,7 @@ RSpec.describe "API v1 Competitions" do
       get api_v1_competition_warnings_path(visible_competition)
 
       expect(response).to be_successful
-      expect(response.parsed_body).to eq [{ "id" => "announcement", "message" => I18n.t('competitions.messages.not_announced') }]
+      expect(response.parsed_body).to eq [{ "id" => "announcement", "key" => "competitions.messages.not_announced" }]
     end
 
     it "is not found for anonymous users when the competition is unannounced" do
@@ -498,20 +498,18 @@ RSpec.describe "API v1 Competitions" do
       expect(response.parsed_body.pluck("id")).not_to include("submit_results", "delegate_report")
     end
 
-    it "falls back to English for an unknown locale" do
-      visible_competition = create(:competition, :visible)
+    it "nests translatable params, like the event name of a round" do
+      unannounced_competition = create(:competition, :not_visible, :with_organizer)
+      round = create(:round, competition: unannounced_competition, event_id: "333", time_limit: TimeLimit.new(centiseconds: 5.minutes.in_centiseconds), cutoff: Cutoff.new(number_of_attempts: 2, attempt_result: 6.minutes.in_centiseconds))
+      api_sign_in_as(unannounced_competition.organizers.first, scopes: manage_scopes)
 
-      get api_v1_competition_warnings_path(visible_competition, locale: "xx")
+      get api_v1_competition_warnings_path(unannounced_competition)
 
-      expect(response.parsed_body.first["message"]).to eq I18n.t('competitions.messages.not_announced', locale: :en)
-    end
-
-    it "translates the messages into the requested locale" do
-      visible_competition = create(:competition, :visible)
-
-      get api_v1_competition_warnings_path(visible_competition, locale: "fr")
-
-      expect(response.parsed_body.first["message"]).to eq I18n.t('competitions.messages.not_announced', locale: :fr)
+      expect(response.parsed_body).to include(
+        "id" => "cutoff_is_greater_than_time_limit#{round.id}",
+        "key" => "competitions.messages.cutoff_is_greater_than_time_limit",
+        "params" => { "round_number" => 1, "event" => { "key" => "events.333" } },
+      )
     end
   end
 

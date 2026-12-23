@@ -3,6 +3,7 @@ import { getT } from "@/lib/i18n/get18n";
 import OpenapiError from "@/components/ui/openapiError";
 import { getCompetitionMenuData } from "@/lib/competitionMenu/getCompetitionMenuData";
 import { getCompetitionWarnings } from "@/lib/wca/competitions/getCompetitionWarnings";
+import { translateMessage } from "@/lib/i18n/translateMessage";
 
 export default async function CompetitionWarnings({
   params,
@@ -10,11 +11,11 @@ export default async function CompetitionWarnings({
   params: Promise<{ competitionId: string }>;
 }) {
   const { competitionId } = await params;
-  const { t, lng } = await getT();
+  const { t } = await getT();
 
   const [menu, warningsResponse] = await Promise.all([
     getCompetitionMenuData(competitionId),
-    getCompetitionWarnings(competitionId, lng),
+    getCompetitionWarnings(competitionId),
   ]);
 
   // `CompetitionMenu` already renders the error for this same cached request.
@@ -44,7 +45,7 @@ export default async function CompetitionWarnings({
       {warnings.map((warning) => (
         <Alert.Root key={warning.id} status="warning">
           <Alert.Indicator />
-          <Alert.Description>{warning.message}</Alert.Description>
+          <Alert.Description>{translateMessage(t, warning)}</Alert.Description>
         </Alert.Root>
       ))}
     </Stack>

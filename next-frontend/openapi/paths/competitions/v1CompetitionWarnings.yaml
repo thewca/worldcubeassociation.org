@@ -14,13 +14,6 @@ get:
       required: true
       schema:
         type: string
-    - name: locale
-      in: query
-      required: false
-      description: Locale to translate the messages into. Falls back to English when unknown.
-      schema:
-        type: string
-        example: fr
   responses:
     '200':
       description: Successful response

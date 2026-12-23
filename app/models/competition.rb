@@ -583,90 +583,94 @@ class Competition < ApplicationRecord
   end
 
   def warnings_for(user)
+    warning_messages_for(user).transform_values { I18nUtils.translate_message(it) }
+  end
+
+  def warning_messages_for(user)
     warnings = {}
 
     if self.show_at_all?
-      warnings[:announcement] = I18n.t('competitions.messages.not_announced') unless self.announced?
+      warnings[:announcement] = { key: 'competitions.messages.not_announced' } unless self.announced?
 
       if self.results.any? && !self.results_posted?
         warnings[:results] = if user&.can_admin_results?
-                               I18n.t('competitions.messages.results_not_posted')
+                               { key: 'competitions.messages.results_not_posted' }
                              else
-                               I18n.t('competitions.messages.results_still_processing')
+                               { key: 'competitions.messages.results_still_processing' }
                              end
       end
     else
-      warnings[:invisible] = I18n.t('competitions.messages.not_visible')
+      warnings[:invisible] = { key: 'competitions.messages.not_visible' }
 
       if self.start_date.present?
         year = self.start_date.year.to_s
         unless self.name.to_s.end_with?(year) &&
                self.id.to_s.end_with?(year) &&
                self.cell_name.to_s.end_with?(year)
-          warnings[:year] = I18n.t('competitions.messages.name_must_end_with_start_year')
+          warnings[:year] = { key: 'competitions.messages.name_must_end_with_start_year' }
         end
       end
 
-      warnings[:name] = I18n.t('competitions.messages.name_too_long') if self.name.length > 32
+      warnings[:name] = { key: 'competitions.messages.name_too_long' } if self.name.length > 32
 
-      warnings[:id] = I18n.t('competitions.messages.id_should_be_short_name_without_spaces') unless self.id == id_from_cell_name
+      warnings[:id] = { key: 'competitions.messages.id_should_be_short_name_without_spaces' } unless self.id == id_from_cell_name
 
-      warnings[:id_casing] = I18n.t('competitions.messages.id_starts_with_lowercase') unless /^[[:upper:]]|^\d/.match?(self.id)
+      warnings[:id_casing] = { key: 'competitions.messages.id_starts_with_lowercase' } unless /^[[:upper:]]|^\d/.match?(self.id)
 
       if self.latitude.present? && self.longitude.present? &&
          competition_venues.any? { |venue| venue.kilometers_to(self) > VENUE_DISTANCE_KM_WARNING }
-        warnings[:venue_coordinates] = I18n.t('competitions.messages.venue_coordinates_too_far_away')
+        warnings[:venue_coordinates] = { key: 'competitions.messages.venue_coordinates_too_far_away' }
       end
 
-      warnings[:events] = I18n.t('competitions.messages.must_have_events') if no_events?
+      warnings[:events] = { key: 'competitions.messages.must_have_events' } if no_events?
 
-      warnings[:waiting_list_deadline_missing] = I18n.t('competitions.messages.no_waiting_list_specified') unless self.waiting_list_deadline_date
+      warnings[:waiting_list_deadline_missing] = { key: 'competitions.messages.no_waiting_list_specified' } unless self.waiting_list_deadline_date
 
       # NOTE: this will show up on the edit schedule page, and stay even if the
       # schedule matches when saved. Should we add some logic to not show this
       # message on the edit schedule page?
-      warnings[:schedule] = I18n.t('competitions.messages.schedule_must_match_rounds') unless no_event_without_rounds? && schedule_includes_rounds?
+      warnings[:schedule] = { key: 'competitions.messages.schedule_must_match_rounds' } unless no_event_without_rounds? && schedule_includes_rounds?
 
-      warnings[:participation_conditions] = I18n.t('competitions.messages.advancement_condition_must_be_present_for_all_non_final_rounds') unless rounds.all?(&:participation_condition_is_valid?)
+      warnings[:participation_conditions] = { key: 'competitions.messages.advancement_condition_must_be_present_for_all_non_final_rounds' } unless rounds.all?(&:participation_condition_is_valid?)
 
       rounds.select(&:cutoff_is_greater_than_time_limit?).each do |round|
-        warnings["cutoff_is_greater_than_time_limit#{round.id}"] = I18n.t('competitions.messages.cutoff_is_greater_than_time_limit', round_number: round.number, event: I18n.t("events.#{round.event.id}"))
+        warnings["cutoff_is_greater_than_time_limit#{round.id}"] = { key: 'competitions.messages.cutoff_is_greater_than_time_limit', params: { round_number: round.number, event: { key: "events.#{round.event.id}" } } }
       end
 
       rounds.select(&:cutoff_is_too_fast?).each do |round|
-        warnings["cutoff_is_too_fast#{round.id}"] = I18n.t('competitions.messages.cutoff_is_too_fast', round_number: round.number, event: I18n.t("events.#{round.event.id}"))
+        warnings["cutoff_is_too_fast#{round.id}"] = { key: 'competitions.messages.cutoff_is_too_fast', params: { round_number: round.number, event: { key: "events.#{round.event.id}" } } }
       end
 
       rounds.select(&:cutoff_is_too_slow?).each do |round|
-        warnings["cutoff_is_too_slow#{round.id}"] = I18n.t('competitions.messages.cutoff_is_too_slow', round_number: round.number, event: I18n.t("events.#{round.event.id}"))
+        warnings["cutoff_is_too_slow#{round.id}"] = { key: 'competitions.messages.cutoff_is_too_slow', params: { round_number: round.number, event: { key: "events.#{round.event.id}" } } }
       end
 
       rounds.select(&:time_limit_is_too_fast?).each do |round|
-        warnings["time_limit_is_too_fast#{round.id}"] = I18n.t('competitions.messages.time_limit_is_too_fast', round_number: round.number, event: I18n.t("events.#{round.event.id}"))
+        warnings["time_limit_is_too_fast#{round.id}"] = { key: 'competitions.messages.time_limit_is_too_fast', params: { round_number: round.number, event: { key: "events.#{round.event.id}" } } }
       end
 
       rounds.select(&:time_limit_is_too_slow?).each do |round|
-        warnings["time_limit_is_too_slow#{round.id}"] = I18n.t('competitions.messages.time_limit_is_too_slow', round_number: round.number, event: I18n.t("events.#{round.event.id}"))
+        warnings["time_limit_is_too_slow#{round.id}"] = { key: 'competitions.messages.time_limit_is_too_slow', params: { round_number: round.number, event: { key: "events.#{round.event.id}" } } }
       end
 
-      warnings = championship_warnings.merge(warnings) if championship_warnings.any?
+      warnings = championship_warning_messages.merge(warnings) if championship_warning_messages.any?
 
-      warnings[:registration_payment_info] = I18n.t('competitions.messages.registration_payment_info') if paid_entry? && !competition_payment_integrations.exists?
+      warnings[:registration_payment_info] = { key: 'competitions.messages.registration_payment_info' } if paid_entry? && !competition_payment_integrations.exists?
     end
 
-    warnings = reg_warnings.merge(warnings) if reg_warnings.any? && user&.can_manage_competition?(self)
+    warnings = reg_warning_messages.merge(warnings) if reg_warning_messages.any? && user&.can_manage_competition?(self)
 
     warnings
   end
 
   def to_v1_warnings_json(viewing_user)
-    reminders = {
-      submit_results: (I18n.t('competitions.messages.submit_results_reminder') if user_should_post_competition_results?(viewing_user)),
-      delegate_report: (I18n.t('competitions.messages.delegate_report_reminder') if user_should_post_delegate_report?(viewing_user)),
+    reminders_by_id = {
+      submit_results: ({ key: 'competitions.messages.submit_results_reminder' } if user_should_post_competition_results?(viewing_user)),
+      delegate_report: ({ key: 'competitions.messages.delegate_report_reminder' } if user_should_post_delegate_report?(viewing_user)),
     }.compact
 
-    reminders.merge(warnings_for(viewing_user)).map do |id, message|
-      { "id" => id.to_s, "message" => message }
+    reminders_by_id.merge(warning_messages_for(viewing_user)).map do |id, message|
+      { id: id.to_s, **message }.as_json
     end
   end
 
@@ -680,25 +684,29 @@ class Competition < ApplicationRecord
     end
   end
 
-  def reg_warnings
+  def reg_warning_messages
     warnings = {}
     if registration_range_specified? && !registration_past?
       if self.announced?
-        warnings[:regearly] = I18n.t('competitions.messages.reg_opens_too_early') if (self.registration_open - self.announced_at) < REGISTRATION_OPENING_EARLIEST
+        warnings[:regearly] = { key: 'competitions.messages.reg_opens_too_early' } if (self.registration_open - self.announced_at) < REGISTRATION_OPENING_EARLIEST
       elsif (self.registration_open - Time.now.utc) < REGISTRATION_OPENING_EARLIEST
-        warnings[:regearly] = I18n.t('competitions.messages.reg_opens_too_early')
+        warnings[:regearly] = { key: 'competitions.messages.reg_opens_too_early' }
       end
     end
-    warnings[:regclosed] = I18n.t('competitions.messages.registration_already_closed') if registration_range_specified? && registration_past? && !self.announced?
+    warnings[:regclosed] = { key: 'competitions.messages.registration_already_closed' } if registration_range_specified? && registration_past? && !self.announced?
 
     warnings
   end
 
   def championship_warnings
+    championship_warning_messages.transform_values { I18nUtils.translate_message(it) }
+  end
+
+  def championship_warning_messages
     warnings = {}
     self.championships.each do |championship|
       if Championship.joins(:competition).merge(Competition.visible).exists?(championship_type: championship.championship_type, competition_id: Competition.where('YEAR(start_date) = ?', self.start_date.year))
-        warnings[championship.championship_type] = I18n.t('competitions.messages.championship_exists', championship_type: championship.name, year: self.start_date.year)
+        warnings[championship.championship_type] = { key: 'competitions.messages.championship_exists', params: { championship_type: championship.name_message, year: self.start_date.year } }
       end
     end
 
