@@ -34,7 +34,8 @@ import { hasNotPassed, hasPassed } from "@/lib/wca/dates";
 import { connection } from "next/server";
 import { googleMapsPlaceUrl } from "@/lib/wca/maps";
 import { formatDateRange } from "@/lib/dates/format";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
+import CompetitionHighlights from "./CompetitionHighlights";
 
 export async function VenueDetailsCard({
   competitionInfo,
@@ -502,6 +503,14 @@ export function InfoCard({
             </Stat.ValueText>
           </Stat.Root>
         </SimpleGrid>
+        {competitionInfo.status === "results_posted" && (
+          <Suspense>
+            <CompetitionHighlights
+              competitionId={competitionInfo.id}
+              mainEventId={competitionInfo.events.main_event_id}
+            />
+          </Suspense>
+        )}
       </Card.Body>
     </Card.Root>
   );
