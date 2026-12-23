@@ -6,11 +6,11 @@ class LiveRecord < ApplicationRecord
 
   belongs_to :live_result
 
-  delegate :name, :country_iso2, :round_wcif_id, :competition_id, :competition_name, to: :live_result
+  delegate :name, :country_iso2, :round_wcif_id, :competition_id, :competition_name, :competition_scoretaking_software, to: :live_result
 
   DEFAULT_SERIALIZE_OPTIONS = {
     only: %w[id record_type value event_id],
-    methods: %w[record_tag competition_id competition_name round_wcif_id name country_iso2],
+    methods: %w[record_tag competition_id competition_name competition_scoretaking_software round_wcif_id name country_iso2],
   }.freeze
 
   def record_tag
