@@ -65,6 +65,28 @@ da:
     mmagic: Master Magic
     333mbo: 3x3x3 Multi-Blind (Gammelt Format)
     fto: Face Turning Octahedron
+    short:
+      "333": 3x3
+      "222": 2x2
+      "444": 4x4
+      "555": 5x5
+      "666": 6x6
+      "777": 7x7
+      333bf: 3BLD
+      333fm: FM
+      333oh: 3x3 OH
+      333ft: Feet
+      clock: Clock
+      minx: Megaminx
+      pyram: Pyraminx
+      skewb: Skewb
+      sq1: Square-1
+      444bf: 4BLD
+      555bf: 5BLD
+      333mbf: MBLD
+      fto: FTO
+      magic: Magic
+      mmagic: Master Magic
   formats:
     '1': Bedst af 1
     '2': Bedst af 2
@@ -4382,7 +4404,7 @@ da:
       <i>%{version}</i>. Det genererer blandingssekvenser af høj kvalitet til 
       alle konkurrencens discipliner på én gang.
     download: 'Download det officielle blandingsprogram:'
-    last_change: 'Seneste officielle ændring: 1. januar 2026'
+    last_change: 'Seneste officielle ændring: 20. december 2026'
     delegates:
       title: Vigtige bemærkninger til delegerede
       current_version_html: Officielle konkurrencer skal altid bruge en gældende
