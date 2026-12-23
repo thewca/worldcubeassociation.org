@@ -12,16 +12,29 @@ import { TFunction } from "i18next";
  */
 type RankingVariant = "round" | "standings";
 
+const PODIUM_PALETTES: Record<number, string> = {
+  1: "gold",
+  2: "silver",
+  3: "bronze",
+};
+
+// The medal colour a place earns, if the round hands out medals at all.
+export function podiumPalette(pos: number, isFinal: boolean) {
+  return isFinal ? PODIUM_PALETTES[pos] : undefined;
+}
+
 export function PositionCell({
   result,
   rankingMode,
   variant = "round",
   rowSpan,
+  medalPalette,
 }: {
   result: Pick<components["schemas"]["V1RoundResult"], "pos" | "global_pos">;
   rankingMode: components["schemas"]["RankingMode"];
   variant?: RankingVariant;
   rowSpan?: number;
+  medalPalette?: string;
 }) {
   // A standings row is already merged across the Dual Round, keeping only the competitor's better
   // result, so the position within whichever round that came from would be meaningless here.
@@ -30,7 +43,16 @@ export function PositionCell({
   }
 
   if (rankingMode !== "linked_round") {
-    return <Table.Cell rowSpan={rowSpan}>{result.pos}</Table.Cell>;
+    return (
+      <Table.Cell
+        rowSpan={rowSpan}
+        colorPalette={medalPalette}
+        color={medalPalette && "colorPalette.fg"}
+        fontWeight={medalPalette && "bold"}
+      >
+        {result.pos}
+      </Table.Cell>
+    );
   }
 
   return (
