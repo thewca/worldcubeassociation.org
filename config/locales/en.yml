@@ -1736,6 +1736,7 @@ en:
         download_pdf: "Download the schedule PDF here"
         download: "Download"
       date: "Date"
+      view_schedule: "View schedule"
       add_to_calendar: "Add to calendar"
       #context: This is shown as a header above the column that shows competition names
       name: "Name"
