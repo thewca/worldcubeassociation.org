@@ -586,14 +586,14 @@ class Competition < ApplicationRecord
     warning_messages_for(user).transform_values { I18nUtils.translate_message(it) }
   end
 
-  def warning_messages_for(user)
+  def warning_messages_for(viewing_user)
     warnings = {}
 
     if self.show_at_all?
       warnings[:announcement] = { key: 'competitions.messages.not_announced' } unless self.announced?
 
       if self.results.any? && !self.results_posted?
-        warnings[:results] = if user&.can_admin_results?
+        warnings[:results] = if viewing_user&.can_admin_results?
                                { key: 'competitions.messages.results_not_posted' }
                              else
                                { key: 'competitions.messages.results_still_processing' }
@@ -658,7 +658,7 @@ class Competition < ApplicationRecord
       warnings[:registration_payment_info] = { key: 'competitions.messages.registration_payment_info' } if paid_entry? && !competition_payment_integrations.exists?
     end
 
-    warnings = reg_warning_messages.merge(warnings) if reg_warning_messages.any? && user&.can_manage_competition?(self)
+    warnings = reg_warning_messages.merge(warnings) if reg_warning_messages.any? && viewing_user&.can_manage_competition?(self)
 
     warnings
   end
