@@ -65,24 +65,17 @@ export default function DoubleCheck({ results }: { results: LiveResult[] }) {
           </Pagination.PrevTrigger>
           <VStack align="start" gap="4">
             <VStack align="start" gap="0">
-              <Heading textStyle="h2">{roundName}</Heading>
+              <HStack>
+                <Heading textStyle="h2">{roundName}</Heading>
+                <InfoTip>
+                  <Text maxW="xs">
+                    {t("competitions.live.admin.double_check_description")}
+                  </Text>
+                </InfoTip>
+              </HStack>
               <Pagination.PageText />
             </VStack>
-            {isPending ? (
-              <Loading />
-            ) : (
-              <AttemptsForm
-                header="Double Check Result"
-                headerAction={
-                  <InfoTip>
-                    <Text maxW="xs">
-                      {t("competitions.live.admin.double_check_description")}
-                    </Text>
-                  </InfoTip>
-                }
-                allowsBatchMode={false}
-              />
-            )}
+            {isPending ? <Loading /> : <AttemptsForm allowsBatchMode={false} />}
           </VStack>
           <Pagination.NextTrigger asChild>
             <IconButton>
