@@ -1,10 +1,12 @@
-import { HStack, Heading, Tabs, Text, VStack } from "@chakra-ui/react";
+import { Alert, HStack, Heading, Tabs, Text, VStack } from "@chakra-ui/react";
 import { Metadata } from "next";
 import { connection } from "next/server";
 import { getT } from "@/lib/i18n/get18n";
 import { getLiveCompetitions } from "@/lib/wca/live/getLiveCompetitions";
 import { getLiveRecords } from "@/lib/wca/live/getLiveRecords";
+import { WCA_LIVE_COMPETITIONS_URL } from "@/lib/wca/live/getExternalLiveUrl";
 import OpenapiError from "@/components/ui/openapiError";
+import TransWithLinks from "@/components/TransWithLinks";
 import LiveCompetitionsTable from "./LiveCompetitionsTable";
 import LiveCompetitionSearch from "./LiveCompetitionSearch";
 import LiveRecordsTable from "./LiveRecordsTable";
@@ -47,6 +49,17 @@ export default async function LiveCompetitionsPage() {
         <Heading textStyle="h1">{t("competitions.live.title")}</Heading>
         <LiveCompetitionSearch />
       </HStack>
+      <Alert.Root status="info">
+        <Alert.Indicator />
+        <Alert.Content>
+          <Alert.Description>
+            <TransWithLinks
+              i18nKey="competitions.live.overview.ilr_homepage_transition_notice"
+              linkProps={{ href: WCA_LIVE_COMPETITIONS_URL }}
+            />
+          </Alert.Description>
+        </Alert.Content>
+      </Alert.Root>
       <Tabs.Root defaultValue={defaultTab} variant="enclosed" fitted lazyMount>
         <Tabs.List>
           <Tabs.Trigger value="upcoming">
