@@ -11,6 +11,12 @@ class Round < ApplicationRecord
   #   (`final_round_of_championship?` looks up the championships). The validation means the same without it.
   validates :linked_round, absence: { message: "cannot include the final round of any championship" }, if: %i[linked_round? final_round_of_championship?]
 
+  # see https://www.worldcubeassociation.org/regulations/#9v3 (on the round for the same reason as 9v2 above)
+  validates :dual_round_settings,
+            comparison: { equal_to: ->(round) { (round.linked_round.rounds.find { it != round } || round).dual_round_settings },
+                          message: "must be the same in all rounds (format, cutoff, and time limit)" },
+            if: :linked_round?
+
   has_one :competition, through: :competition_event
   delegate :competition_id, to: :competition_event
   delegate :name, to: :competition, prefix: true
@@ -176,6 +182,16 @@ class Round < ApplicationRecord
 
   def linked_round?
     self.linked_round.present?
+  end
+
+  def dual_round_settings
+    {
+      format_id: self.format_id,
+      cutoff: self.cutoff&.to_wcif,
+      time_limit: self.time_limit.centiseconds,
+      # "Cumulative for round 1" and "cumulative for round 2" are the same limit, so the round number is left out
+      cumulative_event_ids: self.time_limit.cumulative_round_ids.map { Round.parse_wcif_id(it)[:event_id] }.sort,
+    }
   end
 
   def participation_source_linked?

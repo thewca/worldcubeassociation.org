@@ -194,6 +194,79 @@ RSpec.describe Round do
     end
   end
 
+  context "settings of rounds in a Dual Round (Regulation 9v3)" do
+    let(:competition) { create(:competition, event_ids: %w[333 333fm]) }
+    let(:ten_minutes) { 10.minutes.in_centiseconds }
+    let(:mismatch_error) { { dual_round_settings: ["must be the same in all rounds (format, cutoff, and time limit)"] } }
+
+    def build_second_round(first_round_settings, second_round_settings, event_id: "333")
+      linked_round = create(:linked_round)
+      create(:round, competition: competition, event_id: event_id, linked_round: linked_round, total_number_of_rounds: 3, number: 1, **first_round_settings)
+      build(:round, competition: competition, event_id: event_id, linked_round: linked_round, total_number_of_rounds: 3, number: 2, **second_round_settings)
+    end
+
+    def cumulative_time_limit(*round_ids)
+      { time_limit: TimeLimit.new(centiseconds: ten_minutes, cumulative_round_ids: round_ids) }
+    end
+
+    it "allows the same settings" do
+      same_settings = { cutoff: Cutoff.new(number_of_attempts: 2, attempt_result: 2000), time_limit: TimeLimit.new(centiseconds: ten_minutes) }
+
+      expect(build_second_round(same_settings, same_settings)).to be_valid
+    end
+
+    it "allows rounds of an event without a time limit" do
+      expect(build_second_round({ format_id: "m", time_limit: nil }, { format_id: "m", time_limit: nil }, event_id: "333fm")).to be_valid
+    end
+
+    it "does not allow changing the settings of only the first round" do
+      second_round = build_second_round({}, {})
+      second_round.save!
+      first_round = second_round.colinked_rounds.first
+      first_round.cutoff = Cutoff.new(number_of_attempts: 2, attempt_result: 2000)
+
+      expect(first_round).to be_invalid_with_errors(mismatch_error)
+    end
+
+    it "does not allow different formats" do
+      second_round = build_second_round({ format_id: "2" }, { format_id: "1" }, event_id: "333fm")
+
+      expect(second_round).to be_invalid_with_errors(mismatch_error)
+    end
+
+    it "does not allow a cutoff in only one of the rounds" do
+      second_round = build_second_round({ cutoff: Cutoff.new(number_of_attempts: 2, attempt_result: 2000) }, { cutoff: nil })
+
+      expect(second_round).to be_invalid_with_errors(mismatch_error)
+    end
+
+    it "does not allow different time limits" do
+      second_round = build_second_round({ time_limit: TimeLimit.new(centiseconds: ten_minutes) }, { time_limit: TimeLimit.new(centiseconds: 5.minutes.in_centiseconds) })
+
+      expect(second_round).to be_invalid_with_errors(mismatch_error)
+    end
+
+    it "does not allow a cumulative time limit in only one of the rounds" do
+      second_round = build_second_round(cumulative_time_limit("333-r1"), cumulative_time_limit)
+
+      expect(second_round).to be_invalid_with_errors(mismatch_error)
+    end
+
+    it "does not allow sharing the time limit with another event in only one of the rounds" do
+      second_round = build_second_round(cumulative_time_limit("333-r1", "444-r1"), cumulative_time_limit("333-r2"))
+
+      expect(second_round).to be_invalid_with_errors(mismatch_error)
+    end
+
+    it "allows a separate cumulative time limit of the same length for each round" do
+      expect(build_second_round(cumulative_time_limit("333-r1"), cumulative_time_limit("333-r2"))).to be_valid
+    end
+
+    it "allows sharing the time limit with the same other event in each round" do
+      expect(build_second_round(cumulative_time_limit("333-r1", "444-r1"), cumulative_time_limit("444-r2", "333-r2"))).to be_valid
+    end
+  end
+
   describe "#quitting_empties_round?" do
     let(:competition) { create(:competition, event_ids: %w[333]) }
     let(:registrations) { create_list(:registration, 2, :accepted, competition: competition, event_ids: %w[333]) }

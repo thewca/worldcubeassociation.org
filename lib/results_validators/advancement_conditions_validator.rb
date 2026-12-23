@@ -16,6 +16,7 @@ module ResultsValidators
     COMPETED_NOT_QUALIFIED_ERROR = :competed_not_qualified_error
     ROUND_NOT_FOUND_ERROR = :round_not_found_error
     REGULATION_9V2_WARNING = :regulation_9v2_warning
+    REGULATION_9V3_WARNING = :regulation_9v3_warning
 
     # These are the old "(combined) qualification" and "b-final" rounds.
     # They are not taken into account in advancement conditions.
@@ -94,6 +95,13 @@ module ResultsValidators
               @warnings << ValidationWarning.new(REGULATION_9V2_WARNING,
                                                  :rounds, competition.id,
                                                  round_id: round.human_id)
+            end
+
+            # https://www.worldcubeassociation.org/regulations/#9v3 (reported once per Dual Round, on its last round)
+            if round.linked_round? && round == round.linked_round.last_round_in_link && !round.linked_round.same_settings_in_all_rounds?
+              @warnings << ValidationWarning.new(REGULATION_9V3_WARNING,
+                                                 :rounds, competition.id,
+                                                 round_ids: round.linked_round.rounds.map(&:human_id).to_sentence)
             end
 
             # Initial rounds do not have any notion of "advancing" into them

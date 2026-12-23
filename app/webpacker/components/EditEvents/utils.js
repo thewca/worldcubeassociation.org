@@ -1,3 +1,4 @@
+import _ from 'lodash';
 import { events, formats } from '../../lib/wca-data.js.erb';
 import { buildActivityCode, parseActivityCode } from '../../lib/utils/wcif';
 import { matchResult, pluralize } from '../../lib/utils/edit-events';
@@ -58,6 +59,24 @@ export const removeSharedTimeLimits = (event, roundIdsToRemove) => {
   }
   return event;
 };
+
+// Keep in sync with `Round#dual_round_settings` in the backend
+const dualRoundSettings = ({ format, cutoff, timeLimit }) => ({
+  format,
+  cutoff,
+  centiseconds: timeLimit?.centiseconds,
+  // "Cumulative for round 1" and "cumulative for round 2" are the same limit
+  cumulativeEventIds: timeLimit?.cumulativeRoundIds
+    .map((wcifRoundId) => parseActivityCode(wcifRoundId).eventId)
+    .toSorted(),
+});
+
+export const hasDualRoundWithDifferentSettings = (wcifEvent) => wcifEvent.rounds.some(
+  (round) => round.linkedRounds && wcifEvent.rounds.some((otherRound) => (
+    round.linkedRounds.includes(otherRound.id)
+      && !_.isEqual(dualRoundSettings(round), dualRoundSettings(otherRound))
+  )),
+);
 
 export const roundCutoffToString = (wcifRound, { short, isV2 } = {}) => {
   const { cutoff } = wcifRound;

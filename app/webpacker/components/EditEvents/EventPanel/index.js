@@ -1,16 +1,19 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 
 import {
   Button,
   Card,
   Header,
   Icon,
+  Message,
   Segment,
 } from 'semantic-ui-react';
 import cn from 'classnames';
 import I18n from '../../../lib/i18n';
 import { events } from '../../../lib/wca-data.js.erb';
 import { pluralize } from '../../../lib/utils/edit-events';
+import { regulationsUrl } from '../../../lib/requests/routes.js.erb';
+import I18nHTMLTranslate from '../../I18nHTMLTranslate';
 import RoundsTable from './RoundsTable';
 import RoundCountInput from './RoundCountInput';
 import { useStore, useDispatch } from '../../../lib/providers/StoreProvider';
@@ -19,6 +22,7 @@ import {
   addEvent, addRounds, removeEvent, removeRounds,
 } from '../store/actions';
 import { EditQualificationModal } from '../Modals';
+import { hasDualRoundWithDifferentSettings } from '../utils';
 
 export default function EventPanel({
   wcifEvent,
@@ -34,6 +38,11 @@ export default function EventPanel({
 
   const disabled = !canUpdateEvents;
   const event = events.byId[wcifEvent.id];
+
+  const hasDifferentDualRoundSettings = useMemo(
+    () => wcifEvent.rounds !== null && hasDualRoundWithDifferentSettings(wcifEvent),
+    [wcifEvent],
+  );
 
   const handleRemoveEvent = () => {
     if (wcifEvent.rounds && wcifEvent.rounds.length > 0) {
@@ -145,6 +154,14 @@ export default function EventPanel({
               wcifEvent={wcifEvent}
               disabled={disabled}
             />
+            {hasDifferentDualRoundSettings && (
+              <Message warning>
+                <I18nHTMLTranslate
+                  i18nKey="competitions.events.dual_round_different_settings_html"
+                  options={{ regulation_url: `${regulationsUrl}#9v3` }}
+                />
+              </Message>
+            )}
           </Card.Content>
           <Card.Content>
             {I18n.t('competitions.events.qualification')}

@@ -509,5 +509,12 @@
     "topic": "Next round of an event scheduled to start before the previous round ends (Regulation 9l)",
     "comments": null,
     "query_file": "next_round_scheduled_before_previous_round_ends.sql"
+  },
+  {
+    "id": "78",
+    "sanity_check_category_id": "9",
+    "topic": "Dual Rounds whose rounds differ in format, cutoff, or time limit (Regulation 9v3)",
+    "comments": null,
+    "query_file": "dual_round_settings_mismatch.sql"
   }
 ]

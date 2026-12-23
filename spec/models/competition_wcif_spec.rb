@@ -1184,6 +1184,8 @@ RSpec.describe "Competition WCIF" do
         wcif_333_event["rounds"][0]["linkedRounds"] = %w[333-r1 333-r2]
         wcif_333_event["rounds"][1]["linkedRounds"] = %w[333-r1 333-r2]
         wcif_333_event["rounds"][1]["participationRuleset"] = wcif_333_event["rounds"][0]["participationRuleset"]
+        # Dual Rounds must have the same cutoff (Regulation 9v3)
+        wcif_333_event["rounds"][1]["cutoff"] = wcif_333_event["rounds"][0]["cutoff"]
 
         competition.set_wcif_events!(wcif["events"], delegate, version: wcif_version)
 
@@ -1232,6 +1234,63 @@ RSpec.describe "Competition WCIF" do
           .to raise_error(ActiveRecord::RecordInvalid, /cannot include the final round of any championship/)
 
         expect(round333_3.reload).to be_present
+      end
+
+      context "with rounds that do not have the same settings (Regulation 9v3)" do
+        let(:wcif_333_event) { wcif["events"].find { |e| e["id"] == "333" } }
+
+        before do
+          wcif_333_event["rounds"][0]["linkedRounds"] = %w[333-r1 333-r2]
+          wcif_333_event["rounds"][1]["linkedRounds"] = %w[333-r1 333-r2]
+          wcif_333_event["rounds"][1]["participationRuleset"] = wcif_333_event["rounds"][0]["participationRuleset"]
+          wcif_333_event["rounds"][1]["cutoff"] = wcif_333_event["rounds"][0]["cutoff"]
+        end
+
+        it "refuses to link rounds with different cutoffs" do
+          wcif_333_event["rounds"][1]["cutoff"] = { "numberOfAttempts" => 2, "resultValue" => 2.minutes.in_centiseconds }
+
+          # Going through `set_wcif!` (like the API does) so that the failed save is rolled back
+          expect { competition.set_wcif!(wcif, delegate) }
+            .to raise_error(ActiveRecord::RecordInvalid, /must be the same in all rounds/)
+
+          expect(LinkedRound.count).to be 0
+          expect(round333_1.reload.linked_round).to be_nil
+          expect(round333_2.reload.linked_round).to be_nil
+        end
+      end
+
+      it "refuses to change the cutoff of only one round of an existing Dual Round" do
+        round333_2.update!(cutoff: sixty_second_2_attempt_cutoff)
+        linked_round = create(:linked_round)
+        round333_1.update!(linked_round: linked_round)
+        round333_2.update!(linked_round: linked_round, participation_source: round333_1.participation_source, participation_condition: nil)
+
+        wcif_333_event = wcif["events"].find { |e| e["id"] == "333" }
+        wcif_333_event["rounds"][1]["cutoff"] = nil
+
+        expect { competition.set_wcif!(wcif, delegate) }
+          .to raise_error(ActiveRecord::RecordInvalid, /must be the same in all rounds/)
+
+        expect(round333_2.reload.cutoff).to eq(sixty_second_2_attempt_cutoff)
+      end
+
+      it "allows unlinking rounds and giving them different settings in the same save" do
+        round333_2.update!(cutoff: sixty_second_2_attempt_cutoff)
+        linked_round = create(:linked_round)
+        round333_1.update!(linked_round: linked_round)
+        round333_2.update!(linked_round: linked_round, participation_source: round333_1.participation_source, participation_condition: nil)
+
+        wcif_333_event = wcif["events"].find { |e| e["id"] == "333" }
+        wcif_333_event["rounds"].each { it["linkedRounds"] = nil }
+        wcif_333_event["rounds"][1]["participationRuleset"]["participationSource"] = {
+          "type" => "round", "roundId" => "333-r1", "resultCondition" => top_16_average_condition.to_wcif
+        }
+        wcif_333_event["rounds"][1]["cutoff"] = nil
+
+        competition.set_wcif!(wcif, delegate)
+
+        expect(LinkedRound.count).to be 0
+        expect(round333_2.reload.cutoff).to be_nil
       end
 
       it "unlinks rounds that had previously been linked" do
