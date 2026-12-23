@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { Provider } from "@/components/ui/provider";
+import { DNF_VALUE } from "@/lib/wca/wcif/attempts";
 import { TimeField } from "./AttemptResultField";
 
 describe("TimeField", () => {
@@ -50,5 +51,19 @@ describe("TimeField", () => {
     );
 
     expect(stops).toEqual([1, 3, 4, 6, 7]);
+  });
+
+  it("shows the parent's value again when it rejects the entered time", () => {
+    render(
+      <Provider>
+        <TimeField value={DNF_VALUE} onChange={vi.fn()} />
+      </Provider>,
+    );
+
+    const input = screen.getByDisplayValue<HTMLInputElement>("DNF");
+    fireEvent.change(input, { target: { value: "33000" } });
+    fireEvent.blur(input);
+
+    expect(input.value).toBe("DNF");
   });
 });
