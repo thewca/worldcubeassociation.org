@@ -1579,7 +1579,7 @@ en:
         #context: column heading above record markers like WR or NR
         record: "Record"
         #context: banner at the top of the Live Results overview page. WCA Live is the old results capture system, and the link opens it.
-        ilr_homepage_transition_notice: "The WCA is in the process of transitioning to a new results capture system. This new Live Competitions homepage lets you see all competitions and recent records across both the old and new systems. Access WCA Live by <a>clicking here</a> if you still need to use it - for example, to import your competitions into it."
+        ilr_homepage_transition_notice: "The WCA is in the process of transitioning to a new results capture system. This new Live Results homepage lets you see all competitions and recent records across both the old and new systems. Access WCA Live by <a>clicking here</a> if you still need to use it - for example, to import your competitions into it."
       manage_rounds: "Manage Rounds"
       incompatible:
         external: "This competition is using external scoretaking software - please consult the competition information to find out where to view live scores."
