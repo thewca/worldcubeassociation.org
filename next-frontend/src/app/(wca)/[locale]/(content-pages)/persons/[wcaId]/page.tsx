@@ -1,19 +1,12 @@
-import { Card, Tabs, Text, VStack } from "@chakra-ui/react";
+import { GridItem, SimpleGrid, Text, VStack } from "@chakra-ui/react";
 import { getPersonInfo } from "@/lib/wca/persons/getPersonInfo";
-import ProfileCard from "@/components/persons/ProfileCard";
-import { GridItem, SimpleGrid } from "@chakra-ui/react";
-import PersonalRecordsTable from "@/components/persons/PersonalRecordsTable";
-import MedalSummaryCard from "@/components/persons/MedalSummaryCard";
-import RecordSummaryCard from "@/components/persons/RecordSummaryCard";
-import ResultsTab from "@/components/persons/ResultsTab";
-import CompetitionsTab from "@/components/persons/CompetitionsTab";
-import RecordsTab from "@/components/persons/RecordsTab";
-import MapTab from "@/components/persons/MapTab";
-import ChampionshipPodiumsTab from "@/components/persons/ChampionshipPodiums";
-import { StaffGroup, StaffStatus } from "@/components/RoleBadge";
-import _ from "lodash";
 import { Metadata } from "next";
 import { getT } from "@/lib/i18n/get18n";
+import ProfileCard from "@/components/persons/ProfileCard";
+import { StaffGroup, StaffStatus } from "@/components/RoleBadge";
+import _ from "lodash";
+import ResultsAndMedalsOverview from "@/components/persons/ResultsAndMedalsOverview";
+import PersonalRecordsTable from "@/components/persons/PersonalRecordsTable";
 
 type TitleProps = {
   params: Promise<{ wcaId: string }>;
@@ -105,10 +98,6 @@ export default async function PersonOverview({
     "length",
   );
 
-  const hasRecords = recordCount > 0;
-  const hasMedals = medalCount > 0;
-  const hasChampionshipPodiums = championshipPodiumCount !== 0;
-
   return (
     <VStack align="center">
       {/* Profile Section */}
@@ -134,103 +123,19 @@ export default async function PersonOverview({
             championshipPodiumCount={championshipPodiumCount}
           />
         </GridItem>
-        {/* Records and Medals */}
         <GridItem colSpan={{ base: 1, xl: 17 }}>
           <PersonalRecordsTable
             records={personDetails.ranks_by_event}
             countryIso2={personDetails.country_iso2}
             wcaId={wcaId}
           />
-          <SimpleGrid gap={8} columns={{ base: 1, md: 6 }} padding={0} pt={8}>
-            {hasMedals && (
-              <GridItem colSpan={{ base: 1, md: hasRecords ? 3 : 6 }}>
-                <MedalSummaryCard
-                  gold={personDetails.medals.gold}
-                  silver={personDetails.medals.silver}
-                  bronze={personDetails.medals.bronze}
-                />
-              </GridItem>
-            )}
-            {hasRecords && (
-              <GridItem colSpan={{ base: 1, md: hasMedals ? 3 : 6 }}>
-                <RecordSummaryCard
-                  world={personDetails.records.world}
-                  continental={personDetails.records.continental}
-                  national={personDetails.records.national}
-                />
-              </GridItem>
-            )}
-
-            {/* Tabs */}
-            <GridItem colSpan={{ base: 1, md: 6 }}>
-              <Card.Root>
-                <Tabs.Root
-                  defaultValue="results"
-                  fitContent
-                  variant="plain"
-                  lazyMount
-                  colorPalette="blue"
-                  highContrast
-                >
-                  <Card.Header padding={0}>
-                    <Tabs.List>
-                      <Tabs.Trigger value="results">
-                        {t("persons.show.results")}
-                      </Tabs.Trigger>
-                      <Tabs.Trigger value="competitions">
-                        {t("competitions.index.title")}
-                      </Tabs.Trigger>
-                      {hasRecords && (
-                        <Tabs.Trigger value="records">
-                          {t("persons.show.records")}
-                        </Tabs.Trigger>
-                      )}
-                      {hasChampionshipPodiums && (
-                        <Tabs.Trigger value="championship-podiums">
-                          {t("persons.show.championship_podiums")}
-                        </Tabs.Trigger>
-                      )}
-                      <Tabs.Trigger value="map">
-                        {t("persons.show.competitions_map")}
-                      </Tabs.Trigger>
-                      <Tabs.Indicator
-                        bg="colorPalette.solid"
-                        borderBottomRadius={0}
-                      />
-                    </Tabs.List>
-                  </Card.Header>
-                  <Card.Body>
-                    <Tabs.Content value="results">
-                      <ResultsTab
-                        wcaId={wcaId}
-                        eventsWithResults={personDetails.event_ids_with_results}
-                      />
-                    </Tabs.Content>
-                    <Tabs.Content value="competitions">
-                      <CompetitionsTab wcaId={wcaId} />
-                    </Tabs.Content>
-                    {hasRecords && (
-                      <Tabs.Content value="records">
-                        <RecordsTab wcaId={wcaId} />
-                      </Tabs.Content>
-                    )}
-                    {hasChampionshipPodiums && (
-                      <Tabs.Content value="championship-podiums">
-                        <ChampionshipPodiumsTab
-                          championshipPodiums={
-                            personDetails.championship_podium_results
-                          }
-                        />
-                      </Tabs.Content>
-                    )}
-                    <Tabs.Content value="map">
-                      <MapTab wcaId={wcaId} />
-                    </Tabs.Content>
-                  </Card.Body>
-                </Tabs.Root>
-              </Card.Root>
-            </GridItem>
-          </SimpleGrid>
+          <ResultsAndMedalsOverview
+            personDetails={personDetails}
+            wcaId={wcaId}
+            championshipPodiumCount={championshipPodiumCount}
+            medalCount={medalCount}
+            recordCount={recordCount}
+          />
         </GridItem>
       </SimpleGrid>
     </VStack>

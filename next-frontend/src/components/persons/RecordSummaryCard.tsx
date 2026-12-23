@@ -1,8 +1,10 @@
+"use client";
+
 import React from "react";
 import { Card } from "@chakra-ui/react";
 import { Stat, Heading, Float, StatGroup } from "@chakra-ui/react";
 import RecordsIcon from "@/components/icons/RecordsIcon";
-import { getT } from "@/lib/i18n/get18n";
+import { useT } from "@/lib/i18n/useI18n";
 
 interface RecordSummaryCardProps {
   world: number;
@@ -10,15 +12,20 @@ interface RecordSummaryCardProps {
   national: number;
 }
 
-const RecordSummaryCard: React.FC<RecordSummaryCardProps> = async ({
+const RecordSummaryCard: React.FC<RecordSummaryCardProps> = ({
   world,
   continental,
   national,
 }) => {
-  const { t } = await getT();
+  const { t } = useT();
 
   return (
-    <Card.Root colorVariant="solid" colorPalette="green" overflow="hidden">
+    <Card.Root
+      colorVariant="solid"
+      colorPalette="green"
+      overflow="hidden"
+      h="100%"
+    >
       <Float placement="middle-end" offsetX="20">
         <RecordsIcon
           boxSize="13rem"

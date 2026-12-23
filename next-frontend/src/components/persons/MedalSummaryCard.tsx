@@ -1,20 +1,32 @@
+"use client";
+
 import React from "react";
-import { Stat, Card, Heading, Float, StatGroup } from "@chakra-ui/react";
+import { Button, Card, Float, Heading, HStack } from "@chakra-ui/react";
 import MyResultsIcon from "@/components/icons/MyResultsIcon";
-import { getT } from "@/lib/i18n/get18n";
+import { useT } from "@/lib/i18n/useI18n";
 
 interface MedalSummaryCardProps {
   gold: number;
   silver: number;
   bronze: number;
+  selectedMedals: number[];
+  toggleMedal: (medal: number) => void;
 }
 
-const MedalSummaryCard: React.FC<MedalSummaryCardProps> = async ({
+const MedalSummaryCard: React.FC<MedalSummaryCardProps> = ({
   gold,
   silver,
   bronze,
+  selectedMedals,
+  toggleMedal,
 }) => {
-  const { t } = await getT();
+  const { t } = useT();
+
+  const wonMedals = [
+    { position: 1, name: "gold", count: gold } as const,
+    { position: 2, name: "silver", count: silver } as const,
+    { position: 3, name: "bronze", count: bronze } as const,
+  ].filter(({ count }) => count > 0);
 
   return (
     <Card.Root colorVariant="solid" colorPalette="yellow" overflow="hidden">
@@ -29,38 +41,47 @@ const MedalSummaryCard: React.FC<MedalSummaryCardProps> = async ({
         <Card.Title textStyle="s4">
           {t("persons.show.medal_collection")}
         </Card.Title>
-        <StatGroup justifyContent="flex-start" gap="5">
-          {gold > 0 && (
-            <Stat.Root>
-              <Stat.ValueText alignItems="baseline">
-                <Heading size="3xl">{gold}</Heading>
-                <Stat.ValueUnit color="yellow.contrast">
-                  {t("persons.show.medals.gold")}
-                </Stat.ValueUnit>
-              </Stat.ValueText>
-            </Stat.Root>
-          )}
-          {silver > 0 && (
-            <Stat.Root>
-              <Stat.ValueText alignItems="baseline">
-                <Heading size="3xl">{silver}</Heading>
-                <Stat.ValueUnit color="yellow.contrast">
-                  {t("persons.show.medals.silver")}
-                </Stat.ValueUnit>
-              </Stat.ValueText>
-            </Stat.Root>
-          )}
-          {bronze > 0 && (
-            <Stat.Root>
-              <Stat.ValueText alignItems="baseline">
-                <Heading size="3xl">{bronze}</Heading>
-                <Stat.ValueUnit color="yellow.contrast">
-                  {t("persons.show.medals.bronze")}
-                </Stat.ValueUnit>
-              </Stat.ValueText>
-            </Stat.Root>
-          )}
-        </StatGroup>
+        <HStack
+          role="group"
+          aria-label={t("persons.show.medal_collection")}
+          wrap="wrap"
+          gap="2"
+        >
+          {wonMedals.map(({ position, name, count }) => {
+            const isSelected = selectedMedals.includes(position);
+
+            return (
+              <Button
+                key={name}
+                variant="plain"
+                flex="1"
+                minWidth="fit-content"
+                height="auto"
+                gap="1.5"
+                paddingInline="2"
+                paddingBlock="1.5"
+                alignItems="baseline"
+                aria-pressed={isSelected}
+                onClick={() => toggleMedal(position)}
+                colorPalette={isSelected ? name : "yellow"}
+                color={isSelected ? "colorPalette.fg" : "colorPalette.contrast"}
+                bg={
+                  isSelected
+                    ? "colorPalette.subtle"
+                    : "colorPalette.contrast/10"
+                }
+                _hover={
+                  isSelected ? undefined : { bg: "colorPalette.contrast/20" }
+                }
+              >
+                <Heading as="span" size="3xl" color="inherit">
+                  {count}
+                </Heading>
+                {t(`persons.show.medals.${name}`)}
+              </Button>
+            );
+          })}
+        </HStack>
       </Card.Body>
     </Card.Root>
   );

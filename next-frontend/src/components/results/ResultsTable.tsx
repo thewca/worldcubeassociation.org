@@ -352,9 +352,11 @@ function recordOrPersonalBestTag<RecordTag extends string | null | undefined>(
 export function ByCompetitionTable({
   results,
   t,
+  selectedMedals,
 }: {
   results: ByCompetitionResultsRow[];
   t: TFunction;
+  selectedMedals: number[];
 }) {
   // Five attempt columns like every other table, more only if a head-to-head set needs them.
   const attemptCount = Math.max(
@@ -433,8 +435,9 @@ export function ByCompetitionTable({
               const isH2H = competitorResult.ranking_mode === "head_to_head";
 
               const medalPalette = podiumPalette(
-                competitorResult.pos,
+                competitorResult.global_pos,
                 roundTypes.byId[competitorResult.round_type_id].final,
+                selectedMedals,
               );
 
               return (
@@ -451,6 +454,7 @@ export function ByCompetitionTable({
                       attemptCount={attemptCount}
                       anyAverages={anyAverages}
                       isSinglePersonalBest={isSinglePB}
+                      medalPalette={medalPalette}
                     />
                   ) : (
                     <Table.Row

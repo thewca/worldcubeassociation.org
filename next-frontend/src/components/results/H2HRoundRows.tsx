@@ -275,12 +275,14 @@ export function HeadToHeadRoundRows({
   attemptCount,
   anyAverages,
   isSinglePersonalBest = false,
+  medalPalette,
   defaultOpen = false,
 }: {
   result: ByCompetitionResultsRow;
   attemptCount: number;
   anyAverages: boolean;
   isSinglePersonalBest?: boolean;
+  medalPalette?: string;
   defaultOpen?: boolean;
 }) {
   const { t } = useT();
@@ -304,7 +306,10 @@ export function HeadToHeadRoundRows({
 
   return (
     <>
-      <Table.Row>
+      <Table.Row
+        colorPalette={medalPalette}
+        bg={medalPalette && "colorPalette.subtle"}
+      >
         <Table.Cell>
           <HStack gap="2">
             {matches.length > 0 ? (
@@ -337,7 +342,11 @@ export function HeadToHeadRoundRows({
             </Badge>
           </HStack>
         </Table.Cell>
-        <PositionCell result={result} rankingMode={result.ranking_mode} />
+        <PositionCell
+          result={result}
+          rankingMode={result.ranking_mode}
+          medalPalette={medalPalette}
+        />
         <Table.Cell
           textAlign="center"
           color={bestSingle.color}

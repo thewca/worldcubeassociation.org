@@ -9,9 +9,10 @@ import Loading from "@/components/ui/loading";
 
 interface RecordsTabProps {
   wcaId: string;
+  selectedMedals: number[];
 }
 
-const RecordsTab: React.FC<RecordsTabProps> = ({ wcaId }) => {
+const RecordsTab: React.FC<RecordsTabProps> = ({ wcaId, selectedMedals }) => {
   const api = useAPI();
   const { t } = useT();
 
@@ -31,7 +32,13 @@ const RecordsTab: React.FC<RecordsTabProps> = ({ wcaId }) => {
     return <Text>{t("results.records.load_error")}</Text>;
   }
 
-  return <RecordsTable recordResults={recordsQuery} t={t} />;
+  return (
+    <RecordsTable
+      recordResults={recordsQuery}
+      t={t}
+      selectedMedals={selectedMedals}
+    />
+  );
 };
 
 export default RecordsTab;

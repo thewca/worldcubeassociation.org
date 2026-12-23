@@ -12,9 +12,11 @@ import { Fragment, useState } from "react";
 export default function RecordsTable({
   recordResults,
   t,
+  selectedMedals,
 }: {
   recordResults: components["schemas"]["V1Results"];
   t: TFunction;
+  selectedMedals: number[];
 }) {
   // A result can hold two records (e.g. single WR + average NR),
   // so it must be able to appear under more than one record type.
@@ -79,7 +81,11 @@ export default function RecordsTable({
       ) : (
         <Heading textStyle="h2">{shownRecordType.label}</Heading>
       )}
-      <RecordsByEvent recordResults={shownRecordType.results} t={t} />
+      <RecordsByEvent
+        recordResults={shownRecordType.results}
+        t={t}
+        selectedMedals={selectedMedals}
+      />
     </VStack>
   );
 }
@@ -87,16 +93,22 @@ export default function RecordsTable({
 function RecordsByEvent({
   recordResults,
   t,
+  selectedMedals,
 }: {
   recordResults: components["schemas"]["V1Results"];
   t: TFunction;
+  selectedMedals: number[];
 }) {
   const resultsByEvent = _.groupBy(recordResults, "event_id");
   return _.map(resultsByEvent, (results, eventId) => {
     return (
       <Fragment key={eventId}>
         <Heading textStyle="h3">{events.byId[eventId].name}</Heading>
-        <ByCompetitionTable results={results} t={t} />
+        <ByCompetitionTable
+          results={results}
+          t={t}
+          selectedMedals={selectedMedals}
+        />
       </Fragment>
     );
   });

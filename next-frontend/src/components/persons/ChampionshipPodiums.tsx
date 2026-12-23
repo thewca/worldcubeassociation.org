@@ -1,7 +1,9 @@
+"use client";
+
 import { VStack } from "@chakra-ui/react";
 import { components } from "@/types/openapi";
-import { getT } from "@/lib/i18n/get18n";
 import PodiumTable from "@/components/persons/PodiumTable";
+import { useT } from "@/lib/i18n/useI18n";
 
 type ChampionshipPodiums =
   components["schemas"]["V1PersonInfo"]["championship_podium_results"];
@@ -14,12 +16,12 @@ const CHAMPIONSHIP_LEVELS: ChampionshipLevel[] = [
   "national",
 ];
 
-const ChampionshipPodiumsTab = async ({
+const ChampionshipPodiumsTab = ({
   championshipPodiums,
 }: {
   championshipPodiums: ChampionshipPodiums;
 }) => {
-  const { t } = await getT();
+  const { t } = useT();
 
   const levelsWithPodiums = CHAMPIONSHIP_LEVELS.filter(
     (level) => championshipPodiums[level].length > 0,

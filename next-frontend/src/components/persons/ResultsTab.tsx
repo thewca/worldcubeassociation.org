@@ -13,11 +13,13 @@ const COMPETITIONS_PER_PAGE = 50;
 interface ResultsTabProps {
   wcaId: string;
   eventsWithResults: string[];
+  selectedMedals: number[];
 }
 
 const ResultsTab: React.FC<ResultsTabProps> = ({
   wcaId,
   eventsWithResults,
+  selectedMedals,
 }) => {
   const [eventId, setEventId] = useState(eventsWithResults[0]);
 
@@ -29,15 +31,20 @@ const ResultsTab: React.FC<ResultsTabProps> = ({
         onEventClick={setEventId}
         eventList={eventsWithResults}
       />
-      <Results wcaId={wcaId} eventId={eventId} />
+      <Results
+        wcaId={wcaId}
+        eventId={eventId}
+        selectedMedals={selectedMedals}
+      />
     </VStack>
   );
 };
 
-const Results: React.FC<{ wcaId: string; eventId: string }> = ({
-  wcaId,
-  eventId,
-}) => {
+const Results: React.FC<{
+  wcaId: string;
+  eventId: string;
+  selectedMedals: number[];
+}> = ({ wcaId, eventId, selectedMedals }) => {
   const api = useAPI();
   const { t } = useT();
 
@@ -95,7 +102,11 @@ const Results: React.FC<{ wcaId: string; eventId: string }> = ({
 
   return (
     <>
-      <ByCompetitionTable results={loadedResults} t={t} />
+      <ByCompetitionTable
+        results={loadedResults}
+        t={t}
+        selectedMedals={selectedMedals}
+      />
       {isFetchingNextPage ? (
         <Box width="full">
           <Loading />

@@ -1,9 +1,10 @@
+"use client";
+
 import { Heading, HStack, Link, Table, VStack } from "@chakra-ui/react";
 import NextLink from "next/link";
 import { route } from "nextjs-routes";
 import _ from "lodash";
 import { components } from "@/types/openapi";
-import { getT } from "@/lib/i18n/get18n";
 import EventIcon from "@/components/EventIcon";
 import {
   ATTEMPT_COLUMN_COUNT,
@@ -13,19 +14,20 @@ import {
 } from "@/components/results/TableCells";
 import { resultAttempts } from "@/lib/wca/results/attempts";
 import { formatAttemptResult } from "@/lib/wca/wcif/attempts";
+import { useT } from "@/lib/i18n/useI18n";
 
 type Result = components["schemas"]["V1Result"];
 
 const LEADING_COLUMN_COUNT = 4;
 
-export default async function PodiumTable({
+export default function PodiumTable({
   title,
   results,
 }: {
   title: string;
   results: Result[];
 }) {
-  const { t } = await getT();
+  const { t } = useT();
 
   const resultsByCompetition = Object.values(
     _.groupBy(results, "competition_id"),
@@ -99,8 +101,8 @@ function CompetitionPodiumRows({ results }: { results: Result[] }) {
   );
 }
 
-async function PodiumResultRow({ result }: { result: Result }) {
-  const { t } = await getT();
+function PodiumResultRow({ result }: { result: Result }) {
+  const { t } = useT();
   const { definedAttempts, bestResultIndex, worstResultIndex } =
     resultAttempts(result);
 

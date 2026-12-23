@@ -18,9 +18,15 @@ const PODIUM_PALETTES: Record<number, string> = {
   3: "bronze",
 };
 
-// The medal colour a place earns, if the round hands out medals at all.
-export function podiumPalette(pos: number, isFinal: boolean) {
-  return isFinal ? PODIUM_PALETTES[pos] : undefined;
+// The medal colour a place earns, if the round hands out medals at all and that medal is selected.
+export function podiumPalette(
+  pos: number,
+  isFinal: boolean,
+  selectedMedals: number[],
+) {
+  return isFinal && selectedMedals.includes(pos)
+    ? PODIUM_PALETTES[pos]
+    : undefined;
 }
 
 export function PositionCell({
