@@ -507,17 +507,15 @@ export function InfoCard({
           </Stat.Root>
         </SimpleGrid>
         <Button hideFrom="md" asChild>
-          <Link asChild textStyle="sm">
-            <NextLink
-              href={route({
-                pathname: "/competitions/[competitionId]/schedule",
-                query: { competitionId: competitionInfo.id },
-              })}
-            >
-              {t("competitions.competition_info.view_schedule")}
-              <LuArrowRight />
-            </NextLink>
-          </Link>
+          <NextLink
+            href={route({
+              pathname: "/competitions/[competitionId]/schedule",
+              query: { competitionId: competitionInfo.id },
+            })}
+          >
+            {t("competitions.competition_info.view_schedule")}
+            <LuArrowRight />
+          </NextLink>
         </Button>
       </Card.Body>
     </Card.Root>
