@@ -2,6 +2,7 @@ import { Link as ChakraLink, Table } from "@chakra-ui/react";
 import { TFunction } from "i18next";
 import Link from "next/link";
 import { route } from "nextjs-routes";
+import EventName from "@/components/EventName";
 import { RegionFlag } from "@/components/WcaFlag";
 import { RecordTag } from "@/components/results/TableCells";
 import { getWcaLiveRoundUrl } from "@/lib/wca/live/getExternalLiveUrl";
@@ -63,7 +64,9 @@ export default function LiveRecordsTable({
               <Table.Cell>
                 <RegionFlag code={record.country_iso2} t={t} />
               </Table.Cell>
-              <Table.Cell>{t(`events.${record.event_id}`)}</Table.Cell>
+              <Table.Cell>
+                <EventName eventId={record.event_id} t={t} />
+              </Table.Cell>
               <Table.Cell>{t(`common.${record.record_type}`)}</Table.Cell>
               <Table.Cell>
                 {formatAttemptResult(record.value, record.event_id)}

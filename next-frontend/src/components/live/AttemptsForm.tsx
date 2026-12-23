@@ -184,6 +184,7 @@ export default function AttemptsForm({
           }}
           value={registrationId ? [registrationId.toString()] : []}
           inputBehavior="autohighlight"
+          autoFocus={shouldAutoFocus}
         >
           <HStack>
             <Combobox.Label>
@@ -196,7 +197,6 @@ export default function AttemptsForm({
               {(api) => (
                 <Combobox.Input
                   ref={inputRef}
-                  autoFocus={shouldAutoFocus}
                   onFocus={(e) => e.currentTarget.select()}
                   placeholder={t("competitions.live.admin.type_to_search")}
                   onKeyDown={(e) => {

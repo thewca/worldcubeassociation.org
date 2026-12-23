@@ -12,6 +12,7 @@ import { toaster } from "@/components/ui/toaster";
 import { useT } from "@/lib/i18n/useI18n";
 import { Tooltip } from "@/components/ui/tooltip";
 import showLiveError from "@/lib/wca/live/showLiveError";
+import BulkQuitCombobox from "./BulkQuitCombobox";
 
 type SortColumn = "registrant_id" | "name";
 type SortDirection = "asc" | "desc";
@@ -34,7 +35,7 @@ export default function BulkQuitButton({
   const [sort, setSort] = useState<{
     column: SortColumn;
     direction: SortDirection;
-  }>({ column: "registrant_id", direction: "asc" });
+  }>({ column: "name", direction: "asc" });
 
   const emptyCompetitors = Array.from(competitors.values()).filter(
     (competitor) =>
@@ -108,6 +109,13 @@ export default function BulkQuitButton({
       return next;
     });
 
+  const markForQuitting = (registrationId: number) =>
+    setSelected((prev) => new Set([...prev, registrationId]));
+
+  const unselectedCompetitors = orderedCompetitors.filter(
+    (competitor) => !selected.has(competitor.id),
+  );
+
   // A competitor can receive results while the dialog is open, so only
   // count selections that are still eligible for bulk quitting.
   const selectedRegistrationIds = emptyRegistrationIds.filter(
@@ -166,6 +174,10 @@ export default function BulkQuitButton({
         })}
         confirmDisabled={!someSelected}
       >
+        <BulkQuitCombobox
+          competitors={unselectedCompetitors}
+          onSelect={markForQuitting}
+        />
         <Table.Root size="sm">
           <Table.Header>
             <Table.Row>

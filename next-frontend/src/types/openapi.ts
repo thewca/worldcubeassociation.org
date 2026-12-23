@@ -2590,6 +2590,10 @@ export interface components {
             name: string;
             city?: string;
             country_iso2?: string;
+            /** Format: date */
+            start_date: string;
+            /** Format: date */
+            end_date: string;
             /** Format: uri */
             url: string;
         };
