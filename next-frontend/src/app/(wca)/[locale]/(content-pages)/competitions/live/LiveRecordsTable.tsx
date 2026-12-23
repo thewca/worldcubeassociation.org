@@ -35,6 +35,9 @@ export default function LiveRecordsTable({
               {t("competitions.live.overview.record")}
             </Table.ColumnHeader>
             <Table.ColumnHeader>
+              {t("results.table_elements.region")}
+            </Table.ColumnHeader>
+            <Table.ColumnHeader>
               {t("results.table_elements.event")}
             </Table.ColumnHeader>
             <Table.ColumnHeader>
@@ -45,9 +48,6 @@ export default function LiveRecordsTable({
             </Table.ColumnHeader>
             <Table.ColumnHeader>
               {t("competitions.live.results.competitor")}
-            </Table.ColumnHeader>
-            <Table.ColumnHeader>
-              {t("results.table_elements.region")}
             </Table.ColumnHeader>
             <Table.ColumnHeader hideBelow="md">
               {t("results.table_elements.competition")}
@@ -60,6 +60,9 @@ export default function LiveRecordsTable({
               <Table.Cell>
                 <RecordTag recordTag={record.record_tag} />
               </Table.Cell>
+              <Table.Cell>
+                <RegionFlag code={record.country_iso2} t={t} />
+              </Table.Cell>
               <Table.Cell>{t(`events.${record.event_id}`)}</Table.Cell>
               <Table.Cell>{t(`common.${record.record_type}`)}</Table.Cell>
               <Table.Cell>
@@ -67,9 +70,6 @@ export default function LiveRecordsTable({
               </Table.Cell>
               <Table.Cell width={{ base: "full", md: "auto" }}>
                 {record.name}
-              </Table.Cell>
-              <Table.Cell>
-                <RegionFlag code={record.country_iso2} t={t} />
               </Table.Cell>
               <Table.Cell hideBelow="md" width="full">
                 {record.competition_scoretaking_software === "wca_live" ? (
