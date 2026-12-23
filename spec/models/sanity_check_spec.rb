@@ -532,52 +532,52 @@ RSpec.describe SanityCheck do
       let(:competition) { create(:competition, :announced, event_ids: ["333"]) }
       let(:linked_round) { create(:linked_round) }
 
-      def create_dual_round(competition, first_round_settings, second_round_settings)
+      def create_dual_round!(competition, first_round_settings, second_round_settings)
         create(:round, competition: competition, event_id: "333", linked_round: linked_round, total_number_of_rounds: 3, number: 1, **first_round_settings)
         # Rounds from before the 9v3 validation can still differ
         build(:round, competition: competition, event_id: "333", linked_round: linked_round, total_number_of_rounds: 3, number: 2, **second_round_settings).save!(validate: false)
       end
 
       it "finds a Dual Round where only one round has a cutoff" do
-        create_dual_round(competition, { cutoff: Cutoff.new(number_of_attempts: 2, attempt_result: 2000) }, { cutoff: nil })
+        create_dual_round!(competition, { cutoff: Cutoff.new(number_of_attempts: 2, attempt_result: 2000) }, { cutoff: nil })
 
         expect(sanity_check.run_query.pluck("competition_id")).to contain_exactly(competition.id)
       end
 
       it "finds a Dual Round whose rounds have different time limits" do
-        create_dual_round(competition, { time_limit: TimeLimit.new(centiseconds: 10.minutes.in_centiseconds) }, { time_limit: TimeLimit.new(centiseconds: 5.minutes.in_centiseconds) })
+        create_dual_round!(competition, { time_limit: TimeLimit.new(centiseconds: 10.minutes.in_centiseconds) }, { time_limit: TimeLimit.new(centiseconds: 5.minutes.in_centiseconds) })
 
         expect(sanity_check.run_query.pluck("competition_id")).to contain_exactly(competition.id)
       end
 
       it "finds a Dual Round where only one round has a cumulative time limit" do
-        create_dual_round(competition, { time_limit: TimeLimit.new(cumulative_round_ids: ["333-r1"]) }, { time_limit: TimeLimit.new })
+        create_dual_round!(competition, { time_limit: TimeLimit.new(cumulative_round_ids: ["333-r1"]) }, { time_limit: TimeLimit.new })
 
         expect(sanity_check.run_query.pluck("competition_id")).to contain_exactly(competition.id)
       end
 
       it "ignores a Dual Round whose rounds each have their own cumulative time limit of the same length" do
-        create_dual_round(competition, { time_limit: TimeLimit.new(cumulative_round_ids: ["333-r1"]) }, { time_limit: TimeLimit.new(cumulative_round_ids: ["333-r2"]) })
+        create_dual_round!(competition, { time_limit: TimeLimit.new(cumulative_round_ids: ["333-r1"]) }, { time_limit: TimeLimit.new(cumulative_round_ids: ["333-r2"]) })
 
         expect(sanity_check.run_query.to_a).to be_empty
       end
 
       it "finds a Dual Round whose rounds have different formats" do
-        create_dual_round(competition, { format_id: "a" }, { format_id: "h" })
+        create_dual_round!(competition, { format_id: "a" }, { format_id: "h" })
 
         expect(sanity_check.run_query.pluck("competition_id")).to contain_exactly(competition.id)
       end
 
       it "ignores a Dual Round whose rounds have the same settings" do
         same_settings = { cutoff: Cutoff.new(number_of_attempts: 2, attempt_result: 2000), time_limit: TimeLimit.new(centiseconds: 5.minutes.in_centiseconds) }
-        create_dual_round(competition, same_settings, same_settings)
+        create_dual_round!(competition, same_settings, same_settings)
 
         expect(sanity_check.run_query.to_a).to be_empty
       end
 
       it "ignores a competition that is not announced yet" do
         unannounced_competition = create(:competition, event_ids: ["333"])
-        create_dual_round(unannounced_competition, { cutoff: Cutoff.new(number_of_attempts: 2, attempt_result: 2000) }, { cutoff: nil })
+        create_dual_round!(unannounced_competition, { cutoff: Cutoff.new(number_of_attempts: 2, attempt_result: 2000) }, { cutoff: nil })
 
         expect(sanity_check.run_query.to_a).to be_empty
       end
