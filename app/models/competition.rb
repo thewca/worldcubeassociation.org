@@ -86,11 +86,11 @@ class Competition < ApplicationRecord
     #   so their actual countries are only known through their venues.
     multi_location_competition_ids = CompetitionVenue.joins(:competition)
                                                      .where(competitions: { country_id: Country::FICTIVE_IDS })
-                                                     .where(country_iso2: region_countries.map(&:iso2))
+                                                     .where(country_iso2: region_countries.pluck(:iso2))
                                                      .distinct
                                                      .pluck(:competition_id)
 
-    where(country_id: region_countries.map(&:id)).or(where(id: multi_location_competition_ids))
+    where(country_id: region_countries.pluck(:id)).or(where(id: multi_location_competition_ids))
   }
   scope :contains, lambda { |search_term|
     where(
