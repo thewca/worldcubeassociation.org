@@ -282,6 +282,15 @@ RSpec.describe Live::Records do
       expect(recent_single_records.map(&:live_result)).to contain_exactly(us_result, ca_result)
     end
 
+    it "lists the most recent records of a scope first" do
+      us_result = enter_result(registration, 900)
+      ca_registration = create(:registration, :accepted, competition: competition, user: create(:user, country_iso2: "CA"), event_ids: %w[333])
+      travel 1.minute
+      ca_result = enter_result(ca_registration, 950)
+
+      expect(recent_single_records.map(&:live_result)).to eq [ca_result, us_result]
+    end
+
     it "does not list records of competitions that started before the given date" do
       enter_result(registration, 900)
 

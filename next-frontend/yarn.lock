@@ -5666,10 +5666,29 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@tanstack/react-virtual@npm:^3.15.4":
+  version: 3.15.4
+  resolution: "@tanstack/react-virtual@npm:3.15.4"
+  dependencies:
+    "@tanstack/virtual-core": "npm:3.22.2"
+  peerDependencies:
+    react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
+    react-dom: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
+  checksum: 10c0/08ea53434a2b5740530c6166e962efa5918cee84326732e83a214a613a5c8cdf3b8dd7474a36b6ece13c81fa2756a51717f158f41c04244b11ac19ae74eeba8a
+  languageName: node
+  linkType: hard
+
 "@tanstack/store@npm:0.11.0, @tanstack/store@npm:^0.11.0":
   version: 0.11.0
   resolution: "@tanstack/store@npm:0.11.0"
   checksum: 10c0/6fef9e81d30c3097709cfdd113407578849a7b8a6ce7a674467950620a67047c365552a01747a0f448d16ea4f607e58e97021583523ba5cdabcb1b98d0e2a632
+  languageName: node
+  linkType: hard
+
+"@tanstack/virtual-core@npm:3.22.2":
+  version: 3.22.2
+  resolution: "@tanstack/virtual-core@npm:3.22.2"
+  checksum: 10c0/2cd6e19bf369c2140742684887a99d74fa56913d2e86e3babd19d1f3c51885e6132a2226bc09c72b5d7157dc413cb68bb97b3b493a30914fef6c23d7c338a5bb
   languageName: node
   linkType: hard
 
@@ -10646,9 +10665,9 @@ __metadata:
   linkType: hard
 
 "http-cache-semantics@npm:^4.1.1":
-  version: 4.1.1
-  resolution: "http-cache-semantics@npm:4.1.1"
-  checksum: 10c0/ce1319b8a382eb3cbb4a37c19f6bfe14e5bb5be3d09079e885e8c513ab2d3cd9214902f8a31c9dc4e37022633ceabfc2d697405deeaf1b8f3552bb4ed996fdfc
+  version: 4.3.0
+  resolution: "http-cache-semantics@npm:4.3.0"
+  checksum: 10c0/b9668e271b4a99cba067bfa6f286b12eff1408a24e090ca16f0f5fa826ac07f67b4b8c7aa6e7458596d890683f3c172f647a00ca516a8f0158c80d7e4ebe0316
   languageName: node
   linkType: hard
 
@@ -13084,6 +13103,7 @@ __metadata:
     "@tanstack/eslint-plugin-query": "npm:^5.108.9"
     "@tanstack/react-form": "npm:^1.33.6"
     "@tanstack/react-query": "npm:^5.108.9"
+    "@tanstack/react-virtual": "npm:^3.15.4"
     "@testing-library/dom": "npm:^10.4.2"
     "@testing-library/jest-dom": "npm:^8.0.0"
     "@testing-library/react": "npm:^16.3.3"

@@ -1,9 +1,11 @@
-import { HStack, LinkOverlay, Table } from "@chakra-ui/react";
+import { Link as ChakraLink, Table } from "@chakra-ui/react";
 import { TFunction } from "i18next";
 import Link from "next/link";
 import { route } from "nextjs-routes";
-import WcaFlag from "@/components/WcaFlag";
+import EventName from "@/components/EventName";
+import { RegionFlag } from "@/components/WcaFlag";
 import { RecordTag } from "@/components/results/TableCells";
+import { getWcaLiveRoundUrl } from "@/lib/wca/live/getExternalLiveUrl";
 import { formatAttemptResult } from "@/lib/wca/wcif/attempts";
 import { components } from "@/types/openapi";
 
@@ -34,6 +36,9 @@ export default function LiveRecordsTable({
               {t("competitions.live.overview.record")}
             </Table.ColumnHeader>
             <Table.ColumnHeader>
+              {t("results.table_elements.region")}
+            </Table.ColumnHeader>
+            <Table.ColumnHeader>
               {t("results.table_elements.event")}
             </Table.ColumnHeader>
             <Table.ColumnHeader>
@@ -52,33 +57,42 @@ export default function LiveRecordsTable({
         </Table.Header>
         <Table.Body>
           {records.map((record) => (
-            <Table.Row
-              key={record.id}
-              position="relative"
-              _hover={{ "& td": { bg: "colorPalette.muted" } }}
-            >
+            <Table.Row key={record.id}>
               <Table.Cell>
                 <RecordTag recordTag={record.record_tag} />
               </Table.Cell>
               <Table.Cell>
-                <LinkOverlay asChild focusVisibleRing="outside">
-                  <Link href={roundHref(record)}>
-                    {t(`events.${record.event_id}`)}
-                  </Link>
-                </LinkOverlay>
+                <RegionFlag code={record.country_iso2} t={t} />
+              </Table.Cell>
+              <Table.Cell>
+                <EventName eventId={record.event_id} t={t} />
               </Table.Cell>
               <Table.Cell>{t(`common.${record.record_type}`)}</Table.Cell>
               <Table.Cell>
                 {formatAttemptResult(record.value, record.event_id)}
               </Table.Cell>
               <Table.Cell width={{ base: "full", md: "auto" }}>
-                <HStack gap="2">
-                  <WcaFlag code={record.country_iso2} minW="5" />
-                  {record.name}
-                </HStack>
+                {record.name}
               </Table.Cell>
               <Table.Cell hideBelow="md" width="full">
-                {record.competition_name}
+                {record.competition_scoretaking_software === "wca_live" ? (
+                  <ChakraLink
+                    href={getWcaLiveRoundUrl(
+                      record.competition_id,
+                      record.round_wcif_id,
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {record.competition_name}
+                  </ChakraLink>
+                ) : (
+                  <ChakraLink asChild>
+                    <Link href={roundHref(record)}>
+                      {record.competition_name}
+                    </Link>
+                  </ChakraLink>
+                )}
               </Table.Cell>
             </Table.Row>
           ))}

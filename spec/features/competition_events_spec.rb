@@ -155,6 +155,23 @@ RSpec.feature "Competition events management" do
         expect(round_333_1.reload.advancement_condition_to_desc).to eq "Top 12 advance to next round"
       end
 
+      scenario "cannot reduce to 1 round while using a dual round", :js do
+        event_panel = find_event_panel("333")
+        select_from_ui(event_panel, "selectRoundCount", "2 rounds")
+
+        find_round("333", 1).click_button('advancementCondition')
+
+        modal = find_modal
+        select_from_ui(modal, "advancementType", "Dual Round")
+        modal.click_button "Ok"
+
+        expect(page).to have_no_css(".modal-open")
+        select_from_ui(event_panel, "selectRoundCount", "1 round")
+
+        expect(event_panel).to have_text "Cannot reduce number of rounds while using Dual Rounds. Please change the advancement condition first."
+        expect(event_panel).to have_css("[name='round-2']")
+      end
+
       scenario "warns while the rounds of a Dual Round have different settings", :js do
         select_from_ui(find_event_panel("333"), "selectRoundCount", "2 rounds")
 

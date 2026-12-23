@@ -163,10 +163,8 @@ module Live
       best_records.sort_by do |live_record|
         [
           -LiveRecord.record_scopes[live_record.record_scope],
-          Event.c_find(live_record.event_id).rank,
+          -live_record.live_result.last_attempt_entered_at.to_f,
           ResultUpdater::VALUE_COLUMN.keys.index(live_record.record_type.to_sym),
-          live_record.value,
-          live_record.name,
         ]
       end
     end

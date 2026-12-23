@@ -4,7 +4,6 @@ import {
   Checkbox,
   Combobox,
   createListCollection,
-  Heading,
   HStack,
   Kbd,
   Portal,
@@ -39,8 +38,6 @@ import formats from "@/lib/wca/data/formats";
 import { FocusScope, useFocusManager } from "@react-aria/focus";
 
 interface AttemptsFormProps {
-  header?: string;
-  headerAction?: ReactNode;
   autoFocus?: boolean;
   allowsBatchMode?: boolean;
 }
@@ -49,8 +46,6 @@ const toCompetitorString = (competitor: LiveCompetitor) =>
   `(${competitor.registrant_id}) ${competitor.name}`;
 
 export default function AttemptsForm({
-  header,
-  headerAction,
   autoFocus = false,
   allowsBatchMode = true,
 }: AttemptsFormProps) {
@@ -184,19 +179,13 @@ export default function AttemptsForm({
           }}
           value={registrationId ? [registrationId.toString()] : []}
           inputBehavior="autohighlight"
+          autoFocus={shouldAutoFocus}
         >
-          <HStack>
-            <Combobox.Label>
-              {header && <Heading size="2xl">{header}</Heading>}
-            </Combobox.Label>
-            {headerAction}
-          </HStack>
           <Combobox.Control>
             <Combobox.Context>
               {(api) => (
                 <Combobox.Input
                   ref={inputRef}
-                  autoFocus={shouldAutoFocus}
                   onFocus={(e) => e.currentTarget.select()}
                   placeholder={t("competitions.live.admin.type_to_search")}
                   onKeyDown={(e) => {

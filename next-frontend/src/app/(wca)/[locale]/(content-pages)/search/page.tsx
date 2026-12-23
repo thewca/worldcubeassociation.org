@@ -10,6 +10,7 @@ import Loading from "@/components/ui/loading";
 import SearchResultContent from "@/components/search/SearchResultContent";
 import SearchResultLink from "@/components/search/SearchResultLink";
 import { getSearchResults } from "@/lib/wca/search/getSearchResults";
+import { formatDateRange } from "@/lib/dates/format";
 
 // The omni-search API does not cover posts, so unlike the old page we only
 // group the four classes it returns.
@@ -58,7 +59,7 @@ export default function SearchPage({ searchParams }: SearchPageProps) {
 }
 
 async function SearchResults({ searchParams }: SearchPageProps) {
-  const { t } = await getT();
+  const { t, lng } = await getT();
   const { q } = await searchParams;
 
   const query = q?.trim() ?? "";
@@ -111,7 +112,20 @@ async function SearchResults({ searchParams }: SearchPageProps) {
             ) : (
               <List.Root variant="plain" gap="3">
                 {sectionResults.map((result) => (
-                  <List.Item key={result.id}>
+                  <List.Item
+                    key={result.id}
+                    flexDirection={{ base: "column", md: "row" }}
+                    alignItems="start"
+                  >
+                    {result.class === "competition" && (
+                      <Text w={{ base: "full", md: "48" }} flexShrink="0">
+                        {formatDateRange(
+                          result.start_date,
+                          result.end_date,
+                          lng,
+                        )}
+                      </Text>
+                    )}
                     <SearchResultLink result={result}>
                       <SearchResultContent result={result} t={t} />
                     </SearchResultLink>

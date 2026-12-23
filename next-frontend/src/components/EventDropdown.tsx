@@ -1,58 +1,118 @@
 "use client";
 
-import { createListCollection, Portal, Select } from "@chakra-ui/react";
+import {
+  createListCollection,
+  Portal,
+  Select,
+  Separator,
+  Text,
+} from "@chakra-ui/react";
 import EventIcon from "@/components/EventIcon";
 import { useT } from "@/lib/i18n/useI18n";
-import { WCA_EVENT_IDS } from "@/lib/wca/data/events";
 
 interface EventDropdownProps {
   selectedEvents: string[];
+  title?: string;
+  hideFrom?: Select.RootProps["hideFrom"];
+  eventList: string[];
   onEventsChange: (eventIds: string[]) => void;
+  onSelectAll?: () => void;
+  clearable?: boolean;
+  multiple?: boolean;
+  placeholder?: string;
+  disabled?: boolean;
+  disabledEventIds?: string[];
+  disabledText?: (eventId: string) => string;
 }
 
 export default function EventDropdown({
   selectedEvents,
+  title,
+  hideFrom,
+  eventList,
   onEventsChange,
+  onSelectAll,
+  clearable,
+  multiple = false,
+  placeholder,
+  disabled,
+  disabledEventIds = [],
+  disabledText,
 }: EventDropdownProps) {
   const { t } = useT();
-  const collection = createListCollection({
-    items: WCA_EVENT_IDS.map((eventId) => ({
+  const selectAll = {
+    value: "select-all",
+    label: t("competitions.index.select_all_events"),
+  };
+  const events = eventList.map((eventId) => {
+    const eventDisabled = disabledEventIds.includes(eventId);
+    return {
       value: eventId,
+      disabled: eventDisabled,
+      disabledText: eventDisabled ? disabledText?.(eventId) : undefined,
       label: t(`events.${eventId}`),
-    })),
+    };
   });
+  const collection = createListCollection({
+    items: onSelectAll ? [selectAll, ...events] : events,
+  });
+
+  const onValueChange = ({ value }: Select.ValueChangeDetails) => {
+    if (value.includes(selectAll.value)) {
+      onSelectAll?.();
+    } else {
+      onEventsChange(value);
+    }
+  };
 
   return (
     <Select.Root
-      multiple
+      hideFrom={hideFrom}
+      multiple={multiple}
+      disabled={disabled}
       lazyMount
       collection={collection}
       value={selectedEvents}
-      onValueChange={({ value }) => onEventsChange(value)}
-      positioning={{ sameWidth: false }}
+      onValueChange={onValueChange}
       minW="0"
     >
       <Select.HiddenSelect />
-      <Select.Label>{t("competitions.index.event")}</Select.Label>
+      <Select.Label srOnly={!title}>
+        {title || t("competitions.index.event")}
+      </Select.Label>
       <Select.Control>
         <Select.Trigger bg="bg">
-          <Select.ValueText
-            placeholder={t("competitions.index.all_events")}
-            truncate
-          />
+          <Select.ValueText placeholder={placeholder} truncate />
         </Select.Trigger>
         <Select.IndicatorGroup>
-          <Select.ClearTrigger aria-label={t("competitions.index.clear")} />
+          {clearable && (
+            <Select.ClearTrigger aria-label={t("competitions.index.clear")} />
+          )}
           <Select.Indicator />
         </Select.IndicatorGroup>
       </Select.Control>
       <Portal>
-        <Select.Positioner>
+        <Select.Positioner hideFrom={hideFrom}>
           <Select.Content>
-            {collection.items.map((event) => (
+            {onSelectAll && (
+              <>
+                <Select.Item item={selectAll}>
+                  <Select.ItemText>{selectAll.label}</Select.ItemText>
+                </Select.Item>
+                <Separator mx="2" my="1" />
+              </>
+            )}
+            {events.map((event) => (
               <Select.Item item={event} key={event.value}>
                 <EventIcon eventId={event.value} t={t} />
-                <Select.ItemText>{event.label}</Select.ItemText>
+                <Select.ItemText>
+                  {event.label}
+                  {event.disabledText && (
+                    <Text as="span" display="block" textStyle="2xs">
+                      {event.disabledText}
+                    </Text>
+                  )}
+                </Select.ItemText>
                 <Select.ItemIndicator />
               </Select.Item>
             ))}

@@ -1356,6 +1356,11 @@ export interface components {
             event_id: string;
             competition_id: string;
             competition_name: string;
+            /**
+             * @description The software used to enter the live results of the competition where the record was set.
+             * @enum {string}
+             */
+            competition_scoretaking_software: "external" | "wca_live" | "internal";
             /** @description The round in which the record was set. */
             round_wcif_id: string;
             /** @description The name of the competitor who set the record. */
@@ -2585,6 +2590,10 @@ export interface components {
             name: string;
             city?: string;
             country_iso2?: string;
+            /** Format: date */
+            start_date: string;
+            /** Format: date */
+            end_date: string;
             /** Format: uri */
             url: string;
         };

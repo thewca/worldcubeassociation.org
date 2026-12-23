@@ -12,3 +12,15 @@ global.matchMedia =
       dispatchEvent: () => {},
     };
   };
+
+if (typeof Element !== "undefined") {
+  Element.prototype.scrollTo = Element.prototype.scrollTo || function () {};
+}
+
+global.ResizeObserver =
+  global.ResizeObserver ||
+  class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };

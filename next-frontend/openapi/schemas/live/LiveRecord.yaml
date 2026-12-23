@@ -8,6 +8,7 @@ required:
   - event_id
   - competition_id
   - competition_name
+  - competition_scoretaking_software
   - round_wcif_id
   - name
   - country_iso2
@@ -31,6 +32,10 @@ properties:
     type: string
   competition_name:
     type: string
+  competition_scoretaking_software:
+    type: string
+    enum: [external, wca_live, internal]
+    description: The software used to enter the live results of the competition where the record was set.
   round_wcif_id:
     type: string
     description: The round in which the record was set.

@@ -134,7 +134,7 @@ RSpec.describe "API v1 Competitions" do
       expect(response.parsed_body).to contain_exactly(
         a_hash_including("record_type" => "single", "record_tag" => "WR", "value" => 900, "event_id" => "333",
                          "competition_id" => competition.id, "competition_name" => competition.name,
-                         "round_wcif_id" => "333-r1", "country_iso2" => "US"),
+                         "competition_scoretaking_software" => competition.scoretaking_software, "round_wcif_id" => "333-r1", "country_iso2" => "US"),
         a_hash_including("record_type" => "average", "record_tag" => "WR", "value" => 1000),
       )
     end

@@ -91,6 +91,30 @@ en:
     magic: "Magic"
     mmagic: "Master Magic"
     333mbo: "3x3x3 Multi-Blind Old Style"
+    #context: short event names, used where space is limited
+    short:
+      "333": "3x3"
+      "222": "2x2"
+      "444": "4x4"
+      "555": "5x5"
+      "666": "6x6"
+      "777": "7x7"
+      333bf: "3BLD"
+      333fm: "FMC"
+      333oh: "3x3 OH"
+      333ft: "Feet"
+      clock: "Clock"
+      minx: "Megaminx"
+      pyram: "Pyraminx"
+      skewb: "Skewb"
+      sq1: "Square-1"
+      444bf: "4BLD"
+      555bf: "5BLD"
+      333mbf: "MBLD"
+      fto: "FTO"
+      magic: "Magic"
+      mmagic: "Master Magic"
+      333mbo: "MBLD Old Style"
   #context: Formats name
   formats:
     "1": "Best of 1"
@@ -1369,6 +1393,7 @@ en:
       total: "Total"
     new_registration:
       title: "Register for %{comp}"
+    login_message_html: "Please <a>log in</a> to register."
     sign_in: "Sign in"
     profile: "profile"
     register: "Register!"
@@ -1553,6 +1578,8 @@ en:
         no_recent_records: "There are no recent records."
         #context: column heading above record markers like WR or NR
         record: "Record"
+        #context: banner at the top of the Live Results overview page. WCA Live is the old results capture system, and the link opens it.
+        ilr_homepage_transition_notice: "The WCA is in the process of transitioning to a new results capture system. This new Live Results homepage lets you see all competitions and recent records across both the old and new systems. Access WCA Live by <a>clicking here</a> if you still need to use it - for example, to import your competitions into it."
       manage_rounds: "Manage Rounds"
       incompatible:
         external: "This competition is using external scoretaking software - please consult the competition information to find out where to view live scores."
@@ -1641,6 +1668,7 @@ en:
             failure: "Failed to bulk quit competitors"
             menu: "Bulk Quit"
             select_all: "Select all"
+            all_marked: "All competitors are marked for quitting."
             id: "ID"
             name: "Name"
           quit_menu: "Quit"
@@ -1710,6 +1738,7 @@ en:
         download_pdf: "Download the schedule PDF here"
         download: "Download"
       date: "Date"
+      view_schedule: "View schedule"
       add_to_calendar: "Add to calendar"
       #context: This is shown as a header above the column that shows competition names
       name: "Name"
@@ -1830,6 +1859,7 @@ en:
       all_events: "All"
       all_years: "All Years"
       clear: "Clear"
+      select_all_events: "All events"
       select_hint: "Please select events"
       list: "List"
       map: "Map"
@@ -2490,6 +2520,8 @@ en:
       dual_round_championship_final_html: "This competition is a championship, so round %{round_number} (the final) cannot be part of a Dual Round as per <a href=\"%{regulation_url}\" target=\"_blank\" rel=\"noreferrer\">Regulation 9v2</a>. Add another round after it if you want to use a Dual Round."
       #context: shown in the Manage events tab when the rounds of a Dual Round have different settings
       dual_round_different_settings_html: "All rounds of a Dual Round must have the same format, cutoff, and time limit as per <a href=\"%{regulation_url}\" target=\"_blank\" rel=\"noreferrer\">Regulation 9v3</a>. You cannot save the events until these settings are the same."
+      #context: shown in the Manage events tab when reducing the number of rounds would remove a round that is part of a Dual Round
+      dual_round_reduce_round_count: "Cannot reduce number of rounds while using Dual Rounds. Please change the advancement condition first."
     #context: competition's schedule tab
     schedule:
       #context: when selecting the kind of schedule to display
