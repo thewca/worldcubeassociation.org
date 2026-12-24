@@ -66,6 +66,29 @@ th:
     magic: Magic
     mmagic: Master Magic
     333mbo: 3x3x3 Multi-Blind รูปแบบเก่า
+    short:
+      "333": 3x3
+      "222": 2x2
+      "444": 4x4
+      "555": 5x5
+      "666": 6x6
+      "777": 7x7
+      333bf: 3BLD
+      333fm: FMC
+      333oh: 3x3 OH
+      333ft: Feet
+      clock: Clock
+      minx: Megaminx
+      pyram: Pyraminx
+      skewb: Skewb
+      sq1: Square-1
+      444bf: 4BLD
+      555bf: 5BLD
+      333mbf: MBLD
+      fto: FTO
+      magic: Magic
+      mmagic: Master Magic
+      333mbo: MBLD แบบเก่า
   formats:
     '1': Best of 1
     '2': Best of 2
@@ -1687,6 +1710,9 @@ th:
       errors:
         already_registered: ผู้สมัครรายนี้มีได้ทำการสมัครไปแล้ว
       add_on_the_spot: เพิ่มการสมัครการแข่งขันที่การแข่งขัน
+    login_message_html: กรุณา <a>เข้าสู่ระบบ</a> เพื่อสมัครการแข่งขัน
+    number_events_selected:
+      other: เลือกแล้ว %{count} ประเภท
   competitions:
     messages:
       not_visible: การแข่งขันนี้ไม่ปรากฏแก่สาธารณะ
@@ -1873,6 +1899,7 @@ th:
             id: ID
             name: ชื่อ
             select_all: เลือกทั้งหมด
+            all_marked: ผู้เข้าแข่งขันทุกคนที่ถอนตัวจะถูกทำเครื่องหมายไว้
           quit_menu: Quit
           no_next: ไม่มีผู้เข้าแข่งขันรายต่อไปที่จะผ่านเข้ารอบ
           cancel: ยกเลิก
@@ -1904,6 +1931,10 @@ th:
           failure: ไม่สามารถเพิ่มผู้เข้าแข่งขันได้
           registered_for_event: สมัครแข่งขันประเภทนี้แล้ว
           not_registered_for_event: ไม่ได้สมัครเข้าแข่งขันประเภทนี้
+          locked_round_warning: รอบนี้ถูกล็อกไว้แล้ว 
+            การเพิ่มผลการแข่งขันของผู้เข้าแข่งขันคนใหม่จะไม่ส่งผลต่อรายชื่อผู้ที่ผ่านเข้าสู่รอบถัดไป
+            หากคุณต้องการให้รายชื่อผู้ผ่านเข้ารอบมีการเปลี่ยนแปลง 
+            โปรดปิดรอบถัดไปก่อนที่จะเพิ่มผู้เข้าแข่งขันคนใหม่เข้ามาในรอบนี้
         double_check_description: 
           คุณสามารถไล่ดูผลการแข่งขันที่เรียงลำดับตามเวลาที่บันทึกข้อมูล 
           (โดยให้รายการล่าสุดแสดงขึ้นมาก่อน) ในระหว่างการตรวจสอบซ้ำ คุณสามารถวาง
@@ -1929,6 +1960,8 @@ th:
         keys:
           ctrl: Ctrl
           enter: Enter
+        double_check_scoretaker_filter: กรอกโดย
+        double_check_all_scoretakers: ทุกคน
       results:
         competitor: ผู้เข้าแข่งขัน
         mean: Mean
@@ -1943,6 +1976,16 @@ th:
         search: ค้นหาการแข่งขัน
         upcoming: การแข่งขันในเร็ว ๆ นี้
         in_progress: การแข่งขันในขณะนี้
+        recent_records: สถิติล่าสุด
+        no_recent_records: ไม่มีสถิติล่าสุด
+        record: สถิติ
+        ilr_homepage_transition_notice: ขณะนี้ WCA 
+          กำลังอยู่ในระหว่างการเปลี่ยนผ่านไปสู่ระบบบันทึกผลการแข่งขันแบบใหม่ 
+          หน้าหลักของระบบแสดงผลสดรูปแบบใหม่นี้ 
+          ช่วยให้คุณสามารถดูรายการแข่งขันทั้งหมดรวมถึงสถิติล่าสุดได้จากทั้งระบบเดิมและระบบใหม่
+          หากคุณยังจำเป็นต้องใช้งาน WCA Live (เช่น 
+          เพื่อนำเข้าข้อมูลการแข่งขันของคุณ) สามารถเข้าใช้งานได้โดย 
+          <a>คลิกที่นี่</a>
       combined_title: Combined Dual Rounds
       projector:
         pause: หยุดชั่วคราว
@@ -1965,6 +2008,7 @@ th:
         '-1007': รอบนี้มีผลการแข่งขันอยู่แล้ว โปรดล้างข้อมูลเหล่านั้นก่อนปิดรอบ
         '-3000': ผู้เข้าแข่งขันรายนี้ไม่ได้เป็นส่วนหนึ่งของรอบนี้
         '-3001': ผลการแข่งขันไม่สามารถเป็น 0 ได้ ให้เว้นเป็นค่าว่างไว้แทน
+      scoretaking_title: กรอกผลการแข่งขัน - %{round_name}
     my_competitions:
       title: การแข่งขันของฉัน
       disclaimer: >-
@@ -2127,6 +2171,7 @@ th:
       see_more: + %{count} รายการเพิ่มเติม
       refund_policy: นโยบายการคืนเงิน
       multiple_locations: หลายสถานที่
+      view_schedule: ดูตารางการแข่งขัน
     index:
       title: การแข่งขัน
       all_competitions: การแข่งขันทั้งหมด
@@ -2239,6 +2284,7 @@ th:
       date_and_city: '%{date} – %{city}'
       why_compete_title: ทำไมต้องแข่งขัน?
       why_compete_image_alt: ผู้เข้าแข่งขันกำลังแก้ puzzle ในการแข่งขันของ WCA
+      select_all_events: ทุกประเภท
     my_competitions_table:
       edit: แก้ไข
       registrations: การสมัคร
@@ -3034,6 +3080,8 @@ th:
         href="%{regulation_url}" target="_blank" rel="noreferrer">กติกาข้อ 
         9v2</a> หากคุณต้องการจัดรอบ Dual 
         โปรดเพิ่มรอบการแข่งขันอีกหนึ่งรอบต่อจากรอบดังกล่าว
+      dual_round_reduce_round_count: ไม่สามารถลดจำนวนรอบในขณะที่ใช้โหมด Dual 
+        Rounds ได้ โปรดเปลี่ยนเงื่อนไขการผ่านเข้ารอบก่อน
     schedule:
       display_as:
         table: ตาราง
@@ -3215,6 +3263,10 @@ th:
         gender_all: ทั้งหมด
         male: ชาย
         female: หญิง
+      timer_type_selector:
+        timer_type: ประเภทอุปกรณ์จับเวลา
+        all: ทั้งหมด
+        four_pad_only: 4-Pad อย่างเดียว
     table_elements:
       name: ชื่อ
       result: เวลา
@@ -4532,7 +4584,7 @@ th:
       <i>%{version}</i> ซึ่งสามารถสร้าง scramble 
       คุณภาพสูงสำหรับการแข่งขันทุกประเภทได้ในคราวเดียว
     download: 'ดาวน์โหลดโปรแกรม Scramble อย่างเป็นทางการ:'
-    last_change: 'การเปลี่ยนแปลงอย่างเป็นทางการครั้งล่าสุด: 17 ธันวาคม 2026'
+    last_change: 'การเปลี่ยนแปลงอย่างเป็นทางการครั้งล่าสุด: 20 ธันวาคม 2026'
     delegates:
       title: ข้อควรทราบสำหรับ Delegates
       current_version_html: ในการแข่งขันอย่างเป็นทางการ จะต้องใช้โปรแกรม 
