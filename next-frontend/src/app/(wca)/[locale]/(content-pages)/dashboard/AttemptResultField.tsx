@@ -222,6 +222,7 @@ export function MbldCubesField({ value, onChange }: AttemptResultProps) {
       <Input
         inputMode="numeric"
         spellCheck={false}
+        onFocus={(e) => e.currentTarget.select()}
         onKeyDown={SUPPRESS_SPACE}
         {...binding}
       />
