@@ -2,6 +2,11 @@
 
 require 'rails_helper'
 
+# Keeps a stuck thread from blocking the spec forever
+HANG_TIMEOUT = 10
+# Long enough for an acceptance to go through if nothing holds it back
+UNLOCKED_ACCEPTANCE_TIME = 1
+
 RSpec.describe Registration do
   let(:registration) { create(:registration) }
 
@@ -913,8 +918,9 @@ RSpec.describe Registration do
     let!(:first_reg) { create(:registration, :pending, competition: limited_comp) }
     let!(:second_reg) { create(:registration, :pending, competition: limited_comp) }
 
-    def pay_simultaneously(*registrations)
-      payments = registrations.map { |reg| build(:registration_payment, registration: Registration.find(reg.id)) }
+    def pay_simultaneously!(*registrations)
+      # Load separate instances, so that the threads don't share the same competition object
+      payments = Registration.find(registrations.map(&:id)).map { build(:registration_payment, registration: it) }
       barrier = Concurrent::CyclicBarrier.new(payments.length)
 
       futures = payments.map do |payment|
@@ -922,7 +928,7 @@ RSpec.describe Registration do
           # Same as when Stripe notifies us: The transaction has already read from the DB before it records the payment
           ActiveRecord::Base.transaction do
             Registration.accepted.count
-            barrier.wait(10)
+            barrier.wait(HANG_TIMEOUT)
             payment.save!
           end
         end
@@ -934,16 +940,16 @@ RSpec.describe Registration do
     it 'accepts only one of two simultaneous payments' do
       create_list(:registration, 2, :accepted, competition: limited_comp)
 
-      pay_simultaneously(first_reg, second_reg)
+      pay_simultaneously!(first_reg, second_reg)
 
-      expect([first_reg, second_reg].map { it.reload.competing_status }).to contain_exactly('accepted', 'waiting_list')
+      expect(Registration.where(id: [first_reg, second_reg]).pluck(:competing_status)).to contain_exactly('accepted', 'waiting_list')
       expect(limited_comp.registrations.accepted_count).to eq(3)
     end
 
     it 'keeps both competitors on the waiting list if they pay simultaneously' do
       create_list(:registration, 3, :accepted, competition: limited_comp)
 
-      pay_simultaneously(first_reg, second_reg)
+      pay_simultaneously!(first_reg, second_reg)
 
       expect(limited_comp.reload.waiting_list.entries).to contain_exactly(first_reg.id, second_reg.id)
     end
@@ -954,7 +960,7 @@ RSpec.describe Registration do
           Registration.find(first_reg.id).update_lanes!({ user_id: first_reg.user_id, competing: { comment: 'Hello' } }.with_indifferent_access, first_reg.user_id)
         end
 
-        expect(comment_edit.wait(10)).to be(true)
+        expect(comment_edit.wait(HANG_TIMEOUT)).to be(true)
       end
 
       expect(first_reg.reload.comments).to eq('Hello')
@@ -967,14 +973,11 @@ RSpec.describe Registration do
         Registration.find(reg.id).update_lanes!({ user_id: reg.user_id, competing: { status: 'accepted' } }.with_indifferent_access, reg.user_id)
       end
 
-      competing_acceptance = nil
-
-      limited_comp.with_registrations_lock do
+      competing_acceptance = limited_comp.with_registrations_lock do
         accept.call(first_reg)
 
-        competing_acceptance = Concurrent::Promises.future { accept.call(second_reg) }
-        # Without a lock, the other acceptance finishes in here because it cannot see our uncommitted acceptance
-        competing_acceptance.wait(1)
+        # Without a lock, the other acceptance finishes during the wait because it cannot see our uncommitted acceptance
+        Concurrent::Promises.future { accept.call(second_reg) }.tap { it.wait(UNLOCKED_ACCEPTANCE_TIME) }
       end
 
       expect { competing_acceptance.value! }.to raise_error(ActiveRecord::RecordInvalid)

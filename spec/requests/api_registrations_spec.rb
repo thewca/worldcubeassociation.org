@@ -505,6 +505,17 @@ RSpec.describe 'API Registrations' do
       expect(late_registration.reload.competing_status).to eq('pending')
     end
 
+    it 'does not turn unexpected validation errors into a registration error' do
+      invalid_record = User.new.tap(&:validate)
+      allow(Registrations::Lanes::Competing).to receive(:update!).and_raise(ActiveRecord::RecordInvalid.new(invalid_record))
+
+      api_sign_in_as(registration.user)
+
+      expect do
+        patch api_v1_registration_path(registration), params: { competing: { comment: 'Hello' } }, as: :json
+      end.to raise_error(ActiveRecord::RecordInvalid)
+    end
+
     it 'updates a registration' do
       update_request = build(
         :update_request,
