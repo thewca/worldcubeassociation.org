@@ -233,7 +233,7 @@ export default function UpcomingCompetitionTable({
                   {canAdminThisComp ? (
                     <Table.Cell>
                       <RailsLink
-                        href={`/competitions/${competition.id}/registrations`}
+                        href={`/competitions/${competition.id}/edit/registrations`}
                       >
                         {t("competitions.my_competitions_table.registrations")}
                       </RailsLink>
