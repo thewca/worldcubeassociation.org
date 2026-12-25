@@ -523,17 +523,6 @@ class Competition < ApplicationRecord
     competitor_limit_enabled? && competitor_count >= competitor_limit
   end
 
-  # Must come first in a transaction: MySQL's snapshot starts at the first plain read, so counts could be stale otherwise.
-  # `with_lock` would also reload the competition and refuse to work with unsaved changes.
-  def with_registrations_lock
-    transaction do
-      Competition.lock.where(id: id).pick(:id)
-      reset_waiting_list
-
-      yield
-    end
-  end
-
   def spots_left
     return nil unless competitor_limit_enabled?
 

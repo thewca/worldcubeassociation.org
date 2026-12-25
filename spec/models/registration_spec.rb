@@ -606,7 +606,7 @@ RSpec.describe Registration do
         end
 
         it 'returns info:waiting_list if reg was waitlisted' do
-          auto_accept_comp.competitor_limit = 1
+          auto_accept_comp.update!(competitor_limit: 1, auto_accept_disable_threshold: nil)
           create(:registration, :accepted, competition: auto_accept_comp)
           create(:registration_payment, :skip_create_hook, registration: reg, competition: auto_accept_comp)
           response = reg.attempt_auto_accept
@@ -674,7 +674,7 @@ RSpec.describe Registration do
     end
 
     it 'accepts the last competitor on the auto-accept disable threshold' do
-      auto_accept_comp.auto_accept_disable_threshold = 5
+      auto_accept_comp.update!(competitor_limit: 10, auto_accept_disable_threshold: 5)
       create(:registration_payment, :skip_create_hook, registration: reg, competition: auto_accept_comp)
       expect(reg.competing_status).to eq('pending')
 
@@ -805,7 +805,7 @@ RSpec.describe Registration do
       end
 
       it 'when accepted registrations match the auto-accept disable threshold' do
-        auto_accept_comp.auto_accept_disable_threshold = 5
+        auto_accept_comp.update!(competitor_limit: 10, auto_accept_disable_threshold: 5)
         create_list(:registration, 5, :accepted, competition: auto_accept_comp)
         expect(reg.competing_status).to eq('pending')
 
@@ -817,7 +817,7 @@ RSpec.describe Registration do
       end
 
       it 'when accepted registrations exceed the auto-accept disable threshold' do
-        auto_accept_comp.auto_accept_disable_threshold = 5
+        auto_accept_comp.update!(competitor_limit: 10, auto_accept_disable_threshold: 5)
         create_list(:registration, 6, :skip_validations, :accepted, competition: auto_accept_comp)
         expect(reg.competing_status).to eq('pending')
 
@@ -869,9 +869,7 @@ RSpec.describe Registration do
 
     context 'auto accept onto waiting list' do
       it 'works with no auto_accept_disable_threshold' do
-        auto_accept_comp.competitor_limit_enabled = true
-        auto_accept_comp.competitor_limit = 5
-        auto_accept_comp.auto_accept_disable_threshold = nil
+        auto_accept_comp.update!(auto_accept_disable_threshold: nil)
         create_list(:registration, 5, :accepted, competition: auto_accept_comp)
 
         create(:registration_payment, :skip_create_hook, registration: reg, competition: auto_accept_comp)
@@ -955,7 +953,7 @@ RSpec.describe Registration do
     end
 
     it 'does not make a comment edit wait for somebody who is taking a spot' do
-      limited_comp.with_registrations_lock do
+      limited_comp.with_lock do
         comment_edit = Concurrent::Promises.future do
           Registration.find(first_reg.id).update_lanes!({ user_id: first_reg.user_id, competing: { comment: 'Hello' } }.with_indifferent_access, first_reg.user_id)
         end
@@ -973,7 +971,7 @@ RSpec.describe Registration do
         Registration.find(reg.id).update_lanes!({ user_id: reg.user_id, competing: { status: 'accepted' } }.with_indifferent_access, reg.user_id)
       end
 
-      competing_acceptance = limited_comp.with_registrations_lock do
+      competing_acceptance = limited_comp.with_lock do
         accept.call(first_reg)
 
         # Without a lock, the other acceptance finishes during the wait because it cannot see our uncommitted acceptance
@@ -1005,7 +1003,7 @@ RSpec.describe Registration do
           create(:registration_payment, :skip_create_hook, registration: waitlisted2, competition: auto_accept_comp)
           create(:registration_payment, :skip_create_hook, registration: pending1, competition: auto_accept_comp)
           create(:registration_payment, :skip_create_hook, registration: pending2, competition: auto_accept_comp)
-          auto_accept_comp.competitor_limit = 6
+          auto_accept_comp.update!(competitor_limit: 6)
           @result = Registration.bulk_auto_accept(auto_accept_comp)
         end
 
@@ -1430,7 +1428,7 @@ RSpec.describe Registration do
       it 'has no effect if comeptition doesnt use auto accept' do
         expect(Registration).not_to receive(:bulk_auto_accept)
 
-        auto_accept_comp.auto_accept_preference = :disabled
+        auto_accept_comp.update!(auto_accept_preference: :disabled)
 
         accepted_reg.update_lanes!(
           { user_id: accepted_reg.user.id, competing: { status: 'cancelled' } }.with_indifferent_access,

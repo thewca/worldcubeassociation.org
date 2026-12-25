@@ -2051,7 +2051,7 @@ RSpec.describe Competition do
     end
 
     context 'preference: bulk' do
-      before { competition.auto_accept_preference = :bulk }
+      let(:competition) { create(:competition, :registration_open, :bulk_auto_accept) }
 
       it 'will bulk auto accept' do
         create(:registration_payment, registration: pending_reg, competition: competition)
@@ -2088,11 +2088,15 @@ RSpec.describe Competition do
         expect(waitlisted_reg.registration_history.last[:changed_attributes][:auto_accept_failure_reasons]).to eq("-7002")
       end
 
-      it 'will live auto accept' do
-        create(:registration_payment, registration: pending_reg, competition: competition)
-        expect(pending_reg.reload.competing_status).to eq('accepted')
-        create(:registration_payment, registration: waitlisted_reg, competition: competition)
-        expect(waitlisted_reg.reload.competing_status).to eq('accepted')
+      context 'with a saved preference' do
+        let(:competition) { create(:competition, :registration_open, :live_auto_accept) }
+
+        it 'will live auto accept' do
+          create(:registration_payment, registration: pending_reg, competition: competition)
+          expect(pending_reg.reload.competing_status).to eq('accepted')
+          create(:registration_payment, registration: waitlisted_reg, competition: competition)
+          expect(waitlisted_reg.reload.competing_status).to eq('accepted')
+        end
       end
     end
   end

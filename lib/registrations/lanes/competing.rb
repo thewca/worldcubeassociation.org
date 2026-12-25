@@ -34,7 +34,7 @@ module Registrations
 
       def self.update!(update_params, registration, acting_entity_id, history_action_type: nil, send_emails: true)
         if update_params['competing']&.keys&.intersect?(LOCKED_FIELDS)
-          registration.competition.with_registrations_lock { self.save_update!(update_params, registration, acting_entity_id, history_action_type) }
+          registration.competition.with_lock { self.save_update!(update_params, registration, acting_entity_id, history_action_type) }
         else
           ActiveRecord::Base.transaction { self.save_update!(update_params, registration, acting_entity_id, history_action_type) }
         end
