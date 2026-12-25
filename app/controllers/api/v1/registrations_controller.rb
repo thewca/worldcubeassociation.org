@@ -34,6 +34,12 @@ class Api::V1::RegistrationsController < Api::V1::ApiController
     render_error(e.status, e.error, e.data)
   end
 
+  # Somebody else can take the last spot between our checks and the actual save
+  rescue_from ActiveRecord::RecordInvalid do |e|
+    frontend_code = e.record.errors.details.values.flatten.pluck(:frontend_code).compact.first || Registrations::ErrorCodes::INVALID_REQUEST_DATA
+    render_error(:unprocessable_entity, action_name == 'bulk_update' ? [frontend_code] : frontend_code)
+  end
+
   rescue_from WcaExceptions::BulkUpdateError do |e|
     Rails.logger.debug { "Bulk update was rejected with error #{e.errors} at #{e.backtrace[0]}" }
     render_error(e.status, e.errors)

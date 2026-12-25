@@ -878,6 +878,19 @@ RSpec.describe Registration do
         expect(reg.registration_history_entries.last.actor_id).to eq('auto-accept')
       end
 
+      it 'still puts the payment that triggers auto-close on the waiting list' do
+        competition = create(
+          :competition, :registration_open, :live_auto_accept, competitor_limit: 1, auto_accept_disable_threshold: nil, auto_close_threshold: 2
+        )
+        create(:registration, :accepted, :paid_no_hooks, competition: competition)
+        last_registration = create(:registration, competition: competition)
+
+        create(:registration_payment, registration: last_registration, competition: competition)
+
+        expect(last_registration.reload.competing_status).to eq('waiting_list')
+        expect(competition.reload.registration_currently_open?).to be(false)
+      end
+
       it 'gets prevented by auto-accept threshold' do
         auto_accept_comp.competitor_limit_enabled = true
         auto_accept_comp.competitor_limit = 5
@@ -890,6 +903,82 @@ RSpec.describe Registration do
         expect(reg.reload.competing_status).to eq('pending')
         expect(reg.waiting_list_position).to be_nil
       end
+    end
+  end
+
+  describe 'concurrent claims on the last spot', :clean_db_with_truncation do
+    let!(:limited_comp) do
+      create(:competition, :registration_open, :live_auto_accept, competitor_limit: 3, auto_accept_disable_threshold: nil)
+    end
+    let!(:first_reg) { create(:registration, :pending, competition: limited_comp) }
+    let!(:second_reg) { create(:registration, :pending, competition: limited_comp) }
+
+    def pay_simultaneously(*registrations)
+      payments = registrations.map { |reg| build(:registration_payment, registration: Registration.find(reg.id)) }
+      barrier = Concurrent::CyclicBarrier.new(payments.length)
+
+      futures = payments.map do |payment|
+        Concurrent::Promises.future do
+          # Same as when Stripe notifies us: The transaction has already read from the DB before it records the payment
+          ActiveRecord::Base.transaction do
+            Registration.accepted.count
+            barrier.wait(10)
+            payment.save!
+          end
+        end
+      end
+
+      futures.each(&:value!)
+    end
+
+    it 'accepts only one of two simultaneous payments' do
+      create_list(:registration, 2, :accepted, competition: limited_comp)
+
+      pay_simultaneously(first_reg, second_reg)
+
+      expect([first_reg, second_reg].map { it.reload.competing_status }).to contain_exactly('accepted', 'waiting_list')
+      expect(limited_comp.registrations.accepted_count).to eq(3)
+    end
+
+    it 'keeps both competitors on the waiting list if they pay simultaneously' do
+      create_list(:registration, 3, :accepted, competition: limited_comp)
+
+      pay_simultaneously(first_reg, second_reg)
+
+      expect(limited_comp.reload.waiting_list.entries).to contain_exactly(first_reg.id, second_reg.id)
+    end
+
+    it 'does not make a comment edit wait for somebody who is taking a spot' do
+      limited_comp.with_registrations_lock do
+        comment_edit = Concurrent::Promises.future do
+          Registration.find(first_reg.id).update_lanes!({ user_id: first_reg.user_id, competing: { comment: 'Hello' } }.with_indifferent_access, first_reg.user_id)
+        end
+
+        expect(comment_edit.wait(10)).to be(true)
+      end
+
+      expect(first_reg.reload.comments).to eq('Hello')
+    end
+
+    it 'rejects a manual acceptance while somebody else is taking the last spot' do
+      create_list(:registration, 2, :accepted, competition: limited_comp)
+
+      accept = lambda do |reg|
+        Registration.find(reg.id).update_lanes!({ user_id: reg.user_id, competing: { status: 'accepted' } }.with_indifferent_access, reg.user_id)
+      end
+
+      competing_acceptance = nil
+
+      limited_comp.with_registrations_lock do
+        accept.call(first_reg)
+
+        competing_acceptance = Concurrent::Promises.future { accept.call(second_reg) }
+        # Without a lock, the other acceptance finishes in here because it cannot see our uncommitted acceptance
+        competing_acceptance.wait(1)
+      end
+
+      expect { competing_acceptance.value! }.to raise_error(ActiveRecord::RecordInvalid)
+      expect(limited_comp.registrations.accepted_count).to eq(3)
     end
   end
 
