@@ -322,6 +322,17 @@ RSpec.describe "API v1 Competitions" do
                                 })
     end
 
+    it "marks the lead organizer" do
+      ServerSetting.create!(name: ServerSetting::LEAD_ORGANIZER_REGIONS, value: { "USA" => { type: "Country", effective_date: "2000-01-01" } }.to_json)
+      lead_organizer = create(:user)
+      lead_organizer_competition = create(:competition, :visible, organizers: [lead_organizer], lead_organizer: lead_organizer)
+
+      get api_v1_competition_path(lead_organizer_competition)
+
+      roles_by_id = response.parsed_body["organization_team"].to_h { [it["id"], it["roles"]] }
+      expect(roles_by_id[lead_organizer.id]).to eq %w[organizer lead_organizer]
+    end
+
     it "lists a delegate who also organizes only once" do
       delegate = create(:delegate)
       self_organized_competition = create(:competition, :visible, delegates: [delegate], organizers: [delegate])
