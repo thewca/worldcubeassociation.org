@@ -635,6 +635,10 @@ class Registration < ApplicationRecord
   delegate :auto_accept_preference, :auto_accept_preference_disabled?, :auto_accept_preference_bulk?, :auto_accept_preference_live?, to: :competition
 
   def attempt_auto_accept
+    competition.with_lock { auto_accept_or_waitlist! }
+  end
+
+  private def auto_accept_or_waitlist!
     failure_reason = auto_accept_failure_reason
     if failure_reason.present?
       log_auto_accept_failure(failure_reason)
