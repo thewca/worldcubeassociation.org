@@ -46,24 +46,45 @@ const filterRoute = (tags: string[]) =>
     query: tags.length > 0 ? { tags: tags.join(",") } : {},
   });
 
-// `useSearchParams` opts the tree into client-side rendering, which Next requires a Suspense
-// boundary for.
 export default function IncidentsPage() {
+  const { t } = useT();
+  const [page, setPage] = useState(1);
+  const [query, setQuery] = useState("");
+
+  const updateQuery = (value: string) => {
+    setQuery(value);
+    setPage(1);
+  };
+
   return (
-    <Suspense fallback={<Loading />}>
-      <IncidentsLog />
-    </Suspense>
+    <VStack align="left" gap={3}>
+      <Heading textStyle="h1">{t("incidents_log.title")}</Heading>
+      <Input
+        placeholder={t("incidents_log.search_placeholder")}
+        value={query}
+        onChange={(e) => updateQuery(e.target.value)}
+      />
+      <Suspense fallback={<Loading />}>
+        <IncidentsLog page={page} setPage={setPage} query={query} />
+      </Suspense>
+    </VStack>
   );
 }
 
-function IncidentsLog() {
+function IncidentsLog({
+  page,
+  setPage,
+  query,
+}: {
+  page: number;
+  setPage: (page: number) => void;
+  query: string;
+}) {
   const { t } = useT();
   const api = useAPIClient();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [page, setPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
-  const [query, setQuery] = useState("");
   const debouncedQuery = useDebounce(query, DEBOUNCE_MS);
 
   // The tag filter lives in the URL so that it stays shareable and so that linking to
@@ -75,7 +96,7 @@ function IncidentsLog() {
   const {
     data: incidentQuery,
     isLoading,
-    isFetching,
+    isPlaceholderData,
   } = useQuery({
     queryFn: () =>
       api.GET("/v0/incidents", {
@@ -119,17 +140,8 @@ function IncidentsLog() {
   }
 
   return (
-    <VStack align="left" gap={3}>
-      <Heading textStyle="h1">{t("incidents_log.title")}</Heading>
-      <Input
-        placeholder={t("incidents_log.search_placeholder")}
-        value={query}
-        onChange={(e) => {
-          setQuery(e.target.value);
-          setPage(1);
-        }}
-      />
-      {isFetching && <Loading />}
+    <>
+      {isPlaceholderData && <Loading />}
       <Table.ScrollArea maxW="full">
         <Table.Root size="sm" variant="outline" striped>
           <Table.Header>
@@ -287,6 +299,6 @@ function IncidentsLog() {
           </ButtonGroup>
         </Pagination.Root>
       </Stack>
-    </VStack>
+    </>
   );
 }
