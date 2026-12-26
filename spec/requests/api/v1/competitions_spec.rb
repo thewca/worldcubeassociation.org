@@ -462,6 +462,77 @@ RSpec.describe "API v1 Competitions" do
     end
   end
 
+  describe "GET #warnings" do
+    let(:manage_scopes) { Doorkeeper::OAuth::Scopes.from_string("manage_competitions") }
+
+    it "warns anonymous users that a visible competition is not announced yet" do
+      visible_competition = create(:competition, :visible)
+
+      get api_v1_competition_warnings_path(visible_competition)
+
+      expect(response).to be_successful
+      expect(response.parsed_body).to eq [{ "id" => "announcement", "key" => "competitions.messages.not_announced" }]
+    end
+
+    it "is not found for anonymous users when the competition is unannounced" do
+      get api_v1_competition_warnings_path(create(:competition, :not_visible))
+
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "lists the setup warnings of an unannounced competition to its organizers" do
+      unannounced_competition = create(:competition, :not_visible, :with_organizer, events: [])
+      api_sign_in_as(unannounced_competition.organizers.first, scopes: manage_scopes)
+
+      get api_v1_competition_warnings_path(unannounced_competition)
+
+      expect(response).to be_successful
+      expect(response.headers["Cache-Control"]).to include("private")
+      expect(response.parsed_body.pluck("id")).to include("invisible", "events")
+    end
+
+    it "reminds the Delegate to submit results and post the report once the competition is over" do
+      past_competition = create(:competition, :visible, :announced, :past)
+      api_sign_in_as(past_competition.delegates.first, scopes: manage_scopes)
+
+      get api_v1_competition_warnings_path(past_competition)
+
+      expect(response.parsed_body.pluck("id")).to start_with("submit_results", "delegate_report")
+    end
+
+    it "does not remind users who are not Delegates of the competition" do
+      past_competition = create(:competition, :visible, :announced, :past)
+      api_sign_in_as(create(:user), scopes: manage_scopes)
+
+      get api_v1_competition_warnings_path(past_competition)
+
+      expect(response.parsed_body.pluck("id")).not_to include("submit_results", "delegate_report")
+    end
+
+    it "does not remind the Delegate when their token lacks the manage_competitions scope" do
+      past_competition = create(:competition, :visible, :announced, :past)
+      api_sign_in_as(past_competition.delegates.first)
+
+      get api_v1_competition_warnings_path(past_competition)
+
+      expect(response.parsed_body.pluck("id")).not_to include("submit_results", "delegate_report")
+    end
+
+    it "nests translatable params, like the event name of a round" do
+      unannounced_competition = create(:competition, :not_visible, :with_organizer)
+      round = create(:round, competition: unannounced_competition, event_id: "333", time_limit: TimeLimit.new(centiseconds: 5.minutes.in_centiseconds), cutoff: Cutoff.new(number_of_attempts: 2, attempt_result: 6.minutes.in_centiseconds))
+      api_sign_in_as(unannounced_competition.organizers.first, scopes: manage_scopes)
+
+      get api_v1_competition_warnings_path(unannounced_competition)
+
+      expect(response.parsed_body).to include(
+        "id" => "cutoff_is_greater_than_time_limit#{round.id}",
+        "key" => "competitions.messages.cutoff_is_greater_than_time_limit",
+        "params" => { "round_number" => 1, "event" => { "key" => "events.333" } },
+      )
+    end
+  end
+
   describe "unknown competition" do
     it "returns not found for the results" do
       get api_v1_competition_results_path("NotAComp2026")

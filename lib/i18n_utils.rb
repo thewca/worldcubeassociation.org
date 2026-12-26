@@ -8,6 +8,12 @@ module I18nUtils
     I18n.t(key, **, default: "")
   end
 
+  # A message is `{ key:, params: }`; a param may itself be a message, like an event name.
+  def self.translate_message(message)
+    params = message.fetch(:params, {}).transform_values { it.is_a?(Hash) ? translate_message(it) : it }
+    I18n.t(message[:key], **params)
+  end
+
   def self.localized_sort_by!(wca_locale, array, &)
     # Unfortunately, it looks like the set of languages supported by
     # twitter-cldr-rb is not exactly the same as the languages we support, so I
