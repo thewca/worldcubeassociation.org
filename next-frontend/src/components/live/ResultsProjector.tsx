@@ -20,7 +20,10 @@ import {
   CompetitorWithResults,
   mergeAndOrderResults,
 } from "@/lib/live/mergeAndOrderResults";
-import { LiveTableHeader } from "@/components/live/Cells";
+import {
+  HANGING_BADGE_PADDING,
+  LiveTableHeader,
+} from "@/components/live/Cells";
 import { rankingCellColorPalette } from "@/lib/live/rankingCellColorPalette";
 import { padSkipped } from "@/lib/live/padSkipped";
 import { parseActivityCode } from "@/lib/wca/wcif/rounds";
@@ -261,9 +264,11 @@ function ResultsProjector({
                                   key={i18nKey}
                                   textAlign="end"
                                   fontWeight={statIndex === 0 ? 600 : 400}
+                                  _last={{ paddingEnd: HANGING_BADGE_PADDING }}
                                 >
                                   <WithRecordTag
                                     recordTag={result[recordTagField]}
+                                    hanging
                                   >
                                     {formatAttemptResult(
                                       result[field],
