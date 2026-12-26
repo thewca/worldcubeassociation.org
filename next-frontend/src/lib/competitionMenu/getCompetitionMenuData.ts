@@ -11,10 +11,15 @@ import { hasPassed, hasPassedEndOfDay } from "../wca/dates";
 const LIVE_RESULT_BETA = !!process.env.LIVE_RESULT_BETA;
 
 export function competitionStatus(
-  competitionInfo: components["schemas"]["V1CompetitionInfo"],
+  competitionInfo: Pick<
+    components["schemas"]["V1CompetitionInfo"],
+    "start_date" | "end_date" | "status"
+  >,
 ) {
+  // Posted results also means a competition is over even if posted on the same day
   const hasEnded =
-    hasPassedEndOfDay(competitionInfo.end_date) && !LIVE_RESULT_BETA;
+    (hasPassedEndOfDay(competitionInfo.end_date) && !LIVE_RESULT_BETA) ||
+    competitionInfo.status === "results_posted";
 
   const isOngoing = !hasEnded && hasPassed(competitionInfo.start_date);
 
