@@ -57,6 +57,7 @@ function EntryLink({
     <Link
       {...rest}
       href={entry.href}
+      prefetch={entry.prefetch}
       target={entry.newTab ? "_blank" : undefined}
       rel={entry.newTab ? "noreferrer" : undefined}
     >
