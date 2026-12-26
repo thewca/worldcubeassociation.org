@@ -13,7 +13,7 @@
     <strong><%= t('.important_message_html') %></strong>
 
     <%= f.input :document, as: :file %>
-    <%= recaptcha_tags %>
+    <%= recaptcha_tags nonce: content_security_policy_nonce %>
     <div>
       </br>
       <%= f.button :submit, t('.submit'), class: "btn btn-primary" %>
