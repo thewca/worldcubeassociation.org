@@ -172,6 +172,32 @@ RSpec.feature "Competition events management" do
         expect(event_panel).to have_css("[name='round-2']")
       end
 
+      scenario "warns while the rounds of a Dual Round have different settings", :js do
+        select_from_ui(find_event_panel("333"), "selectRoundCount", "2 rounds")
+
+        find_round("333", 1).click_button("advancementCondition")
+        modal = find_modal
+        select_from_ui(modal, "advancementType", "Dual Round")
+        modal.click_button "Ok"
+
+        warning = "All rounds of a Dual Round must have the same format, cutoff, and time limit"
+        expect(find_event_panel("333")).to have_no_text(warning)
+
+        [1, 2].each do |round_number|
+          find_round("333", round_number).click_button("timeLimit")
+          modal = find_modal
+          modal.find_field(type: 'text').fill_in with: "5:00.00"
+          modal.click_button "Ok"
+
+          expect(find_event_panel("333")).to have_text(warning) if round_number == 1
+        end
+
+        expect(find_event_panel("333")).to have_no_text(warning)
+        save_events_react
+
+        expect(comp_event_333.reload.rounds.map(&:time_limit_to_s)).to eq ["5:00.00", "5:00.00"]
+      end
+
       scenario "change qualification time to any result", :js do
         find_event_panel("333").find("[name='qualification']").click
 

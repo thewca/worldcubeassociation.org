@@ -4,7 +4,6 @@ class LinkedRound < ApplicationRecord
   has_many :rounds, -> { ordered }, inverse_of: :linked_round, dependent: :nullify, after_remove: :destroy_if_orphaned
   has_many :results, through: :rounds
   has_many :live_results, through: :rounds
-  has_many :formats, -> { unscope(:order).distinct }, through: :rounds
   has_many :live_competitors, through: :live_results, source: :registration
   has_many :competition_events, -> { unscope(:order).distinct }, through: :rounds
   has_many :target_rounds, class_name: "Round", as: :participation_source
@@ -14,11 +13,6 @@ class LinkedRound < ApplicationRecord
   # see https://www.worldcubeassociation.org/regulations/#9v1
   validates :first_round_number, comparison: { equal_to: 1, message: "can only include the first two rounds of a competition", allow_nil: true }
   validates :round_ids, length: { maximum: 2, message: "can only include up to 2 rounds in a Dual Round" }
-
-  # see https://www.worldcubeassociation.org/regulations/#9v3
-  validates :format_ids, length: { maximum: 1, message: "all rounds must have the same format" }
-  validates :round_cutoffs, length: { maximum: 1, message: "all rounds must have the same cutoff" }
-  validates :round_time_limits, length: { maximum: 1, message: "all rounds must have the same time limit" }
 
   # All linked rounds draw their competitors from the same place. Presence of a
   #   participation source is enforced per-round on Round; here we ensure they match.
@@ -30,16 +24,11 @@ class LinkedRound < ApplicationRecord
 
     # Even associations that define `through` have their own cache
     #   which needs to be reset individually
-    self.formats.reset
     self.competition_events.reset
   end
 
-  def round_cutoffs
-    rounds.filter_map(&:cutoff).uniq(&:to_wcif)
-  end
-
-  def round_time_limits
-    rounds.filter_map(&:time_limit).uniq(&:to_wcif)
+  def same_settings_in_all_rounds?
+    rounds.map(&:dual_round_settings).uniq.size <= 1
   end
 
   def participation_sources

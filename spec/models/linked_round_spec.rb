@@ -56,27 +56,6 @@ RSpec.describe LinkedRound do
     end
 
     context "does not allow linking 2 rounds" do
-      it "that have different formats" do
-        create(:round, event_id: "333fm", format_id: "2", competition: competition, linked_round: linked_round, total_number_of_rounds: 3, number: 1)
-        create(:round, event_id: "333fm", format_id: "1", competition: competition, linked_round: linked_round, total_number_of_rounds: 3, number: 2)
-
-        expect(linked_round).to be_invalid_with_errors(format_ids: ["all rounds must have the same format"])
-      end
-
-      it "that have different cutoffs" do
-        create(:round, event_id: "333", competition: competition, linked_round: linked_round, total_number_of_rounds: 3, number: 1, cutoff: Cutoff.new(number_of_attempts: 2, attempt_result: 2000))
-        create(:round, event_id: "333", competition: competition, linked_round: linked_round, total_number_of_rounds: 3, number: 2, cutoff: Cutoff.new(number_of_attempts: 2, attempt_result: 3000))
-
-        expect(linked_round).to be_invalid_with_errors(round_cutoffs: ["all rounds must have the same cutoff"])
-      end
-
-      it "that have different time limits" do
-        create(:round, event_id: "333", competition: competition, linked_round: linked_round, total_number_of_rounds: 3, number: 1)
-        create(:round, event_id: "333", competition: competition, linked_round: linked_round, total_number_of_rounds: 3, number: 2, time_limit: TimeLimit.new(centiseconds: 5.minutes.in_centiseconds))
-
-        expect(linked_round).to be_invalid_with_errors(round_time_limits: ["all rounds must have the same time limit"])
-      end
-
       it "that have different participation sources" do
         other_event = competition.competition_events.find_or_create_by(event_id: "444")
 
