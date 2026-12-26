@@ -27,7 +27,7 @@ export default function PsychSheet({
 
   const api = useAPI();
 
-  const { data, isPending, isFetching, isError } = api.useQuery(
+  const { data, isPending, isPlaceholderData, isError } = api.useQuery(
     "get",
     "/v0/competitions/{competitionId}/psych-sheet/{eventId}",
     {
@@ -49,7 +49,7 @@ export default function PsychSheet({
 
   return (
     <>
-      {isFetching && <Loading />}
+      {isPlaceholderData && <Loading />}
       <PsychsheetTable
         psychSheet={data}
         eventId={eventId}

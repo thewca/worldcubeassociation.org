@@ -43,10 +43,6 @@ const TabCompetitors: React.FC<CompetitorData> = ({
     return <Text>{t("competitions.registration_v2.errors.-1001")}</Text>;
   }
 
-  if (isPending) {
-    return <Loading />;
-  }
-
   return (
     <Card.Root>
       <Card.Body>
@@ -71,6 +67,8 @@ const TabCompetitors: React.FC<CompetitorData> = ({
               t={t}
               loggedUserId={loggedUserId}
             />
+          ) : isPending ? (
+            <Loading />
           ) : (
             <CompetitorTable
               eventIds={eventIds}
