@@ -1695,17 +1695,22 @@ class User < ApplicationRecord
                       )
                     end
 
+    owned_oauth_applications = oauth_applications.pluck(:id, :name, :redirect_uri).map do |id, name, redirect_uri|
+      { id: id, name: name, redirect_uri: redirect_uri }
+    end
+
     [
       {
         user_currently_banned: banned?,
         user_banned_in_past: banned_in_past?,
         user_may_have_forum_account: true,
         user_has_active_oauth_access_grants: access_grants.any?,
+        user_owns_oauth_applications: owned_oauth_applications.any?,
         user_has_upcoming_registered_competitions: upcoming_registered_competitions.any?,
       },
       {
         access_grants: access_grants,
-        oauth_applications: oauth_applications,
+        oauth_applications: owned_oauth_applications,
         upcoming_registered_competitions: upcoming_registered_competitions,
       },
     ]

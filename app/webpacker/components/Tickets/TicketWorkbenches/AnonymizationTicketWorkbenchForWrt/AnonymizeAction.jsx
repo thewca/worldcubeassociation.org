@@ -5,29 +5,53 @@ import Errored from '../../../Requests/Errored';
 import Loading from '../../../Requests/Loading';
 import anonymize from './api/anonymize';
 
-export default function AnonymizeAction({ userId, wcaId }) {
+const BLOCKING_ACTION_ITEMS = [
+  {
+    key: 'user_currently_banned',
+    message: 'This user is currently banned and cannot be anonymized.',
+  },
+  {
+    key: 'user_owns_oauth_applications',
+    message: 'This user owns OAuth applications. Delete or transfer them before anonymizing.',
+  },
+];
+
+export default function AnonymizeAction({ data: anonymizationDetails, userId, wcaId }) {
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const {
     mutate: anonymizeMutation,
-    isLoading,
+    isPending,
     isError,
+    error,
     isSuccess,
     data,
   } = useMutation({
     mutationFn: anonymize,
   });
 
+  const blockingItems = BLOCKING_ACTION_ITEMS.filter(
+    ({ key }) => anonymizationDetails.action_items.includes(key),
+  );
+  const isBlocked = blockingItems.length > 0;
+
   const doAnonymize = () => {
     setConfirmOpen(false);
     anonymizeMutation({ userId, wcaId });
   };
 
-  if (isLoading) return <Loading />;
-  if (isError) return <Errored />;
+  if (isPending) return <Loading />;
+  if (isError) return <Errored error={error} />;
 
   return (
     <>
+      {isBlocked && (
+        <Message negative>
+          {blockingItems.map(({ key, message }) => (
+            <p key={key}>{message}</p>
+          ))}
+        </Message>
+      )}
       {isSuccess && (
         <>
           <Message info>Anonymization completed.</Message>
@@ -35,6 +59,7 @@ export default function AnonymizeAction({ userId, wcaId }) {
         </>
       )}
       <Button
+        disabled={isBlocked}
         onClick={() => setConfirmOpen(true)}
       >
         Anonymize
