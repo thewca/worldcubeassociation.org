@@ -14,6 +14,7 @@ export default function VerifyNewcomers({ ticketDetails, currentStakeholder }) {
     ticket: {
       id,
       metadata: {
+        status,
         competition: {
           id: competitionId,
           use_wca_registration: useWcaRegistration,
@@ -61,6 +62,7 @@ export default function VerifyNewcomers({ ticketDetails, currentStakeholder }) {
             onClick={() => verifyNewcomersMutate({
               ticketId: id,
               actingStakeholderId: currentStakeholder.id,
+              currentStatus: status,
             })}
           >
             Verified newcomers
