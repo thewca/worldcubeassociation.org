@@ -1,0 +1,121 @@
+name: Deploy Nextjs Preview
+
+on:
+  issue_comment:
+    types:
+      - created
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04-arm
+    environment: staging
+    permissions:
+      id-token: write
+      contents: read
+      pull-requests: write
+    if: >-
+      github.event.issue.pull_request &&
+      contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)
+    env:
+      CLUSTER: wca-on-rails
+      PR_NUMBER: ${{ github.event.issue.number }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Trigger deployment on comment
+        id: trigger-deployment
+        uses: shanegenschaw/pull-request-comment-trigger@v3.0.1
+        with:
+          trigger: '@thewca-bot deploy preview'
+          reaction: rocket
+      - name: Checkout primary branch
+        if: steps.trigger-deployment.outputs.triggered == 'true'
+        uses: actions/checkout@v7
+      - name: Switch to PR branch
+        if: steps.trigger-deployment.outputs.triggered == 'true'
+        run: |
+          gh pr checkout "$PR_NUMBER"
+          SHORT_SHA=$(git rev-parse --short=8 HEAD)
+          echo "SHORT_SHA=$SHORT_SHA" >> "$GITHUB_ENV"
+          echo "PREVIEW_HOST=$SHORT_SHA.preview.worldcubeassociation.org" >> "$GITHUB_ENV"
+      - name: Set up Docker Buildx
+        if: steps.trigger-deployment.outputs.triggered == 'true'
+        uses: docker/setup-buildx-action@v4
+        with:
+          # The image build prerenders against a MongoDB on the runner, see build-js-image
+          driver-opts: network=host
+          buildkitd-flags: --allow-insecure-entitlement network.host
+      - name: Configure AWS credentials
+        if: steps.trigger-deployment.outputs.triggered == 'true'
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::285938427530:role/wca-on-rails-github-deploy-staging
+          aws-region: ${{ secrets.AWS_DEFAULT_REGION }}
+      - name: Login to Amazon ECR
+        if: steps.trigger-deployment.outputs.triggered == 'true'
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - name: Build and push nextjs Image
+        if: steps.trigger-deployment.outputs.triggered == 'true'
+        uses: ./.github/actions/build-js-image
+        with:
+          registry: ${{ steps.login-ecr.outputs.registry }}/wca-nextjs
+          tag: preview-${{ env.SHORT_SHA }}
+          cache_tag: nextjs-preview-arm64
+          base_url: staging.worldcubeassociation.org
+          asset_bucket: assets-staging.worldcubeassociation.org
+      - name: Remove previous preview of this PR
+        if: steps.trigger-deployment.outputs.triggered == 'true'
+        shell: bash
+        run: |
+          FUNCTION_ERROR=$(aws lambda invoke --function-name wca-on-rails-preview-cleanup \
+            --cli-binary-format raw-in-base64-out --payload "{\"pr\": $PR_NUMBER}" \
+            --query FunctionError --output text cleanup.json)
+          cat cleanup.json
+          [ "$FUNCTION_ERROR" = "None" ]
+          jq -r '.deleted[]' cleanup.json | xargs -r aws ecs wait services-inactive --cluster "$CLUSTER" --services
+      - name: Deploy preview
+        if: steps.trigger-deployment.outputs.triggered == 'true'
+        shell: bash
+        env:
+          IMAGE: ${{ steps.login-ecr.outputs.registry }}/wca-nextjs:preview-${{ env.SHORT_SHA }}
+        run: |
+          TASK_DEFINITION_ARN=$(aws ecs describe-task-definition --task-definition nextjs-staging --query taskDefinition \
+            | jq --arg image "$IMAGE" --arg url "https://$PREVIEW_HOST" '
+                {family: "nextjs-preview", networkMode, requiresCompatibilities, executionRoleArn, taskRoleArn, memory, runtimePlatform, containerDefinitions}
+                | .containerDefinitions[0].image = $image
+                | .containerDefinitions[0].environment |= map(
+                    if .name == "BETTER_AUTH_URL" then .value = $url
+                    elif .name == "NEW_RELIC_APP_NAME" then .value = "next-js-preview"
+                    else . end)' \
+            | aws ecs register-task-definition --cli-input-json file:///dev/stdin \
+                --query taskDefinition.taskDefinitionArn --output text)
+
+          VPC_ID=$(aws elbv2 describe-target-groups --names nextjs-staging --query 'TargetGroups[0].VpcId' --output text)
+          TARGET_GROUP_ARN=$(aws elbv2 create-target-group --name "preview-$SHORT_SHA" \
+            --protocol HTTP --port 3000 --target-type ip --vpc-id "$VPC_ID" \
+            --health-check-path / --health-check-interval-seconds 10 --healthy-threshold-count 2 --unhealthy-threshold-count 5 \
+            --query 'TargetGroups[0].TargetGroupArn' --output text)
+
+          LOAD_BALANCER_ARN=$(aws elbv2 describe-load-balancers --names wca-on-rails --query 'LoadBalancers[0].LoadBalancerArn' --output text)
+          LISTENER_ARN=$(aws elbv2 describe-listeners --load-balancer-arn "$LOAD_BALANCER_ARN" --query 'Listeners[?Port==`443`].ListenerArn' --output text)
+          aws elbv2 create-rule --listener-arn "$LISTENER_ARN" --priority $((10000 + PR_NUMBER)) \
+            --conditions "Field=host-header,Values=$PREVIEW_HOST" \
+            --actions "Type=forward,TargetGroupArn=$TARGET_GROUP_ARN"
+
+          aws ecs describe-services --cluster "$CLUSTER" --services wca-on-rails-staging-nextjs \
+            | jq --arg cluster "$CLUSTER" --arg name "nextjs-preview-$SHORT_SHA" --arg task "$TASK_DEFINITION_ARN" \
+                 --arg tg "$TARGET_GROUP_ARN" --arg pr "$PR_NUMBER" '
+                .services[0] | {
+                  cluster: $cluster, serviceName: $name, taskDefinition: $task, desiredCount: 1,
+                  capacityProviderStrategy, placementStrategy, networkConfiguration,
+                  serviceConnectConfiguration: {enabled: true, namespace: .deployments[0].serviceConnectConfiguration.namespace},
+                  loadBalancers: [{targetGroupArn: $tg, containerName: "nextjs-staging", containerPort: 3000}],
+                  healthCheckGracePeriodSeconds: 30,
+                  tags: [{key: "preview-pr", value: $pr}]
+                }' \
+            | aws ecs create-service --cli-input-json file:///dev/stdin > /dev/null
+
+          aws ecs wait services-stable --cluster "$CLUSTER" --services "nextjs-preview-$SHORT_SHA"
+      - name: Comment preview URL
+        if: steps.trigger-deployment.outputs.triggered == 'true'
+        run: gh pr comment "$PR_NUMBER" --body "Preview of $SHORT_SHA is live at https://$PREVIEW_HOST (removed after about 6 days)"

@@ -407,6 +407,20 @@ resource "aws_ecr_lifecycle_policy" "nextjs" {
         action = {
           type = "expire"
         }
+      },
+      {
+        rulePriority = 2
+        description  = "Expire preview images after their preview is cleaned up"
+        selection = {
+          tagStatus     = "tagged"
+          tagPrefixList = ["preview-"]
+          countType     = "sinceImagePushed"
+          countUnit     = "days"
+          countNumber   = 8
+        }
+        action = {
+          type = "expire"
+        }
       }
     ]
   })
