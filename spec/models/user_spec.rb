@@ -431,6 +431,15 @@ RSpec.describe User do
     end
   end
 
+  describe "#preferred_events" do
+    it "ignores deprecated events" do
+      user = create(:user, preferred_event_ids: %w[333 333ft])
+
+      expect(user.user_preferred_events.count).to eq 2
+      expect(user.preferred_events.map(&:id)).to eq %w[333]
+    end
+  end
+
   describe "#delegated_competitions" do
     let(:delegate) { create(:delegate) }
     let(:other_delegate) { create(:delegate) }
