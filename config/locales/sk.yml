@@ -61,6 +61,29 @@ sk:
     mmagic: Master Magic
     333mbo: 3x3x3 viacero kociek poslepiačky - starý štýl
     fto: Face Turning Octahedron
+    short:
+      "333": 3x3
+      "222": 2x2
+      "444": 4x4
+      "555": 5x5
+      "666": 6x6
+      "777": 7x7
+      333bf: 3BLD
+      333fm: FMC
+      333oh: 3x3 OH
+      333ft: Feet
+      clock: Clock
+      minx: Megaminx
+      pyram: Pyraminx
+      skewb: Skewb
+      sq1: Square-1
+      444bf: 4BLD
+      555bf: 5BLD
+      333mbf: MBLD
+      fto: FTO
+      magic: Magic
+      mmagic: Master Magic
+      333mbo: MBLD starý štýl
   rounds:
     '0':
       name: Kvalifikačné kolo
@@ -127,6 +150,7 @@ sk:
     user:
       wca_id: WCA ID
       representing: Krajina
+      profile_picture: Obrázok profilu
     all_regions: Všetky krajiny
     errors:
       invalid: neplatný
@@ -147,6 +171,15 @@ sk:
     solve_time:
       unit_seconds: sekúnd
       unit_moves: ťahov
+    ranking_abbreviations:
+      position: Poz
+      world: WR
+      continental: CR
+      national: NR
+    more_information: Viac informácií
+    confirm_dialog:
+      title: Potvrdiť krok
+      message: Ste si istí? K tomuto kroku sa už nedá vrátiť.
   oauth:
     applications:
       your_apps: Vaše OAuth aplikácie
@@ -159,6 +192,9 @@ sk:
       secret: Tajomstvá
       scopes: Rozhľad
       callback_urls: Callback Urls
+      confidentiality:
+        'yes': Áno
+        'no': Nie
   helpers:
     submit:
       competition_medium:
@@ -205,6 +241,7 @@ sk:
         search: Hľadať...
         too_few_chars: Nedostatok znakov
         no_results: Nenašli sa žiadne výsledky
+        administrative_notes: Administratívne poznámky
       competition_tab:
         content: Obsah
         name: Meno
@@ -385,6 +422,12 @@ sk:
           Sem napíšte ďalšie detaily ohľadom súťaže (napr. zlepšenie/zhoršenie v komunite,
           plány do budúcnosti pre tento región). Ak ste niečo vynechali v predošlých
           sekciách, môžete to spomenúť tu.
+        equipment: Počet a typ timerov a displejov použitých na súťaži. 
+          Odstráňte prosím nepoužité časti textu.
+        summary: Vyššie uvedené body sú iba pre usmernenie. Použite iba tie, 
+          ktoré uznáte za vhodné. Odstráňte prosím nepoužité časti textu.
+        venue: Vyššie uvedené body sú iba pre usmernenie. Použite iba tie, ktoré
+          uznáte za vhodné. Odstráňte prosím nepoužité časti textu.
       competition_tab:
         name: 'Príklady:Cestovanie, Platenie, Ceny, Ubytovanie'
       registration:
@@ -1340,7 +1383,7 @@ sk:
       title: Inštrukcie prijatia
   contact: {}
   score_tools:
-    title: WCA náradie Zaznamenávania Skóre
+    title: Softvérové programy pre WCA súťaže
     tools: {}
   logo:
     title: WCA Logo
