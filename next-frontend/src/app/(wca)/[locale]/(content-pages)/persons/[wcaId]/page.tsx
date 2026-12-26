@@ -63,6 +63,7 @@ export default async function PersonOverview({
       return {
         label: t("user_groups.group_types.board"),
         staffGroup: "board",
+        href: route({ pathname: "/executives" }),
       };
     }
 
@@ -105,6 +106,7 @@ export default async function PersonOverview({
     (officerStatus) => ({
       label: t(`enums.user_roles.status.officers.${officerStatus}`),
       staffGroup: "officer",
+      href: route({ pathname: "/executives" }),
     }),
   );
 
