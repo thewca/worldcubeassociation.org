@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
 import { Provider } from "@/components/ui/provider";
-import { TimeField } from "./AttemptResultField";
+import { SKIPPED_VALUE } from "@/lib/wca/wcif/attempts";
+import { MbldField, TimeField } from "./AttemptResultField";
 
 describe("TimeField", () => {
   const renderTimeInput = () => {
@@ -50,5 +52,29 @@ describe("TimeField", () => {
     );
 
     expect(stops).toEqual([1, 3, 4, 6, 7]);
+  });
+});
+
+describe("MbldField", () => {
+  function ControlledMbldField() {
+    const [value, setValue] = useState(SKIPPED_VALUE);
+
+    return <MbldField value={value} onChange={setValue} />;
+  }
+
+  it("selects the prefilled attempted cubes, so that typing replaces them", () => {
+    render(<ControlledMbldField />, { wrapper: Provider });
+
+    const [solvedInput, attemptedInput] =
+      screen.getAllByRole<HTMLInputElement>("textbox");
+
+    act(() => solvedInput.focus());
+    fireEvent.change(solvedInput, { target: { value: "8" } });
+    act(() => solvedInput.blur());
+    act(() => attemptedInput.focus());
+
+    expect(attemptedInput).toHaveValue("8");
+    expect(attemptedInput.selectionStart).toBe(0);
+    expect(attemptedInput.selectionEnd).toBe(1);
   });
 });
