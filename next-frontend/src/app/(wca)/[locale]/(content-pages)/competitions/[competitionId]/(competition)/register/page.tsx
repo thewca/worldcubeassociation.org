@@ -1,6 +1,6 @@
 import { getSession } from "@/auth";
 import { signIn } from "@/auth.client";
-import { Alert, Box, Card, VStack } from "@chakra-ui/react";
+import { Alert, Card, VStack } from "@chakra-ui/react";
 import { cache } from "react";
 import { serverClientWithToken } from "@/lib/wca/wcaAPI";
 import RegistrationPanel from "@/app/(wca)/[locale]/(content-pages)/competitions/[competitionId]/(competition)/register/RegistrationPanel";
@@ -134,9 +134,7 @@ export default async function RegisterPage({
 
   return (
     <VStack>
-      <Box width="full" asChild>
-        <RegistrationCard competitionInfo={competitionInfo} columns={3} />
-      </Box>
+      <RegistrationCard competitionInfo={competitionInfo} />
       {competitionInfo.registration_info.extra_requirements && (
         <Card.Root width="full">
           <Card.Body>

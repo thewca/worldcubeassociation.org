@@ -12,7 +12,7 @@ export default function CurrencyValue({
   const amount = (lowestDenomination ?? 0) / currency.subunit_to_unit;
 
   return (
-    <HStack>
+    <HStack wrap="wrap">
       <Span>
         {currency.symbol_first && currency.symbol}
         <FormatNumber

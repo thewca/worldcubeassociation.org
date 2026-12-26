@@ -207,6 +207,20 @@ export interface Conditions {
   _icon: string
   /** `@starting-style` */
   _starting: string
+  /** `@container (min-width: 20rem)` */
+  _containerXs: string
+  /** `@container (min-width: 24rem)` */
+  _containerSm: string
+  /** `@container (min-width: 28rem)` */
+  _containerMd: string
+  /** `@container (min-width: 32rem)` */
+  _containerLg: string
+  /** `@container (min-width: 36rem)` */
+  _containerXl: string
+  /** `@container (min-width: 42rem)` */
+  _container2xl: string
+  /** `@container (min-width: 48rem)` */
+  _container3xl: string
   /** `@media screen and (min-width: 30rem)` */
   sm: string
   /** `@media screen and (min-width: 30rem) and (max-width: 47.9975rem)` */
