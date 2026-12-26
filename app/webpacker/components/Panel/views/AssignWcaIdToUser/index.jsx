@@ -54,7 +54,7 @@ export default function AssignWcaIdToUser({
         {user.name}
         .
       </div>
-      {prefilledWcaId && wcaId !== prefilledWcaId && (
+      {prefilledWcaId && wcaId && wcaId !== prefilledWcaId && (
         <Message warning>
           The selected WCA ID (
           {wcaId}
@@ -71,7 +71,7 @@ export default function AssignWcaIdToUser({
           model={SEARCH_MODELS.person}
           multiple={false}
         />
-        <Button primary onClick={assignHandler}>Assign</Button>
+        <Button type="button" primary onClick={assignHandler} disabled={!wcaId}>Assign</Button>
       </Form>
       <WcaIdClaimCancelWarning wcaId={wcaId} userId={user.id} />
     </>
