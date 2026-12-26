@@ -12,7 +12,7 @@ import { LuPersonStanding } from "react-icons/lu";
 
 // Record badges hang past the end of their value (see `WithRecordTag`), so
 //   the last column needs room for them before the edge of the table.
-const HANGING_BADGE_PADDING = "6";
+export const HANGING_BADGE_PADDING = "6";
 
 export function LiveTableHeader({
   isLinked = false,
