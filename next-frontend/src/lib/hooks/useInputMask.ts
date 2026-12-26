@@ -109,6 +109,17 @@ export default function useInputMask<T, M extends string = string>({
 
   const [draft, setDraft] = useDraftState(dataValue, format);
   const [isValid, setIsValid] = useState(true);
+  const [syncPending, setSyncPending] = useState(false);
+
+  if (syncPending) {
+    setSyncPending(false);
+
+    const syncedDraft = format(dataValue);
+
+    if (draft !== syncedDraft) {
+      setDraft(syncedDraft);
+    }
+  }
 
   const shortcutHandler = useKeyShortcutHandler(shortcuts);
 
@@ -138,6 +149,7 @@ export default function useInputMask<T, M extends string = string>({
     if (isDraftValid) {
       const cleanedValue = cleanup(parsed);
       setDataValue(cleanedValue);
+      setSyncPending(true);
     } else {
       const defaultDraft = format(defaultValue);
       setDraft(defaultDraft);
