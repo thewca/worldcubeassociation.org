@@ -691,6 +691,31 @@ RSpec.describe User do
     end
   end
 
+  describe "#private_attributes_for_user" do
+    let(:target_user) { create(:user) }
+
+    it "returns an empty array for nil" do
+      expect(target_user.private_attributes_for_user(nil)).to eq []
+    end
+
+    it "returns dob and email for the user themselves" do
+      expect(target_user.private_attributes_for_user(target_user)).to eq %w[dob email]
+    end
+
+    it "returns dob and email for users who can view all users" do
+      wrt_member = create(:user, :wrt_member)
+      delegate = create(:delegate)
+
+      expect(target_user.private_attributes_for_user(wrt_member)).to eq %w[dob email]
+      expect(target_user.private_attributes_for_user(delegate)).to eq %w[dob email]
+    end
+
+    it "returns an empty array for another normal user" do
+      other_user = create(:user)
+      expect(target_user.private_attributes_for_user(other_user)).to eq []
+    end
+  end
+
   describe "#can_edit_user?" do
     let(:user) { create(:user) }
 
