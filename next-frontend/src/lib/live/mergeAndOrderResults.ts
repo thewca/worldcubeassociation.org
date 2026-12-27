@@ -14,8 +14,8 @@ export const mergeAndOrderResults = (
   resultsByRegistrationId: LiveResultsByRegistrationId,
   competitors: Map<number, components["schemas"]["LiveCompetitor"]>,
   format: Format,
+  locale: string,
   forecastView = false,
-  locale = "en",
 ): CompetitorWithResults[] => {
   const orderedResultsByRegistrationId = _.mapValues(
     resultsByRegistrationId,

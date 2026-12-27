@@ -86,8 +86,8 @@ export default function LiveResultsTable({
     resultsByRegistrationId,
     competitors,
     format,
-    forecastView,
     locale,
+    forecastView,
   ).filter((c) => !pendingRegistrationIds.has(c.id));
 
   const stats = statColumnsForFormat(format);

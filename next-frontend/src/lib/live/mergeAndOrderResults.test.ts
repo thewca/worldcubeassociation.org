@@ -533,6 +533,7 @@ describe("mergeAndOrderResults", () => {
       subset,
       makeCompetitorsMap(subset),
       ao5Format,
+      "en",
     );
     const posById = Object.fromEntries(result.map((r) => [r.id, r.global_pos]));
 
@@ -556,6 +557,7 @@ describe("mergeAndOrderResults", () => {
       subset,
       makeCompetitorsMap(subset),
       ao5Format,
+      "en",
     );
     const posById = Object.fromEntries(result.map((r) => [r.id, r.global_pos]));
 
@@ -579,6 +581,7 @@ describe("mergeAndOrderResults", () => {
       subset,
       makeCompetitorsMap(subset),
       ao5Format,
+      "en",
     );
     const posById = Object.fromEntries(result.map((r) => [r.id, r.global_pos]));
 
@@ -594,6 +597,7 @@ describe("mergeAndOrderResults", () => {
       testResults,
       makeCompetitorsMap(testResults),
       ao5Format,
+      "en",
     );
     const posById = Object.fromEntries(result.map((r) => [r.id, r.global_pos]));
 
@@ -625,6 +629,7 @@ describe("mergeAndOrderResults for FMC (Mean of 3)", () => {
       fmcResults,
       makeCompetitorsMap(fmcResults),
       mo3Format,
+      "en",
     );
     const posById = Object.fromEntries(result.map((r) => [r.id, r.global_pos]));
 
@@ -652,6 +657,7 @@ describe("mergeAndOrderResults for FMC (Mean of 3)", () => {
       fmcResults,
       makeCompetitorsMap(fmcResults),
       mo3Format,
+      "en",
     );
     const posById = Object.fromEntries(result.map((r) => [r.id, r.global_pos]));
 
@@ -679,7 +685,7 @@ describe("mergeAndOrderResults tie order", () => {
       [1308094, { ...makeCompetitor(1308094), name: "Bea Barska" }],
     ]);
 
-    const result = mergeAndOrderResults(subset, competitors, ao5Format);
+    const result = mergeAndOrderResults(subset, competitors, ao5Format, "en");
 
     expect(result.map((r) => r.name)).toEqual([
       "Adam Adamski",
@@ -698,7 +704,7 @@ describe("mergeAndOrderResults tie order", () => {
       [1306128, { ...makeCompetitor(1306128), name: "Yan Yablonski" }],
     ]);
 
-    const result = mergeAndOrderResults(subset, competitors, ao5Format);
+    const result = mergeAndOrderResults(subset, competitors, ao5Format, "en");
 
     expect(result.map((r) => r.name)).toEqual([undefined, "Yan Yablonski"]);
   });
@@ -751,6 +757,7 @@ describe.each(["3", "5"])("mergeAndOrderResults for Best of %s", (formatId) => {
       bestOfResults,
       makeCompetitorsMap(bestOfResults),
       bestOfFormat,
+      "en",
     );
 
     expect(result.map((r) => r.id)).toEqual([1, 2, 4, 6, 3, 5]);
@@ -768,6 +775,7 @@ describe.each(["3", "5"])("mergeAndOrderResults for Best of %s", (formatId) => {
       bestOfResults,
       makeCompetitorsMap(bestOfResults),
       bestOfFormat,
+      "en",
     );
     const posById = Object.fromEntries(result.map((r) => [r.id, r.global_pos]));
 

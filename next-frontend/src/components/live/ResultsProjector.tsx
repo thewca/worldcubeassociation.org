@@ -75,7 +75,6 @@ function ResultsProjector({
     results,
     competitors,
     format,
-    false,
     locale,
   ).filter((a) => a.results.some((r) => r.best !== 0));
 
