@@ -68,7 +68,7 @@ export const parseActivityCode = (activityCode: string): ActivityDetails => {
 
   const initialState = { eventId };
 
-  return parts.reduce((acc: ActivityDetails, part: string) => {
+  return parts.reduce((acc: ActivityDetails, part: string): ActivityDetails => {
     if (part.length < 2) {
       throw new Error(
         `Invalid activity code part: "${part}" of "${activityCode}"`,
