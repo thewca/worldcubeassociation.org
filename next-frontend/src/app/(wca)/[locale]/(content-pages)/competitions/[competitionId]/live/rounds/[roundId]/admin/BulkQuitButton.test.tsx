@@ -11,9 +11,12 @@ vi.mock("@/lib/wca/useAPI", () => ({
   }),
 }));
 
-vi.mock("@/lib/i18n/useI18n", () => ({
-  useT: () => ({ t: (key: string) => key }),
-}));
+vi.mock("@/lib/i18n/useI18n", async () => {
+  const { getCollator } = await import("@/lib/i18n/collation");
+  return {
+    useT: () => ({ t: (key: string) => key, collator: getCollator("en") }),
+  };
+});
 
 vi.mock("@/providers/LiveResultAdminProvider", () => ({
   useResultsAdmin: () => ({ batchAttemptsByRegistrationId: new Map() }),
