@@ -5,7 +5,6 @@ import ByPersonResults from "./ByPersonResults";
 import { Text } from "@chakra-ui/react";
 import { getSession } from "@/auth";
 import { getT } from "@/lib/i18n/get18n";
-import { getCollator } from "@/lib/i18n/collation";
 
 export default async function PodiumsPage({
   params,
@@ -13,8 +12,7 @@ export default async function PodiumsPage({
   params: Promise<{ competitionId: string }>;
 }) {
   const { competitionId } = await params;
-  const { t, lng } = await getT();
-  const collator = getCollator(lng);
+  const { t, collator } = await getT();
 
   const session = await getSession();
 

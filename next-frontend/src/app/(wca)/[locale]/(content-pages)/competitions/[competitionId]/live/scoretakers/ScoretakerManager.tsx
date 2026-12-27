@@ -6,8 +6,6 @@ import useAPI from "@/lib/wca/useAPI";
 import Loading from "@/components/ui/loading";
 import { toaster } from "@/components/ui/toaster";
 import { useT } from "@/lib/i18n/useI18n";
-import { useLocale } from "@/lib/i18n/LocaleProvider";
-import { getCollator } from "@/lib/i18n/collation";
 
 export default function ScoretakerManager({
   competitionId,
@@ -15,8 +13,7 @@ export default function ScoretakerManager({
   competitionId: string;
 }) {
   const api = useAPI();
-  const { t } = useT();
-  const collator = getCollator(useLocale());
+  const { t, collator } = useT();
 
   const { data: registrations, isFetching } = api.useQuery(
     "get",

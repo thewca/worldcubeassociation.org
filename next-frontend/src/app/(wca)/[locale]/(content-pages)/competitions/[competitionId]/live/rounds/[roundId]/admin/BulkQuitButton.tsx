@@ -12,8 +12,6 @@ import { toaster } from "@/components/ui/toaster";
 import { useT } from "@/lib/i18n/useI18n";
 import { Tooltip } from "@/components/ui/tooltip";
 import showLiveError from "@/lib/wca/live/showLiveError";
-import { useLocale } from "@/lib/i18n/LocaleProvider";
-import { getCollator } from "@/lib/i18n/collation";
 import BulkQuitCombobox from "./BulkQuitCombobox";
 
 type SortColumn = "registrant_id" | "name";
@@ -30,8 +28,7 @@ export default function BulkQuitButton({
     useLiveResults();
   const { batchAttemptsByRegistrationId } = useResultsAdmin();
   const api = useAPI();
-  const { t } = useT();
-  const collator = getCollator(useLocale());
+  const { t, collator } = useT();
 
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<Set<number>>(new Set());

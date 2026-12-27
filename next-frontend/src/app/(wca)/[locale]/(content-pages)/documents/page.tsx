@@ -12,7 +12,6 @@ import _ from "lodash";
 import IconDisplay from "@/components/IconDisplay";
 import { Metadata } from "next";
 import { getT } from "@/lib/i18n/get18n";
-import { getCollator } from "@/lib/i18n/collation";
 
 export { generateLocaleStaticParams as generateStaticParams } from "@/lib/i18n/generateLocaleStaticParams";
 
@@ -24,8 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 export default async function Documents() {
-  const { t, lng } = await getT();
-  const collator = getCollator(lng);
+  const { t, collator } = await getT();
 
   const documentsResult = await getCachedGlobal("documents-page");
 

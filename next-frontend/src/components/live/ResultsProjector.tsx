@@ -28,7 +28,6 @@ import { rankingCellColorPalette } from "@/lib/live/rankingCellColorPalette";
 import { padSkipped } from "@/lib/live/padSkipped";
 import { parseActivityCode } from "@/lib/wca/wcif/rounds";
 import { useT } from "@/lib/i18n/useI18n";
-import { useLocale } from "@/lib/i18n/LocaleProvider";
 
 type Status = "showing" | "shown" | "hiding" | "paused";
 
@@ -66,8 +65,7 @@ function ResultsProjector({
   const [status, setStatus] = useState<Status>("showing");
   const [topResultIndex, setTopResultIndex] = useState<number>(0);
 
-  const { t } = useT();
-  const locale = useLocale();
+  const { t, collator } = useT();
 
   const format = formats.byId[formatId];
   const stats = statColumnsForFormat(format);
@@ -75,7 +73,7 @@ function ResultsProjector({
     results,
     competitors,
     format,
-    locale,
+    collator,
   ).filter((a) => a.results.some((r) => r.best !== 0));
 
   const nonemptyResultsRef = useRef<CompetitorWithResults[]>(nonemptyResults);
