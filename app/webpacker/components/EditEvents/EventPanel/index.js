@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 
 import {
   Button,
   Card,
   Header,
   Icon,
+  Message,
   Segment,
 } from 'semantic-ui-react';
 import cn from 'classnames';
@@ -32,8 +33,20 @@ export default function EventPanel({
   const dispatch = useDispatch();
   const confirm = useConfirm();
 
+  const [refusedRoundCount, setRefusedRoundCount] = useState(null);
+
   const disabled = !canUpdateEvents;
   const event = events.byId[wcifEvent.id];
+
+  const removesDualRound = (newRoundCount) => wcifEvent.rounds
+    .slice(newRoundCount)
+    .some((round) => round.linkedRounds);
+
+  const showRoundCountError = refusedRoundCount !== null
+    && wcifEvent.rounds !== null
+    && removesDualRound(refusedRoundCount);
+
+  const dismissRoundCountError = useCallback(() => setRefusedRoundCount(null), []);
 
   const handleRemoveEvent = () => {
     if (wcifEvent.rounds && wcifEvent.rounds.length > 0) {
@@ -53,6 +66,13 @@ export default function EventPanel({
 
   const setRoundCount = (newRoundCount) => {
     const roundsToRemoveCount = wcifEvent.rounds.length - newRoundCount;
+
+    if (removesDualRound(newRoundCount)) {
+      setRefusedRoundCount(newRoundCount);
+      return;
+    }
+
+    setRefusedRoundCount(null);
 
     if (roundsToRemoveCount > 0) {
       // remove the rounds
@@ -137,6 +157,13 @@ export default function EventPanel({
           </Button.Group>
         </Segment>
       </Card.Content>
+      {showRoundCountError && (
+        <Card.Content>
+          <Message negative onDismiss={dismissRoundCountError}>
+            {I18n.t('competitions.events.dual_round_reduce_round_count')}
+          </Message>
+        </Card.Content>
+      )}
       {wcifEvent.rounds !== null && (
         <>
           <Card.Content>

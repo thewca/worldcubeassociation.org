@@ -25,7 +25,7 @@ export default function LiveCompetitionsTable({
   lng: string;
 }) {
   return (
-    <Table.ScrollArea>
+    <Table.ScrollArea maxH="xs">
       <Table.Root size="sm" variant="competitions">
         <Table.Body>
           {competitions.map((competition) => (

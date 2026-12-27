@@ -111,7 +111,7 @@ function AvatarMenu({
       <>
         <Button
           hideBelow="md"
-          onClick={() => signIn()}
+          onClick={signIn}
           variant="ghost"
           size="sm"
           px={2}
@@ -119,7 +119,7 @@ function AvatarMenu({
         >
           {t("devise.sessions.new.sign_in")}
         </Button>
-        <MobileNavButton hideFrom="md" onClick={() => signIn()}>
+        <MobileNavButton hideFrom="md" onClick={signIn}>
           {t("devise.sessions.new.sign_in")}
         </MobileNavButton>
       </>

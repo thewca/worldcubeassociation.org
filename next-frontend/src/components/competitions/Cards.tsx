@@ -7,6 +7,7 @@ import {
   Text,
   Stat,
   Wrap,
+  Button,
 } from "@chakra-ui/react";
 import BookmarkIcon from "@/components/icons/BookmarkIcon";
 import CompRegoOpenDateIcon from "@/components/icons/CompRegoOpenDateIcon";
@@ -35,6 +36,9 @@ import { connection } from "next/server";
 import { googleMapsPlaceUrl } from "@/lib/wca/maps";
 import { formatDateRange } from "@/lib/dates/format";
 import type { ReactNode } from "react";
+import NextLink from "next/link";
+import { LuArrowRight } from "react-icons/lu";
+import { route } from "nextjs-routes";
 
 export async function VenueDetailsCard({
   competitionInfo,
@@ -502,6 +506,17 @@ export function InfoCard({
             </Stat.ValueText>
           </Stat.Root>
         </SimpleGrid>
+        <Button hideFrom="md" asChild>
+          <NextLink
+            href={route({
+              pathname: "/competitions/[competitionId]/schedule",
+              query: { competitionId: competitionInfo.id },
+            })}
+          >
+            {t("competitions.competition_info.view_schedule")}
+            <LuArrowRight />
+          </NextLink>
+        </Button>
       </Card.Body>
     </Card.Root>
   );

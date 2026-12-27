@@ -22,6 +22,15 @@ RSpec.describe UpdateLiveResultJob do
     ]
   end
 
+  let(:standing_record_result) { create(:result, event_id: "333") }
+
+  # Unbeatable standing NRs, so that only PRs are tagged
+  before do
+    %w[single average].each do |record_type|
+      create(:regional_record, result: standing_record_result, record_type: record_type, event_id: "333", country_id: user.country.id)
+    end
+  end
+
   def perform
     UpdateLiveResultJob.perform_now(live_result, attempts, entered_by_id)
     live_result.reload

@@ -3,6 +3,7 @@
 import React from "react";
 import _ from "lodash";
 import { Alert, Tabs, VStack } from "@chakra-ui/react";
+import LastUpdatedTimestamp from "@/components/results/LastUpdatedTimestamp";
 import Loading from "@/components/ui/loading";
 import { ALL_REGIONS_VALUE } from "@/components/RegionSelector";
 import RecordsTable from "@/components/results/RecordsTable";
@@ -22,11 +23,20 @@ import {
 } from "@/lib/wca/results/records";
 
 export default function FilteredRecords() {
-  const api = useAPI();
   const searchParams = useSearchParams();
-  const filters = getRecordsFilters(searchParams);
-  const { data, isFetching, isPlaceholderData, error } = useQuery({
+  return <RecordsView searchParams={searchParams} />;
+}
+
+export function RecordsView({
+  searchParams,
+}: {
+  searchParams?: URLSearchParams;
+}) {
+  const api = useAPI();
+  const filters = getRecordsFilters(searchParams ?? new URLSearchParams());
+  const { data, isPending, isPlaceholderData, isLoadingError } = useQuery({
     ...getRecordsQueryOptions(api, filters),
+    enabled: !!searchParams,
     placeholderData: keepPreviousData,
     staleTime: SERVER_SEEDED_STALE_TIME,
   });
@@ -69,9 +79,9 @@ export default function FilteredRecords() {
     eventIds.length === 0 ? currentRecords : _.pick(currentRecords, eventIds);
 
   return (
-    <VStack align="left" gap={2}>
+    <VStack align="left" gap={2} inert={!searchParams}>
+      {!isLoadingError && <LastUpdatedTimestamp timestamp={data?.timestamp} />}
       <ResultsFilterPanel
-        timestamp={data?.timestamp}
         hasActiveFilters={hasActiveFilters}
         tabs={
           <Tabs.Root
@@ -99,8 +109,8 @@ export default function FilteredRecords() {
       >
         <RecordsFilterBox filterState={filters} filterActions={filterActions} />
       </ResultsFilterPanel>
-      {isFetching && <Loading />}
-      {error ? (
+      {(isPending || isPlaceholderData) && <Loading />}
+      {isLoadingError ? (
         <Alert.Root status="error">
           <Alert.Title>{t("results.records.load_error")}</Alert.Title>
         </Alert.Root>

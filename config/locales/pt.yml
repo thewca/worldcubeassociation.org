@@ -2034,8 +2034,6 @@ pt:
             modalidade, e a competição já não permite alterar as modalidades das
             inscrições. Ainda assim, é possível adicioná-lo. Confirme se é mesmo
             essa a intenção.
-          round_closed: Não é possível adicionar um competidor a uma ronda que 
-            já está encerrada
           multiple_rounds:
             one: Adicionar o competidor a ambas as rondas da Ronda Dupla.
             many: Adicionar o competidor à ronda. Como a segunda ronda da Ronda 

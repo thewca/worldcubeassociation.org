@@ -13,9 +13,9 @@ export default async function AddResults({
 }) {
   return (
     <>
+      <RoundNameHeader />
       <RoundLockedAlert />
       <InsufficientCompetitorAlert />
-      <RoundNameHeader />
       <RoundLimits />
       <SimpleGrid columns={{ base: 1, md: 16 }} gap={6}>
         <GridItem
@@ -24,7 +24,7 @@ export default async function AddResults({
           top={4}
           alignSelf="start"
         >
-          <AttemptsForm header="Add Result" autoFocus />
+          <AttemptsForm autoFocus />
         </GridItem>
 
         <GridItem colSpan={{ base: 1, md: 12 }}>

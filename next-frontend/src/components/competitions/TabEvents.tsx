@@ -11,6 +11,7 @@ import {
 } from "@/lib/wca/wcif/rounds";
 import { getT } from "@/lib/i18n/get18n";
 import OpenapiError from "@/components/ui/openapiError";
+import EventName from "@/components/EventName";
 
 interface TabEventsProps {
   competitionId: string;
@@ -87,7 +88,7 @@ export default async function TabEvents({ competitionId }: TabEventsProps) {
                     >
                       {idx === 0 && (
                         <Table.Cell rowSpan={event.rounds.length}>
-                          {t(`events.${event.id}`)}
+                          <EventName eventId={event.id} t={t} />
                         </Table.Cell>
                       )}
                       <Table.Cell>

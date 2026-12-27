@@ -2178,8 +2178,6 @@ fr:
             la compétition n'autorise plus la modification des inscriptions.
             Vous pouvez tout de même l'ajouter, mais assurez-vous que c'est bien
             ce que vous souhaitez faire.
-          round_closed: Vous ne pouvez pas ajouter un compétiteur à un tour déjà
-            terminé
           title: Ajouter un compétiteur
           all_added: Tous les compétiteurs font déjà partie du tour
           failure: Échec de l'ajout du compétiteur

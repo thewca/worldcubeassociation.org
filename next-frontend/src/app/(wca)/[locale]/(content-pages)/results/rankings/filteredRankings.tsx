@@ -2,9 +2,11 @@
 
 import { Alert, Tabs, VStack } from "@chakra-ui/react";
 import { startTransition, useOptimistic } from "react";
+import LastUpdatedTimestamp from "@/components/results/LastUpdatedTimestamp";
 import Loading from "@/components/ui/loading";
 import { RankingsFilterBox } from "@/components/results/FilterBox";
 import { useT } from "@/lib/i18n/useI18n";
+import { FOUR_PAD_FILTERABLE_EVENT_IDS } from "@/lib/wca/data/events";
 import ResultsFilterPanel from "@/components/results/ResultsFilterPanel";
 import { ALL_REGIONS_VALUE } from "@/components/RegionSelector";
 import RankingsTable from "@/components/results/RankingsTable";
@@ -27,7 +29,10 @@ import {
 } from "@/lib/wca/results/filterDefaults";
 
 function createUrl(params: RankingsFilters) {
-  const { event, region, gender, show, rankingType } = params;
+  const { event, region, gender, show, rankingType, is4Pad } = params;
+  const applies4PadFilter =
+    is4Pad && FOUR_PAD_FILTERABLE_EVENT_IDS.includes(event);
+
   return route({
     pathname: "/results/rankings",
     query: {
@@ -39,18 +44,28 @@ function createUrl(params: RankingsFilters) {
       gender: gender === GENDER_ALL ? undefined : gender,
       show: show === SHOW_100_PERSONS ? undefined : show,
       type: rankingType === DEFAULT_RANKING_TYPE ? undefined : rankingType,
+      is_4_pad: applies4PadFilter ? "true" : undefined,
     },
   });
 }
 
 export default function FilteredRankings() {
-  const api = useAPI();
   const searchParams = useSearchParams();
-  const filters = getRankingsFilters(searchParams);
+  return <RankingsView searchParams={searchParams} />;
+}
+
+export function RankingsView({
+  searchParams,
+}: {
+  searchParams?: URLSearchParams;
+}) {
+  const api = useAPI();
+  const filters = getRankingsFilters(searchParams ?? new URLSearchParams());
   // Accept the next selection even while a cached table is still rendering.
   const [filterState, setFilterState] = useOptimistic(filters);
-  const { data, isFetching, isPlaceholderData, error } = useQuery({
+  const { data, isPending, isPlaceholderData, isLoadingError } = useQuery({
     ...getRankingsQueryOptions(api, filters),
+    enabled: !!searchParams,
     placeholderData: keepPreviousData,
     staleTime: SERVER_SEEDED_STALE_TIME,
   });
@@ -76,22 +91,24 @@ export default function FilteredRankings() {
     setGender: (gender: string) => updateFilters({ gender }),
     setShow: (show: string) => updateFilters({ show }),
     setType: (rankingType: string) => updateFilters({ rankingType }),
+    setIs4Pad: (is4Pad: boolean) => updateFilters({ is4Pad }),
   };
 
   const { t } = useT();
-  const { event, region, gender, show, rankingType } = filterState;
+  const { event, region, gender, show, rankingType, is4Pad } = filterState;
   const isByRegion = show === "by region";
   const hasActiveFilters =
     event !== DEFAULT_RANKING_EVENT ||
     gender !== GENDER_ALL ||
     rankingType !== DEFAULT_RANKING_TYPE ||
+    is4Pad ||
     (!isByRegion && region !== REGION_WORLD && region !== ALL_REGIONS_VALUE);
 
   return (
-    <VStack align="left" gap={2}>
+    <VStack align="left" gap={2} inert={!searchParams}>
+      {!isLoadingError && <LastUpdatedTimestamp timestamp={data?.timestamp} />}
       <ResultsFilterPanel
         defaultOpen
-        timestamp={data?.timestamp}
         hasActiveFilters={hasActiveFilters}
         tabs={
           <Tabs.Root
@@ -126,8 +143,8 @@ export default function FilteredRankings() {
           hideRegion={isByRegion}
         />
       </ResultsFilterPanel>
-      {isFetching && <Loading />}
-      {error ? (
+      {(isPending || isPlaceholderData) && <Loading />}
+      {isLoadingError ? (
         <Alert.Root status="error">
           <Alert.Title>{t("results.rankings.load_error")}</Alert.Title>
         </Alert.Root>

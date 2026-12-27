@@ -3,6 +3,8 @@ required:
   - class
   - id
   - name
+  - start_date
+  - end_date
   - url
 properties:
   class:
@@ -17,6 +19,12 @@ properties:
     type: string
   country_iso2:
     type: string
+  start_date:
+    type: string
+    format: date
+  end_date:
+    type: string
+    format: date
   url:
     type: string
     format: uri
