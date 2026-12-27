@@ -91,9 +91,9 @@ export const parseActivityCode = (activityCode: string): ActivityDetails => {
       case "r":
         return { ...acc, roundNumber: numericValue };
       case "g":
-        return { ...acc, group: numericValue };
+        return { ...acc, groupNumber: numericValue };
       case "a":
-        return { ...acc, attempt: numericValue };
+        return { ...acc, attemptNumber: numericValue };
       default:
         throw new Error(
           `Unrecognized activity code part: "${part}" of "${activityCode}"`,
