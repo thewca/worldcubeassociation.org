@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { Card, ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import CompetitionInformationMarkdown from "./CompetitionInformationMarkdown";
@@ -28,6 +28,8 @@ const renderInformation = (information: string) =>
   );
 
 describe("CompetitionInformationMarkdown", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
   it("repairs the stale competition id in both links reported in #17362", () => {
     renderInformation(
       '[FMC under the Mistletoe Tab](https://www.worldcubeassociation.org/competitions/FXBGMistletoe2026#81612-fmc-under-the-mistletoe "FMC")\n\n' +
@@ -81,6 +83,81 @@ describe("CompetitionInformationMarkdown", () => {
       "/competitions/SideEventsMistletoeFXBG2026/custom-tabs/Competition%20Format",
     );
   });
+
+  it.each([
+    "/competitions/OldCompetition2026?locale=de#81598-venue",
+    "http://localhost:3000/competitions/OldCompetition2026?locale=de#81598-venue",
+    "//localhost:3000/competitions/OldCompetition2026?locale=de#81598-venue",
+    "https://www.worldcubeassociation.org/competitions/OldCompetition2026?locale=de#81598-venue",
+  ])("repairs links using the configured Rails origin: %s", (href) => {
+    vi.stubEnv(
+      "NEXT_PUBLIC_WCA_FRONTEND_API_URL",
+      "http://localhost:3000/api/",
+    );
+    renderInformation(`[Travel](${href})`);
+
+    expect(screen.getByRole("link", { name: "Travel" })).toHaveAttribute(
+      "href",
+      "/competitions/SideEventsMistletoeFXBG2026/custom-tabs/Travel%20%2F%20Anreise?locale=de",
+    );
+  });
+
+  it.each([
+    "http://localhost:3001/competitions/OldCompetition2026#81612-fmc",
+    "https://localhost:3000/competitions/OldCompetition2026#81612-fmc",
+    "http://someone@localhost:3000/competitions/OldCompetition2026#81612-fmc",
+    "http://localhost.example.com:3000/competitions/OldCompetition2026#81612-fmc",
+    "http://localhost:3000/competitions/Other2026#99999-other-tab",
+  ])(
+    "preserves links outside the configured origin or competition tabs: %s",
+    (href) => {
+      vi.stubEnv(
+        "NEXT_PUBLIC_WCA_FRONTEND_API_URL",
+        "http://localhost:3000/api/",
+      );
+      renderInformation(`[Unchanged](${href})`);
+
+      expect(screen.getByRole("link", { name: "Unchanged" })).toHaveAttribute(
+        "href",
+        href,
+      );
+    },
+  );
+
+  it("uses the configured staging origin", () => {
+    vi.stubEnv(
+      "NEXT_PUBLIC_WCA_FRONTEND_API_URL",
+      "https://staging.example.com/api/",
+    );
+    renderInformation(
+      "[Information](https://staging.example.com/competitions/Old2026#81800-info)",
+    );
+
+    expect(screen.getByRole("link", { name: "Information" })).toHaveAttribute(
+      "href",
+      "/competitions/SideEventsMistletoeFXBG2026/custom-tabs/Informaci%C3%B3n",
+    );
+  });
+
+  it.each([undefined, "not a URL"])(
+    "preserves legacy link repair without a valid API URL: %s",
+    (apiUrl) => {
+      vi.stubEnv("NEXT_PUBLIC_WCA_FRONTEND_API_URL", apiUrl);
+      renderInformation(
+        "[Information](/competitions/Old2026#81800-info)\n\n" +
+          "[Format](https://www.worldcubeassociation.org/competitions/Old2026#81742-format)",
+      );
+
+      expect(screen.getByRole("link", { name: "Information" })).toHaveAttribute(
+        "href",
+        "/competitions/SideEventsMistletoeFXBG2026/custom-tabs/Informaci%C3%B3n",
+      );
+      expect(screen.getByRole("link", { name: "Format" })).toHaveAttribute(
+        "href",
+        "/competitions/SideEventsMistletoeFXBG2026/custom-tabs/Competition%20Format",
+      );
+    },
+  );
 
   it("preserves an invalid URL without throwing", () => {
     const href = "https://[invalid/competitions/Old2026#81612-fmc";

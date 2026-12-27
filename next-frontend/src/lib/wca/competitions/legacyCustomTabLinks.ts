@@ -1,4 +1,5 @@
 import { route } from "nextjs-routes";
+import { railsHref } from "@/components/RailsLink";
 import type { components } from "@/types/openapi";
 
 type CompetitionTabs = Pick<
@@ -28,7 +29,6 @@ export function customTabRouteForLegacyHash(
   });
 }
 
-const WCA_BASE_URL = "https://www.worldcubeassociation.org";
 const WCA_HOSTNAMES = [
   "www.worldcubeassociation.org",
   "worldcubeassociation.org",
@@ -40,13 +40,21 @@ export function resolveLegacyCustomTabLink(
   competition: CompetitionTabs,
 ) {
   if (!href.startsWith("/") && !/^https?:\/\//i.test(href)) return href;
-  if (!URL.canParse(href, WCA_BASE_URL)) return href;
+  // Keep old public links working even if the API URL is not configured.
+  const railsRoot = new URL(
+    URL.canParse("/", process.env.NEXT_PUBLIC_WCA_FRONTEND_API_URL)
+      ? railsHref("/")
+      : `https://${WCA_HOSTNAMES[0]}`,
+  );
+  if (!URL.canParse(href, railsRoot)) return href;
 
-  const url = new URL(href, WCA_BASE_URL);
+  const url = new URL(href, railsRoot);
+  const belongsToWca =
+    url.origin === railsRoot.origin ||
+    (WCA_HOSTNAMES.includes(url.hostname) && !url.port);
   if (
     !["https:", "http:"].includes(url.protocol) ||
-    !WCA_HOSTNAMES.includes(url.hostname) ||
-    url.port ||
+    !belongsToWca ||
     url.username ||
     url.password ||
     !LEGACY_COMPETITION_PATH.test(url.pathname)
