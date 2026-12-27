@@ -157,6 +157,7 @@ type ParagraphElement = ElementType<ComponentProps<"p">>;
 type MarkdownBaseProps = {
   children: Options["children"];
   linkProps?: ComponentPropsWithoutRef<typeof ChakraLink>;
+  transformLinkHref?: (href: string) => string;
   imageProps?: ComponentPropsWithoutRef<typeof ChakraImage>;
   listProps?: ComponentPropsWithoutRef<typeof List.Root>;
   headingAs?: ComponentType<{ as?: ElementType }>;
@@ -176,6 +177,7 @@ export type ChakraMarkdownComponent = <
 export const ChakraMarkdown: ChakraMarkdownComponent = ({
   children,
   linkProps = {},
+  transformLinkHref,
   imageProps = {},
   listProps = {},
   headingAs: HeadingRenderAs = Heading,
@@ -196,6 +198,11 @@ export const ChakraMarkdown: ChakraMarkdownComponent = ({
           a: ({ children, ...aTag }) => (
             <ChakraLink
               {...aTag}
+              href={
+                aTag.href === undefined
+                  ? undefined
+                  : (transformLinkHref?.(aTag.href) ?? aTag.href)
+              }
               // Chakra's link recipe is `inline-flex`, which strips whitespace at
               // the edges of the link text. Markdown authors regularly write
               // `the[ Policy](url)`, where that space is the only thing

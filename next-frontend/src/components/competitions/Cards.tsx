@@ -25,6 +25,7 @@ import OnTheSpotRegistrationIcon from "@/components/icons/OnTheSpotRegistrationI
 import CompRegoCloseDateIcon from "@/components/icons/CompRegoCloseDateIcon";
 import { LabelledEventIcon } from "@/components/EventIcon";
 import { ChakraMarkdown } from "@/components/Markdown";
+import CompetitionInformationMarkdown from "@/components/competitions/CompetitionInformationMarkdown";
 import VenueIcon from "@/components/icons/VenueIcon";
 import MapIcon from "@/components/icons/MapIcon";
 import DetailsIcon from "@/components/icons/DetailsIcon";
@@ -125,15 +126,7 @@ export async function AdditionalInformationCard({
         <Card.Title textStyle="s4">
           {t("competitions.competition_info.information")}
         </Card.Title>
-        <ChakraMarkdown
-          paragraphAs={Card.Description}
-          imageProps={{ maxW: { base: "full", md: "sm" } }}
-          listProps={{ textStyle: "body" }}
-          textStyle="body"
-          linkProps={{ fontSize: "inherit" }}
-        >
-          {competitionInfo.information}
-        </ChakraMarkdown>
+        <CompetitionInformationMarkdown competitionInfo={competitionInfo} />
       </Card.Body>
     </Card.Root>
   );
