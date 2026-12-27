@@ -12,9 +12,10 @@ class Round < ApplicationRecord
   validates :linked_round, absence: { message: "cannot include the final round of any championship" }, if: %i[linked_round? final_round_of_championship?]
 
   # see https://www.worldcubeassociation.org/regulations/#9v3 (on the round for the same reason as 9v2 above)
+  #   A new link has no rounds yet when its first round is validated, hence the `|| round`
   validates :dual_round_settings,
-            comparison: { equal_to: ->(round) { (round.linked_round.rounds.find { it != round } || round).dual_round_settings },
-                          message: "must be the same in all rounds (format, cutoff, and time limit)" },
+            comparison: { equal_to: ->(round) { (round.linked_round.first_round_in_link || round).dual_round_settings },
+                          message: ->(round, _args) { "of #{round.wcif_id} must be the same in all rounds (format, cutoff, and time limit)" } },
             if: :linked_round?
 
   has_one :competition, through: :competition_event

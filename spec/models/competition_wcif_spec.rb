@@ -1251,7 +1251,7 @@ RSpec.describe "Competition WCIF" do
 
           # Going through `set_wcif!` (like the API does) so that the failed save is rolled back
           expect { competition.set_wcif!(wcif, delegate) }
-            .to raise_error(ActiveRecord::RecordInvalid, /must be the same in all rounds/)
+            .to raise_error(ActiveRecord::RecordInvalid, /of 333-r2 must be the same in all rounds/)
 
           expect(LinkedRound.count).to be 0
           expect(round333_1.reload.linked_round).to be_nil
@@ -1269,7 +1269,7 @@ RSpec.describe "Competition WCIF" do
         wcif_333_event["rounds"][1]["cutoff"] = nil
 
         expect { competition.set_wcif!(wcif, delegate) }
-          .to raise_error(ActiveRecord::RecordInvalid, /must be the same in all rounds/)
+          .to raise_error(ActiveRecord::RecordInvalid, /of 333-r2 must be the same in all rounds/)
 
         expect(round333_2.reload.cutoff).to eq(sixty_second_2_attempt_cutoff)
       end
