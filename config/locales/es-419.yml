@@ -65,6 +65,29 @@ es-419:
     magic: Magic
     mmagic: Master Magic
     333mbo: 3x3x3 Múltiple a Ciegas (formato antiguo)
+    short:
+      "333": 3x3
+      "222": 2x2
+      "444": 4x4
+      "555": 5x5
+      "666": 6x6
+      "777": 7x7
+      333bf: 3BLD
+      333fm: FMC
+      333oh: 3x3 OH
+      333ft: Con los pies
+      clock: Clock
+      minx: Megaminx
+      pyram: Pyraminx
+      skewb: Skewb
+      sq1: Square-1
+      444bf: 4BLD
+      555bf: 5BLD
+      333mbf: MBLD
+      fto: FTO
+      magic: Magic
+      mmagic: Master Magic
+      333mbo: MBLD (formato antiguo)
   formats:
     '1': Mejor de 1
     '2': Mejor de 2
@@ -1549,6 +1572,8 @@ es-419:
         identity_error: >-
           No puedes editar tus datos, por favor confirma tu identidad abajo
           antes de intentarlo de nuevo.
+      include_avatar_picture_in_email: Incluir la imagen en el correo 
+        electrónico enviado al usuario
     errors:
       not_found: no encontrado
       already_assigned: ya ha sido asignada a otro usuario
@@ -1955,6 +1980,11 @@ es-419:
       errors:
         already_registered: Esta persona ya se ha registrado.
       add_on_the_spot: Añadir un registro in situ
+    login_message_html: Por favor, <a>inicia sesión</a> para registrarte.
+    number_events_selected:
+      one: '%{count} evento seleccionado'
+      many: '%{count} eventos seleccionados'
+      other: '%{count} eventos seleccionados'
   competitions:
     messages:
       not_visible: Esta competición no es visible públicamente.
@@ -2070,6 +2100,13 @@ es-419:
       no_spots_left: Sin cupos libres
       administering: Estás administrando esta competición
       back_to_public_page: Volver a la página pública
+      name_must_end_with_start_year: El nombre, el ID y el nombre corto deben 
+        terminar en el año del primer día de la competición.
+      id_should_be_short_name_without_spaces: El ID de la competición debería 
+        ser igual al nombre corto sin espacios.
+      venue_coordinates_too_far_away: El marcador de uno de los lugares está muy
+        lejos del marcador de la competición. Por favor, asegúrate de que esto 
+        sea intencional.
     live:
       title: Resultados en vivo
       manage_rounds: Administrar rondas
@@ -2158,6 +2195,7 @@ es-419:
             id: ID
             name: Nombre
             select_all: Seleccionar todo
+            all_marked: Todos los competidores están marcados para retirarse.
           quit_menu: Quitar
           no_next: No hay más competidores para pasar de ronda.
           cancel: Cancelar
@@ -2171,6 +2209,7 @@ es-419:
           scoresheet_warning: Asegúrate de solo eliminar a un competidor cuando 
             tengas su scoresheet vacía en tu mano. No puedes volver a agregar a 
             un competidor a una ronda finalizada.
+          failure: No se pudo eliminar al competidor
         add_competitor:
           single_round: Agregar competidor a la ronda
           multiple_rounds:
@@ -2185,6 +2224,14 @@ es-419:
             pero procura controlar que esto es lo deseado.
           title: Agregar competidor
           all_added: Todos los competidores ya forman parte de la ronda
+          locked_round_warning: Esta ronda está bloqueada y agregar los 
+            resultados de un competidor no cambiará quiénes han avanzado a la 
+            siguiente ronda. Si quieres que cambie la lista de clasificados, 
+            cierra la siguiente ronda antes de agregar un nuevo competidor a 
+            esta.
+          failure: No se pudo agregar al competidor
+          registered_for_event: Registrado para este evento
+          not_registered_for_event: No registrado para este evento
         double_check_description: Aquí puedes recorrer los resultados en el 
           orden en que se ingresaron (del más reciente al más antiguo). Al 
           verificar los resultados, puedes colocar la hoja de resultados junto 
@@ -2201,6 +2248,16 @@ es-419:
           add: Agregar como registrador de resultados
           remove: Quitar
           no_registrations: No se encontraron registros.
+        open_failure: No se pudo abrir la ronda
+        clear_failure: No se pudieron borrar los resultados de la ronda
+        close_failure: No se pudo cerrar la ronda
+        update_failure: No se pudieron poner los resultados en cola
+        batch_failure: No se pudo poner el lote en cola
+        double_check_scoretaker_filter: Ingresados por
+        double_check_all_scoretakers: Todos
+        keys:
+          ctrl: Ctrl
+          enter: Enter
       results:
         competitor: Competidor
         mean: Media
@@ -2215,10 +2272,46 @@ es-419:
         past_month: Últimos 30 días
         no_upcoming: No hay próximas competiciones con resultados en vivo.
         search: Buscar competiciones
+        recent_records: Récords recientes
+        no_recent_records: No hay récords recientes.
+        record: Récord
+        ilr_homepage_transition_notice: La WCA está en proceso de transición a 
+          un nuevo sistema de captura de resultados. Esta nueva página de inicio
+          de resultados en vivo te permite ver todas las competiciones y los 
+          récords recientes de ambos sistemas, tanto el antiguo como el nuevo. 
+          Si aún necesitas usar WCA Live, por ejemplo, para importar tus 
+          competiciones a ese sistema, puedes acceder <a>haciendo clic aquí</a>.
       combined_title: Rondas duales combinadas
       projector:
         play: Reproducir
         pause: Pausar
+      scoretaking_title: Ingreso de resultados - %{round_name}
+      errors:
+        '-1000': Aún no se han terminado de ingresar los resultados de la ronda 
+          anterior
+        '-1001': Esta ronda ya está abierta
+        '-1002': Ningún competidor avanza a esta ronda
+        '-1003': 'Regla 9m1: después de una ronda con 99 competidores o menos, puede
+          haber como máximo dos rondas más'
+        '-1004': 'Regla 9m2: después de una ronda con 15 competidores o menos, puede
+          haber como máximo una ronda más'
+        '-1005': 'Regla 9m3: después de una ronda con 7 competidores o menos, no puede
+          haber otra ronda'
+        '-1006': Esta ronda está bloqueada porque la siguiente ronda ya ha sido 
+          abierta
+        '-1007': Esta ronda ya tiene resultados. Bórralos antes de cerrar la 
+          ronda.
+        '-2000': Esta ronda no está abierta
+        '-2001': No puedes eliminar a un competidor que ya tenga resultados
+        '-2002': No puedes hacer avanzar al siguiente competidor en una primera 
+          ronda
+        '-2003': Los competidores que avanzan han cambiado. Por favor, actualiza
+          la página e inténtalo de nuevo.
+        '-2004': No puedes eliminar a todos los competidores de esta ronda. En 
+          su lugar, borra los resultados y usa la opción "Cerrar".
+        '-3000': Este competidor no forma parte de esta ronda
+        '-3001': Los valores de los intentos no pueden ser 0. Deja el intento en
+          blanco en su lugar.
     my_competitions:
       title: Mis competiciones
       disclaimer: >-
@@ -2402,6 +2495,8 @@ es-419:
       view_more_members: Ver %{count} miembros más del equipo
       see_more: + %{count} más
       refund_policy: Política de reembolsos
+      view_schedule: Ver horario
+      multiple_locations: Múltiples sedes
     index:
       title: Competiciones
       all_competitions: Todas las competiciones
@@ -2514,6 +2609,7 @@ es-419:
       why_compete_title: ¿Por qué competir?
       why_compete_image_alt: Un competidor resolviendo un puzzle en una 
         competición de la WCA
+      select_all_events: Todos los eventos
     my_competitions_table:
       edit: Editar
       registrations: Registro
@@ -2613,6 +2709,7 @@ es-419:
           organizer_ids: Organizador(es)
           contact: Contacto
           lead_delegate_id: Delegado principal
+          lead_organizer_id: Organizador principal
         championships: Campeonatos
         website:
           generate_website: Usaré la web de la WCA en vez de una web externa.
@@ -3387,6 +3484,14 @@ es-419:
       proceed: Avanzar
       qualification: Calificación
       advancement_condition: Condición de avance
+      dual_round_championship_final_html: Esta competición es un campeonato, por
+        lo que la ronda %{round_number} (la final) no puede formar parte de una 
+        Ronda Dual según la <a href="%{regulation_url}" target="_blank" 
+        rel="noreferrer">Regla 9v2</a>. Añade otra ronda después de esta si 
+        quieres usar una Ronda Dual.
+      dual_round_reduce_round_count: No se puede reducir el número de rondas 
+        mientras se usen rondas duales. Por favor, cambia primero la condición 
+        de avance.
     schedule:
       display_as:
         table: Tabla
@@ -3544,9 +3649,13 @@ es-419:
       unknown_show: >-
         Parámetro de mostrar desconocido debe ser "N persons", "N results" o "by
         region"
+      load_error: Error al obtener los rankings
     records:
       title: Récords
       load_error: Error al obtener los récords
+      current: Actuales
+      group_by: Agrupar por
+      single_average: Resolución/Promedio
     last_updated_html: 'Última actualización: %{timestamp}'
     filters_fixes_underway: >-
       Por favor ten en cuenta que algunos filtros (como años anteriores) se han
@@ -3574,6 +3683,10 @@ es-419:
         gender_all: Todos
         male: Masculino
         female: Femenino
+      timer_type_selector:
+        timer_type: Tipo de cronómetro
+        all: Todos
+        four_pad_only: Solo de 4 sensores
     table_elements:
       name: Nombre
       result: Resultado
@@ -3583,6 +3696,7 @@ es-419:
       world: Mundo
       event: Evento
       date_circa: Fecha
+    filters_applied: Filtros aplicados
   notifications:
     connect_wca_id: ¡Vincula tu WCA ID a tu cuenta!
     copied_to_clipboard: Copiado al portapapeles
@@ -3743,6 +3857,11 @@ es-419:
         one: '%{count} enfrentamiento · %{wins}G %{losses}P'
         many: '%{count} enfrentamientos · %{wins}G %{losses}P'
         other: '%{count} enfrentamientos · %{wins}G %{losses}P'
+      team_role_badge:
+        leader: Líder de %{team}
+        senior_member: Miembro Senior de %{team}
+        member: Miembro de %{team}
+      translator_badge: Traductor (%{language})
   posts:
     confirm_delete_post: >-
       ¿Estás seguro de querer eliminar este anuncio? Esta acción no es
@@ -4792,6 +4911,9 @@ es-419:
         [%{round_id}] No hay resultados para la ronda, pero se lista en la
         pestaña de eventos. Si esta ronda no sucedió, por favor elimínala en la
         pestaña de "Administrar eventos" (Manage Events).
+      regulation_9v2_warning: '[%{round_id}] La ronda es la ronda final de un campeonato,
+        pero se llevó a cabo como parte de una Ronda Dual. Esto no está permitido
+        según la Regla 9v2. Por favor, explica lo sucedido al WRT.'
     events:
       not_333_main_event_warning: >-
         El evento principal seleccionado es %{main_event_id}. Aunque esto se
@@ -4844,6 +4966,14 @@ es-419:
         fuera del rango de fechas de la competición según la zona horaria local.
         Por favor, actualiza el horario de la competición para reflejar las
         fechas correctas.
+      regulation_9l_round_overlap_warning: Según el horario de la competición, 
+        la ronda %{round_id} comienza antes de que termine la ronda 
+        %{previous_round_id}. Según el artículo 9l del Reglamento, cada ronda 
+        debe finalizar antes de que pueda comenzar la siguiente ronda del mismo 
+        evento. Si la ronda %{previous_round_id} realmente terminó antes de que 
+        comenzara la ronda %{round_id}, por favor, actualiza el horario para que
+        refleje las horas reales. De lo contrario, explica lo sucedido en tu 
+        comentario al WRT.
   tickets:
     type:
       edit_person: Editar persona
@@ -4884,7 +5014,7 @@ es-419:
       <i>%{version}</i>. Genera secuencias de mezcla de alta calidad para todos 
       los eventos de una competición a la vez.
     download: 'Descarga el programa de mezclas oficial:'
-    last_change: 'Último cambio oficial: 1 de enero de 2026'
+    last_change: 'Último cambio oficial: 20 de diciembre de 2026'
     delegates:
       title: Notas importantes para los Delegados
       current_version_html: Las competiciones oficiales siempre deben usar una 
@@ -4968,3 +5098,49 @@ es-419:
         quieres comprobar cómo funcionaba alguna de ellas.
   privacy:
     title: Declaración de privacidad de la WCA
+  panel:
+    pages:
+      posting_dashboard: Panel de publicaciones
+      edit_person: Editar persona
+      regions_manager: Gestor de regiones
+      groups_manager_admin: Administración del gestor de grupos
+      banned_competitors: Competidores suspendidos
+      translators: Traductores
+      dues_export: Exportación de cuotas
+      country_bands: Categorías de países
+      delegate_probations: Períodos de prueba de los Delegados
+      xero_users: Usuarios de Xero
+      dues_redirect: Redirección de cuotas
+      delegate_forms: Formularios para Delegados
+      regions: Regiones
+      subordinate_delegate_claims: Solicitudes de los Delegados a cargo
+      subordinate_upcoming_competitions: Próximas competiciones de los Delegados
+        a cargo
+      leader_forms: Formularios para líderes
+      groups_manager: Gestor de grupos
+      important_links: Enlaces importantes
+      senior_delegates_list: Lista de Delegados Senior
+      leaders_admin: Administración de líderes
+      board_editor: Editor de la Junta Directiva
+      officers_editor: Editor de Directivos
+      regions_admin: Administración de regiones
+      download_voters: Descargar lista de votantes
+      generate_db_token: Generar token de la base de datos
+      sanity_check_results: Resultados de la comprobación de coherencia
+      approve_avatars: Aprobar avatares
+      edit_person_requests: Solicitudes de modificación de datos personales
+      anonymization_script: Script de anonimización
+      server_status: Estado del servidor
+      run_validators: Ejecutar validadores
+      create_new_comers: Crear perfiles de primerizos
+      check_records: Verificar récords
+      compute_auxiliary_data: Calcular datos auxiliares
+      generate_data_exports: Generar exportaciones de datos
+      fix_results: Corregir resultados
+      merge_profiles: Fusionar perfiles
+      merge_users: Fusionar usuarios
+      helpful_queries: Consultas útiles
+    download_voters:
+      all_voting_members: Todos los miembros de la WCA con derecho a voto
+      leaders_and_seniors: Líderes y Delegados Senior de la WCA
+      regionals: Delegados Regionales de la WCA
