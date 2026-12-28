@@ -2725,6 +2725,9 @@ en:
       charges_refunded: "All charges have been refunded"
       no_payments: "No payments have been made for this registration."
       refund_policy: "If a registration is cancelled before %{limit_date_and_time} the competitor will be refunded %{refund_policy_percent} of their registration fee."
+      waiting_list_full_refund: "This competitor is on the waiting list and is entitled to a full refund of their registration fee if they cancel."
+      waiting_list_deadline_full_refund: "This competitor was still on the waiting list when the waiting list deadline passed and is entitled to a full refund of their registration fee."
+      cancelled_from_waiting_list_full_refund: "This competitor cancelled while on the waiting list and is entitled to a full refund of their registration fee."
     errors:
       refund:
         provider_disconnected: "You cannot issue a refund for this competition anymore. Please use your payment provider's dashboard to do so."

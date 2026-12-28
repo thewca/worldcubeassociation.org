@@ -224,8 +224,8 @@ module ApplicationHelper
     content_tag(:i, "", opts)
   end
 
-  def format_money(money)
-    "#{humanized_money_with_symbol(money)} (#{money.currency.name})"
+  def format_money(money, formatting_options = {})
+    "#{humanized_money_with_symbol(money, formatting_options)} (#{money.currency.name})"
   end
 
   def ruby_money_to_human_readable(ruby_amount, currency_code)

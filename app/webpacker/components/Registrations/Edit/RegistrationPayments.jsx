@@ -17,20 +17,30 @@ import getUsersInfo from '../api/user/post/getUserInfo';
 import useInputState from '../../../lib/hooks/useInputState';
 import { useConfirm } from '../../../lib/providers/ConfirmProvider';
 
+// i18n-tasks-use t('payments.messages.waiting_list_full_refund')
+// i18n-tasks-use t('payments.messages.waiting_list_deadline_full_refund')
+// i18n-tasks-use t('payments.messages.cancelled_from_waiting_list_full_refund')
+const REFUND_REASON_I18N_KEYS = {
+  waiting_list: 'payments.messages.waiting_list_full_refund',
+  waiting_list_deadline: 'payments.messages.waiting_list_deadline_full_refund',
+  cancelled_from_waiting_list: 'payments.messages.cancelled_from_waiting_list_full_refund',
+};
+
 export default function RegistrationPayments({
   registrationId,
   competitionId,
-  competitionInfo,
 }) {
   const {
-    data: payments,
+    data: paymentData,
     isLoading: paymentsLoading,
     refetch: refetchPayments,
   } = useQuery({
     queryKey: ['registration-payments', registrationId],
     queryFn: () => getRegistrationPayments(registrationId),
-    select: (data) => data.charges,
   });
+
+  const payments = paymentData?.charges;
+  const refundPolicy = paymentData?.refund_policy;
 
   const { data: userInfo, isLoading: userInfoLoading } = useQuery({
     queryKey: ['payments-user', payments],
@@ -55,43 +65,34 @@ export default function RegistrationPayments({
         {I18n.t('payments.header')}
         <Button floated="right" onClick={refetchPayments}>{I18n.t('misc.refresh')}</Button>
       </Header>
-      <RefundPolicyInformation competitionInfo={competitionInfo} />
+      <RefundPolicyInformation refundPolicy={refundPolicy} />
       <PaymentsMainBody
         registrationId={registrationId}
         payments={payments}
         competitionId={competitionId}
-        competitionInfo={competitionInfo}
         userInfo={userInfo}
       />
     </>
   );
 }
 
-function calculatePolicyRefundAmount({
-  base_entry_fee_lowest_denomination: baseEntryFee,
-  refund_policy_percent: refundPolicyPercent,
-}) {
-  if (!baseEntryFee || !refundPolicyPercent) {
+function RefundPolicyInformation({ refundPolicy }) {
+  if (!refundPolicy) {
     return null;
   }
 
-  // Amounts are integer minor units; round down so the refund never exceeds the policy percentage.
-  return Math.floor((baseEntryFee * refundPolicyPercent) / 100);
-}
-
-function RefundPolicyInformation({ competitionInfo }) {
   const {
-    base_entry_fee_lowest_denomination: baseEntryFee,
-    currency_code: currencyCode,
+    base_entry_fee_human: baseEntryFee,
     refund_policy_percent: refundPolicyPercent,
     refund_policy_limit_date: refundPolicyLimitDate,
-  } = competitionInfo;
+    calculated_refund_amount_human: calculatedRefundAmount,
+    full_refund_reason: fullRefundReason,
+  } = refundPolicy;
 
-  if (!baseEntryFee) {
+  if (!baseEntryFee && !calculatedRefundAmount && !fullRefundReason && refundPolicyPercent == null) {
     return null;
   }
 
-  const baseEntryFeeString = isoMoneyToHumanReadable(baseEntryFee, currencyCode, true);
   const refundPolicyPercentString = Intl.NumberFormat(I18n.locale, {
     style: 'percent',
     maximumFractionDigits: 0,
@@ -99,33 +100,35 @@ function RefundPolicyInformation({ competitionInfo }) {
 
   return (
     <Message info>
-      <p>
-        {I18n.t('competitions.competition_info.entry_fee_is', {
-          base_entry_fee: baseEntryFeeString,
-        })}
-      </p>
-      {refundPolicyPercent > 0 && (
-        <>
-          <p>
-            {I18n.t('payments.messages.refund_policy', {
-              refund_policy_percent: refundPolicyPercentString,
-              limit_date_and_time: DateTime.fromISO(refundPolicyLimitDate)
-                .setZone('local')
-                .toLocaleString(DateTime.DATETIME_FULL),
-            })}
-          </p>
-          <p>
-            {I18n.t('payments.labels.calculated_refund', {
-              refund_amount: isoMoneyToHumanReadable(
-                calculatePolicyRefundAmount(competitionInfo),
-                currencyCode,
-              ),
-            })}
-          </p>
-        </>
+      {baseEntryFee && (
+        <p>
+          {I18n.t('competitions.competition_info.entry_fee_is', {
+            base_entry_fee: baseEntryFee,
+          })}
+        </p>
       )}
-      {refundPolicyPercent === 0 && (
+      {refundPolicyPercent > 0 && (
+        <p>
+          {I18n.t('payments.messages.refund_policy', {
+            refund_policy_percent: refundPolicyPercentString,
+            limit_date_and_time: DateTime.fromISO(refundPolicyLimitDate)
+              .setZone('local')
+              .toLocaleString(DateTime.DATETIME_FULL),
+          })}
+        </p>
+      )}
+      {fullRefundReason && (
+        <p>{I18n.t(REFUND_REASON_I18N_KEYS[fullRefundReason])}</p>
+      )}
+      {refundPolicyPercent === 0 && !fullRefundReason && (
         <p>{I18n.t('competitions.competition_info.no_refunds')}</p>
+      )}
+      {calculatedRefundAmount && (
+        <p>
+          {I18n.t('payments.labels.calculated_refund', {
+            refund_amount: calculatedRefundAmount,
+          })}
+        </p>
       )}
     </Message>
   );
@@ -135,7 +138,6 @@ function PaymentsMainBody({
   registrationId,
   payments,
   competitionId,
-  competitionInfo,
   userInfo,
 }) {
   const dispatch = useDispatch();
@@ -156,6 +158,7 @@ function PaymentsMainBody({
       queryClient.setQueryData(
         ['registration-payments', registrationId],
         (prevData) => ({
+          ...prevData,
           charges: [
             ...prevData.charges.filter((ch) => ch.payment_id !== refundedCharge.payment_id),
             refundedCharge,
@@ -203,7 +206,6 @@ function PaymentsMainBody({
               refundMutation={refundMutation}
               isMutating={isMutating}
               competitionId={competitionId}
-              competitionInfo={competitionInfo}
               key={refund.payment_id}
               userInfo={userInfo}
             />
@@ -215,13 +217,9 @@ function PaymentsMainBody({
 }
 
 function PaymentRow({
-  payment, refundMutation, isMutating, competitionId, competitionInfo, userInfo,
+  payment, refundMutation, isMutating, competitionId, userInfo,
 }) {
-  const policyRefundAmount = calculatePolicyRefundAmount(competitionInfo);
-  const defaultRefundAmount = policyRefundAmount
-    ? Math.min(payment.iso_amount_refundable, policyRefundAmount)
-    : payment.iso_amount_refundable;
-  const [amountToRefund, setAmountToRefund] = useInputState(defaultRefundAmount);
+  const [amountToRefund, setAmountToRefund] = useInputState(payment.iso_amount_suggested_refund);
 
   const confirm = useConfirm();
 
@@ -238,7 +236,7 @@ function PaymentRow({
         const { refunded_charge: refundedCharge } = data;
 
         setAmountToRefund(
-          (prevAmount) => Math.min(prevAmount, refundedCharge.iso_amount_refundable),
+          (prevAmount) => Math.min(prevAmount, refundedCharge.iso_amount_suggested_refund),
         );
       },
     });

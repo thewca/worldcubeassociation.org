@@ -1394,6 +1394,13 @@ RSpec.describe Registration do
     end
   end
 
+  describe '#entry_fee' do
+    it 'includes fees for the selected competition events' do
+      registration.competition.competition_events.find_by(event_id: '333').update!(fee_lowest_denomination: 250)
+      expect(registration.reload.entry_fee).to eq(Money.new(1250, 'USD'))
+    end
+  end
+
   describe '#outstanding_entry_fees_with_donation' do
     it 'returns a RubyMoney object' do
       expect(registration.outstanding_entry_fees_with_donation).to eq(Money.new(1000, "USD"))

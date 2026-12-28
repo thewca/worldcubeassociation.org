@@ -242,7 +242,7 @@ RSpec.feature "Registering for a competition", :js do
 
       expect(page).to have_text("The base registration fee for this competition is $10.00 (United States Dollar).")
       expect(page).to have_text("the competitor will be refunded 90% of their registration fee")
-      expect(page).to have_text("Calculated refund amount: $9.00 (USD)")
+      expect(page).to have_text("Calculated refund amount: $9.00 (United States Dollar)")
     end
 
     scenario "updating his own registration" do
