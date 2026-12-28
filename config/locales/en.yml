@@ -2143,6 +2143,7 @@ en:
           organizer_ids: "Competition organizers (they need an account to be listed here)."
           contact_html: "Optional contact information. If you do not fill this in, contact inquiries will be submitted through a form without revealing organizers' emails. %{md}. Example: [Text to display](mailto:some@email.com)"
           lead_delegate_id: "The Lead Delegate is responsible for the administrative aspects of a competition (Results, Report, Dues Invoice)"
+          lead_organizer_id: "The Lead Organizer of a WCA competition is responsible for all organizational aspects of the competition"
         website:
           external_website: "The website of the competition. Must be a valid http(s) url."
           external_registration_page: "The page where the competitors have to register for the competition. Must be a valid http(s) url."
@@ -2434,6 +2435,8 @@ en:
       editing_deadline_already_passed: "You're only allowed to change dates for deadlines that have not yet passed, but the original value of %{timestamp} has already passed."
       edited_deadline_not_after_original: "You're only allowed to extend deadlines, but %{new_timestamp} is set before the original value of %{timestamp}."
       edited_deadline_not_in_future: "You're only allowed to introduce future deadlines, but %{new_timestamp} is not in the future."
+      not_in_lead_organizer_pilot: "A Lead Organizer can only be chosen for competitions in the Lead Organizer pilot."
+      lead_organizer_removal_blocked: "The Lead Organizer cannot be removed from the organizers. Choose a different Lead Organizer first, or contact the WCAT if the competition is already confirmed."
     new:
       create_competition: "Create competition"
       note_clone: "To clone an existing competition visit the information page for that competition and click the \"Clone\" link in the menu."
