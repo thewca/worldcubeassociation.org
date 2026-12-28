@@ -550,7 +550,7 @@ RSpec.describe CompetitionsController do
 
       it "cannot confirm a competition in the lead organizer pilot without a lead organizer" do
         pilot_lead_organizer_in_usa
-        competition.update(start_date: 5.weeks.from_now, end_date: 5.weeks.from_now)
+        competition.update!(start_date: 5.weeks.from_now, end_date: 5.weeks.from_now)
         put :confirm, params: { competition_id: competition }
         expect(response).to have_http_status(:bad_request)
         expect(response.parsed_body['staff']['leadOrganizerId']).to eq ["can't be blank"]

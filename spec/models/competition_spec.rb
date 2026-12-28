@@ -2403,9 +2403,10 @@ RSpec.describe Competition do
   describe 'lead organizer' do
     let(:organizer) { create(:user) }
     let(:competition) { build(:competition, organizers: [organizer]) }
+    let(:pilot_effective_date) { "2000-01-01" }
 
     before do
-      ServerSetting.create!(name: ServerSetting::LEAD_ORGANIZER_REGIONS, value: { "USA" => { type: "Country", effective_date: "2000-01-01" } }.to_json)
+      ServerSetting.create!(name: ServerSetting::LEAD_ORGANIZER_REGIONS, value: { "USA" => { type: "Country", effective_date: pilot_effective_date } }.to_json)
     end
 
     it "accepts one of the competition's organizers" do
@@ -2447,14 +2448,14 @@ RSpec.describe Competition do
       expect(competition).to be_invalid_with_errors(lead_organizer_id: ["can't be blank"])
     end
 
-    it "is not required for a competition submitted before the pilot started" do
-      ServerSetting.find_by!(name: ServerSetting::LEAD_ORGANIZER_REGIONS).update!(value: { "USA" => { type: "Country", effective_date: 1.month.from_now.to_date.iso8601 } }.to_json)
-      competition.start_date = 2.months.from_now.to_date
-      competition.end_date = competition.start_date
-      competition.confirmed_at = Time.now
+    context "when the pilot starts after the competition is submitted" do
+      let(:pilot_effective_date) { 1.month.from_now.to_date.iso8601 }
+      let(:competition) { build(:competition, organizers: [organizer], starts: 2.months.from_now, confirmed_at: Time.now) }
 
-      expect(competition.lead_organizer_enabled?).to be true
-      expect(competition.lead_organizer_required?).to be false
+      it "is not required" do
+        expect(competition.lead_organizer_enabled?).to be true
+        expect(competition.lead_organizer_required?).to be false
+      end
     end
 
     it "is not required before the competition is submitted" do
