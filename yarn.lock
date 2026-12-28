@@ -3477,16 +3477,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@stripe/react-stripe-js@npm:^8.0.0":
-  version: 8.0.0
-  resolution: "@stripe/react-stripe-js@npm:8.0.0"
+"@stripe/react-stripe-js@npm:^8.0.1":
+  version: 8.0.1
+  resolution: "@stripe/react-stripe-js@npm:8.0.1"
   dependencies:
     prop-types: "npm:^15.7.2"
   peerDependencies:
     "@stripe/stripe-js": ">=10.3.0 <11.0.0"
     react: ">=16.8.0 <20.0.0"
     react-dom: ">=16.8.0 <20.0.0"
-  checksum: 10c0/b1c156e8cbb9997e4a1cbab8f41ea80aca7ba3b4e0f827427ed37170cb733de295e5a0f1ce2579edf39804dbfad6819301519897cd39b7759940181ff14fcc9b
+  checksum: 10c0/350617ebaaf2bc92fa2cdf9cac123fa6560839f91a7cd1c06c4ebaa3318137394df97b25d1e23956748acf1c93d7951a5ac62bc1af071103867d7449779ba5c0
   languageName: node
   linkType: hard
 
@@ -10437,7 +10437,7 @@ __metadata:
     "@playwright/test": "npm:1.65.1"
     "@pmmmwh/react-refresh-webpack-plugin": "npm:^0.6.3"
     "@rails/ujs": "npm:^7.1.600"
-    "@stripe/react-stripe-js": "npm:^8.0.0"
+    "@stripe/react-stripe-js": "npm:^8.0.1"
     "@stripe/stripe-js": "npm:^10.5.0"
     "@tanstack/react-query": "npm:^5.108.9"
     "@tanstack/react-table": "npm:^8.21.3"
