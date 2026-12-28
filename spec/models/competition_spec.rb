@@ -2441,6 +2441,33 @@ RSpec.describe Competition do
       expect(lead_organizer_competition).to be_invalid_with_errors(organizer_ids: [I18n.t('competitions.errors.lead_organizer_removal_blocked')])
     end
 
+    it "is required when the competition is submitted after the pilot started" do
+      competition.confirmed_at = Time.now
+
+      expect(competition).to be_invalid_with_errors(lead_organizer_id: ["can't be blank"])
+    end
+
+    it "is not required for a competition submitted before the pilot started" do
+      ServerSetting.find_by!(name: ServerSetting::LEAD_ORGANIZER_REGIONS).update!(value: { "USA" => { type: "Country", effective_date: 1.month.from_now.to_date.iso8601 } }.to_json)
+      competition.start_date = 2.months.from_now.to_date
+      competition.end_date = competition.start_date
+      competition.confirmed_at = Time.now
+
+      expect(competition.lead_organizer_enabled?).to be true
+      expect(competition.lead_organizer_required?).to be false
+    end
+
+    it "is not required before the competition is submitted" do
+      expect(competition.lead_organizer_required?).to be false
+    end
+
+    it "is not required outside the pilot" do
+      competition.country_id = "Canada"
+      competition.confirmed_at = Time.now
+
+      expect(competition.lead_organizer_required?).to be false
+    end
+
     it "is not copied to a cloned competition" do
       competition.lead_organizer = organizer
 
