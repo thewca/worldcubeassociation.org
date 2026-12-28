@@ -580,9 +580,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@aws-sdk/credential-providers@npm:^3.1194.0":
-  version: 3.1194.0
-  resolution: "@aws-sdk/credential-providers@npm:3.1194.0"
+"@aws-sdk/credential-providers@npm:^3.1197.0":
+  version: 3.1197.0
+  resolution: "@aws-sdk/credential-providers@npm:3.1197.0"
   dependencies:
     "@aws-sdk/core": "npm:^3.982.2"
     "@aws-sdk/credential-provider-cognito-identity": "npm:^3.973.2"
@@ -600,7 +600,7 @@ __metadata:
     "@smithy/credential-provider-imds": "npm:^4.6.0"
     "@smithy/types": "npm:^4.21.0"
     tslib: "npm:^2.6.2"
-  checksum: 10c0/7e4ff36109e4dc31d9969b4d267bba48f8578950b01c2af986a72b238b1810b98d04dd3e60f9455e9b8bfe2dcebcef79692cd46251c562e1dca6a56aa4ae4270
+  checksum: 10c0/58b56bf4f96aecfea4bcccf8789ba978768e717763948dd19eae11269ab7580caeb83fa2615f6cd13e212370669e8e93bb0e871a083118cb6541b04d9ff47022
   languageName: node
   linkType: hard
 
@@ -13105,7 +13105,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "next-frontend@workspace:."
   dependencies:
-    "@aws-sdk/credential-providers": "npm:^3.1194.0"
+    "@aws-sdk/credential-providers": "npm:^3.1197.0"
     "@chakra-ui/cli": "npm:^3.38.0"
     "@chakra-ui/react": "npm:^3.38.0"
     "@delmaredigital/payload-better-auth": "npm:0.14.2"
