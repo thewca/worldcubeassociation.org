@@ -5532,10 +5532,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@stripe/stripe-js@npm:^10.1.0":
-  version: 10.3.0
-  resolution: "@stripe/stripe-js@npm:10.3.0"
-  checksum: 10c0/a271d0374c5aae246a4df637456a20d1cb6e7cd73538fcc4358ed8dfb92bbea4f2a354435b18268dc9cc4da82de7fd7e4a555a6a7d72d4b668c46ed219731a7e
+"@stripe/stripe-js@npm:^10.5.1":
+  version: 10.5.1
+  resolution: "@stripe/stripe-js@npm:10.5.1"
+  checksum: 10c0/215c881a85b2e8efbb0c4f1fa7c5daa1da0658fb304bbfcfcd017ff9f4b047aee1c433f973e106d83673e8baf473828d31b688fd0035e52215544b510bf3cde3
   languageName: node
   linkType: hard
 
@@ -13126,7 +13126,7 @@ __metadata:
     "@react-aria/focus": "npm:^3.22.1"
     "@redocly/cli": "npm:2.97.0"
     "@stripe/react-stripe-js": "npm:^8.0.0"
-    "@stripe/stripe-js": "npm:^10.1.0"
+    "@stripe/stripe-js": "npm:^10.5.1"
     "@stylistic/eslint-plugin": "npm:^6.0.0"
     "@tanstack/eslint-plugin-query": "npm:^5.108.11"
     "@tanstack/react-form": "npm:^1.33.6"
