@@ -23,17 +23,17 @@ locals {
     {
       name = "ANYCABLE_REDIS_URL",
       # This is not a typo. You need the double s because it has encryption in transit enabled
-      value = "rediss://anycable-production-cache-001.anycable-production-cache.iebvzt.usw2.cache.amazonaws.com:6379"
+      value = "rediss://${aws_elasticache_replication_group.anycable.primary_endpoint_address}:6379"
     },
     {
-      name = "ANYCABLE_PATH",
+      name  = "ANYCABLE_PATH",
       value = var.anycable_path
     }
   ]
 }
 
 resource "aws_cloudwatch_log_group" "anycable" {
-  name = "${var.name_prefix}-anycable"
+  name              = "${var.name_prefix}-anycable"
   retention_in_days = 30
 }
 
@@ -48,14 +48,14 @@ resource "aws_ecs_task_definition" "anycable" {
   execution_role_arn = aws_iam_role.task_execution_role.arn
   task_role_arn      = aws_iam_role.task_role.arn
 
-  cpu = "512"
+  cpu    = "512"
   memory = "1955"
 
   container_definitions = jsonencode([
 
     {
-      name              = "anycable-production"
-      image             = "anycable/anycable-go:1.6"
+      name   = "anycable-production"
+      image  = "anycable/anycable-go:1.6"
       cpu    = 512
       memory = 1955
       portMappings = [
@@ -93,6 +93,7 @@ resource "aws_ecs_service" "anycable" {
   scheduling_strategy                = "REPLICA"
   deployment_maximum_percent         = 200
   deployment_minimum_healthy_percent = 50
+  availability_zone_rebalancing      = "DISABLED"
   health_check_grace_period_seconds  = 0
 
   capacity_provider_strategy {
@@ -108,13 +109,8 @@ resource "aws_ecs_service" "anycable" {
   }
 
   ordered_placement_strategy {
-    type  = "spread"
-    field = "attribute:ecs.availability-zone"
-  }
-
-  ordered_placement_strategy {
-    type  = "spread"
-    field = "instanceId"
+    type  = "binpack"
+    field = "memory"
   }
 
   network_configuration {

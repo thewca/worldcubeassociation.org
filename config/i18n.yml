@@ -85,3 +85,4 @@ translations:
       - "*.misc.*"
       - "*.tickets.*"
       - "*.trainee_delegate_application.*"
+      - "*.panel.*"

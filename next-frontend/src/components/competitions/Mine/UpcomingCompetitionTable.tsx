@@ -2,12 +2,13 @@
 
 import { DateTime } from "luxon";
 import {
-  DateTableCell,
   LocationTableCell,
   NameTableCell,
   ReportTableCell,
+  type MyCompetitionRow,
 } from "./TableCells";
 import { toRelativeOptions } from "@/lib/wca/dates";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { TFunction } from "i18next";
 import { SiCheckmarx, SiClockify } from "react-icons/si";
 import UserIcon from "@/components/icons/UserIcon";
@@ -18,8 +19,6 @@ import { Alert, Link, Table } from "@chakra-ui/react";
 import { useT } from "@/lib/i18n/useI18n";
 import { Tooltip } from "@/components/ui/tooltip";
 import { components } from "@/types/openapi";
-import Loading from "@/components/ui/loading";
-import { usePermissionsQuery } from "@/lib/hooks/usePermissionsQuery";
 import RailsLink from "@/components/RailsLink";
 
 const competingStatusIcon = (competingStatus: string) => {
@@ -121,7 +120,7 @@ const registrationStatusIcon = (registrationStatus: string) => {
 };
 
 interface UpcomingCompetitionTableProps {
-  competitions: components["schemas"]["MyCompetition"][];
+  competitions: MyCompetitionRow[];
   registrationStatusByCompetition: Record<
     string,
     components["schemas"]["CompetingStatus"]
@@ -134,29 +133,11 @@ export default function UpcomingCompetitionTable({
   registrationStatusByCompetition,
   fallbackMessage = undefined,
 }: UpcomingCompetitionTableProps) {
-  const {
-    t,
-    i18n: { language: lng },
-  } = useT();
+  const { t } = useT();
+  const lng = useLocale();
 
-  const { data: permissions, isLoading } = usePermissionsQuery();
-
-  if (isLoading) {
-    return <Loading />;
-  }
-
-  if (!permissions) {
-    return null;
-  }
-
-  const { canViewDelegateReport, canAdministerCompetition } = permissions;
-
-  const canViewAnyReport = competitions.some((c) =>
-    canViewDelegateReport(c.id),
-  );
-  const canAdminAVisibleComp = competitions.some((c) =>
-    canAdministerCompetition(c.id),
-  );
+  const canViewAnyReport = competitions.some((c) => c.canViewReport);
+  const canAdminAVisibleComp = competitions.some((c) => c.canAdminister);
 
   if (competitions.length === 0 && fallbackMessage) {
     return (
@@ -202,7 +183,7 @@ export default function UpcomingCompetitionTable({
 
         <Table.Body>
           {competitions.map((competition) => {
-            const canAdminThisComp = canAdministerCompetition(competition.id);
+            const canAdminThisComp = competition.canAdminister;
 
             return (
               <Tooltip
@@ -236,7 +217,7 @@ export default function UpcomingCompetitionTable({
                   </Tooltip>
                   <NameTableCell competition={competition} />
                   <LocationTableCell competition={competition} />
-                  <DateTableCell competition={competition} />
+                  <Table.Cell>{competition.formattedDateRange}</Table.Cell>
                   <Table.Cell>
                     {competingStatusIcon(
                       registrationStatusByCompetition[competition.id],
@@ -252,7 +233,7 @@ export default function UpcomingCompetitionTable({
                   {canAdminThisComp ? (
                     <Table.Cell>
                       <RailsLink
-                        href={`/competitions/${competition.id}/registrations`}
+                        href={`/competitions/${competition.id}/edit/registrations`}
                       >
                         {t("competitions.my_competitions_table.registrations")}
                       </RailsLink>
@@ -267,9 +248,8 @@ export default function UpcomingCompetitionTable({
                   )}
                   {canViewAnyReport && (
                     <ReportTableCell
-                      competitionId={competition.id}
+                      competition={competition}
                       isPastCompetition={false}
-                      isReportPosted={false}
                     />
                   )}
                 </Table.Row>

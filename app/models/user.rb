@@ -18,6 +18,8 @@ class User < ApplicationRecord
   has_many :scoretaking_competitions, through: :competition_scoretakers, source: "competition"
   has_many :votes
   has_many :registrations
+  has_many :h2h_match_competitors
+  has_many :h2h_matches, -> { order(:match_number) }, through: :h2h_match_competitors
   has_many :newcomer_results, through: :registrations, source: :newcomer_results
   has_many :competitions_registered_for, through: :registrations, source: "competition"
   belongs_to :person, -> { current }, primary_key: "wca_id", foreign_key: "wca_id", optional: true, inverse_of: :user
@@ -527,6 +529,10 @@ class User < ApplicationRecord
     had_birthday_this_year ? years_since_birth_year : years_since_birth_year - 1
   end
 
+  def minor?
+    age.present? && age < 18
+  end
+
   def below_forum_age_requirement?
     (Date.today - FORUM_AGE_REQUIREMENT.years) < dob
   end
@@ -679,6 +685,7 @@ class User < ApplicationRecord
       mergeProfiles
       mergeUsers
       helpfulQueries
+      leadOrganizerRegions
     ].index_with { |panel_page| panel_page.to_s.underscore.dasherize }
   end
 
@@ -796,6 +803,7 @@ class User < ApplicationRecord
           panel_pages[:bannedCompetitors],
           panel_pages[:delegateProbations],
           panel_pages[:helpfulQueries],
+          panel_pages[:leadOrganizerRegions],
         ],
       },
       wqac: {
@@ -873,6 +881,12 @@ class User < ApplicationRecord
       can_access_cms: {
         scope: can_access_cms? ? "*" : [],
       },
+      can_edit_users: {
+        scope: can_view_all_users? ? "*" : ([id] | Registration.where(competition: organized_competitions.not_over).pluck(:user_id)).map(&:to_s),
+      },
+      can_see_admin_competitions: {
+        scope: can_see_admin_competitions? ? "*" : [],
+      },
     }
     if banned?
       permissions[:can_attend_competitions][:scope] = []
@@ -937,6 +951,10 @@ class User < ApplicationRecord
   end
 
   def can_manage_regional_organizations?
+    admin? || board_member? || higher_permission_officer? || weat_team?
+  end
+
+  def can_manage_lead_organizer_regions?
     admin? || board_member? || higher_permission_officer? || weat_team?
   end
 
@@ -1373,7 +1391,7 @@ class User < ApplicationRecord
     end
   end
 
-  private def deprecated_team_roles
+  def team_roles
     # Reuse the already-loaded association (with its metadata/group preloaded) when the
     # caller eager loaded it; otherwise build the query with the includes we need. Calling
     # `.includes` unconditionally would discard any preloaded `active_roles` and re-query.
@@ -1388,7 +1406,10 @@ class User < ApplicationRecord
         ].include?(role.group_type)
       end
       .reject { |role| role.group.is_hidden }
-      .map(&:deprecated_team_role)
+  end
+
+  private def deprecated_team_roles
+    team_roles.map(&:deprecated_team_role)
   end
 
   DEFAULT_SERIALIZE_OPTIONS = {
@@ -1450,11 +1471,7 @@ class User < ApplicationRecord
     roles << "delegate" if competition.staff_delegates.include?(self)
     roles << "trainee-delegate" if competition.trainee_delegates.include?(self)
     roles << "organizer" if competition.organizers.include?(self)
-    authorized_fields = {
-      "birthdate" => dob.to_fs,
-      "email" => email,
-    }
-    {
+    wcif = {
       "name" => name,
       "wcaUserId" => id,
       "wcaId" => wca_id,
@@ -1467,7 +1484,13 @@ class User < ApplicationRecord
       "assignments" => registration&.assignments&.map(&:to_wcif) || [],
       "personalBests" => person&.personal_records&.map { it.to_wcif(version: version) } || [],
       "extensions" => registration&.wcif_extensions&.map(&:to_wcif) || [],
-    }.merge(authorized ? authorized_fields : {})
+    }
+    return wcif unless authorized
+
+    wcif.merge(
+      "birthdate" => dob.to_fs,
+      "email" => email,
+    )
   end
 
   def self.wcif_json_schema(version: Competition::WCIF_STABLE_VERSION)
@@ -1640,6 +1663,11 @@ class User < ApplicationRecord
     highest_delegate_role&.metadata&.status
   end
 
+  def delegate_status_on(date)
+    roles.filter { it.metadata.is_a?(RolesMetadataDelegateRegions) && it.active_on?(date) }
+         .max_by(&:status_rank)&.metadata&.status
+  end
+
   def region_id
     highest_delegate_role&.group_id
   end
@@ -1709,7 +1737,20 @@ class User < ApplicationRecord
       competitions_results_posted.update_all(results_posted_by: new_user.id)
       competitions_announced.update_all(announced_by: new_user.id)
       roles.update_all(user_id: new_user.id)
-      registrations.update_all(user_id: new_user.id)
+
+      # A user can hold only one registration per competition. Where both users registered, the one that
+      # is not cancelled or rejected ends up on new_user and the other one stays on this account.
+      shared_competition_ids = competitions_registered_for_ids & new_user.competitions_registered_for_ids
+      registrations.where.not(competition_id: shared_competition_ids).update_all(user_id: new_user.id)
+
+      swapped_competition_ids = registrations.not_cancelled_or_rejected.where(competition_id: shared_competition_ids).pluck(:competition_id) -
+                                new_user.registrations.not_cancelled_or_rejected.pluck(:competition_id)
+      swapped_out_registrations = Registration.where(id: new_user.registrations.where(competition_id: swapped_competition_ids).ids)
+      # Going through nil avoids a temporary clash on the unique (competition_id, user_id) index.
+      swapped_out_registrations.update_all(user_id: nil)
+      registrations.where(competition_id: swapped_competition_ids).update_all(user_id: new_user.id)
+      swapped_out_registrations.update_all(user_id: id)
+
       trainee_delegate_applications.update_all(applicant_id: new_user.id)
 
       final_wca_id = new_user.wca_id.presence || self.wca_id.presence
@@ -1721,8 +1762,8 @@ class User < ApplicationRecord
       self.update!(wca_id: nil) # Must remove WCA ID before adding it as it is unique in the Users table.
       new_user.update!(wca_id: wca_id_to_be_transferred)
 
-      # After this merge, there won't be any registrations for self as all of
-      # them will be transferred to new_user. So any potential duplicates of
+      # After this merge, self keeps at most cancelled or rejected registrations,
+      # everything else is transferred to new_user. So any potential duplicates of
       # self is no longer valid. There might be some potential duplicates for
       # new_user, but they need to be refetched. But refetching here may look
       # confusing, so removing the potential duplicates of new_user as well.

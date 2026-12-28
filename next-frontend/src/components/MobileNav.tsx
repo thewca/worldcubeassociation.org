@@ -35,8 +35,12 @@ export function MobileNavButton(props: React.ComponentProps<typeof Button>) {
   );
 }
 
+export function useCloseMobileNav() {
+  return use(CloseMobileNavContext);
+}
+
 export function MobileNavLink({ children }: { children: React.ReactNode }) {
-  const closeMobileNav = use(CloseMobileNavContext);
+  const closeMobileNav = useCloseMobileNav();
 
   return (
     <MobileNavButton asChild onClick={closeMobileNav}>

@@ -20,4 +20,7 @@ Contributions made with an agent must follow the [LLM policy](README.md#llm-poli
 must understand and be able to justify every changed line, and LLM-generated code must be disclosed in the PR
 description.
 
+For `next-frontend`, read the guide for the installed Next.js version in `next-frontend/node_modules/next/dist/docs/`
+before writing Next.js code. Next.js 16 differs from what most models were trained on.
+
 See [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) for the pull request process.

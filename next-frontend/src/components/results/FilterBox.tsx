@@ -1,6 +1,6 @@
 import {
-  Box,
-  VStack,
+  Grid,
+  GridItem,
   Stack,
   Field,
   Select,
@@ -8,46 +8,57 @@ import {
   createListCollection,
   SegmentGroup,
 } from "@chakra-ui/react";
+import { startTransition, useOptimistic } from "react";
 import { useT } from "@/lib/i18n/useI18n";
 import RegionSelector from "@/components/RegionSelector";
-import _ from "lodash";
-import { SingleEventSelector } from "@/components/EventSelector";
+import { EventSelector, FormEventSelector } from "@/components/EventSelector";
+import events, { FOUR_PAD_FILTERABLE_EVENT_IDS } from "@/lib/wca/data/events";
+import type { RecordsFilters } from "@/lib/wca/results/records";
 
 type FilterState = {
-  event: string;
   region: string;
   gender: string;
-  show: string;
 };
 
 type FilterActions = {
-  setEvent: (event: string) => void;
   setRegion: (region: string) => void;
   setGender: (gender: string) => void;
-  setShow: (show: string) => void;
 };
 
 interface FilterBoxProps {
+  hideRegion?: boolean;
   filterState: FilterState;
   filterActions: FilterActions;
-  children: React.ReactElement;
+  eventPicker: React.ReactElement;
+  children: React.ReactNode;
 }
 
 interface RecordsFilterBoxProps {
-  filterState: FilterState;
-  filterActions: FilterActions;
+  filterState: RecordsFilters;
+  filterActions: FilterActions & {
+    setEvents: (eventIds: string[]) => void;
+    setGroupBy: (groupBy: RecordsFilters["groupBy"]) => void;
+  };
 }
 
 interface RankingsFilterBoxProps {
-  filterState: FilterState & { rankingType: string };
-  filterActions: FilterActions & { setType: (type: string) => void };
-  valueLabelMap: Record<string, string>;
+  hideRegion: boolean;
+  filterState: FilterState & {
+    event: string;
+    rankingType: string;
+    is4Pad: boolean;
+  };
+  filterActions: FilterActions & {
+    setEvent: (event: string) => void;
+    setType: (type: string) => void;
+    setIs4Pad: (is4Pad: boolean) => void;
+  };
 }
 
 interface SegmentedFieldProps {
   label: string;
   value: string;
-  items: string[];
+  items: { label: string; value: string }[];
   onChange: (value: string) => void;
 }
 
@@ -61,10 +72,10 @@ function SegmentedField({
   const collection = createListCollection({ items });
 
   return (
-    <Field.Root>
+    <Field.Root w="auto">
       <Field.Label>{label}</Field.Label>
       <SegmentGroup.Root
-        hideBelow="md"
+        hideBelow="sm"
         value={value}
         onValueChange={(e) => onChange(e.value!)}
         size="md"
@@ -73,7 +84,7 @@ function SegmentedField({
         <SegmentGroup.Items items={items} />
       </SegmentGroup.Root>
       <Select.Root
-        hideFrom="md"
+        hideFrom="sm"
         collection={collection}
         value={[value]}
         onValueChange={({ value }) => value[0] && onChange(value[0])}
@@ -93,8 +104,8 @@ function SegmentedField({
           <Select.Positioner>
             <Select.Content>
               {items.map((item) => (
-                <Select.Item item={item} key={item}>
-                  <Select.ItemText>{item}</Select.ItemText>
+                <Select.Item item={item} key={item.value}>
+                  <Select.ItemText>{item.label}</Select.ItemText>
                   <Select.ItemIndicator />
                 </Select.Item>
               ))}
@@ -110,90 +121,139 @@ export function RecordsFilterBox({
   filterState,
   filterActions,
 }: RecordsFilterBoxProps) {
+  const { t } = useT();
+  // Keep the picker responsive while the history table renders.
+  const [eventIds, setEventIds] = useOptimistic(filterState.eventIds);
+  const selectEvents = (next: string[]) => {
+    startTransition(() => {
+      setEventIds(next);
+      filterActions.setEvents(next);
+    });
+  };
+
   return (
-    <FilterBox filterState={filterState} filterActions={filterActions}>
-      <Stack direction={{ base: "column", md: "row" }}>
-        <SegmentedField
-          label="Gender"
-          value={filterState.gender}
-          items={["All", "Male", "Female"]}
-          onChange={filterActions.setGender}
+    <FilterBox
+      filterState={filterState}
+      filterActions={filterActions}
+      eventPicker={
+        <FormEventSelector
+          multiple
+          showSelectAll={false}
+          title={t("competitions.competition_form.events")}
+          selectedEvents={eventIds}
+          onEventsChange={selectEvents}
         />
+      }
+    >
+      {filterState.view === "current" && (
         <SegmentedField
-          label="Show"
-          value={filterState.show}
-          items={["mixed", "slim", "separate", "history", "mixed history"]}
-          onChange={filterActions.setShow}
+          label={t("results.records.group_by")}
+          value={filterState.groupBy}
+          items={[
+            { value: "event", label: t("results.table_elements.event") },
+            { value: "type", label: t("results.records.single_average") },
+          ]}
+          onChange={(value) =>
+            filterActions.setGroupBy(value === "type" ? "type" : "event")
+          }
         />
-      </Stack>
+      )}
     </FilterBox>
   );
 }
 
 export function RankingsFilterBox({
+  hideRegion,
   filterState,
   filterActions,
-  valueLabelMap,
 }: RankingsFilterBoxProps) {
-  const toValue = (label: string) => _.invert(valueLabelMap)[label];
+  const { t } = useT();
+
+  const rankingTypes = events.byId[filterState.event]?.is_multiple_blindfolded
+    ? ["single"]
+    : ["single", "average"];
+  const rankingTypeItems = rankingTypes.map((value) => ({
+    value,
+    label: t(`results.selector_elements.type_selector.${value}`),
+  }));
+
+  const handleEventChange = (eventId: string) => {
+    if (eventId !== filterState.event) {
+      filterActions.setEvent(eventId);
+    }
+  };
 
   return (
-    <FilterBox filterState={filterState} filterActions={filterActions}>
-      <Stack direction={{ base: "column", md: "row" }}>
-        <SegmentedField
-          label="Type"
-          value={valueLabelMap[filterState.rankingType]}
-          items={[valueLabelMap["single"], valueLabelMap["average"]]}
-          onChange={(label) => filterActions.setType(toValue(label))}
+    <FilterBox
+      hideRegion={hideRegion}
+      filterState={filterState}
+      filterActions={filterActions}
+      eventPicker={
+        <EventSelector
+          title={t("competitions.competition_form.events")}
+          selectedEvent={filterState.event}
+          onEventChange={handleEventChange}
         />
+      }
+    >
+      <SegmentedField
+        label={t("results.selector_elements.type_selector.type")}
+        value={filterState.rankingType}
+        items={rankingTypeItems}
+        onChange={filterActions.setType}
+      />
+      {FOUR_PAD_FILTERABLE_EVENT_IDS.includes(filterState.event) && (
         <SegmentedField
-          label="Gender"
-          value={valueLabelMap[filterState.gender]}
+          label={t("results.selector_elements.timer_type_selector.timer_type")}
+          value={filterState.is4Pad ? "4pad" : "all"}
           items={[
-            valueLabelMap["All"],
-            valueLabelMap["Male"],
-            valueLabelMap["Female"],
+            {
+              value: "all",
+              label: t("results.selector_elements.timer_type_selector.all"),
+            },
+            {
+              value: "4pad",
+              label: t(
+                "results.selector_elements.timer_type_selector.four_pad_only",
+              ),
+            },
           ]}
-          onChange={(label) => filterActions.setGender(toValue(label))}
+          onChange={(value) => filterActions.setIs4Pad(value === "4pad")}
         />
-        <SegmentedField
-          label="Show"
-          value={valueLabelMap[filterState.show]}
-          items={[
-            valueLabelMap["100 persons"],
-            valueLabelMap["100 results"],
-            valueLabelMap["by region"],
-          ]}
-          onChange={(label) => filterActions.setShow(toValue(label))}
-        />
-      </Stack>
+      )}
     </FilterBox>
   );
 }
 
-function FilterBox({ filterState, filterActions, children }: FilterBoxProps) {
+function FilterBox({
+  hideRegion,
+  filterState,
+  filterActions,
+  eventPicker,
+  children,
+}: FilterBoxProps) {
   const { t } = useT();
 
   return (
-    <Box
+    <Grid
       bg="bg"
       w="full"
       p={{ base: 4, md: 6 }}
       borderRadius="md"
-      boxShadow="md"
-      borderWidth="1px"
-      borderColor="gray.100"
+      boxShadow="sm"
+      templateColumns={{
+        base: "minmax(0, 1fr)",
+        md: hideRegion
+          ? undefined
+          : "minmax(0, {sizes.sm}) minmax(max-content, 1fr)",
+      }}
+      gap={2}
+      columnGap={{ md: 4 }}
     >
-      <VStack align="left">
-        <SingleEventSelector
-          title={t("competitions.competition_form.events")}
-          selectedEvent={filterState.event}
-          onEventClick={(event) =>
-            event === filterState.event
-              ? filterActions.setEvent("all events")
-              : filterActions.setEvent(event)
-          }
-        />
+      <GridItem gridColumn="1 / -1" minW={0}>
+        {eventPicker}
+      </GridItem>
+      {!hideRegion && (
         <RegionSelector
           region={filterState.region}
           onRegionChange={filterActions.setRegion}
@@ -201,8 +261,34 @@ function FilterBox({ filterState, filterActions, children }: FilterBoxProps) {
           t={t}
           name={t("delegates_page.all_regions")}
         />
+      )}
+      <Stack
+        direction={{ base: "column", sm: "row" }}
+        flexWrap="wrap"
+        gap={{ base: 2, md: 4 }}
+        justifySelf={{ md: "start" }}
+      >
+        <SegmentedField
+          label={t("results.selector_elements.gender_selector.gender")}
+          value={filterState.gender}
+          items={[
+            {
+              value: "All",
+              label: t("results.selector_elements.gender_selector.gender_all"),
+            },
+            {
+              value: "Male",
+              label: t("results.selector_elements.gender_selector.male"),
+            },
+            {
+              value: "Female",
+              label: t("results.selector_elements.gender_selector.female"),
+            },
+          ]}
+          onChange={filterActions.setGender}
+        />
         {children}
-      </VStack>
-    </Box>
+      </Stack>
+    </Grid>
   );
 }

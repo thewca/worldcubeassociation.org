@@ -24,7 +24,6 @@ function mapPsychSheetDate(data) {
       name,
       user_id: userId,
       wca_id: wcaId,
-      country_id: countryId,
       country_iso2: countryIso2,
       ...rest
     } = entry;
@@ -34,10 +33,7 @@ function mapPsychSheetDate(data) {
         name,
         id: userId,
         wca_id: wcaId,
-        country: {
-          id: countryId,
-          iso2: countryIso2,
-        },
+        country_iso2: countryIso2,
       },
       ...rest,
     });
@@ -220,11 +216,11 @@ function PsychSheetBody({
                 </div>
               </Table.Cell>
               <Table.Cell>
-                {registration.user.country?.iso2 && (
+                {registration.user.country_iso2 && (
                   <>
-                    <RegionFlag iso2={registration.user.country.iso2} withoutTooltip />
+                    <RegionFlag iso2={registration.user.country_iso2} withoutTooltip />
                     {' '}
-                    {countries.byIso2[registration.user.country.iso2].name}
+                    {countries.byIso2[registration.user.country_iso2].name}
                   </>
                 )}
               </Table.Cell>

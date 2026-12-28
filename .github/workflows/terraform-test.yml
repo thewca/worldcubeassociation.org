@@ -1,0 +1,29 @@
+name: Terraform checks
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches:
+      - '**'
+    paths:
+      - 'infra/**/*'
+      - '.github/workflows/terraform-test.yml'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra/wca_on_rails
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+      - name: Check formatting
+        run: terraform fmt -check -recursive -diff ..
+      - name: Stub gitignored lambda bundle
+        run: touch lambda/processing_status.zip
+      - name: Init without backend
+        run: terraform init -backend=false
+      - name: Validate
+        run: terraform validate

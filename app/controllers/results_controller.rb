@@ -20,10 +20,11 @@ class ResultsController < ApplicationController
     years: YEARS_ALL,
     gender: GENDER_ALL,
     show: nil,
-    type: nil
+    type: nil,
+    is_4_pad: nil
   )
     # The specific order of the entries is determined by backwards compatibility with historical code.
-    [mode, event_id, region, years, show, gender, type].compact
+    [mode, event_id, region, years, show, gender, type, is_4_pad].compact
   end
 
   private def params_for_cache
@@ -135,24 +136,29 @@ class ResultsController < ApplicationController
           results.*,
           results.#{value} value
         FROM (
-          SELECT
-            results.country_id record_country_id,
-            MIN(#{value}) record_value
-          FROM concise_#{type_param}_results results
+          SELECT results.id
+          FROM (
+            SELECT
+              results.country_id record_country_id,
+              MIN(#{value}) record_value
+            FROM concise_#{type_param}_results results
+            #{'JOIN persons ON results.person_id = persons.wca_id and persons.sub_id = 1' if @gender_condition.present?}
+            WHERE 1
+              #{@event_condition}
+              #{@years_condition_result}
+              #{@gender_condition}
+            GROUP BY results.country_id
+          ) records
+          JOIN results ON results.#{value} = record_value AND results.country_id = record_country_id
+          #{'JOIN competitions on competitions.id = results.competition_id' if @years_condition_competition.present?}
           #{'JOIN persons ON results.person_id = persons.wca_id and persons.sub_id = 1' if @gender_condition.present?}
           WHERE 1
             #{@event_condition}
-            #{@years_condition_result}
+            #{@years_condition_competition}
             #{@gender_condition}
-          GROUP BY results.country_id
-        ) records
-        JOIN results ON results.#{value} = record_value AND results.country_id = record_country_id
+        ) record_results
+        JOIN results ON results.id = record_results.id
         JOIN competitions on competitions.id = results.competition_id
-        #{'JOIN persons ON results.person_id = persons.wca_id and persons.sub_id = 1' if @gender_condition.present?}
-        WHERE 1
-          #{@event_condition}
-          #{@years_condition_competition}
-          #{@gender_condition}
         ORDER BY value, results.country_id, start_date, person_name
       SQL
     else

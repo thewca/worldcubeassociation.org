@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
+require 'rails_helper'
 require 'i18n/tasks'
+require 'i18n-js'
 
 RSpec.describe 'I18n' do
   let(:i18n) { I18n::Tasks::BaseTask.new }
@@ -13,6 +15,29 @@ RSpec.describe 'I18n' do
 
   it 'does not have unused keys' do
     expect(unused_keys).to be_empty, "#{unused_keys.leaves.count} unused i18n keys\n#{unused_keys.inspect}\nYou can also run `i18n-tasks unused -l en' to show them"
+  end
+
+  it 'exports all keys used in app/webpacker via config/i18n.yml' do
+    config = I18nJS.load_config_file(Rails.root.join('config/i18n.yml'))
+    patterns = config.dig('translations', 0, 'patterns')
+    all_en = I18nJS.translations[:en]
+    exported_en = Glob.filter({ en: all_en }, patterns)[:en]
+
+    webpacker_keys = i18n.used_tree.leaves.filter_map do |node|
+      next unless node.data[:occurrences].any? { it.path.start_with?('app/webpacker/') }
+
+      node.full_key(root: false)
+    end
+
+    missing_from_export = webpacker_keys.select do |key|
+      parts = key.split('.').map(&:to_sym)
+      next false if all_en.dig(*parts).nil?
+
+      exported_en.dig(*parts).nil?
+    end
+
+    expect(missing_from_export).to be_empty,
+                                   "Keys used in app/webpacker/ are not exported by config/i18n.yml:\n#{missing_from_export.sort.join("\n")}"
   end
 
   I18n.available_locales.each do |locale|

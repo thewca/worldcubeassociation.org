@@ -7,24 +7,29 @@ import CompetitorTable from "@/components/competitions/CompetitorTable";
 import PsychSheet from "@/components/competitions/PsychSheet";
 import { FormEventSelector } from "@/components/EventSelector";
 import Loading from "@/components/ui/loading";
+import { useSession } from "@/auth.client";
 
 interface CompetitorData {
   id: string;
   eventIds: string[];
-  isLive?: boolean;
+  isLiveResultsView?: boolean;
   addOnTheSpotSlot?: React.ReactNode;
 }
 
 const TabCompetitors: React.FC<CompetitorData> = ({
   id,
   eventIds,
-  isLive = false,
+  isLiveResultsView = false,
   addOnTheSpotSlot,
 }) => {
   const [psychSheetEvent, setPsychSheetEvent] = useState<string | null>(null);
 
   const api = useAPI();
   const { t } = useT();
+
+  // Matched on the user id rather than the WCA ID, so newcomers see their own row too.
+  const { data: session } = useSession();
+  const loggedUserId = session?.user.wcaUserId ?? undefined;
 
   const {
     data: registrationsQuery,
@@ -48,15 +53,11 @@ const TabCompetitors: React.FC<CompetitorData> = ({
         {addOnTheSpotSlot}
         <Card.Title>
           <FormEventSelector
-            title="Events"
-            selectedEvents={psychSheetEvent ? [psychSheetEvent] : []}
+            title={t("competitions.competition_info.events")}
+            selectedEvent={psychSheetEvent}
             eventList={eventIds}
-            onEventClick={setPsychSheetEvent}
-            onClearClick={
-              psychSheetEvent === null
-                ? undefined
-                : () => setPsychSheetEvent(null)
-            }
+            onEventChange={setPsychSheetEvent}
+            clearable={psychSheetEvent !== null}
           />
         </Card.Title>
         <Table.ScrollArea borderWidth="1px" maxW="full">
@@ -68,6 +69,7 @@ const TabCompetitors: React.FC<CompetitorData> = ({
               competitionId={id}
               eventId={psychSheetEvent}
               t={t}
+              loggedUserId={loggedUserId}
             />
           ) : (
             <CompetitorTable
@@ -75,8 +77,9 @@ const TabCompetitors: React.FC<CompetitorData> = ({
               registrations={registrationsQuery}
               setPsychSheetEvent={setPsychSheetEvent}
               t={t}
-              linkToLive={isLive}
+              linkToLive={isLiveResultsView}
               competitionId={id}
+              loggedUserId={loggedUserId}
             />
           )}
         </Table.ScrollArea>

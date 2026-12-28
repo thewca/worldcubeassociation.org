@@ -3,6 +3,7 @@ import {
   initialStepIndex,
   isStepComplete,
   isStepEditable,
+  isStepSettled,
   summarySteps,
 } from "@/components/competitions/Registration/steps";
 import type { RegistrationFormValues } from "@/lib/wca/registrations/registrationForm";
@@ -12,6 +13,7 @@ type StepConfig = components["schemas"]["RegistrationConfig"];
 type Registration = components["schemas"]["RegistrationDataV2"];
 type CompetingStatus = components["schemas"]["CompetingStatus"];
 type CompetingStepConfig = components["schemas"]["CompetingStepConfig"];
+type CompetitionInfo = components["schemas"]["V1CompetitionInfo"];
 
 // The order the backend sends for a competition that takes payments.
 const steps = [
@@ -107,18 +109,65 @@ describe("summarySteps", () => {
 describe("isStepEditable", () => {
   const [requirements, competing] = steps;
 
+  const competitionWith = (
+    event_change_deadline: string | null,
+    start_date = "2999-01-01",
+  ) =>
+    ({
+      start_date,
+      registration_info: { event_change_deadline },
+    }) as CompetitionInfo;
+
+  const upcomingCompetition = competitionWith(null);
+
   it("follows the server for steps without extra rules", () => {
-    expect(isStepEditable(requirements, registrationWith("accepted"))).toBe(
-      false,
-    );
+    expect(
+      isStepEditable(
+        requirements,
+        registrationWith("accepted"),
+        upcomingCompetition,
+      ),
+    ).toBe(false);
   });
 
   it("lets a pending competitor change what they signed up for", () => {
-    expect(isStepEditable(competing, registrationWith("pending"))).toBe(true);
+    expect(
+      isStepEditable(
+        competing,
+        registrationWith("pending"),
+        upcomingCompetition,
+      ),
+    ).toBe(true);
   });
 
   it("does not let a rejected competitor change what they signed up for", () => {
-    expect(isStepEditable(competing, registrationWith("rejected"))).toBe(false);
+    expect(
+      isStepEditable(
+        competing,
+        registrationWith("rejected"),
+        upcomingCompetition,
+      ),
+    ).toBe(false);
+  });
+
+  it("does not let a pending competitor make changes after the event change deadline", () => {
+    expect(
+      isStepEditable(
+        competing,
+        registrationWith("pending"),
+        competitionWith("2000-01-01T00:00:00Z"),
+      ),
+    ).toBe(false);
+  });
+
+  it("does not let a pending competitor make changes once the competition has started", () => {
+    expect(
+      isStepEditable(
+        competing,
+        registrationWith("pending"),
+        competitionWith(null, "2000-01-01"),
+      ),
+    ).toBe(false);
   });
 });
 
@@ -194,5 +243,24 @@ describe("isStepComplete", () => {
   it("has nothing to ask for in the steps after submitting", () => {
     expect(isStepComplete(payment, valuesWith({}))).toBe(true);
     expect(isStepComplete(approval, valuesWith({}))).toBe(true);
+  });
+});
+
+describe("isStepSettled", () => {
+  const [, , payment, approval] = steps;
+
+  it("only settles approval once the organizers have accepted", () => {
+    expect(isStepSettled(approval, registrationWith("accepted"))).toBe(true);
+    expect(isStepSettled(approval, registrationWith("pending"))).toBe(false);
+    expect(isStepSettled(approval, registrationWith("waiting_list"))).toBe(
+      false,
+    );
+    expect(isStepSettled(approval, null)).toBe(false);
+  });
+
+  it("settles every other step by walking past it", () => {
+    expect(isStepSettled(payment, registrationWith("pending", false))).toBe(
+      true,
+    );
   });
 });

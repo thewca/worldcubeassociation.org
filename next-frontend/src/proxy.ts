@@ -1,7 +1,8 @@
-import { NextResponse, type NextRequest } from "next/server";
+import type { NextRequest } from "next/server";
 import { applySetCookies, getSessionCookie } from "better-auth/cookies";
 import { auth } from "@/auth";
 import { WCA_APP_NAME } from "@/auth.config";
+import { localizedPageResponse } from "@/lib/i18n/localizedPageResponse";
 
 /**
  * Load-bearing, not a leftover. Reading the session rotates the Rails access token, and
@@ -15,7 +16,7 @@ import { WCA_APP_NAME } from "@/auth.config";
 export async function proxy(request: NextRequest) {
   // Most traffic on a public site is signed out, and there is nothing to rotate for it.
   if (!getSessionCookie(request, { cookiePrefix: WCA_APP_NAME })) {
-    return NextResponse.next();
+    return localizedPageResponse(request);
   }
 
   const { headers } = await auth.api.getSession({
@@ -26,7 +27,7 @@ export async function proxy(request: NextRequest) {
   const setCookies = headers.getSetCookie();
 
   if (setCookies.length === 0) {
-    return NextResponse.next();
+    return localizedPageResponse(request);
   }
 
   // Merging into the request headers is what lets the server components rendering this same
@@ -34,7 +35,7 @@ export async function proxy(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
   applySetCookies(requestHeaders, setCookies);
 
-  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  const response = localizedPageResponse(request, requestHeaders);
 
   for (const setCookie of setCookies) {
     response.headers.append("set-cookie", setCookie);

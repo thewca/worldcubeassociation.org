@@ -16,23 +16,37 @@ import { hasPassed } from "@/lib/wca/dates";
 type CompetitionIndex = components["schemas"]["CompetitionIndex"];
 type CompetitionInfo = components["schemas"]["CompetitionInfo"];
 
-type DataCompetition = CompetitionIndex | CompetitionInfo;
+type V1CompetitionInfo = components["schemas"]["V1CompetitionInfo"];
+
+type FeaturedCompetition = Pick<V1CompetitionInfo, "start_date" | "end_date"> &
+  Pick<V1CompetitionInfo["location"], "city" | "country_iso2"> &
+  Pick<V1CompetitionInfo["registration_info"], "spots_left"> & {
+    registration_close: V1CompetitionInfo["registration_info"]["closes_at"];
+  };
+
+type DataCompetition = CompetitionIndex | CompetitionInfo | FeaturedCompetition;
 type DataListItem<T extends DataCompetition> = keyof T & string;
 
 function ShortlistItem<T extends DataCompetition>({
   comp,
   t,
+  lng,
   item,
 }: {
   comp: T;
   t: TFunction;
+  lng: string;
   item: DataListItem<T>;
 }) {
   switch (item) {
     case "event_ids":
+      if (!("event_ids" in comp)) return null;
+
       return (
         <DataList.Item>
-          <DataList.ItemLabel>Events</DataList.ItemLabel>
+          <DataList.ItemLabel>
+            {t("competitions.competition_info.events")}
+          </DataList.ItemLabel>
           <DataList.ItemValue asChild>
             <Wrap gap="4">
               {comp.event_ids.map((event_id) => (
@@ -41,10 +55,11 @@ function ShortlistItem<T extends DataCompetition>({
                   eventId={event_id}
                   boxSize="6"
                   color={
-                    event_id === comp.main_event_id && event_id !== "333"
+                    event_id === comp.main_event_id
                       ? "green.solid"
                       : "currentColor"
                   }
+                  t={t}
                 />
               ))}
             </Wrap>
@@ -53,13 +68,15 @@ function ShortlistItem<T extends DataCompetition>({
       );
     case "start_date":
     case "end_date":
+      if (!comp.start_date || !comp.end_date) return null;
+
       return (
         <DataList.Item>
           <DataList.ItemLabel asChild>
             <CompRegoCloseDateIcon size="2xl" />
           </DataList.ItemLabel>
           <DataList.ItemValue>
-            {formatDateRange(comp.start_date, comp.end_date)}
+            {formatDateRange(comp.start_date, comp.end_date, lng)}
           </DataList.ItemValue>
         </DataList.Item>
       );
@@ -76,6 +93,8 @@ function ShortlistItem<T extends DataCompetition>({
         </DataList.Item>
       );
     case "venue_address":
+      if (!("venue_address" in comp)) return null;
+
       return (
         <DataList.Item>
           <DataList.ItemLabel asChild>
@@ -87,6 +106,8 @@ function ShortlistItem<T extends DataCompetition>({
         </DataList.Item>
       );
     case "base_entry_fee_lowest_denomination":
+      if (!("base_entry_fee_lowest_denomination" in comp)) return null;
+
       return (
         <DataList.Item>
           <DataList.ItemLabel asChild>
@@ -112,11 +133,13 @@ function ShortlistItem<T extends DataCompetition>({
           <DataList.ItemValue>
             {hasPassed(comp.registration_close)
               ? t("competitions.registration_v2.errors.-4008")
-              : comp.spots_left === 0
-                ? t("competitions.messages.no_spots_left")
-                : t("competitions.messages.spots_left", {
-                    count: comp.spots_left,
-                  })}
+              : comp.spots_left == null
+                ? t("competitions.competition_info.no_competitor_limit")
+                : comp.spots_left <= 0
+                  ? t("competitions.messages.no_spots_left")
+                  : t("competitions.messages.spots_left", {
+                      count: comp.spots_left,
+                    })}
           </DataList.ItemValue>
         </DataList.Item>
       );
@@ -127,17 +150,25 @@ function ShortlistItem<T extends DataCompetition>({
 export default function CompetitionShortlist<T extends DataCompetition>({
   comp,
   t,
+  lng,
   items,
 }: {
   comp: T;
   t: TFunction;
+  lng: string;
   items: DataListItem<T>[];
 }) {
   return (
     <VStack alignItems="start" gap="4">
       <DataList.Root orientation="horizontal" size="lg" iconLabel>
         {items.map((dataItem) => (
-          <ShortlistItem key={dataItem} comp={comp} t={t} item={dataItem} />
+          <ShortlistItem
+            key={dataItem}
+            comp={comp}
+            t={t}
+            lng={lng}
+            item={dataItem}
+          />
         ))}
       </DataList.Root>
     </VStack>

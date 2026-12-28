@@ -90,6 +90,33 @@ RSpec.describe "users" do
     expect(response.body).not_to include "It looks like you have not created a WCA website account yet"
   end
 
+  context "when the captcha is not solved" do
+    let(:user) { create(:user) }
+
+    around do |example|
+      Recaptcha.with_configuration(skip_verify_env: []) { example.run }
+    end
+
+    it 'does not send reset password instructions' do
+      expect do
+        post user_password_path, params: { 'user[login]' => user.email }
+      end.not_to(change { user.reload.reset_password_token })
+
+      expect(response).to redirect_to new_user_password_path
+      follow_redirect!
+      expect(response.body).to include "reCAPTCHA verification failed"
+      expect(response.body).to include "g-recaptcha"
+    end
+
+    it 'does not reveal that a competitor is missing an account' do
+      person = create(:person)
+
+      post user_password_path, params: { 'user[login]' => person.wca_id }
+      follow_redirect!
+      expect(response.body).not_to include "It looks like you have not created a WCA website account yet"
+    end
+  end
+
   context "user without 2FA" do
     let!(:user) { create(:user) }
 

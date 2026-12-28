@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_30_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
   create_table "active_storage_attachments", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", precision: nil, null: false
@@ -320,6 +320,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_30_120000) do
     t.text "qualification"
     t.json "qualification_condition"
     t.date "qualification_latest_date"
+    t.date "qualification_earliest_date"
     t.index ["competition_id", "event_id"], name: "index_competition_events_on_competition_id_and_event_id", unique: true
     t.index ["event_id"], name: "fk_rails_ba6cfdafb1"
   end
@@ -444,6 +445,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_30_120000) do
     t.text "information", size: :medium
     t.integer "latitude"
     t.bigint "lead_delegate_id"
+    t.bigint "lead_organizer_id"
     t.integer "longitude"
     t.string "main_event_id"
     t.string "name", limit: 50, default: "", null: false
@@ -473,10 +475,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_30_120000) do
     t.string "venue_address"
     t.string "venue_details"
     t.datetime "waiting_list_deadline_date", precision: nil
+    t.boolean "is_4_pad", default: false, null: false
     t.index ["cancelled_at"], name: "index_competitions_on_cancelled_at"
     t.index ["country_id"], name: "index_Competitions_on_countryId"
     t.index ["end_date"], name: "index_competitions_on_end_date"
     t.index ["lead_delegate_id"], name: "index_competitions_on_lead_delegate_id"
+    t.index ["lead_organizer_id"], name: "index_competitions_on_lead_organizer_id"
     t.index ["start_date"], name: "index_competitions_on_start_date"
   end
 
@@ -495,7 +499,37 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_30_120000) do
     t.index ["person_id", "event_id", "continent_id", "country_id", "average"], name: "average_ranks_speedup"
   end
 
+  create_table "concise_average_results_4_pad", primary_key: "result_id", id: :bigint, default: nil, charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.integer "average", default: 0, null: false
+    t.string "continent_id", limit: 50, default: "", null: false
+    t.string "country_id", limit: 50, default: "", null: false
+    t.string "event_id", limit: 6, default: "", null: false
+    t.string "person_id", limit: 10, default: "", null: false
+    t.integer "reg_year", limit: 2, default: 0, null: false, unsigned: true
+    t.bigint "value_and_id"
+    t.index ["event_id", "average"], name: "mixed_records_speedup"
+    t.index ["event_id", "country_id", "average"], name: "regional_records_speedup"
+    t.index ["event_id", "person_id", "value_and_id"], name: "event_rankings_speedup"
+    t.index ["person_id", "country_id", "event_id", "reg_year"], name: "unique_per_competitor_per_event_per_year", unique: true
+    t.index ["person_id", "event_id", "continent_id", "country_id", "average"], name: "average_ranks_speedup"
+  end
+
   create_table "concise_single_results", primary_key: "result_id", id: :bigint, default: nil, charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.integer "best", default: 0, null: false
+    t.string "continent_id", limit: 50, default: "", null: false
+    t.string "country_id", limit: 50, default: "", null: false
+    t.string "event_id", limit: 6, default: "", null: false
+    t.string "person_id", limit: 10, default: "", null: false
+    t.integer "reg_year", limit: 2, default: 0, null: false, unsigned: true
+    t.bigint "value_and_id"
+    t.index ["event_id", "best"], name: "mixed_records_speedup"
+    t.index ["event_id", "country_id", "best"], name: "regional_records_speedup"
+    t.index ["event_id", "person_id", "value_and_id"], name: "event_rankings_speedup"
+    t.index ["person_id", "country_id", "event_id", "reg_year"], name: "unique_per_competitor_per_event_per_year", unique: true
+    t.index ["person_id", "event_id", "continent_id", "country_id", "best"], name: "single_ranks_speedup"
+  end
+
+  create_table "concise_single_results_4_pad", primary_key: "result_id", id: :bigint, default: nil, charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
     t.integer "best", default: 0, null: false
     t.string "continent_id", limit: 50, default: "", null: false
     t.string "country_id", limit: 50, default: "", null: false
@@ -808,6 +842,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_30_120000) do
     t.index ["live_result_id"], name: "index_live_attempts_on_live_result_id"
   end
 
+  create_table "live_records", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.bigint "live_result_id", null: false
+    t.string "record_type", null: false
+    t.integer "record_scope", null: false
+    t.integer "value", null: false
+    t.string "event_id", null: false
+    t.string "country_id", null: false
+    t.string "continent_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["continent_id"], name: "index_live_records_on_continent_id"
+    t.index ["country_id"], name: "index_live_records_on_country_id"
+    t.index ["event_id", "record_type", "record_scope"], name: "idx_on_event_id_record_type_record_scope_f273422d94"
+    t.index ["event_id"], name: "index_live_records_on_event_id"
+    t.index ["live_result_id"], name: "index_live_records_on_live_result_id"
+  end
+
   create_table "live_result_history_entries", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
     t.string "action_source", null: false
     t.string "action_type"
@@ -902,6 +953,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_30_120000) do
     t.datetime "revoked_at", precision: nil
     t.string "scopes", limit: 255
     t.string "token", null: false
+    t.string "code_challenge"
+    t.string "code_challenge_method"
     t.index ["token"], name: "index_oauth_access_grants_on_token", unique: true
   end
 
@@ -1104,19 +1157,39 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_30_120000) do
     t.index ["name"], name: "index_regional_organizations_on_name"
   end
 
+  create_table "regional_records", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.string "record_type", null: false
+    t.bigint "result_id", null: false
+    t.integer "value", null: false
+    t.string "event_id"
+    t.string "country_id"
+    t.string "continent_id"
+    t.date "record_date", null: false
+    t.integer "record_scope", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["continent_id", "record_scope"], name: "index_regional_records_on_continent_id_and_record_scope"
+    t.index ["country_id", "record_scope"], name: "index_regional_records_on_country_id_and_record_scope"
+    t.index ["event_id", "record_scope"], name: "index_regional_records_on_event_id_and_record_scope"
+    t.index ["event_id", "record_type", "record_scope"], name: "idx_on_event_id_record_type_record_scope_bdec6938e0"
+    t.index ["result_id"], name: "index_regional_records_on_result_id"
+  end
+
   create_table "regional_records_lookup", primary_key: "result_id", id: :bigint, default: nil, charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
     t.integer "average", default: 0, null: false
     t.integer "best", default: 0, null: false
     t.date "competition_end_date", null: false
+    t.date "schedule_end_date"
     t.integer "competition_reg_year", null: false
     t.string "continent_id", null: false
     t.string "country_id", null: false
     t.string "event_id", null: false
     t.string "person_id", null: false
+    t.boolean "is_4_pad", default: false, null: false
     t.index ["event_id", "country_id", "average", "competition_end_date"], name: "idx_on_eventId_countryId_average_competitionEndDate_b424c59953"
     t.index ["event_id", "country_id", "best", "competition_end_date"], name: "idx_on_eventId_countryId_best_competitionEndDate_4e01b1ae38"
-    t.index ["person_id", "country_id", "event_id", "competition_reg_year", "average", "result_id"], name: "concise_average_speedup"
-    t.index ["person_id", "country_id", "event_id", "competition_reg_year", "best", "result_id"], name: "concise_single_speedup"
+    t.index ["person_id", "country_id", "event_id", "competition_reg_year", "average", "result_id", "is_4_pad"], name: "concise_average_speedup"
+    t.index ["person_id", "country_id", "event_id", "competition_reg_year", "best", "result_id", "is_4_pad"], name: "concise_single_speedup"
   end
 
   create_table "registration_competition_events", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
@@ -1218,16 +1291,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_30_120000) do
     t.bigint "round_id", null: false
     t.string "round_type_id", limit: 1, default: "", null: false
     t.timestamp "updated_at", default: -> { "CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP" }, null: false
-    t.index ["average", "person_name", "competition_id", "round_type_id"], name: "results_n_results_average_speedup"
-    t.index ["best", "person_name", "competition_id", "round_type_id"], name: "results_n_results_single_speedup"
     t.index ["competition_id", "person_id"], name: "index_results_on_competition_id_and_person_id"
     t.index ["competition_id", "updated_at"], name: "index_Results_on_competitionId_and_updated_at"
     t.index ["competition_id"], name: "Results_fk_tournament"
     t.index ["country_id"], name: "_tmp_index_Results_on_countryId"
-    t.index ["event_id", "average"], name: "Results_eventAndAverage"
-    t.index ["event_id", "best"], name: "Results_eventAndBest"
+    t.index ["event_id", "average", "person_name", "competition_id", "round_type_id"], name: "results_n_results_average_speedup"
+    t.index ["event_id", "best", "person_name", "competition_id", "round_type_id"], name: "results_n_results_single_speedup"
     t.index ["event_id", "competition_id", "round_type_id", "country_id", "average"], name: "Results_regionalAverageRecordCheckSpeedup"
     t.index ["event_id", "competition_id", "round_type_id", "country_id", "best"], name: "Results_regionalSingleRecordCheckSpeedup"
+    t.index ["event_id", "country_id", "average", "person_name", "competition_id", "round_type_id"], name: "results_n_results_average_region_speedup"
+    t.index ["event_id", "country_id", "best", "person_name", "competition_id", "round_type_id"], name: "results_n_results_single_region_speedup"
     t.index ["event_id"], name: "Results_fk_event"
     t.index ["format_id"], name: "Results_fk_format"
     t.index ["person_id"], name: "Results_fk_competitor"
@@ -1381,12 +1454,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_30_120000) do
     t.index ["competition_id", "event_id"], name: "competitionId"
     t.index ["external_scramble_id"], name: "fk_rails_ec66de8ac5"
     t.index ["round_id"], name: "index_scrambles_on_round_id"
+    t.index ["scramble"], name: "index_scrambles_on_scramble", length: 64
   end
 
   create_table "server_settings", primary_key: "name", id: :string, charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "value"
+    t.text "value"
     t.index ["name"], name: "index_server_settings_on_name", unique: true
   end
 
@@ -1683,6 +1757,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_30_120000) do
     t.index ["extendable_type", "extendable_id"], name: "index_wcif_extensions_on_extendable_type_and_extendable_id"
   end
 
+  create_table "wcif_revisions", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.string "competition_id", null: false
+    t.integer "revision_number", null: false
+    t.bigint "edited_by_id", null: false
+    t.integer "oauth_application_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["competition_id", "revision_number"], name: "index_wcif_revisions_on_competition_id_and_revision_number", unique: true
+    t.index ["edited_by_id"], name: "index_wcif_revisions_on_edited_by_id"
+    t.index ["oauth_application_id"], name: "index_wcif_revisions_on_oauth_application_id"
+  end
+
   create_table "wfc_dues_redirects", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "redirect_source_id", null: false
@@ -1704,7 +1790,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_30_120000) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "concise_average_results", "results", on_update: :cascade, on_delete: :cascade
   add_foreign_key "concise_single_results", "results", on_update: :cascade, on_delete: :cascade
-  add_foreign_key "external_scramble_sets", "competitions"
+  add_foreign_key "external_scramble_sets", "competitions", on_update: :cascade
   add_foreign_key "external_scramble_sets", "events"
   add_foreign_key "external_scramble_sets", "scramble_file_uploads", on_delete: :cascade
   add_foreign_key "external_scrambles", "external_scramble_sets", on_delete: :cascade
@@ -1718,6 +1804,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_30_120000) do
   add_foreign_key "h2h_sets", "h2h_matches"
   add_foreign_key "inbox_results", "rounds"
   add_foreign_key "live_attempts", "live_results", on_delete: :cascade
+  add_foreign_key "live_records", "continents"
+  add_foreign_key "live_records", "countries"
+  add_foreign_key "live_records", "events"
+  add_foreign_key "live_records", "live_results", on_delete: :cascade
   add_foreign_key "live_result_history_entries", "live_results", on_delete: :cascade
   add_foreign_key "live_result_history_entries", "users", column: "entered_by_id"
   add_foreign_key "live_results", "rounds", on_delete: :cascade
@@ -1734,6 +1824,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_30_120000) do
   add_foreign_key "potential_duplicate_persons", "duplicate_checker_job_runs"
   add_foreign_key "potential_duplicate_persons", "persons", column: "duplicate_person_id", on_delete: :cascade
   add_foreign_key "potential_duplicate_persons", "users", column: "original_user_id"
+  add_foreign_key "regional_records", "continents"
+  add_foreign_key "regional_records", "countries"
+  add_foreign_key "regional_records", "events"
+  add_foreign_key "regional_records", "results", on_delete: :cascade
   add_foreign_key "regional_records_lookup", "results", on_update: :cascade, on_delete: :cascade
   add_foreign_key "registration_competition_events", "competition_events", on_delete: :cascade
   add_foreign_key "registration_competition_events", "registrations", on_delete: :cascade
@@ -1773,5 +1867,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_30_120000) do
   add_foreign_key "user_groups", "user_groups", column: "parent_group_id"
   add_foreign_key "user_roles", "user_groups", column: "group_id"
   add_foreign_key "user_roles", "users"
+  add_foreign_key "wcif_revisions", "oauth_applications", on_delete: :nullify
+  add_foreign_key "wcif_revisions", "users", column: "edited_by_id"
   add_foreign_key "wfc_dues_redirects", "wfc_xero_users", column: "redirect_to_id"
 end

@@ -1,4 +1,4 @@
-FROM ruby:4.0.6 AS base
+FROM ruby:4.0.10 AS base
 WORKDIR /rails
 
 ENV DEBIAN_FRONTEND noninteractive
@@ -191,11 +191,4 @@ RUN fc-cache -f -v
 ENV PIDFILE="/rails/pids/puma.pid"
 
 ENTRYPOINT ["/rails/bin/docker-entrypoint"]
-CMD ["./bin/rails", "server"]
-
-FROM runtime AS monolith-api
-
-EXPOSE 3000
-
-ENV API_ONLY="true"
 CMD ["./bin/rails", "server"]

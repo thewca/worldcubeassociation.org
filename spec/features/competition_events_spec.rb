@@ -9,6 +9,42 @@ RSpec.feature "Competition events management" do
     allow_any_instance_of(ActionController::Base).to receive(:protect_against_forgery?).and_return(true)
   end
 
+  context "FTO scoretaking software" do
+    let(:scoretaking_software) { :wca_live }
+    let(:competition) do
+      create(:competition, starts: Competition::FTO_INTRODUCTION_DATE, event_ids: [], scoretaking_software: scoretaking_software)
+    end
+
+    background do
+      sign_in create(:admin)
+      visit "/competitions/#{competition.id}/events/edit"
+    end
+
+    scenario "adds FTO when using WCA Live", :js do
+      within_event_panel("fto") do
+        click_button "Add event"
+      end
+      select_from_ui(find_event_panel("fto"), "selectRoundCount", "1 round")
+      save_events_react
+
+      expect(competition.reload.event_ids).to eq(%w[fto])
+    end
+
+    context "with external scoretaking" do
+      let(:scoretaking_software) { :external }
+
+      scenario "adds FTO", :js do
+        within_event_panel("fto") do
+          click_button "Add event"
+        end
+        select_from_ui(find_event_panel("fto"), "selectRoundCount", "1 round")
+        save_events_react
+
+        expect(competition.reload.event_ids).to eq(%w[fto])
+      end
+    end
+  end
+
   context "unconfirmed competition" do
     let(:competition) { create(:competition, event_ids: [], qualification_results: true, qualification_results_reason: "Because I need them for testing!") }
 
@@ -119,6 +155,23 @@ RSpec.feature "Competition events management" do
         expect(round_333_1.reload.advancement_condition_to_desc).to eq "Top 12 advance to next round"
       end
 
+      scenario "cannot reduce to 1 round while using a dual round", :js do
+        event_panel = find_event_panel("333")
+        select_from_ui(event_panel, "selectRoundCount", "2 rounds")
+
+        find_round("333", 1).click_button('advancementCondition')
+
+        modal = find_modal
+        select_from_ui(modal, "advancementType", "Dual Round")
+        modal.click_button "Ok"
+
+        expect(page).to have_no_css(".modal-open")
+        select_from_ui(event_panel, "selectRoundCount", "1 round")
+
+        expect(event_panel).to have_text "Cannot reduce number of rounds while using Dual Rounds. Please change the advancement condition first."
+        expect(event_panel).to have_css("[name='round-2']")
+      end
+
       scenario "change qualification time to any result", :js do
         find_event_panel("333").find("[name='qualification']").click
 
@@ -128,7 +181,7 @@ RSpec.feature "Competition events management" do
         select_from_ui(modal, "qualificationResultType", "Single")
         select_from_ui(modal, "qualificationType", "Any result")
 
-        modal.find("div.field", text: "Qualification Deadline")
+        modal.find("div.field", text: "Qualification Window Deadline")
              .find("input")
              .fill_in with: qualification_date.strftime('%m/%d/%Y')
 

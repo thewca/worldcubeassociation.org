@@ -109,6 +109,13 @@ class UsersController < ApplicationController
 
     return render status: :bad_request, json: { error: "Cannot merge users with both having a WCA ID" } if to_user.wca_id.present? && from_user.wca_id.present?
 
+    clashing_competition_ids = from_user.registrations.not_cancelled_or_rejected.pluck(:competition_id) &
+                               to_user.registrations.not_cancelled_or_rejected.pluck(:competition_id)
+    if clashing_competition_ids.any?
+      clashing_competition_names = Competition.where(id: clashing_competition_ids).pluck(:name)
+      return render status: :bad_request, json: { error: clashing_registrations_error(clashing_competition_names) }
+    end
+
     from_user.transfer_data_to(to_user)
 
     render status: :ok, json: { success: true }
@@ -323,6 +330,7 @@ class UsersController < ApplicationController
     return head :not_found if user_avatar.blank?
 
     reason = params.require(:reason)
+    includes_avatar_picture = ActiveRecord::Type::Boolean.new.cast(params[:include_avatar_picture])
 
     user_avatar.update!(
       status: UserAvatar.statuses[:deleted],
@@ -330,7 +338,12 @@ class UsersController < ApplicationController
       revocation_reason: reason,
     )
 
-    AvatarsMailer.notify_user_of_avatar_removal(current_user, user_avatar.user, reason).deliver_later
+    AvatarsMailer.notify_user_of_avatar_removal(
+      current_user,
+      user_avatar.user,
+      reason,
+      attached_avatar: (user_avatar if includes_avatar_picture),
+    ).deliver_later
 
     render json: { ok: true }
   end
@@ -514,6 +527,16 @@ class UsersController < ApplicationController
 
     flash[:danger] = "You cannot edit this user"
     redirect_to root_url
+  end
+
+  private def clashing_registrations_error(competition_names)
+    if competition_names.one?
+      "Both users are registered for #{competition_names.first}. One of the registrations needs to be cancelled or rejected " \
+        "before the accounts can be merged. If you don't have access to this competition, please email its delegates."
+    else
+      "Both users are registered for #{competition_names.to_sentence}. For each of these competitions, one of the registrations needs to be " \
+        "cancelled or rejected before the accounts can be merged. If you don't have access to one of them, please email its delegates."
+    end
   end
 
   private def dangerous_profile_change?

@@ -26,6 +26,17 @@ RSpec.describe "WCA Live API" do
       expect(round.live_results.count(&:complete?)).to eq(0)
       expect(round.completed_competitors).to eq(0)
     end
+
+    it "refuses to clear a round that is not open" do
+      sign_in delegate
+
+      round = create(:round, number: 1, event_id: "333", competition: competition)
+
+      put api_v1_competition_live_live_round_clear_path(competition.id, round.wcif_id), as: :json
+
+      expect(response).to have_http_status(:bad_request)
+      expect(response.parsed_body["error"]).to eq Live::ErrorCodes::ROUND_NOT_OPEN
+    end
   end
 
   describe "PUT #clear_competitor" do

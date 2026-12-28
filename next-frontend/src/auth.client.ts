@@ -17,9 +17,9 @@ export const { useSession, signOut } = authClient;
 export type Session = typeof authClient.$Infer.Session;
 
 /** Wrapped rather than re-exported so call sites do not repeat the provider id. */
-export function signIn(callbackURL?: string) {
+export function signIn() {
   return authClient.signIn.social({
     provider: WCA_PROVIDER_ID,
-    callbackURL: callbackURL ?? window.location.href,
+    callbackURL: window.location.href,
   });
 }

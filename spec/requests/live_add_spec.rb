@@ -88,7 +88,7 @@ RSpec.describe "WCA Live API" do
 
       post api_v1_competition_live_add_results_path(competition.id, round.wcif_id), params: live_request, as: :json
       expect(response).not_to be_successful
-      expect(response.parsed_body["status"]).to eq "user is not part of this round"
+      expect(response.parsed_body["error"]).to eq Live::ErrorCodes::COMPETITOR_NOT_IN_ROUND
     end
   end
 end

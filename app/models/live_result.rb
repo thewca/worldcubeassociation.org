@@ -10,6 +10,9 @@ class LiveResult < ApplicationRecord
   alias_method :attempts, :live_attempts
 
   has_many :live_result_history_entries, dependent: :delete_all
+  has_one :last_scoretaking_entry, -> { action_type_scoretaking.order(entered_at: :desc) }, class_name: "LiveResultHistoryEntry", inverse_of: :live_result
+  has_one :last_scoretaker, through: :last_scoretaking_entry, source: :entered_by
+  has_many :live_records, dependent: :destroy
 
   after_save :trigger_recompute, if: :should_recompute?
 
@@ -62,7 +65,7 @@ class LiveResult < ApplicationRecord
     super(DEFAULT_SERIALIZE_OPTIONS.merge(options || {}))
   end
 
-  delegate :event_id, :format_id, :round_type_id, :competition_id, to: :round
+  delegate :event_id, :format_id, :round_type_id, :competition_id, :competition_name, :competition_scoretaking_software, to: :round
   delegate :registrant_id, to: :registration
 
   def event
@@ -224,7 +227,7 @@ class LiveResult < ApplicationRecord
   end
 
   def forecast_statistics
-    return nil if complete?
+    return nil if complete? || live_attempts.empty?
 
     LiveResult.compute_forecast_statistics(live_attempts.as_json, round)
   end

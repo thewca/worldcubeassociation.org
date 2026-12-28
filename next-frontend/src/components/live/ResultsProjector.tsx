@@ -20,7 +20,10 @@ import {
   CompetitorWithResults,
   mergeAndOrderResults,
 } from "@/lib/live/mergeAndOrderResults";
-import { LiveTableHeader } from "@/components/live/Cells";
+import {
+  HANGING_BADGE_PADDING,
+  LiveTableHeader,
+} from "@/components/live/Cells";
 import { rankingCellColorPalette } from "@/lib/live/rankingCellColorPalette";
 import { padSkipped } from "@/lib/live/padSkipped";
 import { parseActivityCode } from "@/lib/wca/wcif/rounds";
@@ -134,7 +137,7 @@ function ResultsProjector({
                   <IconButton
                     variant="ghost"
                     onClick={() => setStatus("hiding")}
-                    aria-label="Play"
+                    aria-label={t("competitions.live.projector.play")}
                     size="lg"
                     me={2}
                   >
@@ -144,7 +147,7 @@ function ResultsProjector({
                   <IconButton
                     variant="ghost"
                     onClick={() => setStatus("paused")}
-                    aria-label="Pause"
+                    aria-label={t("competitions.live.projector.pause")}
                     size="lg"
                     me={2}
                   >
@@ -153,7 +156,7 @@ function ResultsProjector({
                 )}
                 <IconButton
                   variant="ghost"
-                  aria-label="Close"
+                  aria-label={t("page.executives.close")}
                   size="lg"
                   onClick={disableProjectorView}
                 >
@@ -261,9 +264,11 @@ function ResultsProjector({
                                   key={i18nKey}
                                   textAlign="end"
                                   fontWeight={statIndex === 0 ? 600 : 400}
+                                  _last={{ paddingEnd: HANGING_BADGE_PADDING }}
                                 >
                                   <WithRecordTag
                                     recordTag={result[recordTagField]}
+                                    hanging
                                   >
                                     {formatAttemptResult(
                                       result[field],

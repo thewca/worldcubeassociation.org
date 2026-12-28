@@ -303,6 +303,30 @@ export const resultConditionToString = (
   }
 };
 
+export const roundAdvancementToString = (
+  t: TFunction,
+  round: Pick<WcifRound, "id" | "format" | "linkedRounds">,
+  rounds: Pick<WcifRound, "participationRuleset">[],
+  eventId: string,
+) => {
+  // The rounds of a Dual Round share one participation source, so no round
+  //   names an earlier round of the link as its source: everyone proceeds
+  const lastLinkedRoundId = round.linkedRounds?.at(-1);
+  const isLeadingLinkedRound =
+    lastLinkedRoundId !== undefined && lastLinkedRoundId !== round.id;
+
+  if (isLeadingLinkedRound) {
+    return t("advancement_condition.all_advance");
+  }
+
+  const resultCondition = advancementResultCondition(round.id, rounds);
+
+  return (
+    resultCondition &&
+    resultConditionToString(t, resultCondition, eventId, round.format)
+  );
+};
+
 export const qualificationToString = (
   t: TFunction,
   wcifQualification: WcifQualification,

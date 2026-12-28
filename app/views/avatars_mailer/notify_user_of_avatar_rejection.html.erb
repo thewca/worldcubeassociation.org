@@ -9,4 +9,12 @@
   </p>
 <% end %>
 
+<% if @avatar_picture.present? %>
+  <p>
+    This is the picture that was rejected:
+    <br>
+    <%= image_tag @avatar_picture.url, alt: @avatar_picture.filename %>
+  </p>
+<% end %>
+
 <p>Please provide a more suitable picture.</p>

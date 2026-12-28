@@ -27,6 +27,15 @@ Rails.application.config.middleware.insert_before 0, Rack::Cors do
         max_age: 0,
         credentials: false,
       )
+
+      # OIDC-relevant endpoints.
+      #   See https://gitlab.com/gitlab-org/gitlab/-/merge_requests/63276/diffs for an example reference,
+      #   although they are much stricter about OPTIONS in their PR whereas we just add it normally.
+      resource '/.well-known/*', headers: :any, methods: %i[get head options], credentials: false
+      resource '/oauth/discovery/*', headers: :any, methods: %i[get head options], credentials: false
+      resource '/oauth/token', headers: %w[Authorization], methods: %i[post options], credentials: false
+      resource '/oauth/revoke', headers: %w[Authorization], methods: %i[post options], credentials: false
+      resource '/oauth/userinfo', headers: %w[Authorization], methods: %i[get head post options], credentials: false
     end
   end
 end

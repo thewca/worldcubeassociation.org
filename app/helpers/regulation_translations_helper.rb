@@ -19,7 +19,7 @@ module RegulationTranslationsHelper
                                        .index_by { |object| File.basename(File.dirname(object.key)) }
                                        .transform_values { |object| object.get.body.read.strip }
                                        .transform_values { |raw| JSON.parse(raw, symbolize_names: true) }
-                                       .map { |k, hash| with_relative_url(hash, k) }
+                                       .map { |k, hash| with_url(hash, k) }
 
       @@metadata_cache = metadata_index
       @@cached_for_hash = build_hash
@@ -28,8 +28,8 @@ module RegulationTranslationsHelper
     @@metadata_cache
   end
 
-  private def with_relative_url(hash, tag)
-    hash[:url] = "./#{tag}"
+  private def with_url(hash, tag)
+    hash[:url] = "/regulations/translations/#{tag}"
     hash
   end
 

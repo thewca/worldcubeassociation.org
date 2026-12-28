@@ -2039,8 +2039,6 @@ it:
             evento, e la competizione non consente ulteriori modifiche 
             all'iscrizione agli eventi. L'aggiunta sarà comunque possibile, ma 
             assicurati di voler procedere.
-          round_closed: Non è possibile inserire un partecipante in un turno già
-            chiuso
         close: Chiudi
         submit_results: Invia risultati
         add_to_batch: Aggiungi al batch
@@ -2051,8 +2049,6 @@ it:
       results:
         competitor: Partecipante
         mean: Media
-      errors:
-        round_closed: Il turno non è ancora aperto
       manage_rounds: Gestisci turni
       incompatible:
         external: Questa competizione utilizza software di terze parti per 
@@ -2339,10 +2335,6 @@ it:
         open: Aperte
         not_open: Non ancora aperte
         closed: Chiuse
-      currently_displaying:
-        one: 'Attualmente visualizzata: %{count} competizione'
-        many: 'Attualmente visualizzate: %{count} competizioni'
-        other: 'Attualmente visualizzate: %{count} competizioni'
       register_now: Iscriviti ora
       view_competition: Vedi competizione
       why_compete_description_html: |-
@@ -3319,12 +3311,12 @@ it:
         register: Registrati
         competitors: Partecipanti
         scrambles: Scramble
+      general: "Generale"
+      more: "Di più"
+      admin: "Admin"
+      results: "Risultati"
+      events: "Eventi"
     results_table:
-      h2h_results_disclaimer: >-
-        I risultati sono stati determinati tramite una finale testa a testa.
-        Sono riportati solo l'ordine di piazzamento e il miglior tempo. La
-        visualizzazione completa dei risultati testa a testa è ancora in fase di
-        sviluppo.
       wca_profile: Profilo WCA
       event: Evento
       round: Turno

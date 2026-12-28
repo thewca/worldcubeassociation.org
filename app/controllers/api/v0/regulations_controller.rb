@@ -7,13 +7,13 @@ class Api::V0::RegulationsController < Api::V0::ApiController
 
   def translations
     if Rails.env.local?
-      return render json: { current: [{ version: "2025-01-01", language: "简体中文", language_english: "Chinese", url: "./chinese" },
-                                      { version: "2025-01-01", language: "Nederlands", language_english: "Dutch", url: "./dutch" },
-                                      { version: "2025-01-01", language: "Tiếng Việt", language_english: "Vietnamese", url: "./vietnamese" }],
-                            outdated: [{ version: "2024-01-01", language: "Svenska", language_english: "Swedish", url: "./swedish" },
-                                       { version: "2023-08-01", language: "Русский", language_english: "Russian", url: "./russian" },
-                                       { version: "2015-07-01", language: "Português Europeu", language_english: "Portuguese, Europe", url: "./portuguese-european" },
-                                       { version: "2014-01-01", language: "Беларуская мова", language_english: "Belarusian", url: "./belarusian" }] }
+      return render json: { current: [{ version: "2025-01-01", language: "简体中文", language_english: "Chinese", url: "/regulations/translations/chinese" },
+                                      { version: "2025-01-01", language: "Nederlands", language_english: "Dutch", url: "/regulations/translations/dutch" },
+                                      { version: "2025-01-01", language: "Tiếng Việt", language_english: "Vietnamese", url: "/regulations/translations/vietnamese" }],
+                            outdated: [{ version: "2024-01-01", language: "Svenska", language_english: "Swedish", url: "/regulations/translations/swedish" },
+                                       { version: "2023-08-01", language: "Русский", language_english: "Russian", url: "/regulations/translations/russian" },
+                                       { version: "2015-07-01", language: "Português Europeu", language_english: "Portuguese, Europe", url: "/regulations/translations/portuguese-european" },
+                                       { version: "2014-01-01", language: "Беларуская мова", language_english: "Belarusian", url: "/regulations/translations/belarusian" }] }
     end
 
     render json: { current: helpers.current_reg_translations, outdated: helpers.outdated_reg_translations }

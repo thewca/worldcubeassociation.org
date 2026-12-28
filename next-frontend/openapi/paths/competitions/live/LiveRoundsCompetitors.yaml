@@ -31,6 +31,8 @@ put:
             properties:
               competitor:
                 $ref: '../../../schemas/live/LiveCompetitor.yaml'
+    '400':
+      $ref: '../../../errorResponses/LiveError.yaml'
 delete:
   summary: Quits a competitor from the round and advances the next one if prompted
   tags:
@@ -75,3 +77,5 @@ delete:
             properties:
               quit:
                 type: number
+    '400':
+      $ref: '../../../errorResponses/LiveError.yaml'

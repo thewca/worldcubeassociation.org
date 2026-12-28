@@ -14,10 +14,12 @@ export default function PsychSheet({
   competitionId,
   eventId,
   t,
+  loggedUserId,
 }: {
   competitionId: string;
   eventId: string;
   t: TFunction;
+  loggedUserId?: number;
 }) {
   // Until the user picks a column, the backend sorts by the event's
   // recommended format, so 333bf and friends open on single rather than average.
@@ -54,6 +56,7 @@ export default function PsychSheet({
         sortBy={data.sort_by}
         t={t}
         setSortBy={setSortBy}
+        loggedUserId={loggedUserId}
       />
     </>
   );

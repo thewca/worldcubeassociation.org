@@ -70,7 +70,7 @@ module Live
     end
 
     def self.state_hash(live_state)
-      Digest::SHA1.hexdigest(live_state.to_json)
+      Digest::SHA1.hexdigest(live_state.sort_by { it["registration_id"] }.to_json)
     end
 
     COMPRESSION_MAP = {

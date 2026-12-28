@@ -20,7 +20,7 @@ Rails.application.routes.draw do
 
   # Prevent account deletion, and overrides the sessions controller for 2FA.
   #  https://github.com/plataformatec/devise/wiki/How-To:-Disable-user-from-destroying-their-account
-  devise_for :users, skip: :registrations, controllers: { sessions: "sessions" }
+  devise_for :users, skip: :registrations, controllers: { sessions: "sessions", passwords: "accounts/passwords" }
   devise_scope :user do
     get 'staging_login', to: 'sessions#staging_oauth_login' unless EnvConfig.WCA_LIVE_SITE?
     resource :registration,
@@ -372,12 +372,14 @@ Rails.application.routes.draw do
     get '/', to: redirect('/help/api', status: 302)
 
     namespace :v1 do
+      get '/persons/:wca_id' => 'persons#show', as: :person
       get '/persons/:wca_id/results' => 'persons#results', as: :person_results
       get '/persons/:wca_id/records' => 'persons#records', as: :person_records
       get '/geocoding/search' => 'geocoding#search', as: :geocoding_search
       get '/competitions/live' => 'competitions#live', as: :live_competitions
+      get '/competitions/live/records' => 'competitions#live_records', as: :live_records
 
-      resources :competitions, only: [] do
+      resources :competitions, only: %i[show] do
         get '/results' => 'competitions#results', as: :results
         get '/podiums' => 'competitions#podiums', as: :podiums
         get '/head-to-head' => 'competitions#head_to_head', as: :head_to_head
@@ -392,6 +394,7 @@ Rails.application.routes.draw do
           delete '/rounds/:round_id/bulk_quit' => 'live#bulk_quit_competitors', as: :bulk_quit_competitors_from_round
           delete '/rounds/:round_id/:registration_id' => 'live#quit_competitor', as: :quit_competitor_from_round
           put '/rounds/:round_id/:registration_id/clear' => 'live#clear_competitor', as: :clear_competitor_in_round
+          get '/rounds/:round_id/double_check' => 'live#double_check', as: :live_round_double_check
           get '/rounds/:round_id/next_if_quit' => 'live#next_if_quit', as: :next_advancing_competitor
           get '/rounds/:round_id/addable_competitors' => 'live#can_be_added_to_round', as: :addable_competitors_for_round
           put '/rounds/:round_id/:registration_id' => 'live#add_competitor_to_round', as: :add_competitor_to_round
@@ -524,6 +527,10 @@ Rails.application.routes.draw do
       namespace :wfc do
         resources :xero_users, only: %i[index create update]
         resources :dues_redirects, only: %i[index create destroy]
+      end
+      namespace :weat do
+        # Region ids are country names or continent ids, so allow dots and spaces in them
+        resources :lead_organizer_regions, only: %i[index create destroy], constraints: { id: %r{[^/]+} }
       end
     end
   end

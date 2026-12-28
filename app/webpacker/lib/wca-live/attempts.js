@@ -1,3 +1,4 @@
+import _ from 'lodash';
 import { events } from '../wca-data.js.erb';
 
 export const SKIPPED_VALUE = 0;
@@ -19,25 +20,34 @@ function compareAttemptResults(attemptResult1, attemptResult2) {
   return attemptResult1 - attemptResult2;
 }
 
-function mean(x, y, z) {
-  return Math.round((x + y + z) / 3);
+const CENTISECONDS_PER_SECOND = 100;
+const TEN_MINUTES_IN_CENTISECONDS = 10 * 60 * CENTISECONDS_PER_SECOND;
+
+function countingAttempts(attemptResults) {
+  switch (attemptResults.length) {
+    case 3:
+      return attemptResults;
+    case 5:
+      return attemptResults.toSorted(compareAttemptResults).slice(1, 4);
+    default:
+      throw new Error(
+        `Invalid number of attempt results, expected 3 or 5, given ${attemptResults.length}.`,
+      );
+  }
 }
 
-function meanOf3(attemptResults) {
-  if (!attemptResults.every(isComplete)) return DNF_VALUE;
-  return mean(...attemptResults);
-}
+/* Required by Regulations 9f1, 9f2 and 9f10. */
+function meanOfAttempts(attempts, eventId) {
+  if (!attempts.every(isComplete)) return DNF_VALUE;
 
-function averageOf5(attemptResults) {
-  const [, x, y, z] = attemptResults.slice().sort(compareAttemptResults);
-  return meanOf3([x, y, z]);
-}
+  const sum = _.sum(attempts);
+  if (eventId === '333fm') return Math.round((sum * 100) / attempts.length);
 
-/* See: https://www.worldcubeassociation.org/regulations/#9f2 */
-function roundOver10Mins(value) {
-  if (!isComplete(value)) return value;
-  if (value <= 10 * 6000) return value;
-  return Math.round(value / 100) * 100;
+  const mean = sum / attempts.length;
+  if (mean > TEN_MINUTES_IN_CENTISECONDS) {
+    return Math.round(mean / CENTISECONDS_PER_SECOND) * CENTISECONDS_PER_SECOND;
+  }
+  return Math.round(mean);
 }
 
 /**
@@ -77,13 +87,12 @@ export function average(attemptResults, eventId) {
   if (attemptResults.some(isSkipped)) return SKIPPED_VALUE;
 
   if (eventId === '333fm') {
-    const scaled = attemptResults.map((attemptResult) => attemptResult * 100);
     switch (attemptResults.length) {
       case 1:
       case 2:
         return SKIPPED_VALUE;
       case 3:
-        return meanOf3(scaled);
+        return meanOfAttempts(attemptResults, eventId);
       default:
         throw new Error(
           `Invalid number of attempt results, expected 1, 2, or 3, given ${attemptResults.length}.`,
@@ -91,16 +100,7 @@ export function average(attemptResults, eventId) {
     }
   }
 
-  switch (attemptResults.length) {
-    case 3:
-      return roundOver10Mins(meanOf3(attemptResults));
-    case 5:
-      return roundOver10Mins(averageOf5(attemptResults));
-    default:
-      throw new Error(
-        `Invalid number of attempt results, expected 3 or 5, given ${attemptResults.length}.`,
-      );
-  }
+  return meanOfAttempts(countingAttempts(attemptResults), eventId);
 }
 
 /**

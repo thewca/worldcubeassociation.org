@@ -299,7 +299,9 @@ class Api::V0::CompetitionsController < Api::V0::ApiController
 
     wcif = wcif["_json"] || wcif
 
-    competition.set_wcif!(wcif, require_user!)
+    editing_user = require_user!
+    competition.set_wcif!(wcif, editing_user)
+    CreateWcifRevisionJob.perform_later(competition, editing_user, doorkeeper_token&.application)
     render json: {
       status: "Successfully saved WCIF",
     }

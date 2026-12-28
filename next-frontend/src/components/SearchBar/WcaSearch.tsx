@@ -14,6 +14,7 @@ import useDebounce from "@/lib/hooks/useDebounce";
 import useAPI from "@/lib/wca/useAPI";
 import { useT } from "@/lib/i18n/useI18n";
 import SearchResultContent from "@/components/search/SearchResultContent";
+import { useCloseMobileNav } from "@/components/MobileNav";
 import {
   searchPageRoute,
   searchResultRoute,
@@ -90,6 +91,7 @@ export default function WcaSearch() {
   const { t } = useT();
   const api = useAPI();
   const router = useRouter();
+  const closeMobileNav = useCloseMobileNav();
 
   const [query, setQuery] = useState("");
   const [highlightedValue, setHighlightedValue] = useState<string | null>(null);
@@ -132,6 +134,17 @@ export default function WcaSearch() {
     itemToString: itemLabel,
   });
 
+  // The navbar survives client-side navigation, so before navigating we close the
+  // mobile drawer and dismiss the keyboard. Otherwise the open menu covers the new
+  // page and it looks like nothing happened. Both exit paths run while the input
+  // has focus, so blurring the active element targets the input.
+  const leaveSearch = () => {
+    closeMobileNav();
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+  };
+
   // Enter with nothing highlighted used to close the box and go nowhere. Anything the competitor
   //   has typed is a good enough query for the full search page, so send them there.
   //   `isComposing` leaves Enter alone while an IME candidate is being confirmed.
@@ -142,6 +155,7 @@ export default function WcaSearch() {
       !event.nativeEvent.isComposing &&
       query.length > 0
     ) {
+      leaveSearch();
       router.push(searchPageRoute(query));
     }
   };
@@ -150,6 +164,8 @@ export default function WcaSearch() {
     const selected = items.find((item) => itemValue(item) === value);
 
     if (!selected) return;
+
+    leaveSearch();
 
     // Regulations live in a document that Next.js doesn't route, so they need a
     // full navigation rather than a client-side push.
