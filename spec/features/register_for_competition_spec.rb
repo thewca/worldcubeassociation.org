@@ -231,6 +231,8 @@ RSpec.feature "Registering for a competition", :js do
         :visible,
         :stripe_connected,
         delegates: [delegate],
+        base_entry_fee_lowest_denomination: 1000,
+        currency_code: "USD",
         refund_policy_percent: 90,
         refund_policy_limit_date: 2.weeks.from_now,
       )

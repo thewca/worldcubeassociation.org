@@ -75,6 +75,7 @@ function calculatePolicyRefundAmount({
     return null;
   }
 
+  // Amounts are integer minor units; round down so the refund never exceeds the policy percentage.
   return Math.floor((baseEntryFee * refundPolicyPercent) / 100);
 }
 
