@@ -5583,9 +5583,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tanstack/eslint-plugin-query@npm:^5.108.9":
-  version: 5.108.9
-  resolution: "@tanstack/eslint-plugin-query@npm:5.108.9"
+"@tanstack/eslint-plugin-query@npm:^5.108.11":
+  version: 5.108.11
+  resolution: "@tanstack/eslint-plugin-query@npm:5.108.11"
   dependencies:
     "@typescript-eslint/utils": "npm:^8.71.0"
   peerDependencies:
@@ -5594,7 +5594,7 @@ __metadata:
   peerDependenciesMeta:
     typescript:
       optional: true
-  checksum: 10c0/31e4d4849c0d26e4a2d072063eddc6c3d2cf4164dee5b7f1a47626dda783a03c131614ffe1db8407d3809711a23d512ca2f1f470f599ecc5d68824d83dc631a3
+  checksum: 10c0/9883b7a894fa5bc21f23d310a5ca31c138a892cee72c2ccc4d6181383a234ab6b349700a85d6a5619ffedaead1e35274b02c7b398caa720ad2f67fe3f2674bc7
   languageName: node
   linkType: hard
 
@@ -5616,10 +5616,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tanstack/query-core@npm:5.108.9":
-  version: 5.108.9
-  resolution: "@tanstack/query-core@npm:5.108.9"
-  checksum: 10c0/d6a8dd6de4fd5bc8b4cb46d738dea3788d485f7077e00627c432a32eb361bcfe82770e949e627d3a6035bc7c519252cbadef46a36c7c89a45dd39c63553dd790
+"@tanstack/query-core@npm:5.108.11":
+  version: 5.108.11
+  resolution: "@tanstack/query-core@npm:5.108.11"
+  checksum: 10c0/b815f6dc1df90a46ff571c17dc0b4625f6fe48f680a44c74fc4425bec59990c6b7873ee8d8e8eb9ce02b889e0682e89d48d2e2526e8eaa399c566e62ee2e8e52
   languageName: node
   linkType: hard
 
@@ -5638,18 +5638,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tanstack/react-query@npm:^5.108.9":
-  version: 5.108.9
-  resolution: "@tanstack/react-query@npm:5.108.9"
+"@tanstack/react-query@npm:^5.108.11":
+  version: 5.108.11
+  resolution: "@tanstack/react-query@npm:5.108.11"
   dependencies:
-    "@tanstack/query-core": "npm:5.108.9"
+    "@tanstack/query-core": "npm:5.108.11"
   peerDependencies:
     "@types/react": ^18 || ^19
     react: ^18 || ^19
   peerDependenciesMeta:
     "@types/react":
       optional: true
-  checksum: 10c0/d47a65023fdb5f2dcd9d9581d049be1be04651ffc1a6b03e170f1a2ac30ed8b88ade8a87fe50332e95115ccb21a4fe71fd4a9038f08ec653313cb0ebcc5eb077
+  checksum: 10c0/0bd329e2171cd04bf7350b1f0614fbafca5c29d2c03e662462b013fc33f1090f598e5aac35f59ba98d4bbf69ca2d5e91dd54b3c024b4eac285e5c27c360c6a6a
   languageName: node
   linkType: hard
 
@@ -13100,9 +13100,9 @@ __metadata:
     "@stripe/react-stripe-js": "npm:^8.0.0"
     "@stripe/stripe-js": "npm:^10.1.0"
     "@stylistic/eslint-plugin": "npm:^6.0.0"
-    "@tanstack/eslint-plugin-query": "npm:^5.108.9"
+    "@tanstack/eslint-plugin-query": "npm:^5.108.11"
     "@tanstack/react-form": "npm:^1.33.6"
-    "@tanstack/react-query": "npm:^5.108.9"
+    "@tanstack/react-query": "npm:^5.108.11"
     "@tanstack/react-virtual": "npm:^3.15.4"
     "@testing-library/dom": "npm:^10.4.2"
     "@testing-library/jest-dom": "npm:^8.0.0"
