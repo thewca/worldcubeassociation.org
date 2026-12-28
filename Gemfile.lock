@@ -183,7 +183,7 @@ GEM
       uniform_notifier (~> 1.11)
     byebug (13.0.0)
       reline (>= 0.6.0)
-    camertron-eprun (1.1.1)
+    camertron-eprun (3.0.0)
     capybara (3.40.0)
       addressable
       matrix
@@ -203,7 +203,7 @@ GEM
     childprocess (5.1.0)
       logger (~> 1.5)
     chunky_png (1.4.0)
-    cldr-plurals-runtime-rb (1.1.0)
+    cldr-plurals-runtime-rb (1.2.0)
     cocoon (1.2.15)
     coderay (1.1.3)
     concurrent-ruby (1.3.8)
@@ -922,8 +922,9 @@ GEM
     translighterate (0.3.0)
       actionview (>= 6.0)
     tsort (0.2.0)
-    twitter_cldr (6.14.0)
+    twitter_cldr (6.15.0)
       base64
+      bigdecimal
       camertron-eprun
       cldr-plurals-runtime-rb (~> 1.1)
       tzinfo
@@ -1184,13 +1185,13 @@ CHECKSUMS
   bullet (8.3.1) sha256=e38418cc49c9cf3fae2a2a0f04ec152fec4b57f12752b6e678f54bf847baab53
   bundler (4.0.23) sha256=407ba8a1d928f412847f819aa5f8b6aef7c59fb51feb517112af8a165487287b
   byebug (13.0.0) sha256=d2263efe751941ca520fa29744b71972d39cbc41839496706f5d9b22e92ae05d
-  camertron-eprun (1.1.1) sha256=9a8e337916445e62648f6a4f35d229302fc44c50549cc881bff1e296ccf9ce4b
+  camertron-eprun (3.0.0) sha256=e41c5f4a8841ecff54a746fa266aee7a8a4e9564d663c661f6c5ca204a569c1d
   capybara (3.40.0) sha256=42dba720578ea1ca65fd7a41d163dd368502c191804558f6e0f71b391054aeef
   capybara-playwright-driver (0.5.16) sha256=286396db4cb541b200bc88fe6545f6e73c1ec79bca99214045e39e94ac6fb9b5
   capybara-screenshot (1.0.27) sha256=afa1896cc23df77be1774e8d3b3ce3953bf060aeaa04ff87607b5daf689174f2
   childprocess (5.1.0) sha256=9a8d484be2fd4096a0e90a0cd3e449a05bc3aa33f8ac9e4d6dcef6ac1455b6ec
   chunky_png (1.4.0) sha256=89d5b31b55c0cf4da3cf89a2b4ebc3178d8abe8cbaf116a1dba95668502fdcfe
-  cldr-plurals-runtime-rb (1.1.0) sha256=2353875af89be9fac049c60891e973825b24a979eeef7274093c9ff5fd56dfa9
+  cldr-plurals-runtime-rb (1.2.0) sha256=8fa697e8b3cc2e7e37f48f871ccd967eff5acc59067a186895e897c8f88829eb
   cocoon (1.2.15) sha256=d08f14e69653287d7a060ee43389b8c824e55191dffbca0c5c586f38ef491f0d
   coderay (1.1.3) sha256=dc530018a4684512f8f38143cd2a096c9f02a1fc2459edcfe534787a7fc77d4b
   concurrent-ruby (1.3.8) sha256=b2f1be836e968ccc78ccfce277ea79c72a88633f22306782c16ff23fb415d1e1
@@ -1493,7 +1494,7 @@ CHECKSUMS
   trailblazer-option (0.1.2) sha256=20e4f12ea4e1f718c8007e7944ca21a329eee4eed9e0fa5dde6e8ad8ac4344a3
   translighterate (0.3.0) sha256=484ec67fab8c7ad5666aa9b1892b9c704446364805f576fabaefca553a4aff82
   tsort (0.2.0) sha256=9650a793f6859a43b6641671278f79cfead60ac714148aabe4e3f0060480089f
-  twitter_cldr (6.14.0) sha256=5d18c23097008bcda542a260535766fdfc49d982d5eedf2486d19f368aa8c7a4
+  twitter_cldr (6.15.0) sha256=fef1d672704b0c2a7d5e2a4691c138853c1786385bb20d58b1b6f3803d0d2a58
   tzf (2.1.0) sha256=6ef64b226023b4c31ffffeaad42e71588d1691fb0876137e7ae0423a49209d22
   tzf (2.1.0-aarch64-linux) sha256=330bcd91880b37adbf541ec31575be82043b2c8953a8bcf9c72dacd49633f066
   tzf (2.1.0-arm64-darwin) sha256=38c874461ab298e615d548c69eaab395b45f920335f842ca3345148054800321
