@@ -2404,6 +2404,10 @@ RSpec.describe Competition do
     let(:organizer) { create(:user) }
     let(:competition) { build(:competition, organizers: [organizer]) }
 
+    before do
+      ServerSetting.create!(name: ServerSetting::LEAD_ORGANIZER_REGIONS, value: { "USA" => { type: "Country", effective_date: "2000-01-01" } }.to_json)
+    end
+
     it "accepts one of the competition's organizers" do
       competition.lead_organizer = organizer
 
@@ -2414,6 +2418,27 @@ RSpec.describe Competition do
       competition.lead_organizer = create(:user)
 
       expect(competition).to be_invalid_with_errors(lead_organizer_id: ["is not included in the list"])
+    end
+
+    it "rejects a competition outside the pilot" do
+      competition.country_id = "Canada"
+      competition.lead_organizer = organizer
+
+      expect(competition).to be_invalid_with_errors(lead_organizer_id: ["A Lead Organizer can only be chosen for competitions in the Lead Organizer pilot."])
+    end
+
+    it "is kept when the competition leaves the pilot" do
+      lead_organizer_competition = create(:competition, organizers: [organizer], lead_organizer: organizer)
+      ServerSetting.find_by!(name: ServerSetting::LEAD_ORGANIZER_REGIONS).update!(value: {}.to_json)
+
+      expect(lead_organizer_competition).to be_valid
+    end
+
+    it "cannot be removed from the organizers" do
+      lead_organizer_competition = create(:competition, organizers: [organizer, create(:user)], lead_organizer: organizer)
+      lead_organizer_competition.organizer_ids = lead_organizer_competition.organizer_ids - [organizer.id]
+
+      expect(lead_organizer_competition).to be_invalid_with_errors(organizer_ids: [I18n.t('competitions.errors.lead_organizer_removal_blocked')])
     end
 
     it "is not copied to a cloned competition" do

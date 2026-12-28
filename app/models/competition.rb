@@ -80,9 +80,17 @@ class Competition < ApplicationRecord
   scope :between_dates, ->(start_date, end_date) { where("start_date <= ? AND end_date >= ?", end_date, start_date) }
   scope :end_date_passed_since, ->(num_days) { where(end_date: ...(num_days.days.ago)) }
   scope :belongs_to_region, lambda { |region_id|
-    joins(:country).where(
-      "country_id = :region_id OR countries.continent_id = :region_id", region_id: region_id
-    )
+    region_countries = Country.c_values.select { |country| region_id.in?([country.id, country.continent_id]) }
+
+    # Multi-location competitions belong to a fictive country like "Multiple Countries (World)",
+    #   so their actual countries are only known through their venues.
+    multi_location_competition_ids = CompetitionVenue.joins(:competition)
+                                                     .where(competitions: { country_id: Country::FICTIVE_IDS })
+                                                     .where(country_iso2: region_countries.pluck(:iso2))
+                                                     .distinct
+                                                     .pluck(:competition_id)
+
+    where(country_id: region_countries.pluck(:id)).or(where(id: multi_location_competition_ids))
   }
   scope :contains, lambda { |search_term|
     where(
@@ -280,7 +288,7 @@ class Competition < ApplicationRecord
   validates :event_restrictions_reason, presence: true, if: :event_restrictions?
   validates :main_event_id, inclusion: { in: :event_ids, allow_nil: true }
   validates :lead_delegate_id, presence: { if: :lead_delegate_required? }, inclusion: { in: :delegate_ids, allow_nil: true }
-  validates :lead_organizer_id, inclusion: { in: :organizer_ids, allow_nil: true }
+  validates :lead_organizer_id, inclusion: { in: :organizer_ids, allow_nil: true }, if: :will_save_change_to_lead_organizer_id?
 
   # Validations are used to show form errors to the user. If string columns aren't validated for length, it produces an unexplained error for the user
   validates :name, length: { maximum: MAX_NAME_LENGTH }
@@ -978,6 +986,16 @@ class Competition < ApplicationRecord
     organizers.each do |organizer|
       errors.add(:organizer_ids, "#{organizer.name}: #{organizer.cannot_organize_competition_reasons.to_sentence}") if organizer&.cannot_organize_competition_reasons.present?
     end
+  end
+
+  validate :lead_organizer_only_in_pilot, if: :will_save_change_to_lead_organizer_id?
+  private def lead_organizer_only_in_pilot
+    errors.add(:lead_organizer_id, I18n.t('competitions.errors.not_in_lead_organizer_pilot')) if lead_organizer_id.present? && !lead_organizer_enabled?
+  end
+
+  validate :lead_organizer_stays_organizer, unless: :will_save_change_to_lead_organizer_id?
+  private def lead_organizer_stays_organizer
+    errors.add(:organizer_ids, I18n.t('competitions.errors.lead_organizer_removal_blocked')) if lead_organizer_id.present? && organizer_ids.exclude?(lead_organizer_id)
   end
 
   validate :registration_must_close_after_it_opens
@@ -1744,15 +1762,14 @@ class Competition < ApplicationRecord
       continent = Continent.find(params[:continent])
       raise WcaExceptions::BadApiParameter.new("Invalid continent: '#{params[:continent]}'") unless continent
 
-      competitions = competitions.joins(:country)
-                                 .where(country: { continent: continent })
+      competitions = competitions.belongs_to_region(continent.id)
     end
 
     if params[:country_iso2].present?
       country = Country.find_by(iso2: params[:country_iso2])
       raise WcaExceptions::BadApiParameter.new("Invalid country_iso2: '#{params[:country_iso2]}'") unless country
 
-      competitions = competitions.where(country_id: country.id)
+      competitions = competitions.belongs_to_region(country.id)
     end
 
     if params[:delegate].present?
@@ -2460,10 +2477,10 @@ class Competition < ApplicationRecord
     V1_DISTINCT_DELEGATE_STATUSES.include?(status) ? status : RolesMetadataDelegateRegions.statuses[:delegate]
   end
 
-  # TODO: add `lead_organizer` once lead organizers are stored
   private def v1_team_roles(member)
     [
       ("organizer" if organizers.include?(member)),
+      ("lead_organizer" if member.id == lead_organizer_id),
       v1_delegate_role(member),
       ("lead_delegate" if member.id == lead_delegate_id),
     ].compact
@@ -2674,6 +2691,7 @@ class Competition < ApplicationRecord
         "leadDelegateId" => lead_delegate_id,
         "traineeDelegateIds" => trainee_delegate_ids,
         "organizerIds" => organizer_ids,
+        "leadOrganizerId" => lead_organizer_id,
         "contact" => contact,
       },
       "championships" => championship_types,
@@ -2782,6 +2800,7 @@ class Competition < ApplicationRecord
         "leadDelegateId" => errors[:lead_delegate_id],
         "traineeDelegateIds" => errors[:trainee_delegate_ids],
         "organizerIds" => errors[:organizer_ids],
+        "leadOrganizerId" => errors[:lead_organizer_id],
         "contact" => errors[:contact],
       },
       "championships" => errors[:championships],
@@ -2957,6 +2976,7 @@ class Competition < ApplicationRecord
       lead_delegate_id: form_data.dig('staff', 'leadDelegateId'),
       trainee_delegate_ids: form_data.dig('staff', 'traineeDelegateIds'),
       organizer_ids: form_data.dig('staff', 'organizerIds'),
+      lead_organizer_id: form_data.dig('staff', 'leadOrganizerId'),
       contact: form_data.dig('staff', 'contact'),
       remarks: form_data['remarks'],
       registration_open: form_data.dig('registration', 'openingDateTime')&.presence,
@@ -3142,6 +3162,7 @@ class Competition < ApplicationRecord
               "items" => { "type" => "integer" },
               "uniqueItems" => true,
             },
+            "leadOrganizerId" => { "type" => %w[integer null] },
             "contact" => { "type" => %w[string null] },
           },
         },

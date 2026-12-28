@@ -580,9 +580,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@aws-sdk/credential-providers@npm:^3.1194.0":
-  version: 3.1194.0
-  resolution: "@aws-sdk/credential-providers@npm:3.1194.0"
+"@aws-sdk/credential-providers@npm:^3.1197.0":
+  version: 3.1197.0
+  resolution: "@aws-sdk/credential-providers@npm:3.1197.0"
   dependencies:
     "@aws-sdk/core": "npm:^3.982.2"
     "@aws-sdk/credential-provider-cognito-identity": "npm:^3.973.2"
@@ -600,7 +600,7 @@ __metadata:
     "@smithy/credential-provider-imds": "npm:^4.6.0"
     "@smithy/types": "npm:^4.21.0"
     tslib: "npm:^2.6.2"
-  checksum: 10c0/7e4ff36109e4dc31d9969b4d267bba48f8578950b01c2af986a72b238b1810b98d04dd3e60f9455e9b8bfe2dcebcef79692cd46251c562e1dca6a56aa4ae4270
+  checksum: 10c0/58b56bf4f96aecfea4bcccf8789ba978768e717763948dd19eae11269ab7580caeb83fa2615f6cd13e212370669e8e93bb0e871a083118cb6541b04d9ff47022
   languageName: node
   linkType: hard
 
@@ -5532,10 +5532,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@stripe/stripe-js@npm:^10.1.0":
-  version: 10.3.0
-  resolution: "@stripe/stripe-js@npm:10.3.0"
-  checksum: 10c0/a271d0374c5aae246a4df637456a20d1cb6e7cd73538fcc4358ed8dfb92bbea4f2a354435b18268dc9cc4da82de7fd7e4a555a6a7d72d4b668c46ed219731a7e
+"@stripe/stripe-js@npm:^10.5.1":
+  version: 10.5.1
+  resolution: "@stripe/stripe-js@npm:10.5.1"
+  checksum: 10c0/215c881a85b2e8efbb0c4f1fa7c5daa1da0658fb304bbfcfcd017ff9f4b047aee1c433f973e106d83673e8baf473828d31b688fd0035e52215544b510bf3cde3
   languageName: node
   linkType: hard
 
@@ -5583,9 +5583,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tanstack/eslint-plugin-query@npm:^5.108.9":
-  version: 5.108.9
-  resolution: "@tanstack/eslint-plugin-query@npm:5.108.9"
+"@tanstack/eslint-plugin-query@npm:^5.108.11":
+  version: 5.108.11
+  resolution: "@tanstack/eslint-plugin-query@npm:5.108.11"
   dependencies:
     "@typescript-eslint/utils": "npm:^8.71.0"
   peerDependencies:
@@ -5594,7 +5594,7 @@ __metadata:
   peerDependenciesMeta:
     typescript:
       optional: true
-  checksum: 10c0/31e4d4849c0d26e4a2d072063eddc6c3d2cf4164dee5b7f1a47626dda783a03c131614ffe1db8407d3809711a23d512ca2f1f470f599ecc5d68824d83dc631a3
+  checksum: 10c0/9883b7a894fa5bc21f23d310a5ca31c138a892cee72c2ccc4d6181383a234ab6b349700a85d6a5619ffedaead1e35274b02c7b398caa720ad2f67fe3f2674bc7
   languageName: node
   linkType: hard
 
@@ -5616,10 +5616,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tanstack/query-core@npm:5.108.9":
-  version: 5.108.9
-  resolution: "@tanstack/query-core@npm:5.108.9"
-  checksum: 10c0/d6a8dd6de4fd5bc8b4cb46d738dea3788d485f7077e00627c432a32eb361bcfe82770e949e627d3a6035bc7c519252cbadef46a36c7c89a45dd39c63553dd790
+"@tanstack/query-core@npm:5.108.11":
+  version: 5.108.11
+  resolution: "@tanstack/query-core@npm:5.108.11"
+  checksum: 10c0/b815f6dc1df90a46ff571c17dc0b4625f6fe48f680a44c74fc4425bec59990c6b7873ee8d8e8eb9ce02b889e0682e89d48d2e2526e8eaa399c566e62ee2e8e52
   languageName: node
   linkType: hard
 
@@ -5638,18 +5638,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tanstack/react-query@npm:^5.108.9":
-  version: 5.108.9
-  resolution: "@tanstack/react-query@npm:5.108.9"
+"@tanstack/react-query@npm:^5.108.11":
+  version: 5.108.11
+  resolution: "@tanstack/react-query@npm:5.108.11"
   dependencies:
-    "@tanstack/query-core": "npm:5.108.9"
+    "@tanstack/query-core": "npm:5.108.11"
   peerDependencies:
     "@types/react": ^18 || ^19
     react: ^18 || ^19
   peerDependenciesMeta:
     "@types/react":
       optional: true
-  checksum: 10c0/d47a65023fdb5f2dcd9d9581d049be1be04651ffc1a6b03e170f1a2ac30ed8b88ade8a87fe50332e95115ccb21a4fe71fd4a9038f08ec653313cb0ebcc5eb077
+  checksum: 10c0/0bd329e2171cd04bf7350b1f0614fbafca5c29d2c03e662462b013fc33f1090f598e5aac35f59ba98d4bbf69ca2d5e91dd54b3c024b4eac285e5c27c360c6a6a
   languageName: node
   linkType: hard
 
@@ -5765,13 +5765,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@trieb.work/nextjs-turbo-redis-cache@npm:1.19.1":
-  version: 1.19.1
-  resolution: "@trieb.work/nextjs-turbo-redis-cache@npm:1.19.1"
+"@trieb.work/nextjs-turbo-redis-cache@npm:1.20.4":
+  version: 1.20.4
+  resolution: "@trieb.work/nextjs-turbo-redis-cache@npm:1.20.4"
   peerDependencies:
     next: ">=15.0.3 <17.0.0"
     redis: 4.7.0 || ^5.0.0 || ^6.0.0
-  checksum: 10c0/a3a14d09780204bca2a276dc904f9e3bacdd17c9f208e11faf1b0d26f4d1930bba8b2765ec99d1e7b6e64fff0f8ff987296d3a721e217bd9d738b5ed1f324d4f
+  checksum: 10c0/e29ec7ec2b71378ca836597fda3df360e1915163d6f6e9d3ef51fd987626c31dd571b4977a35cf28a1a9775372ffd81c9be3fe8d6e3cae8b94a63f443e6d1169
   languageName: node
   linkType: hard
 
@@ -6329,9 +6329,36 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@vis.gl/react-mapbox@npm:8.1.3":
-  version: 8.1.3
-  resolution: "@vis.gl/react-mapbox@npm:8.1.3"
+"@vis.gl/react-fiber@npm:1.0.0-alpha.3":
+  version: 1.0.0-alpha.3
+  resolution: "@vis.gl/react-fiber@npm:1.0.0-alpha.3"
+  dependencies:
+    client-only: "npm:^0.0.1"
+    use-sync-external-store: "npm:^1.4.0"
+  peerDependencies:
+    its-fine: "*"
+    react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
+    react-dom: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
+    react-reconciler: "*"
+  dependenciesMeta:
+    esbuild:
+      built: true
+  peerDependenciesMeta:
+    its-fine:
+      optional: true
+    react-dom:
+      optional: true
+    react-reconciler:
+      optional: true
+  checksum: 10c0/90ac3811da5bb6686cacc48823360f970a48b6fc6347370efed66ef801232acceb2c288d2434c19c33c81ba24d93b9126c8d2891177e38fc89ef58ac20a836fd
+  languageName: node
+  linkType: hard
+
+"@vis.gl/react-mapbox@npm:8.2.0":
+  version: 8.2.0
+  resolution: "@vis.gl/react-mapbox@npm:8.2.0"
+  dependencies:
+    "@vis.gl/react-fiber": "npm:1.0.0-alpha.3"
   peerDependencies:
     mapbox-gl: ">=3.5.0"
     react: ">=16.3.0"
@@ -6339,15 +6366,16 @@ __metadata:
   peerDependenciesMeta:
     mapbox-gl:
       optional: true
-  checksum: 10c0/c080dfc1d11e4e848204314f892c9e621b0827955d9b74fc3c7909c0699aeba6322e3459a3c5d4638a3c340e292255e1fc6b6ab80023b2e6e1d24b1e46f9c10b
+  checksum: 10c0/83fd869d96d9f8da8233b6182dbdff5bbc5f97b444fe0f218b4465f3c3765d1732d241107f456d7c84dd0dc762e5ec8d928334507d6902ba9dcd58a69893f272
   languageName: node
   linkType: hard
 
-"@vis.gl/react-maplibre@npm:8.1.3":
-  version: 8.1.3
-  resolution: "@vis.gl/react-maplibre@npm:8.1.3"
+"@vis.gl/react-maplibre@npm:8.2.0":
+  version: 8.2.0
+  resolution: "@vis.gl/react-maplibre@npm:8.2.0"
   dependencies:
     "@maplibre/maplibre-gl-style-spec": "npm:^19.2.1"
+    "@vis.gl/react-fiber": "npm:1.0.0-alpha.3"
   peerDependencies:
     maplibre-gl: ">=4.0.0"
     react: ">=16.3.0"
@@ -6355,7 +6383,7 @@ __metadata:
   peerDependenciesMeta:
     maplibre-gl:
       optional: true
-  checksum: 10c0/d1bee5b3d8b2251709565f71d6ea1d216b65d141a2dbd999ced6dd12e34a55cbedd76d7883ce9a7f976de83b0bd99336cfb61f5a048dffd1f75b645a138e63ba
+  checksum: 10c0/da98509e9dd849c9e2040a48bd9ea5d86cf9fc17a905081126d4535d983c7b6df50adac34c473489b165b61aedf395de7301ad02cac3aff247ff55ed39a9500a
   languageName: node
   linkType: hard
 
@@ -6415,9 +6443,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@wrksz/themes@npm:^2.1.1":
-  version: 2.1.1
-  resolution: "@wrksz/themes@npm:2.1.1"
+"@wrksz/themes@npm:^2.1.2":
+  version: 2.1.2
+  resolution: "@wrksz/themes@npm:2.1.2"
   peerDependencies:
     next: ">=16.0.0"
     react: ^18.0.0 || ^19.0.0
@@ -6426,7 +6454,7 @@ __metadata:
   peerDependenciesMeta:
     next:
       optional: true
-  checksum: 10c0/3664f27eb80821258bdc08c5dff4d44678d2d645771865d9a2f9b54da99e72e74bc5f86f68639b3851d6db0dc2c16a1b531c90824661fa72a48cf90895a1d49c
+  checksum: 10c0/9bd4f8e7644805d11d07da20ccca317fa903efdea65596df171d80b3d914a04ac9b3b690df4390428b860436ae55d1b2d536194d2a5dce8696ec0cb952193637
   languageName: node
   linkType: hard
 
@@ -8341,7 +8369,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"client-only@npm:0.0.1":
+"client-only@npm:0.0.1, client-only@npm:^0.0.1":
   version: 0.0.1
   resolution: "client-only@npm:0.0.1"
   checksum: 10c0/9d6cfd0c19e1c96a434605added99dff48482152af791ec4172fb912a71cff9027ff174efd8cdb2160cc7f377543e0537ffc462d4f279bc4701de3f2a3c4b358
@@ -10708,12 +10736,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"i18next-browser-languagedetector@npm:^8.3.1":
-  version: 8.3.1
-  resolution: "i18next-browser-languagedetector@npm:8.3.1"
+"i18next-browser-languagedetector@npm:^8.3.2":
+  version: 8.3.2
+  resolution: "i18next-browser-languagedetector@npm:8.3.2"
   dependencies:
     "@babel/runtime": "npm:^7.29.2"
-  checksum: 10c0/ade531da53a054e5d2f35b69d104073ef3d5293c6fbf50c120639628fbc4785f3b709e21c1023f3e85ba0a4c8c5a99e6c8460d26e493bbdbca0bf1694fe91063
+  checksum: 10c0/c257c9bf1263c5642d4227212054d34f582d10eb1324d2c0f793ed9285cbf6c29a6d57177f1225505bbf0cbbfbf8f41d55ebd130fa0a81800835d4b56836020e
   languageName: node
   linkType: hard
 
@@ -13077,7 +13105,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "next-frontend@workspace:."
   dependencies:
-    "@aws-sdk/credential-providers": "npm:^3.1194.0"
+    "@aws-sdk/credential-providers": "npm:^3.1197.0"
     "@chakra-ui/cli": "npm:^3.38.0"
     "@chakra-ui/react": "npm:^3.38.0"
     "@delmaredigital/payload-better-auth": "npm:0.14.2"
@@ -13098,16 +13126,16 @@ __metadata:
     "@react-aria/focus": "npm:^3.22.1"
     "@redocly/cli": "npm:2.97.0"
     "@stripe/react-stripe-js": "npm:^8.0.0"
-    "@stripe/stripe-js": "npm:^10.1.0"
+    "@stripe/stripe-js": "npm:^10.5.1"
     "@stylistic/eslint-plugin": "npm:^6.0.0"
-    "@tanstack/eslint-plugin-query": "npm:^5.108.9"
+    "@tanstack/eslint-plugin-query": "npm:^5.108.11"
     "@tanstack/react-form": "npm:^1.33.6"
-    "@tanstack/react-query": "npm:^5.108.9"
+    "@tanstack/react-query": "npm:^5.108.11"
     "@tanstack/react-virtual": "npm:^3.15.4"
     "@testing-library/dom": "npm:^10.4.2"
     "@testing-library/jest-dom": "npm:^8.0.0"
     "@testing-library/react": "npm:^16.3.3"
-    "@trieb.work/nextjs-turbo-redis-cache": "npm:1.19.1"
+    "@trieb.work/nextjs-turbo-redis-cache": "npm:1.20.4"
     "@types/accept-language-parser": "npm:^1"
     "@types/aws4": "npm:^1"
     "@types/culori": "npm:^4.0.1"
@@ -13122,7 +13150,7 @@ __metadata:
     "@types/react-dom": "npm:^19"
     "@types/swagger-ui-react": "npm:^5.18.0"
     "@vitejs/plugin-react": "npm:^6.3.0"
-    "@wrksz/themes": "npm:^2.1.1"
+    "@wrksz/themes": "npm:^2.1.2"
     accept-language-parser: "npm:^1.5.0"
     aws4: "npm:^1.13.2"
     babel-plugin-react-compiler: "npm:^1.0.0"
@@ -13134,7 +13162,7 @@ __metadata:
     eslint-plugin-prettier: "npm:^5.5.7"
     graphql: "npm:^17.1.0"
     i18next: "npm:^27.2.12"
-    i18next-browser-languagedetector: "npm:^8.3.1"
+    i18next-browser-languagedetector: "npm:^8.3.2"
     i18next-resources-to-backend: "npm:^1.3.0"
     js-cookie: "npm:^3.0.8"
     jsdom: "npm:^31.0.1"
@@ -13158,7 +13186,7 @@ __metadata:
     react-i18next: "npm:^17.1.8"
     react-icons: "npm:^5.7.0"
     react-intersection-observer: "npm:^11.0.1"
-    react-map-gl: "npm:^8.1.3"
+    react-map-gl: "npm:^8.2.0"
     react-markdown: "npm:^10.1.0"
     redis: "npm:6.4.0"
     remark-breaks: "npm:^4.0.0"
@@ -14325,12 +14353,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-map-gl@npm:^8.1.3":
-  version: 8.1.3
-  resolution: "react-map-gl@npm:8.1.3"
+"react-map-gl@npm:^8.2.0":
+  version: 8.2.0
+  resolution: "react-map-gl@npm:8.2.0"
   dependencies:
-    "@vis.gl/react-mapbox": "npm:8.1.3"
-    "@vis.gl/react-maplibre": "npm:8.1.3"
+    "@vis.gl/react-mapbox": "npm:8.2.0"
+    "@vis.gl/react-maplibre": "npm:8.2.0"
   peerDependencies:
     mapbox-gl: ">=1.13.0"
     maplibre-gl: ">=1.13.0"
@@ -14341,7 +14369,7 @@ __metadata:
       optional: true
     maplibre-gl:
       optional: true
-  checksum: 10c0/f30e5911b200beccd538c4f24ebb271ab57a571e1545f061592a757cb6172a6347871ab39c252d18568d853d30894a68e90faa6c586128fa596c50018ee385da
+  checksum: 10c0/2c2eab681ad89f2b0b539df06849fc61d966b5b067bc6fdc7a2782cdab1c9dbe53f10f5a63d974393743bc0fb3af27fffd959d613b8c14418403f2d32b45dbd4
   languageName: node
   linkType: hard
 
@@ -16376,6 +16404,15 @@ __metadata:
     "@types/react":
       optional: true
   checksum: 10c0/2e4bdee68d65893b37e716ebdcc111550775189c80e662eda87d6f5b54dc431d3383a18914ea01a893ee5478902a878012713eaebcacbb6611ab88c463accb83
+  languageName: node
+  linkType: hard
+
+"use-sync-external-store@npm:^1.4.0":
+  version: 1.7.0
+  resolution: "use-sync-external-store@npm:1.7.0"
+  peerDependencies:
+    react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
+  checksum: 10c0/6bae7cb778ce611131ec830c4e469fbc2872acefc25d2e4cf1c28b8628690689770742a9f2f0642c95134f9c77041fee60f0352f81ca43f96643b0ed01774726
   languageName: node
   linkType: hard
 

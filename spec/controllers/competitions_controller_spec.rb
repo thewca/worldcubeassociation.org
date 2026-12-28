@@ -286,6 +286,15 @@ RSpec.describe CompetitionsController do
         expect(competition.reload.delegates).to eq staff_delegates
       end
 
+      it "can change the lead organizer after competition is confirmed" do
+        pilot_lead_organizer_in_usa
+        comp = create(:competition, :confirmed, :with_organizer)
+        new_lead_organizer = comp.organizers.first
+        update_params = build_competition_update(comp, staff: { leadOrganizerId: new_lead_organizer.id })
+        patch :update, params: update_params, as: :json
+        expect(comp.reload.lead_organizer).to eq new_lead_organizer
+      end
+
       it "saving removes nonexistent delegates" do
         # We use 'insert' here to both: skip validations, and skip callbacks.
         CompetitionDelegate.insert({ competition_id: competition.id, delegate_id: -1, created_at: Time.now, updated_at: Time.now })
@@ -368,6 +377,31 @@ RSpec.describe CompetitionsController do
         post :update, params: update_params, as: :json
         competition.reload
         expect(competition.delegates).to eq [new_delegate]
+      end
+
+      it 'can choose the lead organizer' do
+        pilot_lead_organizer_in_usa
+        update_params = build_competition_update(competition, staff: { leadOrganizerId: organizer.id })
+        patch :update, params: update_params, as: :json
+        expect(response).to be_successful
+        expect(competition.reload.lead_organizer).to eq organizer
+      end
+
+      it 'cannot choose a lead organizer who does not organize the competition' do
+        pilot_lead_organizer_in_usa
+        update_params = build_competition_update(competition, staff: { leadOrganizerId: create(:user).id })
+        patch :update, params: update_params, as: :json
+        expect(response).to have_http_status(:bad_request)
+        expect(response.parsed_body['staff']['leadOrganizerId']).to be_present
+        expect(competition.reload.lead_organizer).to be_nil
+      end
+
+      it 'cannot choose a lead organizer for a competition outside the pilot' do
+        update_params = build_competition_update(competition, staff: { leadOrganizerId: organizer.id })
+        patch :update, params: update_params, as: :json
+        expect(response).to have_http_status(:bad_request)
+        expect(response.parsed_body['staff']['leadOrganizerId']).to eq ["A Lead Organizer can only be chosen for competitions in the Lead Organizer pilot."]
+        expect(competition.reload.lead_organizer).to be_nil
       end
 
       it 'cannot confirm competition' do
@@ -685,6 +719,26 @@ RSpec.describe CompetitionsController do
         patch :update, params: update_params, as: :json
         comp.reload
         expect(comp.extra_registration_requirements).to eq "Extra requirements"
+      end
+
+      it "cannot remove the lead organizer from the organizers" do
+        pilot_lead_organizer_in_usa
+        lead_organizer = create(:user)
+        comp = create(:competition, :confirmed, delegates: [delegate], organizers: [lead_organizer, create(:user)], lead_organizer: lead_organizer)
+        update_params = build_competition_update(comp, staff: { organizerIds: comp.organizer_ids - [lead_organizer.id] })
+        patch :update, params: update_params, as: :json
+        expect(response).to have_http_status(:bad_request)
+        expect(response.parsed_body['staff']['organizerIds']).to eq [I18n.t('competitions.errors.lead_organizer_removal_blocked')]
+        expect(comp.reload.organizers).to include lead_organizer
+        expect(comp.lead_organizer).to eq lead_organizer
+      end
+
+      it "cannot change the lead organizer after competition is confirmed" do
+        pilot_lead_organizer_in_usa
+        comp = create(:competition, :confirmed, :with_organizer, delegates: [delegate])
+        update_params = build_competition_update(comp, staff: { leadOrganizerId: comp.organizers.first.id })
+        patch :update, params: update_params, as: :json
+        expect(comp.reload.lead_organizer).to be_nil
       end
 
       it "can change general information field before competition is confirmed" do
@@ -1242,6 +1296,10 @@ RSpec.describe CompetitionsController do
       end
     end
   end
+end
+
+def pilot_lead_organizer_in_usa
+  ServerSetting.create!(name: ServerSetting::LEAD_ORGANIZER_REGIONS, value: { "USA" => { type: "Country", effective_date: "2000-01-01" } }.to_json)
 end
 
 def build_competition_update(comp, **override_params)
