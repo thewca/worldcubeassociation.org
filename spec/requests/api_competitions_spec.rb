@@ -722,6 +722,45 @@ RSpec.describe "API Competitions" do
       expect(response_json.length).to eq(6)
     end
 
+    context 'when a competition has venues in multiple countries' do
+      let(:venue_location) { { latitude_microdegrees: 123_456, longitude_microdegrees: 123_456, timezone_id: 'Europe/Paris' } }
+      let!(:multi_country_comp) do
+        create(
+          :competition,
+          :visible,
+          country_id: 'XW',
+          city_name: 'Multiple Cities',
+          event_ids: %w[333fm],
+          competition_venues: [
+            CompetitionVenue.new(name: 'Venue in France', wcif_id: 1, country_iso2: 'FR', **venue_location),
+            CompetitionVenue.new(name: 'First venue in Brazil', wcif_id: 2, country_iso2: 'BR', **venue_location),
+            CompetitionVenue.new(name: 'Second venue in Brazil', wcif_id: 3, country_iso2: 'BR', **venue_location),
+          ],
+        )
+      end
+      let!(:usa_comp) { create(:competition, :visible, country_id: 'USA', event_ids: %w[333fm]) }
+
+      it 'is listed exactly once when filtering by the country of several venues' do
+        get api_v0_competition_index_path, params: { country_iso2: 'BR', event_ids: %w[333fm] }
+        expect(response.parsed_body.pluck('id')).to eq [multi_country_comp.id]
+      end
+
+      it 'is listed when filtering by the continent of a venue' do
+        get api_v0_competition_index_path, params: { continent: '_South America' }
+        expect(response.parsed_body.pluck('id')).to eq [multi_country_comp.id]
+      end
+
+      it 'is listed when filtering by its own fictive country' do
+        get api_v0_competition_index_path, params: { country_iso2: 'XW' }
+        expect(response.parsed_body.pluck('id')).to eq [multi_country_comp.id]
+      end
+
+      it 'is not listed when filtering by a country without a venue' do
+        get api_v0_competition_index_path, params: { country_iso2: 'US' }
+        expect(response.parsed_body.pluck('id')).to eq [usa_comp.id]
+      end
+    end
+
     it 'takes parameter to filter by scoretaking software' do
       create_list(:competition, 3, :visible, scoretaking_software: :internal)
       create_list(:competition, 2, :visible, scoretaking_software: :wca_live)
