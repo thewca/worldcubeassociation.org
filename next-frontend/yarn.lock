@@ -5765,13 +5765,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@trieb.work/nextjs-turbo-redis-cache@npm:1.19.1":
-  version: 1.19.1
-  resolution: "@trieb.work/nextjs-turbo-redis-cache@npm:1.19.1"
+"@trieb.work/nextjs-turbo-redis-cache@npm:1.20.4":
+  version: 1.20.4
+  resolution: "@trieb.work/nextjs-turbo-redis-cache@npm:1.20.4"
   peerDependencies:
     next: ">=15.0.3 <17.0.0"
     redis: 4.7.0 || ^5.0.0 || ^6.0.0
-  checksum: 10c0/a3a14d09780204bca2a276dc904f9e3bacdd17c9f208e11faf1b0d26f4d1930bba8b2765ec99d1e7b6e64fff0f8ff987296d3a721e217bd9d738b5ed1f324d4f
+  checksum: 10c0/e29ec7ec2b71378ca836597fda3df360e1915163d6f6e9d3ef51fd987626c31dd571b4977a35cf28a1a9775372ffd81c9be3fe8d6e3cae8b94a63f443e6d1169
   languageName: node
   linkType: hard
 
@@ -13107,7 +13107,7 @@ __metadata:
     "@testing-library/dom": "npm:^10.4.2"
     "@testing-library/jest-dom": "npm:^8.0.0"
     "@testing-library/react": "npm:^16.3.3"
-    "@trieb.work/nextjs-turbo-redis-cache": "npm:1.19.1"
+    "@trieb.work/nextjs-turbo-redis-cache": "npm:1.20.4"
     "@types/accept-language-parser": "npm:^1"
     "@types/aws4": "npm:^1"
     "@types/culori": "npm:^4.0.1"
