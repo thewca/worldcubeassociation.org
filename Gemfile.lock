@@ -328,32 +328,23 @@ GEM
       base64 (~> 0.2)
       faraday (>= 1.0, < 3.a)
     google-logging-utils (0.2.2)
-    google-protobuf (4.36.2)
-      bigdecimal
+    google-protobuf (4.37.1)
       rake (~> 13.3)
-    google-protobuf (4.36.2-aarch64-linux-gnu)
-      bigdecimal
+    google-protobuf (4.37.1-aarch64-linux-gnu)
       rake (~> 13.3)
-    google-protobuf (4.36.2-aarch64-linux-musl)
-      bigdecimal
+    google-protobuf (4.37.1-aarch64-linux-musl)
       rake (~> 13.3)
-    google-protobuf (4.36.2-arm64-darwin)
-      bigdecimal
+    google-protobuf (4.37.1-arm64-darwin)
       rake (~> 13.3)
-    google-protobuf (4.36.2-x86-linux-gnu)
-      bigdecimal
+    google-protobuf (4.37.1-x86-linux-gnu)
       rake (~> 13.3)
-    google-protobuf (4.36.2-x86-linux-musl)
-      bigdecimal
+    google-protobuf (4.37.1-x86-linux-musl)
       rake (~> 13.3)
-    google-protobuf (4.36.2-x86_64-darwin)
-      bigdecimal
+    google-protobuf (4.37.1-x86_64-darwin)
       rake (~> 13.3)
-    google-protobuf (4.36.2-x86_64-linux-gnu)
-      bigdecimal
+    google-protobuf (4.37.1-x86_64-linux-gnu)
       rake (~> 13.3)
-    google-protobuf (4.36.2-x86_64-linux-musl)
-      bigdecimal
+    google-protobuf (4.37.1-x86_64-linux-musl)
       rake (~> 13.3)
     googleauth (1.18.0)
       faraday (>= 1.0, < 3.a)
@@ -798,45 +789,45 @@ GEM
     ruby-vips (2.3.0)
       ffi (~> 1.12)
       logger
-    sass-embedded (1.105.0)
+    sass-embedded (2.2.0)
       google-protobuf (~> 4.31)
       rake (~> 13.3)
-    sass-embedded (1.105.0-aarch64-linux-android)
+    sass-embedded (2.2.0-aarch64-linux-android)
       google-protobuf (~> 4.31)
-    sass-embedded (1.105.0-aarch64-linux-gnu)
+    sass-embedded (2.2.0-aarch64-linux-gnu)
       google-protobuf (~> 4.31)
-    sass-embedded (1.105.0-aarch64-linux-musl)
+    sass-embedded (2.2.0-aarch64-linux-musl)
       google-protobuf (~> 4.31)
-    sass-embedded (1.105.0-aarch64-mingw-ucrt)
+    sass-embedded (2.2.0-aarch64-mingw-ucrt)
       google-protobuf (~> 4.31)
-    sass-embedded (1.105.0-arm-linux-androideabi)
+    sass-embedded (2.2.0-arm-linux-androideabi)
       google-protobuf (~> 4.31)
-    sass-embedded (1.105.0-arm-linux-gnueabihf)
+    sass-embedded (2.2.0-arm-linux-gnueabihf)
       google-protobuf (~> 4.31)
-    sass-embedded (1.105.0-arm-linux-musleabihf)
+    sass-embedded (2.2.0-arm-linux-musleabihf)
       google-protobuf (~> 4.31)
-    sass-embedded (1.105.0-arm64-darwin)
+    sass-embedded (2.2.0-arm64-darwin)
       google-protobuf (~> 4.31)
-    sass-embedded (1.105.0-riscv64-linux-android)
+    sass-embedded (2.2.0-riscv64-linux-android)
       google-protobuf (~> 4.31)
-    sass-embedded (1.105.0-riscv64-linux-gnu)
+    sass-embedded (2.2.0-riscv64-linux-gnu)
       google-protobuf (~> 4.31)
-    sass-embedded (1.105.0-riscv64-linux-musl)
+    sass-embedded (2.2.0-riscv64-linux-musl)
       google-protobuf (~> 4.31)
-    sass-embedded (1.105.0-x86_64-darwin)
+    sass-embedded (2.2.0-x86_64-darwin)
       google-protobuf (~> 4.31)
-    sass-embedded (1.105.0-x86_64-linux-android)
+    sass-embedded (2.2.0-x86_64-linux-android)
       google-protobuf (~> 4.31)
-    sass-embedded (1.105.0-x86_64-linux-gnu)
+    sass-embedded (2.2.0-x86_64-linux-gnu)
       google-protobuf (~> 4.31)
-    sass-embedded (1.105.0-x86_64-linux-musl)
+    sass-embedded (2.2.0-x86_64-linux-musl)
       google-protobuf (~> 4.31)
     sass-rails (6.0.0)
       sassc-rails (~> 2.1, >= 2.1.1)
     sassc (2.4.0)
       ffi (~> 1.9)
-    sassc-embedded (1.80.10)
-      sass-embedded (~> 1.80)
+    sassc-embedded (2.0.0)
+      sass-embedded (~> 2.0)
     sassc-rails (2.1.2)
       railties (>= 4.0.0)
       sassc (>= 2.0)
@@ -1102,7 +1093,7 @@ DEPENDENCIES
   rubocop-thread_safety
   ruby-vips
   sass-rails
-  sassc-embedded (~> 1)
+  sassc-embedded (~> 2)
   sdoc
   seedbank
   selectize-rails!
@@ -1254,15 +1245,15 @@ CHECKSUMS
   google-apis-core (1.4.7) sha256=e9bb25a81ec8142ffeb7dc68300e90e66bf1b247dee8f75eb37aae10d971056b
   google-cloud-env (2.4.3) sha256=e135d0701a6c9b8622e966a2ac98c55907819ef7be5196aa192e1836bf2d699a
   google-logging-utils (0.2.2) sha256=ad2436ef22e918e2b1c3ad2bbaf5949f42f5389d49fd37e41b43bbdd3068e27c
-  google-protobuf (4.36.2) sha256=2f8daff50ae14aad36ab0ccdcf284065fa71d726c444efe114e6db82ffe62494
-  google-protobuf (4.36.2-aarch64-linux-gnu) sha256=c3279ec6eaa59f6ed6276eda2a33cffb4306471183ab79a332e698b8564f5169
-  google-protobuf (4.36.2-aarch64-linux-musl) sha256=0772c9dde1e6dce9a6b44d1d35c28c29adee99d9bd6aff5e21840daeb22161ce
-  google-protobuf (4.36.2-arm64-darwin) sha256=f70d810e6bbab9d8ad9c1d5fd685a21de4c10ad3ad32efb9455e17e5b1286917
-  google-protobuf (4.36.2-x86-linux-gnu) sha256=ffcd06d49bffca24afff18c900dd61a51ea3028d43c47d0d9621d00bf38a5866
-  google-protobuf (4.36.2-x86-linux-musl) sha256=e1afec03babd73c9117cc09d5fc2a98dfef37a414bfd8a4d0ceaac7bd66fc028
-  google-protobuf (4.36.2-x86_64-darwin) sha256=8d1bd2a344f7f589703b202ad2ee4cca8ef731b4ced45782ef92d385967384ba
-  google-protobuf (4.36.2-x86_64-linux-gnu) sha256=d25a820873e423f1d209ae8c672a4a28b019e2429debd0901d26670a0b4e14db
-  google-protobuf (4.36.2-x86_64-linux-musl) sha256=0fa17686c896da96a60a705e56ddc7d4ff56413f52787c655bd4c9fb33ffe14f
+  google-protobuf (4.37.1) sha256=51d3eb0a10ca20ce61eb2eaafcf6a0c8c506e0ae6952dc81bf7ba9ff9532f48a
+  google-protobuf (4.37.1-aarch64-linux-gnu) sha256=ad28eda4f9c6003536961cdcc36142e8256a8cd5f278133249c40b920ca3b967
+  google-protobuf (4.37.1-aarch64-linux-musl) sha256=c453e2fe14d559e6fdc80898f9f1e3e0087fd53879b1eafb020a1af37639e891
+  google-protobuf (4.37.1-arm64-darwin) sha256=b207b982ccd6faadf6b9b06273b71e0eefac67532f744c9596a66cf2b2488c5c
+  google-protobuf (4.37.1-x86-linux-gnu) sha256=8697ec8f0065246577a12522722bd62be04586642014bef2ae4048459ea8fb88
+  google-protobuf (4.37.1-x86-linux-musl) sha256=b64a768d7f7bb3b2295b24fff70fe91f6a870911bf0c60958efc3053477c9928
+  google-protobuf (4.37.1-x86_64-darwin) sha256=d2bfc180494ff4a0243533359176c775c2ecf91332bc3dfe6c371a2131b26c18
+  google-protobuf (4.37.1-x86_64-linux-gnu) sha256=dbfec358670257ab0aa7f4455404e88b5253d592af8c84b8243161d7d420c1ea
+  google-protobuf (4.37.1-x86_64-linux-musl) sha256=4d4aecac0da770ca5ac7dbd8732c64d7dc2d1d9a1a4f811e4f22bb7b1794cafb
   googleauth (1.18.0) sha256=aeba2c3e935384f0745f9b720b7dbc0e705e1c29c7e68d0b445f1251c004d336
   guard (2.18.0) sha256=12f2b801a0c8d41e7480ab5c2c4283e439fbe0ac7574a0da1dee82ec484a1eff
   guard-compat (1.2.1) sha256=3ad21ab0070107f92edfd82610b5cdc2fb8e368851e72362ada9703443d646fe
@@ -1437,25 +1428,25 @@ CHECKSUMS
   ruby-next-core (1.2.1) sha256=ddba3e986e127143299a26bde8bdbeedd4bc738a1a765e499f9634f361551f79
   ruby-progressbar (1.13.0) sha256=80fc9c47a9b640d6834e0dc7b3c94c9df37f08cb072b7761e4a71e22cff29b33
   ruby-vips (2.3.0) sha256=e685ec02c13969912debbd98019e50492e12989282da5f37d05f5471442f5374
-  sass-embedded (1.105.0) sha256=322f46df344e5d974fc808fa2a6fe973a02932c21545402a25ac5b7aee62ff5f
-  sass-embedded (1.105.0-aarch64-linux-android) sha256=1153c80152059a0c7b9c1a1f2fed7c527f2d06d6c7ffd2a5b2212283ef5cf3e5
-  sass-embedded (1.105.0-aarch64-linux-gnu) sha256=26dc2b0f8063f99ad4df226ebecac361c52ce06c63d8acc20ebc615d1450ea09
-  sass-embedded (1.105.0-aarch64-linux-musl) sha256=f74817c6d12cd63ce8b479844b2a791c68dca69500808925276f19bab875c072
-  sass-embedded (1.105.0-aarch64-mingw-ucrt) sha256=29fcda1caae01ef820fa73dbb68c82c8989325ed799222d4b1cd51c8e4857d22
-  sass-embedded (1.105.0-arm-linux-androideabi) sha256=6ccb0ed5710098a6d3df68567d270c04d659a9c69233cc6455fbb7d0aa399d89
-  sass-embedded (1.105.0-arm-linux-gnueabihf) sha256=32562783fcddcb83f1530b079c2920acffea40affc7bbbde4e0434fb5eb44b1b
-  sass-embedded (1.105.0-arm-linux-musleabihf) sha256=b1e766f2d95a8e08446640013fa00d8b006fe1679c7adabc54f3e9cd09aaa6a0
-  sass-embedded (1.105.0-arm64-darwin) sha256=c9a7bdcf976b03c7a420df25de1ce39255cc8c9776117ea20bcf0fe7cbadee3f
-  sass-embedded (1.105.0-riscv64-linux-android) sha256=7b1f3ba3b2eab5ee45dc028f892685481f18c05e04eb2e0e107f28eee068c03e
-  sass-embedded (1.105.0-riscv64-linux-gnu) sha256=d0ac6793b8af67c43a7b9976d5c42869fd728b7300d212718b263437ff724e5d
-  sass-embedded (1.105.0-riscv64-linux-musl) sha256=1874212cd688b52726d4bad085794ba348c230187761807d18fa381eb3b13f14
-  sass-embedded (1.105.0-x86_64-darwin) sha256=4e2d4238f8e286e0b256b63d3713ad27a06542b3079087e54d2c169072fb77fa
-  sass-embedded (1.105.0-x86_64-linux-android) sha256=893c960a3456645dc8d810266577eb5410e2665460617146ab63d4bdcda14de9
-  sass-embedded (1.105.0-x86_64-linux-gnu) sha256=c7cb4884c6d1ddad41d52f5950167d5cf77e242d7900ca0ec13170ba43878977
-  sass-embedded (1.105.0-x86_64-linux-musl) sha256=fbbda8c5df1073e177382cccd8c640ed7f49553e040713cd7fffca1af194cf96
+  sass-embedded (2.2.0) sha256=01e79e84433128bfa9c2c5625f2cc4bd633c0a43d584b85920f6f987e9665ca7
+  sass-embedded (2.2.0-aarch64-linux-android) sha256=8347a0bbb3a5c5709226f62788489d0cb13dcfdb2d63c7e85070f6053d4e7211
+  sass-embedded (2.2.0-aarch64-linux-gnu) sha256=2a8095a0e5deba946fc755c98736d945c84810c6efe25385059e635fa49fe412
+  sass-embedded (2.2.0-aarch64-linux-musl) sha256=b9bd25c12c2c43f69f996a928bef03e73ed01320c557298f27e4bcc3a84a9220
+  sass-embedded (2.2.0-aarch64-mingw-ucrt) sha256=50380bb7d97411de1b89a4a82ed0897eb0fdb0d46f2e13ddeb9f1a8a8dda4823
+  sass-embedded (2.2.0-arm-linux-androideabi) sha256=e31d7553c020a99ee37f845c7700bd2426e41a997c4d450c796ea22985605db8
+  sass-embedded (2.2.0-arm-linux-gnueabihf) sha256=b2f956f06de3ef30fe9a7999734b0da40f2a5d212ee55d0266596b1def3a5ee2
+  sass-embedded (2.2.0-arm-linux-musleabihf) sha256=297eab7793dd55df2dd710f73a8290966feb83a7ee363b4590a56fc36ce3ca89
+  sass-embedded (2.2.0-arm64-darwin) sha256=c2afb920c59723364a30b1ae43e0408e69a95b8bf44aa42a6b6615cd7b2ef53b
+  sass-embedded (2.2.0-riscv64-linux-android) sha256=aacb06bdd5c72e1ac9e598570f3e80d530c8a728df4242da2e76860f67115033
+  sass-embedded (2.2.0-riscv64-linux-gnu) sha256=a1c4ad54d70fef1422c490e4ec6084b06d13fb26adb706bfdcf1b0a072a3f73a
+  sass-embedded (2.2.0-riscv64-linux-musl) sha256=892f420cf6e62be3faa8e10f24835c77e5d34fc1ab5849ba1fe1ce9b4b042220
+  sass-embedded (2.2.0-x86_64-darwin) sha256=b334d7136d4f13d098f260d7456242f39cbb3685610aafcfe7e1bce17a3d12e8
+  sass-embedded (2.2.0-x86_64-linux-android) sha256=46fd4048f41b96f940693d7199bafe98f950668ec6f0e508cdc9a2381d04d220
+  sass-embedded (2.2.0-x86_64-linux-gnu) sha256=980f15fd58c3cee1911345a343fae66d9f67a0a08e72abcb350e512db6509387
+  sass-embedded (2.2.0-x86_64-linux-musl) sha256=efc360a12cd2e615c463ce49234890ff0e7d8013b32011f2b177d219206b78f1
   sass-rails (6.0.0) sha256=e0b6448ea1c7929fd5929fc7a8eb2d78045e44cc82fc0765a249d3fa1c5810d3
   sassc (2.4.0) sha256=4c60a2b0a3b36685c83b80d5789401c2f678c1652e3288315a1551d811d9f83e
-  sassc-embedded (1.80.10) sha256=6baf835e2208d5905d8cff7d0322af45ee3a5933d4d93d22e2875ade967d8a57
+  sassc-embedded (2.0.0) sha256=92094e1b08495ca076bc5fb3afefef9173285948a5421700a65e5eff060078b7
   sassc-rails (2.1.2) sha256=5f4fdf3881fc9bdc8e856ffbd9850d70a2878866feae8114aa45996179952db5
   sdoc (2.6.5) sha256=7998b61c10775ee3179ccb0253774332d139e2c0649c251091f5868107a09b86
   securerandom (0.4.1) sha256=cc5193d414a4341b6e225f0cb4446aceca8e50d5e1888743fac16987638ea0b1

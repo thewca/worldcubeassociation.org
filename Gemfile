@@ -10,7 +10,7 @@ gem 'activerecord-import'
 gem 'sass-rails'
 # Some of our very old Sprockets asset code relies on gem-bundled Bootstrap 3 (grrr...)
 #   which uses SCSS features incompatible with Dart SASS 2.
-gem "sassc-embedded", '~> 1'
+gem "sassc-embedded", '~> 2'
 gem 'terser'
 gem 'faraday'
 gem 'faraday-retry'
