@@ -68,7 +68,7 @@ export const parseActivityCode = (activityCode: string): ActivityDetails => {
 
   const initialState = { eventId };
 
-  return parts.reduce((acc: ActivityDetails, part: string) => {
+  return parts.reduce((acc: ActivityDetails, part: string): ActivityDetails => {
     if (part.length < 2) {
       throw new Error(
         `Invalid activity code part: "${part}" of "${activityCode}"`,
@@ -91,9 +91,9 @@ export const parseActivityCode = (activityCode: string): ActivityDetails => {
       case "r":
         return { ...acc, roundNumber: numericValue };
       case "g":
-        return { ...acc, group: numericValue };
+        return { ...acc, groupNumber: numericValue };
       case "a":
-        return { ...acc, attempt: numericValue };
+        return { ...acc, attemptNumber: numericValue };
       default:
         throw new Error(
           `Unrecognized activity code part: "${part}" of "${activityCode}"`,
