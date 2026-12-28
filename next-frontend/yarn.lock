@@ -10708,12 +10708,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"i18next-browser-languagedetector@npm:^8.3.1":
-  version: 8.3.1
-  resolution: "i18next-browser-languagedetector@npm:8.3.1"
+"i18next-browser-languagedetector@npm:^8.3.2":
+  version: 8.3.2
+  resolution: "i18next-browser-languagedetector@npm:8.3.2"
   dependencies:
     "@babel/runtime": "npm:^7.29.2"
-  checksum: 10c0/ade531da53a054e5d2f35b69d104073ef3d5293c6fbf50c120639628fbc4785f3b709e21c1023f3e85ba0a4c8c5a99e6c8460d26e493bbdbca0bf1694fe91063
+  checksum: 10c0/c257c9bf1263c5642d4227212054d34f582d10eb1324d2c0f793ed9285cbf6c29a6d57177f1225505bbf0cbbfbf8f41d55ebd130fa0a81800835d4b56836020e
   languageName: node
   linkType: hard
 
@@ -13134,7 +13134,7 @@ __metadata:
     eslint-plugin-prettier: "npm:^5.5.7"
     graphql: "npm:^17.1.0"
     i18next: "npm:^27.2.12"
-    i18next-browser-languagedetector: "npm:^8.3.1"
+    i18next-browser-languagedetector: "npm:^8.3.2"
     i18next-resources-to-backend: "npm:^1.3.0"
     js-cookie: "npm:^3.0.8"
     jsdom: "npm:^31.0.1"
