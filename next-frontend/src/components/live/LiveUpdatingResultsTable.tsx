@@ -2,7 +2,6 @@
 
 import LiveResultsTable from "@/components/live/LiveResultsTable";
 import {
-  Heading,
   HStack,
   Spacer,
   IconButton,
@@ -34,6 +33,7 @@ import { InfoTip } from "@/components/ui/toggle-tip";
 import RoundLimits from "@/app/(wca)/[locale]/(content-pages)/competitions/[competitionId]/live/rounds/[roundId]/admin/RoundLimits";
 import { useT } from "@/lib/i18n/useI18n";
 import { forecastViewSupported } from "@/lib/live/forecastviewSupported";
+import { PageHeader } from "@/components/competitions/PageContent";
 
 export default function LiveUpdatingResultsTable({
   competitionId,
@@ -73,6 +73,9 @@ export default function LiveUpdatingResultsTable({
   const { eventId } = parseActivityCode(roundWcifId);
 
   const roundFinished = state === "locked";
+  const hasEnteredResults = Object.values(liveResultsByRegistrationId)
+    .flat()
+    .some((result) => result.attempts.length > 0);
 
   const enableProjectorView = () => setInProjectorMode(true);
   const disableProjectorView = () => setInProjectorMode(false);
@@ -94,16 +97,15 @@ export default function LiveUpdatingResultsTable({
   return (
     <VStack align="left">
       <HStack wrap="wrap">
-        <HStack w={{ base: "full", md: "auto" }}>
-          <Heading textStyle={{ sm: "h3", md: "h2", lg: "h1" }}>
-            {title}
-          </Heading>
-          {!isAdminView && (
-            <InfoTip>
-              <RoundLimits />
-            </InfoTip>
-          )}
-        </HStack>
+        {!isAdminView && (
+          <HStack w={{ base: "full", md: "auto" }}>
+            <PageHeader title={title}>
+              <InfoTip>
+                <RoundLimits />
+              </InfoTip>
+            </PageHeader>
+          </HStack>
+        )}
         {isAdminView && <ConnectionPulse connectionState={connectionState} />}
         <Spacer flex={1} hideBelow="md" />
         {!isAdminView && <ConnectionPulse connectionState={connectionState} />}
@@ -150,7 +152,7 @@ export default function LiveUpdatingResultsTable({
           )}
         {!isAdminView && (
           <Tooltip content="Projector Mode" showArrow openDelay={200}>
-            <IconButton variant="ghost" onClick={enableProjectorView}>
+            <IconButton variant="outline" onClick={enableProjectorView}>
               <LuGalleryVertical />
             </IconButton>
           </Tooltip>
@@ -165,7 +167,7 @@ export default function LiveUpdatingResultsTable({
             showArrow
             openDelay={200}
           >
-            <IconButton variant="ghost">
+            <IconButton variant="outline">
               <Link asChild>
                 {isAdminView ? (
                   <NextLink
@@ -209,18 +211,22 @@ export default function LiveUpdatingResultsTable({
               showArrow
               openDelay={200}
             >
-              <IconButton variant="ghost">
-                <Link asChild>
-                  <NextLink
-                    href={route({
-                      pathname:
-                        "/competitions/[competitionId]/live/rounds/[roundId]/admin/double-check",
-                      query: { competitionId, roundId: roundWcifId },
-                    })}
-                  >
-                    <LuCheckCheck />
-                  </NextLink>
-                </Link>
+              <IconButton variant="outline" disabled={!hasEnteredResults}>
+                {hasEnteredResults ? (
+                  <Link asChild>
+                    <NextLink
+                      href={route({
+                        pathname:
+                          "/competitions/[competitionId]/live/rounds/[roundId]/admin/double-check",
+                        query: { competitionId, roundId: roundWcifId },
+                      })}
+                    >
+                      <LuCheckCheck />
+                    </NextLink>
+                  </Link>
+                ) : (
+                  <LuCheckCheck />
+                )}
               </IconButton>
             </Tooltip>
           </>

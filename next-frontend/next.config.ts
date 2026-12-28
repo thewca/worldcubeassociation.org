@@ -140,6 +140,12 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async headers() {
+    return ["/icon.svg", "/apple-icon.png", "/favicon.ico"].map((source) => ({
+      source,
+      headers: [{ key: "Cache-Control", value: "public, max-age=86400" }],
+    }));
+  },
   async rewrites() {
     return [
       {

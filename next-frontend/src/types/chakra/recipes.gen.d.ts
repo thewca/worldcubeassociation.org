@@ -6,7 +6,7 @@ export interface BadgeVariant {
   variant?: "solid" | "subtle" | "outline" | "surface" | "plain" | undefined
   /** @default "sm" */
   size?: "xs" | "sm" | "md" | "lg" | undefined
-  staffGroup?: "officer" | "board" | "team" | "delegate" | "executive" | undefined
+  staffGroup?: "officer" | "board" | "team" | "delegate" | "translator" | "executive" | undefined
   staffStatus?:
     | "unranked"
     | "leader"

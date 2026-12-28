@@ -167,6 +167,7 @@ function OpponentLink({ opponent }: { opponent: AnalysedMatch["opponent"] }) {
           pathname: "/persons/[wcaId]",
           query: { wcaId: opponent.wca_id },
         })}
+        prefetch={false}
       >
         {opponent.name}
       </NextLink>

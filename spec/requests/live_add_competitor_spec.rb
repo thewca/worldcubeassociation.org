@@ -20,7 +20,18 @@ RSpec.describe "WCA Live API" do
       expect(LiveResult.where(registration_id: other_registration.id)).to be_empty
     end
 
-    it "refuses to add a competitor to a locked round" do
+    it "refuses to add a competitor to a round that is not open yet" do
+      round = create(:round, competition: competition, event_id: "333")
+      registration = create(:registration, :accepted, competition: competition)
+
+      put api_v1_competition_live_add_competitor_to_round_path(competition.id, round.wcif_id, registration.id)
+
+      expect(response).to have_http_status(:bad_request)
+      expect(response.parsed_body["error"]).to eq Live::ErrorCodes::ROUND_NOT_OPEN
+      expect(round.live_results).to be_empty
+    end
+
+    it "adds a competitor to a locked round without touching advancement" do
       registration = create(:registration, :accepted, competition: competition)
       round1 = create(:round, competition: competition, event_id: "333", number: 1, total_number_of_rounds: 2)
       round2 = create(:round, competition: competition, event_id: "333", number: 2, total_number_of_rounds: 2, participation_source: round1)
@@ -31,9 +42,51 @@ RSpec.describe "WCA Live API" do
 
       put api_v1_competition_live_add_competitor_to_round_path(competition.id, round1.wcif_id, late_registration.id)
 
-      expect(response).to have_http_status(:bad_request)
-      expect(response.parsed_body["error"]).to eq Live::ErrorCodes::ROUND_NOT_OPEN
-      expect(round1.live_results.pluck(:registration_id)).to eq [registration.id]
+      expect(response).to be_successful
+      late_result = round1.live_results.find_by!(registration_id: late_registration.id)
+      expect(late_result).to be_locked
+      expect(late_result.advancing).to be false
+      expect(round1.live_results.find_by!(registration_id: registration.id).advancing).to be true
+      expect(round1.reload.lifecycle_state).to eq Round::STATE_LOCKED
+
+      UpdateLiveResultJob.perform_now(late_result, Array.new(5) { |j| { value: 500, attempt_number: j + 1 } }, delegate.id)
+
+      expect(late_result.reload.advancing).to be false
+      expect(round1.live_results.find_by!(registration_id: registration.id).advancing).to be true
+    end
+
+    it "leaves the next round's results unchanged when adding a competitor's results to a locked round" do
+      registration = create(:registration, :accepted, competition: competition)
+      round1 = create(:round, competition: competition, event_id: "333", number: 1, total_number_of_rounds: 2)
+      round2 = create(:round, competition: competition, event_id: "333", number: 2, total_number_of_rounds: 2, participation_source: round1)
+      round1.open_round!(delegate)
+      round1.live_results.update_all(live_attempts_count: round1.format.expected_solve_count, advancing: true)
+      round2.open_and_lock_previous(delegate)
+      late_registration = create(:registration, :accepted, competition: competition)
+
+      round2_results = round2.live_results.reload.map(&:attributes)
+      expect(round2_results.pluck("registration_id")).to eq [registration.id]
+
+      put api_v1_competition_live_add_competitor_to_round_path(competition.id, round1.wcif_id, late_registration.id)
+      expect(response).to be_successful
+
+      late_result = round1.live_results.find_by!(registration_id: late_registration.id)
+      UpdateLiveResultJob.perform_now(late_result, Array.new(5) { |j| { value: 500, attempt_number: j + 1 } }, delegate.id)
+
+      expect(round2.live_results.reload.map(&:attributes)).to eq round2_results
+    end
+
+    it "keeps the original locking user when re-adding a competitor to a locked round" do
+      locking_user = create(:user)
+      registration = create(:registration, :accepted, competition: competition)
+      round = create(:round, competition: competition, event_id: "333")
+      round.open_round!(delegate)
+      round.lock_results(locking_user)
+
+      put api_v1_competition_live_add_competitor_to_round_path(competition.id, round.wcif_id, registration.id)
+
+      expect(response).to be_successful
+      expect(round.live_results.find_by!(registration_id: registration.id).locked_by).to eq locking_user
     end
 
     it "recalculates advancing when a competitor is added to a round with complete results" do

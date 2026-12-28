@@ -262,7 +262,6 @@ const CalendarView: React.FC<CalendarViewProps> = ({
         slotMinMinutes={slotMinMinutes}
         slotMaxMinutes={slotMaxMinutes}
         wcifEvents={wcifEvents}
-        noActivitiesText={t("competitions.schedule.no_activities")}
       />
     </VStack>
   );
@@ -278,7 +277,6 @@ interface RoomColumnsCalendarProps {
   slotMinMinutes: number;
   slotMaxMinutes: number;
   wcifEvents: WcifEvent[];
-  noActivitiesText: string;
 }
 
 function RoomColumnsCalendar({
@@ -291,7 +289,6 @@ function RoomColumnsCalendar({
   slotMinMinutes,
   slotMaxMinutes,
   wcifEvents,
-  noActivitiesText,
 }: RoomColumnsCalendarProps) {
   const { t } = useT();
   const lng = useLocale();
@@ -363,39 +360,14 @@ function RoomColumnsCalendar({
             }}
             // the columns are rooms, not real days: never mark one as "today"
             now={dayStart.minus({ years: 100 }).toISO()!}
-            dayHeaderContent={({ date }) => {
-              const room = roomForColumnDate(date);
-              if (!room) return null;
-
-              const venue = showVenues ? venueForRoom(room) : undefined;
-
-              return (
-                <HStack
-                  gap="2"
-                  justify="center"
-                  paddingY="1"
-                  title={venue ? room.name : undefined}
-                >
-                  <Box
-                    width="3"
-                    height="3"
-                    borderRadius="full"
-                    flexShrink={0}
-                    style={{ backgroundColor: room.color }}
-                  />
-                  <VStack gap="0" alignItems="start" minW="0">
-                    <Text fontWeight="semibold" truncate>
-                      {venue ? venue.name : room.name}
-                    </Text>
-                    {venue && (
-                      <Text textStyle="xs" color="fg.muted" truncate>
-                        {venue.timezone}
-                      </Text>
-                    )}
-                  </VStack>
-                </HStack>
-              );
-            }}
+            dayHeaderContent={({ date }) => (
+              <DayHeader
+                date={date}
+                roomForColumnDate={roomForColumnDate}
+                venueForRoom={venueForRoom}
+                showVenues={showVenues}
+              />
+            )}
             // by default, FC offers support for separate "whole-day" events
             allDaySlot={false}
             // by default, FC would show a "skip to next day" toolbar
@@ -410,8 +382,54 @@ function RoomColumnsCalendar({
           />
         </Box>
       </Box>
-      {fcActivities.length === 0 && <Em>{noActivitiesText}</Em>}
+      {fcActivities.length === 0 && (
+        <Em>{t("competitions.schedule.no_activities")}</Em>
+      )}
     </>
+  );
+}
+
+function DayHeader({
+  date,
+  roomForColumnDate,
+  venueForRoom,
+  showVenues,
+}: {
+  date: Date;
+  roomForColumnDate: (date: Date) => WcifRoom;
+  venueForRoom: (room: WcifRoom) => WcifVenue | undefined;
+  showVenues: boolean;
+}) {
+  const room = roomForColumnDate(date);
+  if (!room) return null;
+
+  const venue = showVenues ? venueForRoom(room) : undefined;
+
+  return (
+    <HStack
+      gap="2"
+      justify="center"
+      paddingY="1"
+      title={venue ? room.name : undefined}
+    >
+      <Box
+        width="3"
+        height="3"
+        borderRadius="full"
+        flexShrink={0}
+        style={{ backgroundColor: room.color }}
+      />
+      <VStack gap="0" alignItems="start" minW="0">
+        <Text fontWeight="semibold" truncate>
+          {venue ? venue.name : room.name}
+        </Text>
+        {venue && (
+          <Text textStyle="xs" color="fg.muted" truncate>
+            {venue.timezone}
+          </Text>
+        )}
+      </VStack>
+    </HStack>
   );
 }
 

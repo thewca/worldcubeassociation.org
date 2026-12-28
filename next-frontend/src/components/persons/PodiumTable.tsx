@@ -86,6 +86,7 @@ function CompetitionPodiumRows({ results }: { results: Result[] }) {
                 pathname: "/competitions/[competitionId]",
                 query: { competitionId },
               })}
+              prefetch={false}
             >
               {name}
             </NextLink>

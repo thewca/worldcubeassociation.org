@@ -188,7 +188,7 @@ module CompetitionsHelper
   end
 
   def cached_pdf_name(competition, colors)
-    "#{pdf_name(competition)}_#{competition.updated_at.iso8601}_#{colors}"
+    "#{pdf_name(competition)}_#{competition.updated_at&.iso8601}_#{colors}"
   end
 
   def registration_status_icon(competition)

@@ -2183,8 +2183,6 @@ es-419:
             Este competidor no está registrado a este evento, y la competición ya
             no permite cambios en el registro. Se podrá añadirlo mediante el software,
             pero procura controlar que esto es lo deseado.
-          round_closed: No puedes volver a agregar a un competidor a una ronda 
-            que ya ha sido cerrada
           title: Agregar competidor
           all_added: Todos los competidores ya forman parte de la ronda
         double_check_description: Aquí puedes recorrer los resultados en el 

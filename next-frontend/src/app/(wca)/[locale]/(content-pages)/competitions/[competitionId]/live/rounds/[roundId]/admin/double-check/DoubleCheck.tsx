@@ -1,13 +1,14 @@
 "use client";
 
 import {
-  Card,
-  GridItem,
-  SimpleGrid,
+  Heading,
+  HStack,
   Pagination,
   IconButton,
   Progress,
   Stack,
+  Text,
+  VStack,
 } from "@chakra-ui/react";
 import Loading from "@/components/ui/loading";
 import { useState } from "react";
@@ -17,11 +18,12 @@ import AttemptsForm from "@/components/live/AttemptsForm";
 import { useResultsAdmin } from "@/providers/LiveResultAdminProvider";
 import { LuChevronLeft, LuChevronRight } from "react-icons/lu";
 import { useRoundName } from "@/lib/wca/live/getRoundName";
+import { InfoTip } from "@/components/ui/toggle-tip";
 import { useT } from "@/lib/i18n/useI18n";
 
 export default function DoubleCheck({ results }: { results: LiveResult[] }) {
-  const roundName = useRoundName();
   const { t } = useT();
+  const roundName = useRoundName();
 
   const [currentIndex, setCurrentIndex] = useState(0);
 
@@ -55,59 +57,39 @@ export default function DoubleCheck({ results }: { results: LiveResult[] }) {
             <Progress.Range />
           </Progress.Track>
         </Progress.Root>
-        <SimpleGrid columns={16} gap="6">
-          <GridItem
-            colSpan={1}
-            display="flex"
-            alignItems="center"
-            justifyContent="center"
-          >
-            <Pagination.PrevTrigger asChild>
-              <IconButton>
-                <LuChevronLeft />
-              </IconButton>
-            </Pagination.PrevTrigger>
-          </GridItem>
-
-          <GridItem colSpan={7}>
+        <HStack gap="6">
+          <Pagination.PrevTrigger asChild>
+            <IconButton>
+              <LuChevronLeft />
+            </IconButton>
+          </Pagination.PrevTrigger>
+          <VStack align="start" gap="4">
+            <VStack align="start" gap="0">
+              <Heading textStyle="h2">{roundName}</Heading>
+              <Pagination.PageText />
+            </VStack>
             {isPending ? (
               <Loading />
             ) : (
-              <AttemptsForm header="Double Check Result" />
+              <AttemptsForm
+                header="Double Check Result"
+                headerAction={
+                  <InfoTip>
+                    <Text maxW="xs">
+                      {t("competitions.live.admin.double_check_description")}
+                    </Text>
+                  </InfoTip>
+                }
+                allowsBatchMode={false}
+              />
             )}
-          </GridItem>
-
-          <GridItem
-            colSpan={1}
-            display="flex"
-            alignItems="center"
-            justifyContent="center"
-          >
-            <Pagination.NextTrigger asChild>
-              <IconButton>
-                <LuChevronRight />
-              </IconButton>
-            </Pagination.NextTrigger>
-          </GridItem>
-
-          <GridItem colSpan={7} textAlign="center" verticalAlign="middle">
-            <Card.Root height="full" variant="outline">
-              <Card.Body>
-                <Card.Header textAlign="center">
-                  <Pagination.PageText />
-                  <br />
-                  {roundName}
-                </Card.Header>
-                <Card.Title>
-                  {t("competitions.live.admin.double_check")}
-                </Card.Title>
-                <Card.Description>
-                  {t("competitions.live.admin.double_check_description")}
-                </Card.Description>
-              </Card.Body>
-            </Card.Root>
-          </GridItem>
-        </SimpleGrid>
+          </VStack>
+          <Pagination.NextTrigger asChild>
+            <IconButton>
+              <LuChevronRight />
+            </IconButton>
+          </Pagination.NextTrigger>
+        </HStack>
       </Stack>
     </Pagination.Root>
   );

@@ -2399,4 +2399,27 @@ RSpec.describe Competition do
       expect(competition.lead_organizer_enabled?).to be false
     end
   end
+
+  describe 'lead organizer' do
+    let(:organizer) { create(:user) }
+    let(:competition) { build(:competition, organizers: [organizer]) }
+
+    it "accepts one of the competition's organizers" do
+      competition.lead_organizer = organizer
+
+      expect(competition).to be_valid
+    end
+
+    it "rejects a user who is not an organizer of the competition" do
+      competition.lead_organizer = create(:user)
+
+      expect(competition).to be_invalid_with_errors(lead_organizer_id: ["is not included in the list"])
+    end
+
+    it "is not copied to a cloned competition" do
+      competition.lead_organizer = organizer
+
+      expect(competition.build_clone.lead_organizer).to be_nil
+    end
+  end
 end

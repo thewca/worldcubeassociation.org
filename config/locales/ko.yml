@@ -252,7 +252,7 @@ ko:
       actions: 동작
       secret: 비밀
       scopes: 범위
-      callback_urls: 콜백 URL
+      callback_urls: 콜백 URLs
       confidential: 기밀 유지가 필요한가요?
       confidentiality:
         'yes': 예
@@ -1149,6 +1149,7 @@ ko:
         failure: 본인 확인이 불가합니다
         confirm_proceed: 확인 후 계속 진행
         identity_error: 데이터를 수정할 수 없습니다. 다시 시도하기 전에 아래에서 신원을 확인해 주세요.
+      include_avatar_picture_in_email: 사용자에게 보내는 이메일에 사진 포함
     errors:
       not_found: 찾지 못함
       already_assigned: 이미 다른 사용자와 연결됨
@@ -1501,6 +1502,9 @@ ko:
       provisional_live_results: '그동안 예비 결과를 여기에서 확인할 수 있습니다:'
       administering: 이 대회를 관리하고 있습니다
       back_to_public_page: 공개 페이지로 돌아가기
+      name_must_end_with_start_year: 이름, ID, 짧은 이름은 모두 대회 첫날의 연도로 끝나야 합니다.
+      id_should_be_short_name_without_spaces: 대회 ID는 공백을 제외한 짧은 이름과 같아야 합니다.
+      venue_coordinates_too_far_away: 장소 핀이 대회 핀에서 멀리 떨어져 있습니다. 의도된 것인지 확인해 주세요.
     live:
       title: 실시간 결과
       manage_rounds: 라운드 관리
@@ -1575,6 +1579,7 @@ ko:
           in_batch: 제출되지 않은 일괄 처리에 속한 선수를 내보낼 수 없습니다
           scoresheet_warning: 선수의 빈 기록지를 실제로 보유하고 있음이 확인될 때만 해당 선수를 퇴장 처리해 주세요. 
             종료된 라운드에는 선수를 다시 추가할 수 없습니다.
+          failure: 선수 퇴장 처리 실패
         add_competitor:
           single_round: 라운드에 선수 추가하기
           multiple_rounds:
@@ -1582,9 +1587,11 @@ ko:
           event_edit_warning: >-
             이 선수는 해당 대회에 참가 신청되어 있지 않으며, 이 대회는 참가 종목 변경을 더 이상 허용하지 않습니다. 선수를 추가하는
             것은 가능하지만, 의도된 변경인지 반드시 확인해 주세요.
-          round_closed: 이미 종료된 라운드에는 선수를 추가할 수 없습니다
           title: 선수 추가
           all_added: 모든 선수가 이미 해당 라운드에 포함되어 있습니다
+          failure: 선수 추가 실패
+          registered_for_event: 이 종목에 참가 신청함
+          not_registered_for_event: 이 종목에 참가 신청하지 않음
         first_timer: 첫 참가자
         double_check_description: 여기에서 입력 시간순(최신순)으로 정렬된 결과를 차례로 확인할 수 있습니다. 
           재확인할 때는 기록지를 양식 옆에 놓고 시도 결과를 빠르게 비교할 수 있습니다. 가장 원활하게 작업하려면 입력 또는 수정한 
@@ -1598,6 +1605,11 @@ ko:
           add: 기록 입력자로 추가
           remove: 삭제
           no_registrations: 참가 신청이 없습니다.
+        open_failure: 라운드 열기 실패
+        clear_failure: 라운드 비우기 실패
+        close_failure: 라운드 닫기 실패
+        update_failure: 결과를 대기열에 추가하지 못했습니다
+        batch_failure: 일괄 처리를 대기열에 추가하지 못했습니다
       results:
         competitor: 선수
         mean: 평균
@@ -1616,6 +1628,22 @@ ko:
       projector:
         play: 재생
         pause: 일시 정지
+      errors:
+        '-1000': 이전 라운드에서 기록 입력이 완료되지 않았습니다
+        '-1001': 이 라운드는 이미 열려 있습니다
+        '-1002': 이 라운드에 진출하는 선수가 없습니다
+        '-1003': '규정 9m1: 선수가 99명 이하인 라운드 이후에는 라운드를 최대 두 개까지 더 진행할 수 있습니다'
+        '-1004': '규정 9m2: 선수가 15명 이하인 라운드 이후에는 라운드를 최대 한 개까지 더 진행할 수 있습니다'
+        '-1005': '규정 9m3: 선수가 7명 이하인 라운드 이후에는 다른 라운드를 진행할 수 없습니다'
+        '-1006': 다음 라운드가 이미 열렸기 때문에 이 라운드는 잠겨 있습니다
+        '-1007': 이 라운드에 이미 결과가 있습니다. 라운드를 종료하기 전에 결과를 지워 주세요.
+        '-2000': 이 라운드는 열려 있지 않습니다
+        '-2001': 이미 결과가 있는 선수는 퇴장 처리할 수 없습니다
+        '-2002': 첫 번째 라운드에서는 다음 선수를 진출시킬 수 없습니다
+        '-2003': 진출할 선수가 변경되었습니다. 새로고침한 후 다시 시도해 주세요.
+        '-2004': 이 라운드의 모든 선수를 퇴장 처리할 수 없습니다. 결과를 지우고 대신 라운드를 닫아 주세요.
+        '-3000': 이 선수는 이 라운드에 속해 있지 않습니다
+        '-3001': 시도 값은 0일 수 없습니다. 시도를 비워 두세요.
     my_competitions:
       title: 나의 대회
       disclaimer: >-
@@ -1756,6 +1784,7 @@ ko:
       see_more: + %{count}명 더 보기
       waiting_list_size: 대기자 명단 규모
       refund_policy: 환불 정책
+      multiple_locations: 여러 장소
     index:
       title: 대회
       all_events: 모두 선택
@@ -1944,6 +1973,7 @@ ko:
           organizer_ids: 주최자
           contact: 문의
           lead_delegate_id: 대표 파견위원
+          lead_organizer_id: 대표 주최자
         championships: 챔피언십
         website:
           generate_website: 추가 정보를 위해 외부 웹사이트가 아닌 WCA 웹사이트를 사용하고 싶습니다.
@@ -2474,6 +2504,10 @@ ko:
       proceed: 후속 라운드 진출 인원
       qualification: 참가 자격
       advancement_condition: 진출 조건
+      dual_round_championship_final_html: 이 대회는 챔피언십이므로, <a 
+        href="%{regulation_url}" target="_blank" rel="noreferrer">규정 9v2</a>에 따라
+        %{round_number}라운드(결승)는 듀얼 라운드의 일부가 될 수 없습니다. 듀얼 라운드를 사용하려면 후속 라운드를 
+        추가하세요.
     schedule:
       display_as:
         table: 표
@@ -2612,9 +2646,13 @@ ko:
       title: 순위
       unknown_type: 알 수 없는 유형의 매개변수입니다. "단일 기록" 또는 "평균"이어야 합니다.
       unknown_show: '알 수 없는 표시 매개변수입니다. "N명", "N개 결과" 또는 "지역별" 중 하나여야 합니다'
+      load_error: 랭킹을 가져오는 중 오류 발생
     records:
       title: 기록
       load_error: 기록을 불러오는 중 오류가 발생했습니다
+      current: 현재
+      group_by: 그룹화 기준
+      single_average: 단일 기록/평균
     last_updated_html: '마지막 업데이트: %{timestamp}'
     filters_fixes_underway: >-
       일부 필터(예: 과년도)는 일시적으로 비활성화되어 있습니다. 소프트웨어 팀은 이러한 필터를 복구하기 위해 노력하고 있습니다. 불편을
@@ -2650,6 +2688,7 @@ ko:
       world: 세계
       event: 종목
       date_circa: 대략적인 날짜
+    filters_applied: 필터 적용됨
   notifications:
     connect_wca_id: WCA 계정과 WCA ID를 연결해 주세요!
     copied_to_clipboard: 클립보드에 복사했습니다
@@ -2783,6 +2822,10 @@ ko:
       copy_profile_link: 프로필 링크 복사
       h2h_summary:
         other: 경기 %{count}회 · %{wins}승 %{losses}패
+      team_role_badge:
+        leader: '%{team} 대표'
+        senior_member: '%{team} 수석 위원'
+        member: '%{team} 위원'
   posts:
     confirm_delete_post: 이 게시물을 삭제할까요? 이 작업은 되돌릴 수 없습니다.
     announcement_info_html: '%{date_time}에 %{author_name}에 의해 공지됨'
@@ -3534,6 +3577,8 @@ ko:
       missing_round_results_error: >-
         라운드 %{round_id}에 대한 결과는 없지만 종목 탭에 나열되어 있습니다. 이 라운드가 개최되지 않은 경우 대회의 종목 관리 페이지에서
         라운드를 제거해 주세요.
+      regulation_9v2_warning: '%{round_id}라운드는 챔피언십의 결승 라운드이지만 듀얼 라운드의 일부로 진행되었습니다.
+        이는 규정 9v2에 따라 허용되지 않습니다. 무슨 일이 있었는지 WRT에 설명해 주세요.'
     events:
       not_333_main_event_warning: >-
         이 대회의 선택된 주 종목은 %{main_event_id}입니다. 이는 대회 전에 WCAT에서 승인되었지만, WRT는 대회 이후에 WCA
@@ -3569,6 +3614,11 @@ ko:
       activity_outside_competition_dates_warning: >-
         '%{activity_name}' 활동(코드: %{activity_code})은 개최지의 현지 시간대를 기준으로 대회 일정 기간
         외에 편성되어 있습니다. 대회 일정을 실제 대회 날짜로 업데이트해 주시기 바랍니다.
+      regulation_9l_round_overlap_warning: 대회 일정에 따르면 라운드 %{round_id}이(가) 라운드 
+        %{previous_round_id}이(가) 끝나기 전에 시작합니다. 규정 9l에 따라 같은 종목의 다음 라운드가 시작되기 전에 
+        각 라운드를 완료해야 합니다. 라운드 %{previous_round_id}이(가) 라운드 %{round_id}이(가) 시작되기 
+        전에 실제로 끝났다면, 실제 시간을 표시하도록 일정을 업데이트해 주세요. 그렇지 않다면 WRT에 남기는 코멘트에 어떤 일이 
+        있었는지 설명해 주세요.
   tickets:
     type:
       edit_person: 인물 수정
@@ -3660,7 +3710,7 @@ ko:
     current_program_html: 현재 공식 스크램블 프로그램은 <i>%{version}</i>입니다. 이 프로그램은 대회의 모든 
       종목에 대한 고품질 스크램블 시퀀스를 한 번에 생성합니다.
     download: '공식 스크램블 프로그램 다운로드:'
-    last_change: '마지막 공식 변경: 2026년 1월 1일'
+    last_change: '마지막 공식 변경: 2026년 12월 17일'
     delegates:
       title: 파견위원을 위한 중요 안내
       current_version_html: 공식 대회에서는 항상 현재 버전의 공식 스크램블 프로그램을 사용해야 합니다(<a 
@@ -3727,3 +3777,48 @@ ko:
       이로 인해 번역이 완전하지 않을 수 있습니다. 해당 언어의 번역에 도움을 주고 싶으시다면 <a href='/delegates'>지역 
       파견위원</a>에게 문의해 주세요.
     accept: 이해했습니다
+  panel:
+    pages:
+      posting_dashboard: 게시 대시보드
+      edit_person: 인물 편집
+      regions_manager: 지역 관리자
+      groups_manager_admin: 그룹 매니저 관리자
+      banned_competitors: 참가 정지된 선수
+      translators: 번역가
+      dues_export: 회비 내역 내보내기
+      country_bands: 국가 밴드
+      delegate_probations: 파견위원 보호 관찰
+      xero_users: Xero 사용자
+      dues_redirect: 회비 리디렉션
+      delegate_forms: 파견위원 양식
+      regions: 지역
+      subordinate_delegate_claims: 하위 파견위원의 요청
+      subordinate_upcoming_competitions: 하위 파견위원의 예정된 대회
+      leader_forms: 리더 양식
+      groups_manager: 그룹 매니저
+      important_links: 중요 링크
+      senior_delegates_list: 수석 파견위원 목록
+      leaders_admin: 리더 관리자
+      board_editor: 이사진 편집기
+      officers_editor: 임원 편집기
+      regions_admin: 지역 관리자
+      download_voters: 투표자 다운로드
+      generate_db_token: DB 토큰 생성
+      sanity_check_results: 결과 검증
+      approve_avatars: 아바타 승인
+      edit_person_requests: 인물 수정 요청
+      anonymization_script: 익명화 스크립트
+      server_status: 서버 상태
+      run_validators: 검증기 실행
+      create_new_comers: 신규 사용자 생성
+      check_records: 결과 확인
+      compute_auxiliary_data: 보조 데이터 계산
+      generate_data_exports: 데이터 내보내기 생성
+      fix_results: 결과 수정
+      merge_profiles: 프로필 병합
+      merge_users: 사용자 병합
+      helpful_queries: 유용한 쿼리
+    download_voters:
+      all_voting_members: WCA 전체 투표권자
+      leaders_and_seniors: WCA 대표 및 수석 위원
+      regionals: WCA 지역 대표

@@ -9,7 +9,7 @@ import { ResultsTable } from "@/components/results/ResultsTable";
 import LinkedRoundResults from "@/components/results/LinkedRoundResults";
 import HeadToHeadBracket from "@/components/results/HeadToHeadBracket";
 import { useT } from "@/lib/i18n/useI18n";
-import { SingleEventSelector } from "@/components/EventSelector";
+import { EventSelector } from "@/components/EventSelector";
 import useIsScrolled from "@/lib/hooks/useIsScrolled";
 import BackToTopButton from "@/components/BackToTopButton";
 
@@ -43,10 +43,9 @@ export default function FilteredResults({
 
   return (
     <VStack align="left" gap={4} position="relative">
-      <SingleEventSelector
-        title=""
+      <EventSelector
         selectedEvent={activeEventId}
-        onEventClick={setActiveEventId}
+        onEventChange={setActiveEventId}
         eventList={competitionInfo.events.event_ids}
       />
 

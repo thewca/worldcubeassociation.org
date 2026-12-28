@@ -156,6 +156,7 @@ function ResultsList({
                         pathname: "/persons/[wcaId]",
                         query: { wcaId },
                       })}
+                      prefetch={false}
                     >
                       {results[0].name}
                     </Link>

@@ -102,6 +102,7 @@ export default function CompetitionsTab({ wcaId }: CompetitionsTabProps) {
                           pathname: "/competitions/[competitionId]",
                           query: { competitionId: c.id },
                         })}
+                        prefetch={false}
                       >
                         {c.name}
                       </NextLink>

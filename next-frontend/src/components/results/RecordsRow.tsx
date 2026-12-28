@@ -118,14 +118,14 @@ export function SeparateRecordsRow({ record, t }: SeparateRecordsRowProp) {
         competitionName={record.competition_name}
         competitionCountry={record.competition_country_id}
       />
-      {record.type === "average" && (
-        <AttemptsCells
-          attempts={attempts}
-          bestResultIndex={bestResultIndex}
-          worstResultIndex={worstResultIndex}
-          eventId={record.event_id}
-        />
-      )}
+      {/* Empty array so singles table share the same column layout as average */}
+      <AttemptsCells
+        attempts={record.type === "average" ? attempts : []}
+        bestResultIndex={bestResultIndex}
+        worstResultIndex={worstResultIndex}
+        eventId={record.event_id}
+        cellWidth="auto"
+      />
     </Table.Row>
   );
 }
