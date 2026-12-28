@@ -118,9 +118,9 @@ async function MyCompetitionsContent() {
   }
 
   const myCompetitions = myCompetitionsRequest.data;
-  const futureCompetitions = myCompetitions.future_competitions.map(
-    (competition) => toCompetitionRow(competition, permissions, lng),
-  );
+  const futureCompetitions = myCompetitions.future_competitions
+    .toReversed()
+    .map((competition) => toCompetitionRow(competition, permissions, lng));
   const pastCompetitions = myCompetitions.past_competitions.map((competition) =>
     toCompetitionRow(competition, permissions, lng),
   );
