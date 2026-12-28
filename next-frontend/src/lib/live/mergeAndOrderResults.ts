@@ -13,6 +13,7 @@ export const mergeAndOrderResults = (
   resultsByRegistrationId: LiveResultsByRegistrationId,
   competitors: Map<number, components["schemas"]["LiveCompetitor"]>,
   format: Format,
+  collator: Intl.Collator,
   forecastView = false,
 ): CompetitorWithResults[] => {
   const orderedResultsByRegistrationId = _.mapValues(
@@ -32,11 +33,10 @@ export const mergeAndOrderResults = (
     ]),
   );
   // A missed WebSocket update can leave a result without its competitor.
-  // A fixed locale keeps the server and client order the same.
   const orderTiedByName = (a: LiveResult, b: LiveResult) =>
-    (nameByRegistrationId[a.registration_id] ?? "").localeCompare(
+    collator.compare(
+      nameByRegistrationId[a.registration_id] ?? "",
       nameByRegistrationId[b.registration_id] ?? "",
-      "en",
     );
 
   const globallyOrderedResults = orderResults(

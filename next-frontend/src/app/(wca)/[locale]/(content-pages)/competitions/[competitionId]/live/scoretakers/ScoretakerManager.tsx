@@ -13,7 +13,7 @@ export default function ScoretakerManager({
   competitionId: string;
 }) {
   const api = useAPI();
-  const { t } = useT();
+  const { t, collator } = useT();
 
   const { data: registrations, isFetching } = api.useQuery(
     "get",
@@ -76,7 +76,7 @@ export default function ScoretakerManager({
           </Table.Header>
           <Table.Body>
             {registrations
-              .toSorted((a, b) => a.user.name.localeCompare(b.user.name))
+              .toSorted((a, b) => collator.compare(a.user.name, b.user.name))
               .map((registration) => {
                 const isScoretaker = scoretakerIds.has(registration.user.id);
                 return (

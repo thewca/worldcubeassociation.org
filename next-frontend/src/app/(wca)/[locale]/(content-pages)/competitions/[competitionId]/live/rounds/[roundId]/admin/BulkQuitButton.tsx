@@ -28,7 +28,7 @@ export default function BulkQuitButton({
     useLiveResults();
   const { batchAttemptsByRegistrationId } = useResultsAdmin();
   const api = useAPI();
-  const { t } = useT();
+  const { t, collator } = useT();
 
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<Set<number>>(new Set());
@@ -51,7 +51,7 @@ export default function BulkQuitButton({
   const compareCompetitors = (a: LiveCompetitor, b: LiveCompetitor) =>
     sort.column === "registrant_id"
       ? a.registrant_id - b.registrant_id
-      : a.name.localeCompare(b.name);
+      : collator.compare(a.name, b.name);
 
   const orderedCompetitors = emptyCompetitors.toSorted((a, b) =>
     sort.direction === "asc"

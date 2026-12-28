@@ -58,7 +58,7 @@ export default function LiveResultsTable({
   isLinkedRound?: boolean;
   forecastView?: boolean;
 }) {
-  const { t } = useT();
+  const { t, collator } = useT();
 
   const [selectedRow, setSelectedRow] = useState<CompetitorWithResults>();
   const [selectedResult, setSelectedResult] = useState<{
@@ -84,6 +84,7 @@ export default function LiveResultsTable({
     resultsByRegistrationId,
     competitors,
     format,
+    collator,
     forecastView,
   ).filter((c) => !pendingRegistrationIds.has(c.id));
 

@@ -65,7 +65,7 @@ function ResultsProjector({
   const [status, setStatus] = useState<Status>("showing");
   const [topResultIndex, setTopResultIndex] = useState<number>(0);
 
-  const { t } = useT();
+  const { t, collator } = useT();
 
   const format = formats.byId[formatId];
   const stats = statColumnsForFormat(format);
@@ -73,6 +73,7 @@ function ResultsProjector({
     results,
     competitors,
     format,
+    collator,
   ).filter((a) => a.results.some((r) => r.best !== 0));
 
   const nonemptyResultsRef = useRef<CompetitorWithResults[]>(nonemptyResults);
