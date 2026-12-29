@@ -2455,10 +2455,10 @@ RSpec.describe Competition do
       expect(submitted_competition).to be_invalid_with_errors(lead_organizer_id: ["can't be blank"])
     end
 
-    it "is required from the earlier date when both the country and its continent are in the pilot" do
+    it "is still required in a pilot country when its continent joins the pilot later" do
       regions = {
-        "Canada" => { type: "Country", effective_date: 1.month.from_now.to_date.iso8601 },
-        "_North America" => { type: "Continent", effective_date: 1.month.ago.to_date.iso8601 },
+        "Canada" => { type: "Country", effective_date: 1.month.ago.to_date.iso8601 },
+        "_North America" => { type: "Continent", effective_date: 1.month.from_now.to_date.iso8601 },
       }
       ServerSetting.find_by!(name: ServerSetting::LEAD_ORGANIZER_REGIONS).update!(value: regions.to_json)
       submitted_competition = build(:competition, country_id: "Canada", starts: 2.months.from_now, confirmed_at: Time.now)
