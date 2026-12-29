@@ -924,7 +924,10 @@ class User < ApplicationRecord
     #   would be "anonymous". With this requirement for a WCA ID, we can at least ban or otherwise
     #   punish users who exhibit such a highly concerning behavior.
     # Staff are known to the WCA through their role, so they do not need a WCA ID.
-    (user.wca_id.present? || user.staff?) && self.editable_fields_of_user(user).include?(:remove_avatar)
+    staff_or_has_wca_id = user.wca_id.present? || user.staff?
+    avatar_editable = self.editable_fields_of_user(user).include?(:remove_avatar)
+
+    staff_or_has_wca_id && avatar_editable
   end
 
   def organizer_for?(user)
