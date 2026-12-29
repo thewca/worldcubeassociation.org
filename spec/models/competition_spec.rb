@@ -2411,15 +2411,24 @@ RSpec.describe Competition do
     end
 
     it "is the lead delegate when there is no lead organizer" do
-      competition.lead_organizer = nil
+      competition = build(:competition, :with_lead_delegate, organizers: [other_organizer])
 
       expect(competition.dues_payer_name).to eq competition.lead_delegate.name
       expect(competition.dues_payer_email).to eq competition.lead_delegate.email
     end
 
+    it "is the first staff delegate alphabetically when there is no lead organizer or lead delegate" do
+      last_delegate = create(:delegate, name: "Zoe Delegate")
+      first_delegate = create(:delegate, name: "Adam Delegate")
+      competition = build(:competition, delegates: [last_delegate, first_delegate])
+
+      expect(competition.dues_payer_name).to eq "Adam Delegate"
+      expect(competition.dues_payer_email).to eq first_delegate.email
+    end
+
     it "is the redirect target when an organizer has a dues redirect" do
-      xero_user = WfcXeroUser.create!(name: "Dues Payer", email: "payer@example.com", is_combined_invoice: false)
-      WfcDuesRedirect.create!(redirect_source: other_organizer, redirect_to: xero_user)
+      dues_redirect_target = WfcXeroUser.create!(name: "Dues Payer", email: "payer@example.com", is_combined_invoice: false)
+      WfcDuesRedirect.create!(redirect_source: other_organizer, redirect_to: dues_redirect_target)
 
       expect(competition.dues_payer_name).to eq "Dues Payer"
       expect(competition.dues_payer_email).to eq "payer@example.com"
