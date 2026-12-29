@@ -923,7 +923,8 @@ class User < ApplicationRecord
     #   derogatory, racist or otherwise harmful material as pictures because they thought they
     #   would be "anonymous". With this requirement for a WCA ID, we can at least ban or otherwise
     #   punish users who exhibit such a highly concerning behavior.
-    user.wca_id.present? && self.editable_fields_of_user(user).include?(:remove_avatar)
+    # Staff are known to the WCA through their role, so they do not need a WCA ID.
+    (user.wca_id.present? || user.staff?) && self.editable_fields_of_user(user).include?(:remove_avatar)
   end
 
   def organizer_for?(user)

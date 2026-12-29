@@ -323,6 +323,29 @@ RSpec.describe User do
     user.save!
   end
 
+  describe "#can_change_users_avatar?" do
+    let(:user) { create(:user) }
+
+    it "allows users with a WCA ID" do
+      user_with_wca_id = create(:user_with_wca_id)
+      expect(user_with_wca_id.can_change_users_avatar?(user_with_wca_id)).to be true
+    end
+
+    it "does not allow users without a WCA ID" do
+      expect(user.can_change_users_avatar?(user)).to be false
+    end
+
+    it "allows staff without a WCA ID" do
+      create(:wrc_member_role, user: user)
+      expect(user.can_change_users_avatar?(user)).to be true
+    end
+
+    it "does not allow banned users without a WCA ID" do
+      create(:banned_competitor_role, user: user)
+      expect(user.can_change_users_avatar?(user)).to be false
+    end
+  end
+
   it "clearing avatar backfills nil on both fields" do
     user = create(:user_with_wca_id, :with_avatar, :with_pending_avatar)
     expect(user.current_avatar).not_to be_nil
