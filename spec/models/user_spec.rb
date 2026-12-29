@@ -324,25 +324,24 @@ RSpec.describe User do
   end
 
   describe "#can_change_users_avatar?" do
-    let(:user) { create(:user) }
-
     it "allows users with a WCA ID" do
-      user_with_wca_id = create(:user_with_wca_id)
-      expect(user_with_wca_id.can_change_users_avatar?(user_with_wca_id)).to be true
+      competitor = create(:user_with_wca_id)
+      expect(competitor.can_change_users_avatar?(competitor)).to be true
     end
 
     it "does not allow users without a WCA ID" do
-      expect(user.can_change_users_avatar?(user)).to be false
+      newcomer = create(:user)
+      expect(newcomer.can_change_users_avatar?(newcomer)).to be false
     end
 
     it "allows staff without a WCA ID" do
-      create(:wrc_member_role, user: user)
-      expect(user.can_change_users_avatar?(user)).to be true
+      staff_member = create(:user, :wrc_member)
+      expect(staff_member.can_change_users_avatar?(staff_member)).to be true
     end
 
     it "does not allow banned users without a WCA ID" do
-      create(:banned_competitor_role, user: user)
-      expect(user.can_change_users_avatar?(user)).to be false
+      banned_user = create(:user, :banned)
+      expect(banned_user.can_change_users_avatar?(banned_user)).to be false
     end
   end
 
