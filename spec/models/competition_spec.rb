@@ -2448,6 +2448,24 @@ RSpec.describe Competition do
       expect(competition).to be_invalid_with_errors(lead_organizer_id: ["can't be blank"])
     end
 
+    it "cannot be unset after the competition is submitted" do
+      submitted_competition = create(:competition, :confirmed, organizers: [organizer], lead_organizer: organizer)
+      submitted_competition.lead_organizer = nil
+
+      expect(submitted_competition).to be_invalid_with_errors(lead_organizer_id: ["can't be blank"])
+    end
+
+    it "is required from the earlier date when both the country and its continent are in the pilot" do
+      regions = {
+        "Canada" => { type: "Country", effective_date: 1.month.from_now.to_date.iso8601 },
+        "_North America" => { type: "Continent", effective_date: 1.month.ago.to_date.iso8601 },
+      }
+      ServerSetting.find_by!(name: ServerSetting::LEAD_ORGANIZER_REGIONS).update!(value: regions.to_json)
+      submitted_competition = build(:competition, country_id: "Canada", starts: 2.months.from_now, confirmed_at: Time.now)
+
+      expect(submitted_competition.lead_organizer_required?).to be true
+    end
+
     context "when the pilot starts after the competition is submitted" do
       let(:pilot_effective_date) { 1.month.from_now.to_date.iso8601 }
       let(:competition) { build(:competition, organizers: [organizer], starts: 2.months.from_now, confirmed_at: Time.now) }
@@ -2455,6 +2473,15 @@ RSpec.describe Competition do
       it "is not required" do
         expect(competition.lead_organizer_enabled?).to be true
         expect(competition.lead_organizer_required?).to be false
+      end
+
+      it "does not block later edits when the pilot date is moved before the submission" do
+        submitted_competition = create(:competition, :confirmed, organizers: [organizer], starts: 2.months.from_now)
+        ServerSetting.find_by!(name: ServerSetting::LEAD_ORGANIZER_REGIONS).update!(value: { "USA" => { type: "Country", effective_date: "2000-01-01" } }.to_json)
+        submitted_competition.information = "New information"
+
+        expect(submitted_competition.lead_organizer_required?).to be true
+        expect(submitted_competition).to be_valid
       end
     end
 

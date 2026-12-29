@@ -289,7 +289,7 @@ class Competition < ApplicationRecord
   validates :main_event_id, inclusion: { in: :event_ids, allow_nil: true }
   validates :lead_delegate_id, presence: { if: :lead_delegate_required? }, inclusion: { in: :delegate_ids, allow_nil: true }
   validates :lead_organizer_id, inclusion: { in: :organizer_ids, allow_nil: true }, if: :will_save_change_to_lead_organizer_id?
-  validates :lead_organizer_id, presence: true, if: :lead_organizer_required?
+  validates :lead_organizer_id, presence: true, if: -> { (will_save_change_to_confirmed_at? || will_save_change_to_lead_organizer_id?) && lead_organizer_required? }
 
   # Validations are used to show form errors to the user. If string columns aren't validated for length, it produces an unexplained error for the user
   validates :name, length: { maximum: MAX_NAME_LENGTH }
@@ -1246,9 +1246,13 @@ class Competition < ApplicationRecord
 
   # Only competitions submitted to the WCAT on or after the pilot started in their region need a Lead Organizer.
   def lead_organizer_required?
-    confirmed? && lead_organizer_enabled? && confirmed_at >= lead_organizer_pilot_effective_date
+    return false unless confirmed?
+
+    pilot_effective_date = lead_organizer_pilot_effective_date
+    pilot_effective_date.present? && confirmed_at >= pilot_effective_date
   end
 
+  # If both the country and its continent are in the pilot, the earlier date counts.
   private def lead_organizer_pilot_effective_date
     return if start_date.nil?
 
