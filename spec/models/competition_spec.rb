@@ -2403,9 +2403,10 @@ RSpec.describe Competition do
   describe 'lead organizer' do
     let(:organizer) { create(:user) }
     let(:competition) { build(:competition, organizers: [organizer]) }
+    let(:pilot_effective_date) { "2000-01-01" }
 
     before do
-      ServerSetting.create!(name: ServerSetting::LEAD_ORGANIZER_REGIONS, value: { "USA" => { type: "Country", effective_date: "2000-01-01" } }.to_json)
+      ServerSetting.create!(name: ServerSetting::LEAD_ORGANIZER_REGIONS, value: { "USA" => { type: "Country", effective_date: pilot_effective_date } }.to_json)
     end
 
     it "accepts one of the competition's organizers" do
@@ -2439,6 +2440,60 @@ RSpec.describe Competition do
       lead_organizer_competition.organizer_ids = lead_organizer_competition.organizer_ids - [organizer.id]
 
       expect(lead_organizer_competition).to be_invalid_with_errors(organizer_ids: [I18n.t('competitions.errors.lead_organizer_removal_blocked')])
+    end
+
+    it "is required when the competition is submitted after the pilot started" do
+      competition.confirmed_at = Time.now
+
+      expect(competition).to be_invalid_with_errors(lead_organizer_id: ["can't be blank"])
+    end
+
+    it "cannot be unset after the competition is submitted" do
+      submitted_competition = create(:competition, :confirmed, organizers: [organizer], lead_organizer: organizer)
+      submitted_competition.lead_organizer = nil
+
+      expect(submitted_competition).to be_invalid_with_errors(lead_organizer_id: ["can't be blank"])
+    end
+
+    it "is still required in a pilot country when its continent joins the pilot later" do
+      regions = {
+        "Canada" => { type: "Country", effective_date: 1.month.ago.to_date.iso8601 },
+        "_North America" => { type: "Continent", effective_date: 1.month.from_now.to_date.iso8601 },
+      }
+      ServerSetting.find_by!(name: ServerSetting::LEAD_ORGANIZER_REGIONS).update!(value: regions.to_json)
+      submitted_competition = build(:competition, country_id: "Canada", starts: 2.months.from_now, confirmed_at: Time.now)
+
+      expect(submitted_competition.lead_organizer_required?).to be true
+    end
+
+    context "when the pilot starts after the competition is submitted" do
+      let(:pilot_effective_date) { 1.month.from_now.to_date.iso8601 }
+      let(:competition) { build(:competition, organizers: [organizer], starts: 2.months.from_now, confirmed_at: Time.now) }
+
+      it "is not required" do
+        expect(competition.lead_organizer_enabled?).to be true
+        expect(competition.lead_organizer_required?).to be false
+      end
+
+      it "does not block later edits when the pilot date is moved before the submission" do
+        submitted_competition = create(:competition, :confirmed, organizers: [organizer], starts: 2.months.from_now)
+        ServerSetting.find_by!(name: ServerSetting::LEAD_ORGANIZER_REGIONS).update!(value: { "USA" => { type: "Country", effective_date: "2000-01-01" } }.to_json)
+        submitted_competition.information = "New information"
+
+        expect(submitted_competition.lead_organizer_required?).to be true
+        expect(submitted_competition).to be_valid
+      end
+    end
+
+    it "is not required before the competition is submitted" do
+      expect(competition.lead_organizer_required?).to be false
+    end
+
+    it "is not required outside the pilot" do
+      competition.country_id = "Canada"
+      competition.confirmed_at = Time.now
+
+      expect(competition.lead_organizer_required?).to be false
     end
 
     it "is not copied to a cloned competition" do

@@ -289,6 +289,7 @@ class Competition < ApplicationRecord
   validates :main_event_id, inclusion: { in: :event_ids, allow_nil: true }
   validates :lead_delegate_id, presence: { if: :lead_delegate_required? }, inclusion: { in: :delegate_ids, allow_nil: true }
   validates :lead_organizer_id, inclusion: { in: :organizer_ids, allow_nil: true }, if: :will_save_change_to_lead_organizer_id?
+  validates :lead_organizer_id, presence: true, if: -> { (will_save_change_to_confirmed_at? || will_save_change_to_lead_organizer_id?) && lead_organizer_required? }
 
   # Validations are used to show form errors to the user. If string columns aren't validated for length, it produces an unexplained error for the user
   validates :name, length: { maximum: MAX_NAME_LENGTH }
@@ -1240,14 +1241,30 @@ class Competition < ApplicationRecord
   end
 
   def lead_organizer_enabled?
-    return false if start_date.nil?
+    lead_organizer_pilot_effective_date.present?
+  end
+
+  # Only competitions submitted to the WCAT on or after the pilot started in their region need a Lead Organizer.
+  def lead_organizer_required?
+    return false unless confirmed?
+
+    pilot_effective_date = lead_organizer_pilot_effective_date
+    pilot_effective_date.present? && confirmed_at >= pilot_effective_date
+  end
+
+  # If both the country and its continent are in the pilot, the earlier date counts.
+  private def lead_organizer_pilot_effective_date
+    return if start_date.nil?
 
     pilot_regions = ServerSetting.lead_organizer_regions
 
-    { country_id => "Country", country&.continent_id => "Continent" }.any? do |competition_region_id, region_type|
+    { country_id => "Country", country&.continent_id => "Continent" }.filter_map do |competition_region_id, region_type|
       pilot_region = pilot_regions[competition_region_id]
-      pilot_region.present? && pilot_region["type"] == region_type && start_date >= Date.parse(pilot_region["effective_date"])
-    end
+      next unless pilot_region.present? && pilot_region["type"] == region_type
+
+      effective_date = Date.parse(pilot_region["effective_date"])
+      effective_date if start_date >= effective_date
+    end.min
   end
 
   def pending_results_or_report(num_days)

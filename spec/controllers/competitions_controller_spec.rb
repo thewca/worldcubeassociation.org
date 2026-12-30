@@ -288,8 +288,8 @@ RSpec.describe CompetitionsController do
 
       it "can change the lead organizer after competition is confirmed" do
         pilot_lead_organizer_in_usa
-        comp = create(:competition, :confirmed, :with_organizer)
-        new_lead_organizer = comp.organizers.first
+        lead_organizer, new_lead_organizer = create_list(:user, 2)
+        comp = create(:competition, :confirmed, organizers: [lead_organizer, new_lead_organizer], lead_organizer: lead_organizer)
         update_params = build_competition_update(comp, staff: { leadOrganizerId: new_lead_organizer.id })
         patch :update, params: update_params, as: :json
         expect(comp.reload.lead_organizer).to eq new_lead_organizer
@@ -548,6 +548,15 @@ RSpec.describe CompetitionsController do
         expect(competition.reload.confirmed?).to be true
       end
 
+      it "cannot confirm a competition in the lead organizer pilot without a lead organizer" do
+        pilot_lead_organizer_in_usa
+        competition.update!(start_date: 5.weeks.from_now, end_date: 5.weeks.from_now)
+        put :confirm, params: { competition_id: competition }
+        expect(response).to have_http_status(:bad_request)
+        expect(response.parsed_body['staff']['leadOrganizerId']).to eq ["can't be blank"]
+        expect(competition.reload.confirmed?).to be false
+      end
+
       it "cannot confirm a competition that is not at least 28 days in the future" do
         competition.update(start_date: 26.days.from_now, end_date: 26.days.from_now)
         put :confirm, params: { competition_id: competition }
@@ -735,10 +744,11 @@ RSpec.describe CompetitionsController do
 
       it "cannot change the lead organizer after competition is confirmed" do
         pilot_lead_organizer_in_usa
-        comp = create(:competition, :confirmed, :with_organizer, delegates: [delegate])
-        update_params = build_competition_update(comp, staff: { leadOrganizerId: comp.organizers.first.id })
+        lead_organizer, other_organizer = create_list(:user, 2)
+        comp = create(:competition, :confirmed, delegates: [delegate], organizers: [lead_organizer, other_organizer], lead_organizer: lead_organizer)
+        update_params = build_competition_update(comp, staff: { leadOrganizerId: other_organizer.id })
         patch :update, params: update_params, as: :json
-        expect(comp.reload.lead_organizer).to be_nil
+        expect(comp.reload.lead_organizer).to eq lead_organizer
       end
 
       it "can change general information field before competition is confirmed" do

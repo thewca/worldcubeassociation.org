@@ -43,7 +43,7 @@ export default function Staff() {
       <InputUsers id="traineeDelegateIds" traineeOnly ignoreDisabled />
       <InputUsers id="organizerIds" required ignoreDisabled />
       {isCompetitionInLeadOrganizerPilot && organizerIds.length > 0 && (
-        <InputRadioUser id="leadOrganizerId" options={organizerIds} />
+        <InputRadioUser id="leadOrganizerId" required options={organizerIds} />
       )}
       <InputString id="contact" mdHint ignoreDisabled />
     </SubSection>
