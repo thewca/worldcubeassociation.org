@@ -498,6 +498,23 @@ RSpec.describe UsersController do
         expect(user2.competitions_results_posted.count).to eq 0
       end
 
+      it 'moves the lead delegate and lead organizer to the kept user' do
+        ServerSetting.create!(name: ServerSetting::LEAD_ORGANIZER_REGIONS, value: { "USA" => { type: "Country", effective_date: "2000-01-01" } }.to_json)
+        user1.update!(wca_id: nil)
+        competition = create(:competition, :past, country_id: "USA", delegates: [user2], lead_delegate: user2, organizers: [user2], lead_organizer: user2)
+
+        post :merge, params: {
+          toUserId: user1.id,
+          fromUserId: user2.id,
+        }
+
+        expect(response).to have_http_status :ok
+        merged_competition = Competition.find(competition.id)
+        expect(merged_competition.lead_delegate).to eq user1
+        expect(merged_competition.lead_organizer).to eq user1
+        expect(merged_competition).to be_valid
+      end
+
       it 'updates corresponding result records during merge' do
         user1.update!(wca_id: nil)
         user2_wca_id = user2.wca_id
