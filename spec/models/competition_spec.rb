@@ -2400,6 +2400,41 @@ RSpec.describe Competition do
     end
   end
 
+  describe 'dues payer' do
+    let(:lead_organizer) { create(:user) }
+    let(:other_organizer) { create(:user) }
+    let(:competition) { build(:competition, :with_lead_delegate, organizers: [lead_organizer, other_organizer], lead_organizer: lead_organizer) }
+
+    it "is the lead organizer" do
+      expect(competition.dues_payer_name).to eq lead_organizer.name
+      expect(competition.dues_payer_email).to eq lead_organizer.email
+    end
+
+    it "is the lead delegate when there is no lead organizer" do
+      competition = build(:competition, :with_lead_delegate, organizers: [other_organizer])
+
+      expect(competition.dues_payer_name).to eq competition.lead_delegate.name
+      expect(competition.dues_payer_email).to eq competition.lead_delegate.email
+    end
+
+    it "is the first staff delegate alphabetically when there is no lead organizer or lead delegate" do
+      last_delegate = create(:delegate, name: "Zoe Delegate")
+      first_delegate = create(:delegate, name: "Adam Delegate")
+      competition = build(:competition, delegates: [last_delegate, first_delegate])
+
+      expect(competition.dues_payer_name).to eq "Adam Delegate"
+      expect(competition.dues_payer_email).to eq first_delegate.email
+    end
+
+    it "is the redirect target when an organizer has a dues redirect" do
+      dues_redirect_target = WfcXeroUser.create!(name: "Dues Payer", email: "payer@example.com", is_combined_invoice: false)
+      WfcDuesRedirect.create!(redirect_source: other_organizer, redirect_to: dues_redirect_target)
+
+      expect(competition.dues_payer_name).to eq "Dues Payer"
+      expect(competition.dues_payer_email).to eq "payer@example.com"
+    end
+  end
+
   describe 'lead organizer' do
     let(:organizer) { create(:user) }
     let(:competition) { build(:competition, organizers: [organizer]) }
