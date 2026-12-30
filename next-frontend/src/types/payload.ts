@@ -609,25 +609,10 @@ export interface User {
    */
   name?: string | null;
   roles?: string[];
-  /**
-   * Auto-added by Better Auth (email)
-   */
   email: string;
-  /**
-   * Auto-added by Better Auth (emailVerified)
-   */
   emailVerified: boolean;
-  /**
-   * Auto-added by Better Auth (image)
-   */
   image?: string | null;
-  /**
-   * Auto-added by Better Auth (wcaId)
-   */
   wcaId?: string | null;
-  /**
-   * Auto-added by Better Auth (wcaUserId)
-   */
   wcaUserId?: number | null;
   updatedAt: string;
   createdAt: string;
@@ -762,7 +747,7 @@ export interface Tool {
   createdAt: string;
 }
 /**
- * Auto-generated from Better Auth schema (session)
+ * Where people are signed in. Deleting one signs that device out.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "sessions".
@@ -778,7 +763,7 @@ export interface Session {
   createdAt: string;
 }
 /**
- * Auto-generated from Better Auth schema (account)
+ * The ways each person can sign in.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "accounts".
@@ -799,7 +784,7 @@ export interface Account {
   createdAt: string;
 }
 /**
- * Auto-generated from Better Auth schema (verification)
+ * Links and codes sent to people that they have not used yet.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "verifications".
