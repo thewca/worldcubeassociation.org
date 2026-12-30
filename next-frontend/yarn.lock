@@ -1555,9 +1555,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@delmaredigital/payload-better-auth@npm:0.41.0":
-  version: 0.41.0
-  resolution: "@delmaredigital/payload-better-auth@npm:0.41.0"
+"@delmaredigital/payload-better-auth@npm:0.41.1":
+  version: 0.41.1
+  resolution: "@delmaredigital/payload-better-auth@npm:0.41.1"
   dependencies:
     drizzle-orm: "npm:0.45.2"
     qrcode.react: "npm:^4.2.0"
@@ -1582,7 +1582,7 @@ __metadata:
       optional: true
     next:
       optional: true
-  checksum: 10c0/2eb56aac7ce9394ffcf928823438851bbbda846009069eebadd75b3b978b708d769c3acff3541dce281a09f908f2d8c5a60133b460a1c3acb4f96e3e7986354b
+  checksum: 10c0/0f613f4a147f0f3f9ea511ac0f0c745a881dee9452fbbf9470e3667ddbe226b80a3386d8642323d838202e550ebbcbf18c7640c3838f03dbfd2e7641fa21f44d
   languageName: node
   linkType: hard
 
@@ -13115,7 +13115,7 @@ __metadata:
     "@aws-sdk/credential-providers": "npm:^3.1197.0"
     "@chakra-ui/cli": "npm:^3.38.0"
     "@chakra-ui/react": "npm:^3.38.0"
-    "@delmaredigital/payload-better-auth": "npm:0.41.0"
+    "@delmaredigital/payload-better-auth": "npm:0.41.1"
     "@emotion/cache": "npm:^11.14.0"
     "@emotion/react": "npm:^11.14.0"
     "@eslint/eslintrc": "npm:^3"
