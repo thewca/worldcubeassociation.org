@@ -3,6 +3,11 @@ data "aws_wafv2_ip_set" "crawler" {
   scope = "REGIONAL"
 }
 
+data "aws_wafv2_ip_set" "api_crawler" {
+  name  = "ApiCrawler"
+  scope = "REGIONAL"
+}
+
 resource "aws_wafv2_web_acl" "this" {
   name        = "BlockMaliciousIPRules"
   description = "Blocking some malicous Ips"
@@ -752,6 +757,140 @@ resource "aws_wafv2_web_acl" "this" {
     visibility_config {
       cloudwatch_metrics_enabled = true
       metric_name                = "Challenge-competitions-persons"
+      sampled_requests_enabled   = true
+    }
+  }
+
+  rule {
+    name     = "Block-api-crawler"
+    priority = 14
+
+    action {
+      block {}
+    }
+
+    statement {
+      and_statement {
+        statement {
+          ip_set_reference_statement {
+            arn = data.aws_wafv2_ip_set.api_crawler.arn
+            ip_set_forwarded_ip_config {
+              header_name       = "X-Forwarded-For"
+              fallback_behavior = "NO_MATCH"
+              position          = "LAST"
+            }
+          }
+        }
+        statement {
+          byte_match_statement {
+            search_string         = "api.worldcubeassociation.org"
+            positional_constraint = "EXACTLY"
+            field_to_match {
+              single_header {
+                name = "host"
+              }
+            }
+            text_transformation {
+              priority = 0
+              type     = "LOWERCASE"
+            }
+          }
+        }
+      }
+    }
+
+    visibility_config {
+      cloudwatch_metrics_enabled = true
+      metric_name                = "Block-api-crawler"
+      sampled_requests_enabled   = true
+    }
+  }
+
+  rule {
+    name     = "Ratelimit-waf-token"
+    priority = 15
+
+    action {
+      block {
+        custom_response {
+          response_code = 429
+        }
+      }
+    }
+
+    statement {
+      rate_based_statement {
+        limit                 = 500
+        evaluation_window_sec = 300
+        aggregate_key_type    = "CUSTOM_KEYS"
+
+        custom_key {
+          cookie {
+            name = "aws-waf-token"
+            text_transformation {
+              priority = 0
+              type     = "NONE"
+            }
+          }
+        }
+
+        scope_down_statement {
+          and_statement {
+            statement {
+              byte_match_statement {
+                search_string         = "GET"
+                positional_constraint = "EXACTLY"
+                field_to_match {
+                  method {}
+                }
+                text_transformation {
+                  priority = 0
+                  type     = "NONE"
+                }
+              }
+            }
+            statement {
+              byte_match_statement {
+                search_string         = "text/html"
+                positional_constraint = "CONTAINS"
+                field_to_match {
+                  single_header {
+                    name = "accept"
+                  }
+                }
+                text_transformation {
+                  priority = 0
+                  type     = "LOWERCASE"
+                }
+              }
+            }
+            statement {
+              not_statement {
+                statement {
+                  byte_match_statement {
+                    search_string         = "1"
+                    positional_constraint = "EXACTLY"
+                    field_to_match {
+                      single_header {
+                        name = "rsc"
+                      }
+                    }
+                    text_transformation {
+                      priority = 0
+                      type     = "NONE"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    visibility_config {
+      cloudwatch_metrics_enabled = true
+      metric_name                = "Ratelimit-waf-token"
       sampled_requests_enabled   = true
     }
   }
