@@ -62,7 +62,7 @@
           </div>
         </div>
         <%= f.hidden_field :claiming_wca_id %>
-        <%= recaptcha_tags %>
+        <%= recaptcha_tags nonce: content_security_policy_nonce %>
         <br>
         <%= f.submit t('.sign_up'), class: "btn btn-primary", disabled: true %>
       <% end %>
@@ -70,7 +70,7 @@
   </div>
 </div>
 
-<script>
+<%= javascript_tag do %>
   $(function() {
     var $claiming_wca_id = $('#user_claiming_wca_id');
     var $haveCompetedPanel = $('#have-competed');
@@ -125,4 +125,4 @@
       $neverCompetedPanel.collapse('show');
     }
   });
-</script>
+<% end %>

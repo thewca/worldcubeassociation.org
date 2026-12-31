@@ -19,9 +19,9 @@
     <% end %>
   </div>
 </div>
-<script>
+<%= javascript_tag do %>
   $("#filter_continent_id").change(function(ev) {
     $(".highlighted").removeClass("highlighted");
     $(".continent-" + ev.target.value).addClass("highlighted");
   });
-</script>
+<% end %>

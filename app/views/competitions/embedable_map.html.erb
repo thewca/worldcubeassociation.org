@@ -4,11 +4,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Map</title>
-  <script>
+  <%= javascript_tag do %>
     window.wca = {
       currentLocale: '<%= I18n.locale %>',
     };
-  </script>
+  <% end %>
   <%= javascript_pack_tag 'wca_maps', defer: false %>
   <%= stylesheet_pack_tag 'wca_maps' %>
   <%= csrf_meta_tags %>
@@ -37,9 +37,9 @@
 </head>
 <body>
   <div id="map"></div>
-  <script>
+  <%= javascript_tag do %>
   let query = "<%= @query %>";
   let map = window.wca.createCompetitionsMapLeaflet("map");
   window.wca.searchAndPlaceOnMap(map, query);
-  </script>
+  <% end %>
 </body>

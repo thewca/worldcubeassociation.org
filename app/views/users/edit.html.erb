@@ -188,7 +188,7 @@
       }) %>
     </div>
   </div>
-  <script>
+  <%= javascript_tag do %>
     $('a[href="#<%=j tab_to_show(params[:section]) %>"]').tab('show');
-  </script>
+  <% end %>
 </div>

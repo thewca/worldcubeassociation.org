@@ -73,10 +73,10 @@
       </label>
     </span>
   </div>
-  <script>
+  <%= javascript_tag do %>
     (function() {
       // Make dob verification field visible.
       $("div.user_dob_verification").toggle(true);
     })();
-  </script>
+  <% end %>
 <% end %>
