@@ -12,7 +12,7 @@ RSpec.feature "Competition events management" do
   context "FTO scoretaking software" do
     let(:scoretaking_software) { :wca_live }
     let(:competition) do
-      create(:competition, starts: Competition::FTO_INTRODUCTION_DATE, event_ids: [], scoretaking_software: scoretaking_software)
+      create(:competition, event_ids: [], scoretaking_software: scoretaking_software)
     end
 
     background do
