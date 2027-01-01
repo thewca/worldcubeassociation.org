@@ -91,15 +91,15 @@ RSpec.describe "users" do
   end
 
   it 'reset password does not sign in a user with 2FA' do
-    user = create(:user, :with_2fa)
-    token = user.send_reset_password_instructions
+    resetting_user = create(:user, :with_2fa)
+    token = resetting_user.send_reset_password_instructions
 
     put user_password_path, params: {
       user: { reset_password_token: token, password: "new password", password_confirmation: "new password" },
     }
 
     expect(response).to redirect_to new_user_session_path
-    expect(user.reload.valid_password?("new password")).to be true
+    expect(resetting_user.reload.valid_password?("new password")).to be true
     get profile_edit_path
     expect(response).to redirect_to new_user_session_path
   end
