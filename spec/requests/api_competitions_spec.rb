@@ -786,7 +786,7 @@ RSpec.describe "API Competitions" do
         revision_json = response.parsed_body.sole
         expect(revision_json).to include("revision_number" => 1, "anchor_name" => "Before Groupifier import", "restored_from_revision_number" => nil)
         expect(revision_json["edited_by"].keys).to match_array %w[id name class]
-        expect(revision_json["anchor_history_entries"].sole["anchored_by"].keys).to match_array %w[id name class]
+        expect(revision_json["anchor_history_entries"].sole["performed_by"].keys).to match_array %w[id name class]
         expect(revision_json["oauth_application"]).to eq("id" => oauth_application.id, "name" => oauth_application.name)
       end
 

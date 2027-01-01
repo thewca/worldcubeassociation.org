@@ -10,7 +10,7 @@ class AddAnchorsToWcifRevisions < ActiveRecord::Migration[8.1]
 
     create_table :wcif_anchor_history_entries do |t|
       t.references :wcif_revision, null: false, foreign_key: true
-      t.references :anchored_by, null: false, foreign_key: { to_table: :users }
+      t.references :performed_by, null: false, foreign_key: { to_table: :users }
       t.string :action, null: false
       t.string :anchor_name
 

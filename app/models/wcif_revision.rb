@@ -24,7 +24,7 @@ class WcifRevision < ApplicationRecord
       created_at > MERGE_WINDOW.ago
   end
 
-  def anchor!(name, anchored_by)
+  def anchor!(name, performed_by)
     with_lock do
       next if name == anchor_name
 
@@ -33,16 +33,16 @@ class WcifRevision < ApplicationRecord
       raise WcaExceptions::BadApiParameter.new(I18n.t("competitions.wcif_revisions.errors.too_many_anchors", max_anchors: MAX_ANCHORS)) if too_many_anchors
       raise WcaExceptions::BadApiParameter.new(errors.full_messages.to_sentence) unless update(anchor_name: name)
 
-      anchor_history_entries.create!(anchored_by: anchored_by, action: action, anchor_name: name)
+      anchor_history_entries.create!(performed_by: performed_by, action: action, anchor_name: name)
     end
   end
 
-  def remove_anchor!(anchored_by)
+  def remove_anchor!(performed_by)
     with_lock do
       raise WcaExceptions::BadApiParameter.new(I18n.t("competitions.wcif_revisions.errors.not_anchored")) if anchor_name.nil?
 
       update!(anchor_name: nil)
-      anchor_history_entries.create!(anchored_by: anchored_by, action: :remove)
+      anchor_history_entries.create!(performed_by: performed_by, action: :remove)
     end
   end
 
@@ -85,7 +85,7 @@ class WcifRevision < ApplicationRecord
       oauth_application: { only: %w[id name] },
       anchor_history_entries: {
         only: %w[action anchor_name created_at],
-        include: { anchored_by: USER_SERIALIZE_OPTIONS },
+        include: { performed_by: USER_SERIALIZE_OPTIONS },
       },
     },
   }.freeze

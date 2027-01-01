@@ -15,7 +15,7 @@ RSpec.describe WcifRevision do
 
       expect(revision.reload.anchor_name).to eq "Before Groupifier import"
       entry = revision.anchor_history_entries.sole
-      expect(entry).to have_attributes(anchored_by: delegate, action: "anchor", anchor_name: "Before Groupifier import")
+      expect(entry).to have_attributes(performed_by: delegate, action: "anchor", anchor_name: "Before Groupifier import")
     end
 
     it "renames an anchored revision" do
@@ -23,7 +23,7 @@ RSpec.describe WcifRevision do
       revision.anchor!("Final schedule", other_user)
 
       expect(revision.reload.anchor_name).to eq "Final schedule"
-      expect(revision.anchor_history_entries.pluck(:anchored_by_id, :action, :anchor_name)).to eq [
+      expect(revision.anchor_history_entries.pluck(:performed_by_id, :action, :anchor_name)).to eq [
         [delegate.id, "anchor", "Before Groupifier import"],
         [other_user.id, "rename", "Final schedule"],
       ]
@@ -57,7 +57,7 @@ RSpec.describe WcifRevision do
       revision.remove_anchor!(other_user)
 
       expect(revision.reload.anchor_name).to be_nil
-      expect(revision.anchor_history_entries.last).to have_attributes(anchored_by: other_user, action: "remove", anchor_name: nil)
+      expect(revision.anchor_history_entries.last).to have_attributes(performed_by: other_user, action: "remove", anchor_name: nil)
     end
 
     it "refuses a revision that is not anchored" do

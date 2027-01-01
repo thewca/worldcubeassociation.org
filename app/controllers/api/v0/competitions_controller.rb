@@ -307,7 +307,7 @@ class Api::V0::CompetitionsController < Api::V0::ApiController
     render json: competition.wcif_revisions.includes(
       { edited_by: User::SERIALIZATION_INCLUDES },
       :oauth_application,
-      { anchor_history_entries: { anchored_by: User::SERIALIZATION_INCLUDES } },
+      { anchor_history_entries: { performed_by: User::SERIALIZATION_INCLUDES } },
     )
   end
 

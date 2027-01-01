@@ -8,5 +8,5 @@ class WcifAnchorHistoryEntry < ApplicationRecord
   }, prefix: true
 
   belongs_to :wcif_revision
-  belongs_to :anchored_by, class_name: "User"
+  belongs_to :performed_by, class_name: "User"
 end
