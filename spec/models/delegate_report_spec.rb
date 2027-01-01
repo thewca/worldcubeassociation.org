@@ -32,6 +32,15 @@ RSpec.describe DelegateReport do
     expect(dr).to be_invalid_with_errors setup_images: ["File size should be less than 5 MB"]
   end
 
+  it "keeps already stored setup images over the upload limit valid" do
+    dr = create(:delegate_report, :with_images)
+    huge_blob = ActiveStorage::Blob.create_and_upload!(io: StringIO.new("x" * (DelegateReport::MAX_UPLOAD_SIZE + 1)), filename: "huge.jpg", content_type: "image/jpeg")
+    ActiveStorage::Attachment.create!(record: dr, name: "setup_images", blob: huge_blob)
+
+    dr.reload.remarks = "edited after the upload limit was introduced"
+    expect(dr).to be_valid
+  end
+
   it "schedule_url is required when posted" do
     dr = build(:delegate_report, :with_images, schedule_url: nil)
     expect(dr).to be_valid

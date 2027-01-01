@@ -913,9 +913,6 @@ class User < ApplicationRecord
   end
 
   def can_change_users_avatar?(user)
-    # We use the ability to `remove_avatar` as a general check for whether edits are allowed.
-    #   Otherwise, checking for competitions of `current_avatar` and `pending_avatar` might be
-    #   too cumbersome depending on the context (ie depending on where this method is being called from)
     # Note that the check for the user's WCA ID is technically not required. That is,
     #   we can perfectly link an avatar to a user who has not claimed any WCA ID. The true reason
     #   for this check is purely pragmatic: We've had issues with "unclaimed" user accounts
@@ -923,7 +920,14 @@ class User < ApplicationRecord
     #   derogatory, racist or otherwise harmful material as pictures because they thought they
     #   would be "anonymous". With this requirement for a WCA ID, we can at least ban or otherwise
     #   punish users who exhibit such a highly concerning behavior.
-    user.wca_id.present? && self.editable_fields_of_user(user).include?(:remove_avatar)
+    can_be_held_accountable = user.wca_id.present? || user.staff?
+
+    # We use the ability to `remove_avatar` as a general check for whether edits are allowed.
+    #   Otherwise, checking for competitions of `current_avatar` and `pending_avatar` might be
+    #   too cumbersome depending on the context (ie depending on where this method is being called from)
+    avatar_editable = self.editable_fields_of_user(user).include?(:remove_avatar)
+
+    can_be_held_accountable && avatar_editable
   end
 
   def organizer_for?(user)
@@ -1471,11 +1475,7 @@ class User < ApplicationRecord
     roles << "delegate" if competition.staff_delegates.include?(self)
     roles << "trainee-delegate" if competition.trainee_delegates.include?(self)
     roles << "organizer" if competition.organizers.include?(self)
-    authorized_fields = {
-      "birthdate" => dob.to_fs,
-      "email" => email,
-    }
-    {
+    wcif = {
       "name" => name,
       "wcaUserId" => id,
       "wcaId" => wca_id,
@@ -1488,7 +1488,13 @@ class User < ApplicationRecord
       "assignments" => registration&.assignments&.map(&:to_wcif) || [],
       "personalBests" => person&.personal_records&.map { it.to_wcif(version: version) } || [],
       "extensions" => registration&.wcif_extensions&.map(&:to_wcif) || [],
-    }.merge(authorized ? authorized_fields : {})
+    }
+    return wcif unless authorized
+
+    wcif.merge(
+      "birthdate" => dob.to_fs,
+      "email" => email,
+    )
   end
 
   def self.wcif_json_schema(version: Competition::WCIF_STABLE_VERSION)
@@ -1735,7 +1741,20 @@ class User < ApplicationRecord
       competitions_results_posted.update_all(results_posted_by: new_user.id)
       competitions_announced.update_all(announced_by: new_user.id)
       roles.update_all(user_id: new_user.id)
-      registrations.update_all(user_id: new_user.id)
+
+      # A user can hold only one registration per competition. Where both users registered, the one that
+      # is not cancelled or rejected ends up on new_user and the other one stays on this account.
+      shared_competition_ids = competitions_registered_for_ids & new_user.competitions_registered_for_ids
+      registrations.where.not(competition_id: shared_competition_ids).update_all(user_id: new_user.id)
+
+      swapped_competition_ids = registrations.not_cancelled_or_rejected.where(competition_id: shared_competition_ids).pluck(:competition_id) -
+                                new_user.registrations.not_cancelled_or_rejected.pluck(:competition_id)
+      swapped_out_registrations = Registration.where(id: new_user.registrations.where(competition_id: swapped_competition_ids).ids)
+      # Going through nil avoids a temporary clash on the unique (competition_id, user_id) index.
+      swapped_out_registrations.update_all(user_id: nil)
+      registrations.where(competition_id: swapped_competition_ids).update_all(user_id: new_user.id)
+      swapped_out_registrations.update_all(user_id: id)
+
       trainee_delegate_applications.update_all(applicant_id: new_user.id)
 
       final_wca_id = new_user.wca_id.presence || self.wca_id.presence
@@ -1747,8 +1766,8 @@ class User < ApplicationRecord
       self.update!(wca_id: nil) # Must remove WCA ID before adding it as it is unique in the Users table.
       new_user.update!(wca_id: wca_id_to_be_transferred)
 
-      # After this merge, there won't be any registrations for self as all of
-      # them will be transferred to new_user. So any potential duplicates of
+      # After this merge, self keeps at most cancelled or rejected registrations,
+      # everything else is transferred to new_user. So any potential duplicates of
       # self is no longer valid. There might be some potential duplicates for
       # new_user, but they need to be refetched. But refetching here may look
       # confusing, so removing the potential duplicates of new_user as well.

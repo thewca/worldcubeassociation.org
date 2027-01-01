@@ -7,6 +7,7 @@ import {
   Text,
   Stat,
   Wrap,
+  Button,
 } from "@chakra-ui/react";
 import BookmarkIcon from "@/components/icons/BookmarkIcon";
 import CompRegoOpenDateIcon from "@/components/icons/CompRegoOpenDateIcon";
@@ -33,40 +34,11 @@ import BookmarkButton from "@/components/competitions/BookmarkButton";
 import { hasNotPassed, hasPassed } from "@/lib/wca/dates";
 import { connection } from "next/server";
 import { googleMapsPlaceUrl } from "@/lib/wca/maps";
+import { formatDateRange } from "@/lib/dates/format";
 import type { ReactNode } from "react";
-
-function formatDateRange(start: Date, end: Date): string {
-  const sameDay = start.toDateString() === end.toDateString();
-
-  // Formatters
-  const dayFormatter = new Intl.DateTimeFormat("en-US", { day: "numeric" });
-  const monthDayFormatter = new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-  });
-  const fullFormatter = new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-
-  if (sameDay) {
-    return fullFormatter.format(start);
-  }
-
-  const sameMonth = start.getMonth() === end.getMonth();
-  const sameYear = start.getFullYear() === end.getFullYear();
-
-  if (sameMonth && sameYear) {
-    return `${monthDayFormatter.format(start)} - ${dayFormatter.format(end)}, ${start.getFullYear()}`;
-  }
-
-  if (sameYear) {
-    return `${monthDayFormatter.format(start)} - ${monthDayFormatter.format(end)}, ${start.getFullYear()}`;
-  }
-
-  return `${fullFormatter.format(start)} - ${fullFormatter.format(end)}`;
-}
+import NextLink from "next/link";
+import { LuArrowRight } from "react-icons/lu";
+import { route } from "nextjs-routes";
 
 export async function VenueDetailsCard({
   competitionInfo,
@@ -452,10 +424,12 @@ export function InfoCard({
   competitionInfo,
   bookmark,
   t,
+  lng,
 }: {
   competitionInfo: components["schemas"]["V1CompetitionInfo"];
   bookmark?: components["schemas"]["CompetitionBookmark"];
   t: TFunction;
+  lng: string;
 }) {
   return (
     <Card.Root>
@@ -482,8 +456,9 @@ export function InfoCard({
               {competitionInfo.start_date &&
                 competitionInfo.end_date &&
                 formatDateRange(
-                  new Date(competitionInfo.start_date),
-                  new Date(competitionInfo.end_date),
+                  competitionInfo.start_date,
+                  competitionInfo.end_date,
+                  lng,
                 )}
             </Stat.ValueText>
           </Stat.Root>
@@ -531,6 +506,17 @@ export function InfoCard({
             </Stat.ValueText>
           </Stat.Root>
         </SimpleGrid>
+        <Button hideFrom="md" asChild>
+          <NextLink
+            href={route({
+              pathname: "/competitions/[competitionId]/schedule",
+              query: { competitionId: competitionInfo.id },
+            })}
+          >
+            {t("competitions.competition_info.view_schedule")}
+            <LuArrowRight />
+          </NextLink>
+        </Button>
       </Card.Body>
     </Card.Root>
   );

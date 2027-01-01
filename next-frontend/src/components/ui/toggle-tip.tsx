@@ -1,6 +1,11 @@
 "use client";
 
-import { Popover as ChakraPopover, IconButton, Portal } from "@chakra-ui/react";
+import {
+  Popover as ChakraPopover,
+  IconButton,
+  type IconButtonProps,
+  Portal,
+} from "@chakra-ui/react";
 import * as React from "react";
 import { HiOutlineInformationCircle } from "react-icons/hi";
 import { useT } from "@/lib/i18n/useI18n";
@@ -55,9 +60,9 @@ export const ToggleTip = React.forwardRef<HTMLDivElement, ToggleTipProps>(
 
 export const InfoTip = React.forwardRef<
   HTMLDivElement,
-  Partial<ToggleTipProps>
+  Partial<ToggleTipProps> & { size?: IconButtonProps["size"] }
 >(function InfoTip(props, ref) {
-  const { children, ...rest } = props;
+  const { children, size = "2xs", ...rest } = props;
   const { t } = useT();
 
   return (
@@ -65,7 +70,7 @@ export const InfoTip = React.forwardRef<
       <IconButton
         variant="ghost"
         aria-label={t("common.more_information")}
-        size="2xs"
+        size={size}
         colorPalette="gray"
       >
         <HiOutlineInformationCircle />

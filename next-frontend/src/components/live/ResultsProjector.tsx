@@ -20,7 +20,10 @@ import {
   CompetitorWithResults,
   mergeAndOrderResults,
 } from "@/lib/live/mergeAndOrderResults";
-import { LiveTableHeader } from "@/components/live/Cells";
+import {
+  HANGING_BADGE_PADDING,
+  LiveTableHeader,
+} from "@/components/live/Cells";
 import { rankingCellColorPalette } from "@/lib/live/rankingCellColorPalette";
 import { padSkipped } from "@/lib/live/padSkipped";
 import { parseActivityCode } from "@/lib/wca/wcif/rounds";
@@ -62,7 +65,7 @@ function ResultsProjector({
   const [status, setStatus] = useState<Status>("showing");
   const [topResultIndex, setTopResultIndex] = useState<number>(0);
 
-  const { t } = useT();
+  const { t, collator } = useT();
 
   const format = formats.byId[formatId];
   const stats = statColumnsForFormat(format);
@@ -70,6 +73,7 @@ function ResultsProjector({
     results,
     competitors,
     format,
+    collator,
   ).filter((a) => a.results.some((r) => r.best !== 0));
 
   const nonemptyResultsRef = useRef<CompetitorWithResults[]>(nonemptyResults);
@@ -261,9 +265,11 @@ function ResultsProjector({
                                   key={i18nKey}
                                   textAlign="end"
                                   fontWeight={statIndex === 0 ? 600 : 400}
+                                  _last={{ paddingEnd: HANGING_BADGE_PADDING }}
                                 >
                                   <WithRecordTag
                                     recordTag={result[recordTagField]}
+                                    hanging
                                   >
                                     {formatAttemptResult(
                                       result[field],

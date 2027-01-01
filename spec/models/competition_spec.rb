@@ -2399,4 +2399,142 @@ RSpec.describe Competition do
       expect(competition.lead_organizer_enabled?).to be false
     end
   end
+
+  describe 'dues payer' do
+    let(:lead_organizer) { create(:user) }
+    let(:other_organizer) { create(:user) }
+    let(:competition) { build(:competition, :with_lead_delegate, organizers: [lead_organizer, other_organizer], lead_organizer: lead_organizer) }
+
+    it "is the lead organizer" do
+      expect(competition.dues_payer_name).to eq lead_organizer.name
+      expect(competition.dues_payer_email).to eq lead_organizer.email
+    end
+
+    it "is the lead delegate when there is no lead organizer" do
+      competition = build(:competition, :with_lead_delegate, organizers: [other_organizer])
+
+      expect(competition.dues_payer_name).to eq competition.lead_delegate.name
+      expect(competition.dues_payer_email).to eq competition.lead_delegate.email
+    end
+
+    it "is the first staff delegate alphabetically when there is no lead organizer or lead delegate" do
+      last_delegate = create(:delegate, name: "Zoe Delegate")
+      first_delegate = create(:delegate, name: "Adam Delegate")
+      competition = build(:competition, delegates: [last_delegate, first_delegate])
+
+      expect(competition.dues_payer_name).to eq "Adam Delegate"
+      expect(competition.dues_payer_email).to eq first_delegate.email
+    end
+
+    it "is the redirect target when an organizer has a dues redirect" do
+      dues_redirect_target = WfcXeroUser.create!(name: "Dues Payer", email: "payer@example.com", is_combined_invoice: false)
+      WfcDuesRedirect.create!(redirect_source: other_organizer, redirect_to: dues_redirect_target)
+
+      expect(competition.dues_payer_name).to eq "Dues Payer"
+      expect(competition.dues_payer_email).to eq "payer@example.com"
+    end
+  end
+
+  describe 'lead organizer' do
+    let(:organizer) { create(:user) }
+    let(:competition) { build(:competition, organizers: [organizer]) }
+    let(:pilot_effective_date) { "2000-01-01" }
+
+    before do
+      ServerSetting.create!(name: ServerSetting::LEAD_ORGANIZER_REGIONS, value: { "USA" => { type: "Country", effective_date: pilot_effective_date } }.to_json)
+    end
+
+    it "accepts one of the competition's organizers" do
+      competition.lead_organizer = organizer
+
+      expect(competition).to be_valid
+    end
+
+    it "rejects a user who is not an organizer of the competition" do
+      competition.lead_organizer = create(:user)
+
+      expect(competition).to be_invalid_with_errors(lead_organizer_id: ["is not included in the list"])
+    end
+
+    it "rejects a competition outside the pilot" do
+      competition.country_id = "Canada"
+      competition.lead_organizer = organizer
+
+      expect(competition).to be_invalid_with_errors(lead_organizer_id: ["A Lead Organizer can only be chosen for competitions in the Lead Organizer pilot."])
+    end
+
+    it "is kept when the competition leaves the pilot" do
+      lead_organizer_competition = create(:competition, organizers: [organizer], lead_organizer: organizer)
+      ServerSetting.find_by!(name: ServerSetting::LEAD_ORGANIZER_REGIONS).update!(value: {}.to_json)
+
+      expect(lead_organizer_competition).to be_valid
+    end
+
+    it "cannot be removed from the organizers" do
+      lead_organizer_competition = create(:competition, organizers: [organizer, create(:user)], lead_organizer: organizer)
+      lead_organizer_competition.organizer_ids = lead_organizer_competition.organizer_ids - [organizer.id]
+
+      expect(lead_organizer_competition).to be_invalid_with_errors(organizer_ids: [I18n.t('competitions.errors.lead_organizer_removal_blocked')])
+    end
+
+    it "is required when the competition is submitted after the pilot started" do
+      competition.confirmed_at = Time.now
+
+      expect(competition).to be_invalid_with_errors(lead_organizer_id: ["can't be blank"])
+    end
+
+    it "cannot be unset after the competition is submitted" do
+      submitted_competition = create(:competition, :confirmed, organizers: [organizer], lead_organizer: organizer)
+      submitted_competition.lead_organizer = nil
+
+      expect(submitted_competition).to be_invalid_with_errors(lead_organizer_id: ["can't be blank"])
+    end
+
+    it "is still required in a pilot country when its continent joins the pilot later" do
+      regions = {
+        "Canada" => { type: "Country", effective_date: 1.month.ago.to_date.iso8601 },
+        "_North America" => { type: "Continent", effective_date: 1.month.from_now.to_date.iso8601 },
+      }
+      ServerSetting.find_by!(name: ServerSetting::LEAD_ORGANIZER_REGIONS).update!(value: regions.to_json)
+      submitted_competition = build(:competition, country_id: "Canada", starts: 2.months.from_now, confirmed_at: Time.now)
+
+      expect(submitted_competition.lead_organizer_required?).to be true
+    end
+
+    context "when the pilot starts after the competition is submitted" do
+      let(:pilot_effective_date) { 1.month.from_now.to_date.iso8601 }
+      let(:competition) { build(:competition, organizers: [organizer], starts: 2.months.from_now, confirmed_at: Time.now) }
+
+      it "is not required" do
+        expect(competition.lead_organizer_enabled?).to be true
+        expect(competition.lead_organizer_required?).to be false
+      end
+
+      it "does not block later edits when the pilot date is moved before the submission" do
+        submitted_competition = create(:competition, :confirmed, organizers: [organizer], starts: 2.months.from_now)
+        ServerSetting.find_by!(name: ServerSetting::LEAD_ORGANIZER_REGIONS).update!(value: { "USA" => { type: "Country", effective_date: "2000-01-01" } }.to_json)
+        submitted_competition.information = "New information"
+
+        expect(submitted_competition.lead_organizer_required?).to be true
+        expect(submitted_competition).to be_valid
+      end
+    end
+
+    it "is not required before the competition is submitted" do
+      expect(competition.lead_organizer_required?).to be false
+    end
+
+    it "is not required outside the pilot" do
+      competition.country_id = "Canada"
+      competition.confirmed_at = Time.now
+
+      expect(competition.lead_organizer_required?).to be false
+    end
+
+    it "is not copied to a cloned competition" do
+      competition.lead_organizer = organizer
+
+      expect(competition.build_clone.lead_organizer).to be_nil
+    end
+  end
 end

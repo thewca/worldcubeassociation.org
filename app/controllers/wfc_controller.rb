@@ -17,7 +17,7 @@ class WfcController < ApplicationController
     response.headers["Content-Disposition"] = "attachment; filename=\"wfc-competitions-export-#{from}-#{to}.tsv\""
     @competitions = Competition
                     .select(select_attributes)
-                    .includes(:delegates, :lead_delegate, :championships, :organizers, :events, organizers: [:wfc_dues_redirect])
+                    .includes(:delegates, :lead_delegate, :lead_organizer, :championships, :organizers, :events, organizers: [:wfc_dues_redirect])
                     .left_joins(:competitors)
                     .group(:id)
                     .where(results_posted_at: from..to)

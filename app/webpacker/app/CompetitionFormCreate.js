@@ -13,6 +13,7 @@ import I18n from '../lib/i18n';
 function CreateCompetition({
   competition = null,
   isCloning = false,
+  leadOrganizerRegionsById = {},
 }) {
   const redirectHandler = useQueryRedirect();
 
@@ -34,6 +35,7 @@ function CreateCompetition({
         isAdminView: false,
         isPersisted: false,
         isSeriesPersisted: false,
+        leadOrganizerRegionsById,
       }}
     >
       <EditForm
@@ -50,10 +52,15 @@ function CreateCompetition({
 export default function Wrapper({
   competition = null,
   isCloning = false,
+  leadOrganizerRegionsById = {},
 }) {
   return (
     <WCAQueryClientProvider>
-      <CreateCompetition competition={competition} isCloning={isCloning} />
+      <CreateCompetition
+        competition={competition}
+        isCloning={isCloning}
+        leadOrganizerRegionsById={leadOrganizerRegionsById}
+      />
     </WCAQueryClientProvider>
   );
 }

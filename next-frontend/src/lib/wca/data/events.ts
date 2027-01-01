@@ -14,6 +14,9 @@ export const WCA_EVENT_IDS = Object.values(events.official).map((e) => e.id);
 export const FULL_EVENT_IDS = eventsDataRaw
   .toSorted((a, b) => a.rank - b.rank)
   .map((e) => e.id);
+export const FOUR_PAD_FILTERABLE_EVENT_IDS = eventsDataRaw
+  .filter((e) => e.is_4_pad_filterable)
+  .map((e) => e.id);
 
 function extendEvents(rawEvent: Event) {
   return {

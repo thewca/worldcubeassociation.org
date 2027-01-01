@@ -2,45 +2,41 @@
 
 import React from "react";
 import _ from "lodash";
-import {
-  Alert,
-  Box,
-  Circle,
-  Collapsible,
-  Float,
-  HStack,
-  IconButton,
-  Tabs,
-  Text,
-  VStack,
-} from "@chakra-ui/react";
-import { LuFilter } from "react-icons/lu";
+import { Alert, Tabs, VStack } from "@chakra-ui/react";
+import LastUpdatedTimestamp from "@/components/results/LastUpdatedTimestamp";
 import Loading from "@/components/ui/loading";
 import { ALL_REGIONS_VALUE } from "@/components/RegionSelector";
 import RecordsTable from "@/components/results/RecordsTable";
 import { RecordsFilterBox } from "@/components/results/FilterBox";
 import { useT } from "@/lib/i18n/useI18n";
-import { getMediumDateString } from "@/lib/wca/dates";
-import { useLocale } from "@/lib/i18n/LocaleProvider";
+import ResultsFilterPanel from "@/components/results/ResultsFilterPanel";
 import { useSearchParams } from "next/navigation";
 import { route } from "nextjs-routes";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { SERVER_SEEDED_STALE_TIME } from "@/providers/WCAQueryClientProvider";
 import useAPI from "@/lib/wca/useAPI";
+import { GENDER_ALL, REGION_WORLD } from "@/lib/wca/results/filterDefaults";
 import {
-  GENDER_ALL,
   getRecordsFilters,
   getRecordsQueryOptions,
   type RecordsFilters,
-  REGION_WORLD,
 } from "@/lib/wca/results/records";
 
 export default function FilteredRecords() {
-  const api = useAPI();
   const searchParams = useSearchParams();
-  const filters = getRecordsFilters(searchParams);
-  const { data, isFetching, isPlaceholderData, error } = useQuery({
+  return <RecordsView searchParams={searchParams} />;
+}
+
+export function RecordsView({
+  searchParams,
+}: {
+  searchParams?: URLSearchParams;
+}) {
+  const api = useAPI();
+  const filters = getRecordsFilters(searchParams ?? new URLSearchParams());
+  const { data, isPending, isPlaceholderData, isLoadingError } = useQuery({
     ...getRecordsQueryOptions(api, filters),
+    enabled: !!searchParams,
     placeholderData: keepPreviousData,
     staleTime: SERVER_SEEDED_STALE_TIME,
   });
@@ -73,7 +69,6 @@ export default function FilteredRecords() {
   const { eventIds, view, groupBy } = filters;
   const { t } = useT();
   const currentRecords = data?.records ?? {};
-  const lng = useLocale();
 
   const hasActiveFilters =
     eventIds.length > 0 ||
@@ -84,16 +79,11 @@ export default function FilteredRecords() {
     eventIds.length === 0 ? currentRecords : _.pick(currentRecords, eventIds);
 
   return (
-    <VStack align="left" gap={2}>
-      {data && (
-        <Text textStyle={{ base: "xs", md: "body" }} color="fg.muted">
-          {t("results.last_updated_html", {
-            timestamp: getMediumDateString(data.timestamp, lng),
-          })}
-        </Text>
-      )}
-      <Collapsible.Root width="full" mb={2} overflowPadding lazyMount>
-        <HStack justify="space-between" borderBottom="sm" borderColor="border">
+    <VStack align="left" gap={2} inert={!searchParams}>
+      {!isLoadingError && <LastUpdatedTimestamp timestamp={data?.timestamp} />}
+      <ResultsFilterPanel
+        hasActiveFilters={hasActiveFilters}
+        tabs={
           <Tabs.Root
             value={view}
             onValueChange={({ value }) =>
@@ -115,19 +105,12 @@ export default function FilteredRecords() {
               </Tabs.Trigger>
             </Tabs.List>
           </Tabs.Root>
-          <RecordsFilterToggle hasActiveFilters={hasActiveFilters} />
-        </HStack>
-        <Collapsible.Content>
-          <Box py={3}>
-            <RecordsFilterBox
-              filterState={filters}
-              filterActions={filterActions}
-            />
-          </Box>
-        </Collapsible.Content>
-      </Collapsible.Root>
-      {isFetching && <Loading />}
-      {error ? (
+        }
+      >
+        <RecordsFilterBox filterState={filters} filterActions={filterActions} />
+      </ResultsFilterPanel>
+      {(isPending || isPlaceholderData) && <Loading />}
+      {isLoadingError ? (
         <Alert.Root status="error">
           <Alert.Title>{t("results.records.load_error")}</Alert.Title>
         </Alert.Root>
@@ -142,43 +125,5 @@ export default function FilteredRecords() {
         )
       )}
     </VStack>
-  );
-}
-
-function RecordsFilterToggle({
-  hasActiveFilters,
-}: {
-  hasActiveFilters: boolean;
-}) {
-  const { t } = useT();
-
-  return (
-    <Collapsible.Trigger asChild>
-      <IconButton
-        aria-label={t("common.filter")}
-        aria-description={
-          hasActiveFilters ? t("results.records.filters_applied") : undefined
-        }
-        variant="ghost"
-        colorPalette={hasActiveFilters ? "blue" : undefined}
-        size="sm"
-      >
-        <Box as="span" position="relative" display="inline-flex">
-          <LuFilter />
-          {hasActiveFilters && (
-            <Float placement="top-end" pointerEvents="none">
-              <Circle
-                as="span"
-                size="1.5"
-                bg="colorPalette.solid"
-                outline="{borders.md}"
-                outlineColor="bg"
-                aria-hidden="true"
-              />
-            </Float>
-          )}
-        </Box>
-      </IconButton>
-    </Collapsible.Trigger>
   );
 }

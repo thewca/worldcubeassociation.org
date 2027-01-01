@@ -1,4 +1,4 @@
-import { Accordion, Card, Heading, Tabs, VStack } from "@chakra-ui/react";
+import { Accordion, Card, Heading, Tabs, Text, VStack } from "@chakra-ui/react";
 import { getCachedGlobal } from "@/lib/payload/globals";
 import { FaqCategory, FaqQuestion } from "@/types/payload";
 import { ChakraMarkdown } from "@/components/Markdown";
@@ -43,26 +43,19 @@ export default async function FAQ() {
 
   return (
     <VStack gap="8" width="full" alignItems="left">
-      <Card.Root maxW="40em">
-        <Card.Body>
-          <Card.Title textStyle="h1">{t("faq.title")}</Card.Title>
-          {faqPage.introTextMarkdown ? (
-            <ChakraMarkdown
-              headingAs={Card.Title}
-              paragraphAs={Card.Description}
-              textStyle="body"
-              listProps={{ textStyle: "body" }}
-            >
-              {faqPage.introTextMarkdown}
-            </ChakraMarkdown>
-          ) : (
-            <Card.Description>
-              {/* eslint-disable-line no-restricted-syntax -- Backoffice-only text */}
-              No Intro text, add it!
-            </Card.Description>
-          )}
-        </Card.Body>
-      </Card.Root>
+      <VStack gap="2" alignItems="start">
+        <Heading textStyle="h1">{t("faq.title")}</Heading>
+        {faqPage.introTextMarkdown ? (
+          <ChakraMarkdown textStyle="body" listProps={{ textStyle: "body" }}>
+            {faqPage.introTextMarkdown}
+          </ChakraMarkdown>
+        ) : (
+          <Text textStyle="body">
+            {/* eslint-disable-line no-restricted-syntax -- Backoffice-only text */}
+            No Intro text, add it!
+          </Text>
+        )}
+      </VStack>
       <Card.Root borderWidth={0} bg="transparent">
         <Card.Body paddingX={0}>
           <Tabs.Root

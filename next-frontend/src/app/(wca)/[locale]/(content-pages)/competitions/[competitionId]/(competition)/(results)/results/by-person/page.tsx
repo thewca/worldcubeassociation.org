@@ -12,6 +12,7 @@ export default async function PodiumsPage({
   params: Promise<{ competitionId: string }>;
 }) {
   const { competitionId } = await params;
+  const { t, collator } = await getT();
 
   const session = await getSession();
 
@@ -19,13 +20,12 @@ export default async function PodiumsPage({
     await getCompetitionResults(competitionId);
 
   if (resultsError) {
-    const { t } = await getT();
     return <Text>{t("errors.next_frontend.load_error.results")}</Text>;
   }
 
   const resultsByPerson = _.groupBy(
     roundResultRows(competitionResults).toSorted((a, b) =>
-      a.name.localeCompare(b.name),
+      collator.compare(a.name, b.name),
     ),
     "wca_id",
   );

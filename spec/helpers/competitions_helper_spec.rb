@@ -220,4 +220,12 @@ RSpec.describe CompetitionsHelper do
       end
     end
   end
+
+  describe "#cached_pdf_name" do
+    it "works for old competitions without an updated_at" do
+      competition.update_columns(updated_at: nil)
+
+      expect(helper.cached_pdf_name(competition, true)).to eq "#{competition.id}_#{I18n.locale}__true"
+    end
+  end
 end

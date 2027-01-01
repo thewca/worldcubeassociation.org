@@ -2023,7 +2023,6 @@ sl:
           event_edit_warning: Ta tekmovalec ni prijavljen na to disciplino, 
             spremembe disciplin pa niso več mogoče. Tekmovalca vseeno lahko 
             dodate, vendar se prepričajte, da je to res namerno.
-          round_closed: Tekmovalca ne morete dodati v krog, ki je že zaključen
           title: Dodaj tekmovalca
           all_added: Vsi tekmovalci so že vključeni v krog
         first_timer: Novinec

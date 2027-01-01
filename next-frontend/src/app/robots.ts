@@ -6,6 +6,7 @@ import { isLiveSite } from "@/lib/wca/isLiveSite";
 const WCA_DISALLOW = [
   "/search",
   "/api/v0/search",
+  "/oauth/",
   // Only the URLs carrying query params, so the basic per-event rankings and the general records
   //   page still get indexed while bots stop recomputing every country x event permutation.
   "/results/rankings/*?*",

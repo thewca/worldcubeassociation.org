@@ -20,7 +20,7 @@ RSpec.describe SAV do
     before do
       round = competition.rounds.first
       [Result, InboxResult].each do |model|
-        create(model.model_name.singular.to_sym, competition: competition, event_id: "333", round: round)
+        create(model.model_name.singular.to_sym, competition: competition, event_id: "333", round: round, round_type_id: round.round_type_id)
       end
     end
 
@@ -104,6 +104,137 @@ RSpec.describe SAV do
           sav = SAV.new.validate(**arg)
           expect(sav.warnings).to match_array(expected_warnings)
           expect(sav.errors).to be_empty
+        end
+      end
+    end
+
+    context "with consecutive rounds of the same event" do
+      let!(:competition) { create(:competition, :past, :with_valid_schedule, event_ids: %w[333], rounds_per_event: 2) }
+      let(:first_round) { competition.rounds.find_by!(number: 1) }
+      let(:second_round) { competition.rounds.find_by!(number: 2) }
+      # The factory schedules every round in each of the competition's three rooms, at the same times.
+      let(:first_round_end) { first_round.schedule_activities.first.end_time }
+      let(:round_overlap_warning) do
+        RV::ValidationWarning.new(
+          SAV::REGULATION_9L_ROUND_OVERLAP_WARNING,
+          :schedule,
+          competition.id,
+          round_id: "333-f",
+          previous_round_id: "333-1",
+        )
+      end
+
+      it "produces no warnings when each round is scheduled after the previous one ends" do
+        validator_args.each do |arg|
+          sav = SAV.new.validate(**arg)
+          expect(sav.warnings).to be_empty
+          expect(sav.errors).to be_empty
+        end
+      end
+
+      context "when the second round starts exactly when the first round ends" do
+        before do
+          second_round.schedule_activities.first.update!(start_time: first_round_end)
+        end
+
+        it "produces no warnings" do
+          validator_args.each do |arg|
+            sav = SAV.new.validate(**arg)
+            expect(sav.warnings).to be_empty
+            expect(sav.errors).to be_empty
+          end
+        end
+      end
+
+      context "when the second round starts before the first round ends" do
+        before do
+          second_round.schedule_activities.first.update!(start_time: first_round_end - 30.minutes)
+        end
+
+        it "warns about the overlapping rounds" do
+          validator_args.each do |arg|
+            sav = SAV.new.validate(**arg)
+            expect(sav.warnings).to contain_exactly(round_overlap_warning)
+            expect(sav.errors).to be_empty
+          end
+        end
+      end
+
+      context "when the first round runs late in only one of its rooms" do
+        before do
+          first_round.schedule_activities.last.update!(end_time: first_round_end + 30.minutes)
+        end
+
+        it "warns about the overlapping rounds" do
+          validator_args.each do |arg|
+            sav = SAV.new.validate(**arg)
+            expect(sav.warnings).to contain_exactly(round_overlap_warning)
+            expect(sav.errors).to be_empty
+          end
+        end
+      end
+
+      context "when the overlapping rounds form a Dual Round" do
+        before do
+          linked_round = create(:linked_round)
+          first_round.update!(linked_round: linked_round)
+          second_round.update!(linked_round: linked_round, participation_source: first_round.competition_event)
+          second_round.schedule_activities.first.update!(start_time: first_round_end - 30.minutes)
+        end
+
+        it "produces no warnings" do
+          validator_args.each do |arg|
+            sav = SAV.new.validate(**arg)
+            expect(sav.warnings).to be_empty
+            expect(sav.errors).to be_empty
+          end
+        end
+      end
+    end
+
+    context "with a round after a Dual Round" do
+      let!(:competition) { create(:competition, :past, :with_valid_schedule, event_ids: %w[333], rounds_per_event: 3) }
+      let(:first_round) { competition.rounds.find_by!(number: 1) }
+      let(:second_round) { competition.rounds.find_by!(number: 2) }
+      let(:third_round) { competition.rounds.find_by!(number: 3) }
+
+      before do
+        linked_round = create(:linked_round)
+        first_round.update!(linked_round: linked_round)
+        second_round.update!(linked_round: linked_round, participation_source: first_round.competition_event)
+        third_round.update!(participation_source: linked_round)
+      end
+
+      it "produces no warnings when the round starts after both rounds of the Dual Round end" do
+        validator_args.each do |arg|
+          sav = SAV.new.validate(**arg)
+          expect(sav.warnings).to be_empty
+          expect(sav.errors).to be_empty
+        end
+      end
+
+      context "when the first round of the Dual Round ends after the round starts" do
+        before do
+          third_round_start = third_round.schedule_activities.first.start_time
+          first_round.schedule_activities.first.update!(end_time: third_round_start + 30.minutes)
+        end
+
+        it "warns about the round overlapping the first round of the Dual Round" do
+          expected_warnings = [
+            RV::ValidationWarning.new(
+              SAV::REGULATION_9L_ROUND_OVERLAP_WARNING,
+              :schedule,
+              competition.id,
+              round_id: "333-f",
+              previous_round_id: "333-1",
+            ),
+          ]
+
+          validator_args.each do |arg|
+            sav = SAV.new.validate(**arg)
+            expect(sav.warnings).to match_array(expected_warnings)
+            expect(sav.errors).to be_empty
+          end
         end
       end
     end

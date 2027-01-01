@@ -1457,7 +1457,6 @@ zh-CN:
           multiple_rounds:
             other: 将参赛者添加到本轮；由于双重轮的第二轮尚未开放，你需要稍后单独添加。
           event_edit_warning: 该参赛者未报名此项目，且比赛已不允许修改报名项目。仍可将其添加，但请确认这是有意操作。
-          round_closed: 你无法将参赛选手添加到已结束轮次中
           title: 添加参赛者
           all_added: 本轮已包含所有参赛者
         double_check_description: 
@@ -2534,8 +2533,8 @@ zh-CN:
         explanation_title: 个人资料成就说明
         explanation: 参赛者可以解锁显示在个人资料上的“成就”。这些成就主要基于成绩，但不仅限于成绩。
         badges_intro: 目前可以获得或显示的徽章有：
-        career: 职业生涯
-        career_length: 职业生涯长度
+        career: 生涯
+        career_length: 生涯长度
         years:
           other: 年
         medals: 奖牌

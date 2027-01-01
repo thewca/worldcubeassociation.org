@@ -3,6 +3,9 @@ import { mergeAndOrderResults } from "@/lib/live/mergeAndOrderResults";
 import { LiveResultsByRegistrationId } from "@/providers/LiveResultProvider";
 import formats from "@/lib/wca/data/formats";
 import { components } from "@/types/openapi";
+import { getCollator } from "@/lib/i18n/collation";
+
+const enCollator = getCollator("en");
 
 type LiveCompetitor = components["schemas"]["LiveCompetitor"];
 
@@ -533,6 +536,7 @@ describe("mergeAndOrderResults", () => {
       subset,
       makeCompetitorsMap(subset),
       ao5Format,
+      enCollator,
     );
     const posById = Object.fromEntries(result.map((r) => [r.id, r.global_pos]));
 
@@ -556,6 +560,7 @@ describe("mergeAndOrderResults", () => {
       subset,
       makeCompetitorsMap(subset),
       ao5Format,
+      enCollator,
     );
     const posById = Object.fromEntries(result.map((r) => [r.id, r.global_pos]));
 
@@ -579,6 +584,7 @@ describe("mergeAndOrderResults", () => {
       subset,
       makeCompetitorsMap(subset),
       ao5Format,
+      enCollator,
     );
     const posById = Object.fromEntries(result.map((r) => [r.id, r.global_pos]));
 
@@ -594,6 +600,7 @@ describe("mergeAndOrderResults", () => {
       testResults,
       makeCompetitorsMap(testResults),
       ao5Format,
+      enCollator,
     );
     const posById = Object.fromEntries(result.map((r) => [r.id, r.global_pos]));
 
@@ -625,6 +632,7 @@ describe("mergeAndOrderResults for FMC (Mean of 3)", () => {
       fmcResults,
       makeCompetitorsMap(fmcResults),
       mo3Format,
+      enCollator,
     );
     const posById = Object.fromEntries(result.map((r) => [r.id, r.global_pos]));
 
@@ -652,6 +660,7 @@ describe("mergeAndOrderResults for FMC (Mean of 3)", () => {
       fmcResults,
       makeCompetitorsMap(fmcResults),
       mo3Format,
+      enCollator,
     );
     const posById = Object.fromEntries(result.map((r) => [r.id, r.global_pos]));
 
@@ -679,7 +688,12 @@ describe("mergeAndOrderResults tie order", () => {
       [1308094, { ...makeCompetitor(1308094), name: "Bea Barska" }],
     ]);
 
-    const result = mergeAndOrderResults(subset, competitors, ao5Format);
+    const result = mergeAndOrderResults(
+      subset,
+      competitors,
+      ao5Format,
+      enCollator,
+    );
 
     expect(result.map((r) => r.name)).toEqual([
       "Adam Adamski",
@@ -698,7 +712,12 @@ describe("mergeAndOrderResults tie order", () => {
       [1306128, { ...makeCompetitor(1306128), name: "Yan Yablonski" }],
     ]);
 
-    const result = mergeAndOrderResults(subset, competitors, ao5Format);
+    const result = mergeAndOrderResults(
+      subset,
+      competitors,
+      ao5Format,
+      enCollator,
+    );
 
     expect(result.map((r) => r.name)).toEqual([undefined, "Yan Yablonski"]);
   });
@@ -751,6 +770,7 @@ describe.each(["3", "5"])("mergeAndOrderResults for Best of %s", (formatId) => {
       bestOfResults,
       makeCompetitorsMap(bestOfResults),
       bestOfFormat,
+      enCollator,
     );
 
     expect(result.map((r) => r.id)).toEqual([1, 2, 4, 6, 3, 5]);
@@ -768,6 +788,7 @@ describe.each(["3", "5"])("mergeAndOrderResults for Best of %s", (formatId) => {
       bestOfResults,
       makeCompetitorsMap(bestOfResults),
       bestOfFormat,
+      enCollator,
     );
     const posById = Object.fromEntries(result.map((r) => [r.id, r.global_pos]));
 

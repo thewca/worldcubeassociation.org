@@ -290,10 +290,7 @@ export const updateSearchParams = (
 
 export type CompetitionFilterAction =
   | { type: "reset" }
-  | { type: "toggle_event"; eventId: string }
   | { type: "set_events"; eventIds: string[] }
-  | { type: "select_all_events" }
-  | { type: "clear_events" }
   | { type: "set_region"; region: string }
   | { type: "set_delegate"; delegate: string | number }
   | { type: "set_search"; search: string }
@@ -314,19 +311,8 @@ export const competitionFilterReducer = (
   switch (action.type) {
     case "reset":
       return createFilterState(new URLSearchParams());
-    case "toggle_event":
-      return {
-        ...state,
-        selectedEvents: state.selectedEvents.includes(action.eventId)
-          ? state.selectedEvents.filter((id) => id !== action.eventId)
-          : [...state.selectedEvents, action.eventId],
-      };
     case "set_events":
       return { ...state, selectedEvents: action.eventIds };
-    case "select_all_events":
-      return { ...state, selectedEvents: WCA_EVENT_IDS };
-    case "clear_events":
-      return { ...state, selectedEvents: [] };
     case "set_time_order":
       return {
         ...state,

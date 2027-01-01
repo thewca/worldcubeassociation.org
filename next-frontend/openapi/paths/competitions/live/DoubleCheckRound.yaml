@@ -1,0 +1,43 @@
+get:
+  summary: Get the results of a round in the order they should be double-checked
+  tags:
+    - live
+  operationId: doubleCheckRound
+  parameters:
+    - name: competitionId
+      in: path
+      required: true
+      schema:
+        type: string
+    - name: roundId
+      in: path
+      required: true
+      schema:
+        type: string
+    - name: user_id
+      in: query
+      required: false
+      description: Only return results whose attempts were last entered by this user
+      schema:
+        type: integer
+  responses:
+    '200':
+      description: Results ordered by when their attempts were last entered (newest first), and everyone who last entered a result in this round
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - results
+              - scoretakers
+            properties:
+              results:
+                type: array
+                items:
+                  $ref: "../../../schemas/live/RoundLiveResult.yaml"
+              scoretakers:
+                type: array
+                items:
+                  $ref: "../../../schemas/competitions/Scoretaker.yaml"
+    '403':
+      $ref: '../../../errorResponses/NotPermitted.yaml'

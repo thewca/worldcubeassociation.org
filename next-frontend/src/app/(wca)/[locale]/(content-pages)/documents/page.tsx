@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 export default async function Documents() {
-  const { t } = await getT();
+  const { t, collator } = await getT();
 
   const documentsResult = await getCachedGlobal("documents-page");
 
@@ -67,7 +67,7 @@ export default async function Documents() {
               <Accordion.ItemBody>
                 <List.Root ps="10">
                   {docs
-                    .toSorted((a, b) => a.title.localeCompare(b.title))
+                    .toSorted((a, b) => collator.compare(a.title, b.title))
                     .map((doc) => (
                       <List.Item key={doc.id}>
                         <Link href={doc.link} variant="underline">

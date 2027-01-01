@@ -11,6 +11,8 @@ import countries from "@/lib/wca/data/countries";
 import { TFunction } from "i18next";
 import continents from "@/lib/wca/data/continents";
 import { JSX, useState } from "react";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { getCollator } from "@/lib/i18n/collation";
 
 interface RegionSelectorProps {
   onlyCountries?: boolean;
@@ -42,16 +44,16 @@ const allRegionsOption = (t: TFunction) => ({
   value: ALL_REGIONS_VALUE,
 });
 
-const continentOptions = (t: TFunction) =>
+const continentOptions = (t: TFunction, collator: Intl.Collator) =>
   Object.values(continents.real)
     .map((continent) => ({
       key: continent.id,
       label: t(`continents.${continent.name}`),
       value: continent.id,
     }))
-    .toSorted((a, b) => a.label.localeCompare(b.label));
+    .toSorted((a, b) => collator.compare(a.label, b.label));
 
-const countryOptions = (t: TFunction) =>
+const countryOptions = (t: TFunction, collator: Intl.Collator) =>
   Object.values(countries.real)
     .map((country) => ({
       key: country.id,
@@ -59,9 +61,9 @@ const countryOptions = (t: TFunction) =>
       flag: <WcaFlag code={country.iso2} size="lg" />,
       value: country.iso2,
     }))
-    .toSorted((a, b) => a.label.localeCompare(b.label));
+    .toSorted((a, b) => collator.compare(a.label, b.label));
 
-const regionsOptions = (t: TFunction) =>
+const regionsOptions = (t: TFunction, collator: Intl.Collator) =>
   [
     allRegionsOption(t),
     {
@@ -75,7 +77,7 @@ const regionsOptions = (t: TFunction) =>
         </Text>
       ),
     },
-    ...continentOptions(t),
+    ...continentOptions(t, collator),
     {
       key: "countries_header",
       label: "",
@@ -87,7 +89,7 @@ const regionsOptions = (t: TFunction) =>
         </Text>
       ),
     },
-    ...countryOptions(t),
+    ...countryOptions(t, collator),
   ] as RegionSelectorOption[];
 
 export default function RegionSelector({
@@ -101,12 +103,14 @@ export default function RegionSelector({
   name,
   t,
 }: RegionSelectorProps) {
+  const locale = useLocale();
+  const collator = getCollator(locale);
   const { contains } = useFilter({ sensitivity: "base" });
   const [inputValue, setInputValue] = useState("");
 
   const items: RegionSelectorOption[] = onlyCountries
-    ? countryOptions(t)
-    : regionsOptions(t);
+    ? countryOptions(t, collator)
+    : regionsOptions(t, collator);
 
   const { collection, filter } = useListCollection({
     initialItems: items,

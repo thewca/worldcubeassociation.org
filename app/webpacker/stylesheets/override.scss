@@ -1,5 +1,4 @@
 @use "sass:string";
-@use "cubing_icons_fto";
 
 body, html {
   // This implements sticky footer, by making the main content extend as needed.
@@ -26,8 +25,10 @@ body, html {
   }
 
   .ui.dropdown > .clear.icon:before {
-    // Kept as a literal escape sequence so the compiled stylesheet stays ASCII;
-    // see cubing_icons_fto.scss for why a resolved glyph here breaks the bundle.
+    // Emit the escape sequence literally instead of the resolved glyph:
+    // non-ASCII output makes Sass prepend a BOM to the compiled stylesheet, and
+    // once Webpack concatenates that into a bundle the stray BOM glues itself to
+    // the first selector and kills that rule.
     content: string.unquote('"\\f00d"');
   }
 

@@ -2081,8 +2081,6 @@ pl:
             Zawodnik nie jest zarejestrowany na tę konkurencję, a zawody nie
             pozwalają już na zmiany w konkurencjach. Dodanie zawodnika nadal
             zadziała, ale upewnij się, że jest to celowe działanie.
-          round_closed: Nie możesz dodać zawodnika do rundy, która jest już 
-            zamknięta
           title: Dodaj zawodnika
           all_added: Wszyscy zawodnicy są już częścią rundy
           failure: Nie udało się dodać zawodnika

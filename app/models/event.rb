@@ -6,7 +6,7 @@ class Event < ApplicationRecord
 
   OFFICIAL = self.all_raw.select { |e| e[:is_official] }.freeze
   OFFICIAL_IDS = OFFICIAL.pluck(:id).freeze
-  FOUR_PAD_EVENT_IDS = %w[222 clock pyram skewb].freeze
+  FOUR_PAD_FILTERABLE_EVENT_IDS = %w[222 clock pyram skewb].freeze
 
   has_many :competition_events
   has_many :competitions, through: :competition_events
@@ -71,9 +71,14 @@ class Event < ApplicationRecord
     %w[333 222 444 333oh clock mega pyram skewb sq1].include?(self.id)
   end
 
+  def four_pad_filterable?
+    FOUR_PAD_FILTERABLE_EVENT_IDS.include?(self.id)
+  end
+
   def self.dump_static
     self.includes(:preferred_formats, :formats).order(:rank).as_json(
       only: %w[id rank format],
+      methods: DEFAULT_SERIALIZE_OPTIONS[:methods] | %w[is_4_pad_filterable],
     )
   end
 
@@ -83,6 +88,7 @@ class Event < ApplicationRecord
   alias_method :is_fewest_moves, :fewest_moves?
   alias_method :is_multiple_blindfolded, :multiple_blindfolded?
   alias_method :is_official, :official?
+  alias_method :is_4_pad_filterable, :four_pad_filterable?
 
   DEFAULT_SERIALIZE_OPTIONS = {
     only: ["id"],

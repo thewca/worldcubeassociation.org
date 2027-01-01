@@ -19,15 +19,17 @@
       <%= f.input section, input_html: { class: "markdown-editor markdown-editor-image-upload" } %>
 
       <% if section == :venue && @delegate_report.requires_setup_images? %>
-        <% @delegate_report.setup_images.each do |image| %>
+        <%# After a failed save, setup_images also holds the rejected uploads, whose blobs were never stored %>
+        <% stored_setup_images = @delegate_report.setup_images.select { it.blob.persisted? } %>
+        <% stored_setup_images.each do |image| %>
           <%= f.hidden_field :setup_images, multiple: true, value: image.signed_id %>
         <% end %>
 
         <%= f.input :setup_images, multiple: true, hint: t('simple_form.hints.delegate_report.setup_images', image_count: @delegate_report.required_setup_images_count), input_html: { multiple: true, accept: ActiveStorage.web_image_content_types.join(", ") } %>
 
-        <% if @delegate_report.setup_images.attached? %>
+        <% if stored_setup_images.any? %>
           <div class="row">
-            <% @delegate_report.setup_images.each do |image| %>
+            <% stored_setup_images.each do |image| %>
               <div class="col-sm-1 thumb">
                 <%= image_tag image.variant(:preview).processed %>
 
