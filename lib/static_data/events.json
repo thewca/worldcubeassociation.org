@@ -278,7 +278,7 @@
   },
   {
     "id": "fto",
-    "rank": 810,
+    "rank": 190,
     "format": "time",
     "name": "Face Turning Octahedron",
     "can_change_time_limit": true,
