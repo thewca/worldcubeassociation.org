@@ -3,7 +3,6 @@
 class Api::V0::CompetitionsController < Api::V0::ApiController
   # Enable CSRF protection if we use cookies based user instead of OAuth one.
   protect_from_forgery if: -> { current_user.present? }, with: :exception
-  before_action :require_first_party_client!, only: %i[wcif_revisions show_wcif_revision anchor_wcif_revision remove_wcif_revision_anchor restore_wcif_revision]
 
   def index
     managed_by_user = nil
@@ -300,6 +299,7 @@ class Api::V0::CompetitionsController < Api::V0::ApiController
     save_wcif!(competition, wcif)
   end
 
+  before_action :require_first_party_client!, only: %i[wcif_revisions show_wcif_revision anchor_wcif_revision remove_wcif_revision_anchor restore_wcif_revision]
   def wcif_revisions
     competition = competition_from_params
     require_can_manage!(competition)

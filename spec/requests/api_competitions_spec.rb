@@ -742,7 +742,7 @@ RSpec.describe "API Competitions" do
     context "when signed in through a third-party OAuth app with the manage_competitions scope" do
       before do
         back_up_wcif
-        api_sign_in_as(organizer, scopes: Doorkeeper::OAuth::Scopes.from_array(%w[manage_competitions]), application: create(:oauth_application))
+        api_sign_in_as(organizer, scopes: Doorkeeper::OAuth::Scopes.from_array(%w[manage_competitions]), application: create(:oauth_application, superapp: false))
       end
 
       it "cannot use any revision endpoint" do
