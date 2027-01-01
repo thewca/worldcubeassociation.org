@@ -163,6 +163,22 @@
     "is_4_pad_filterable": true
   },
   {
+    "id": "fto",
+    "rank": 115,
+    "format": "time",
+    "name": "Face Turning Octahedron",
+    "can_change_time_limit": true,
+    "can_have_cutoff": true,
+    "is_timed_event": true,
+    "is_fewest_moves": false,
+    "is_multiple_blindfolded": false,
+    "is_official": true,
+    "format_ids": [
+      "a"
+    ],
+    "is_4_pad_filterable": false
+  },
+  {
     "id": "minx",
     "rank": 120,
     "format": "time",
@@ -273,22 +289,6 @@
       "1",
       "2",
       "3"
-    ],
-    "is_4_pad_filterable": false
-  },
-  {
-    "id": "fto",
-    "rank": 190,
-    "format": "time",
-    "name": "Face Turning Octahedron",
-    "can_change_time_limit": true,
-    "can_have_cutoff": true,
-    "is_timed_event": true,
-    "is_fewest_moves": false,
-    "is_multiple_blindfolded": false,
-    "is_official": true,
-    "format_ids": [
-      "a"
     ],
     "is_4_pad_filterable": false
   },
