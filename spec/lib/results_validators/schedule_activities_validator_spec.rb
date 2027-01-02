@@ -6,23 +6,25 @@ RV = ResultsValidators
 SAV = RV::ScheduleActivitiesValidator
 
 RSpec.describe SAV do
+  # Every context defines a `competition` with a 333 round, which gets one result of each kind.
+  let(:validator_args) do
+    [InboxResult, Result].flat_map do |model|
+      [
+        { competition_ids: [competition.id], model: model },
+        { results: model.where(competition_id: competition.id), model: model },
+      ]
+    end
+  end
+
+  before do
+    round = competition.rounds.joins(:competition_event).find_by!(competition_events: { event_id: "333" }, number: 1)
+    [Result, InboxResult].each do |model|
+      create(model.model_name.singular.to_sym, competition: competition, event_id: "333", round: round, round_type_id: round.round_type_id)
+    end
+  end
+
   context "on InboxResult and Result" do
     let!(:competition) { create(:competition, :past, :with_valid_schedule, event_ids: %w[333]) }
-    let(:validator_args) do
-      [InboxResult, Result].flat_map do |model|
-        [
-          { competition_ids: [competition.id], model: model },
-          { results: model.where(competition_id: competition.id), model: model },
-        ]
-      end
-    end
-
-    before do
-      round = competition.rounds.first
-      [Result, InboxResult].each do |model|
-        create(model.model_name.singular.to_sym, competition: competition, event_id: "333", round: round, round_type_id: round.round_type_id)
-      end
-    end
 
     it "produces no warnings for a valid schedule" do
       validator_args.each do |arg|
@@ -235,6 +237,58 @@ RSpec.describe SAV do
             expect(sav.warnings).to match_array(expected_warnings)
             expect(sav.errors).to be_empty
           end
+        end
+      end
+    end
+  end
+
+  context "with activities missing from the schedule" do
+    def missing_activity_warning(activity_code)
+      RV::ValidationWarning.new(
+        SAV::ACTIVITY_MISSING_FROM_SCHEDULE_WARNING,
+        :schedule,
+        competition.id,
+        activity_code: activity_code,
+      )
+    end
+
+    context "when a round is not scheduled" do
+      let!(:competition) { create(:competition, :past, :with_valid_schedule, event_ids: %w[333 222], exclude_from_schedule: %w[222]) }
+
+      it "warns about the round" do
+        validator_args.each do |arg|
+          sav = SAV.new.validate(**arg)
+          expect(sav.warnings).to contain_exactly(missing_activity_warning("222-r1"))
+          expect(sav.errors).to be_empty
+        end
+      end
+    end
+
+    context "when a round is not scheduled at a competition from before schedules were required" do
+      let!(:competition) { create(:competition, :with_valid_schedule, starts: Date.new(2018, 6, 1), event_ids: %w[333 222], exclude_from_schedule: %w[222]) }
+
+      it "produces no warnings" do
+        validator_args.each do |arg|
+          sav = SAV.new.validate(**arg)
+          expect(sav.warnings).to be_empty
+          expect(sav.errors).to be_empty
+        end
+      end
+    end
+
+    context "when Fewest Moves attempts are not scheduled" do
+      # The factory schedules the whole 333fm-r1 round as one activity, without one activity per attempt.
+      let!(:competition) { create(:competition, :past, :with_valid_schedule, event_ids: %w[333 333fm]) }
+
+      it "warns about each attempt" do
+        validator_args.each do |arg|
+          sav = SAV.new.validate(**arg)
+          expect(sav.warnings).to contain_exactly(
+            missing_activity_warning("333fm-r1-a1"),
+            missing_activity_warning("333fm-r1-a2"),
+            missing_activity_warning("333fm-r1-a3"),
+          )
+          expect(sav.errors).to be_empty
         end
       end
     end
