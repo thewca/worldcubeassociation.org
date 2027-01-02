@@ -12,6 +12,7 @@ module ResultsValidators
     WRONG_ATTEMPTS_FOR_CUTOFF_ERROR = :wrong_attempts_for_cutoff_error
     RESULT_OVER_TIME_LIMIT_ERROR = :result_over_time_limit_error
     RESULTS_OVER_CUMULATIVE_TIME_LIMIT_ERROR = :results_over_cumulative_time_limit_error
+    CUTOFF_GREATER_THAN_TIME_LIMIT_ERROR = :cutoff_greater_than_time_limit_error
     UNDEF_TL_WARNING = :undefined_time_limit_warning
     SUSPICIOUS_DNF_WARNING = :suspicious_dnf_warning
 
@@ -59,6 +60,14 @@ module ResultsValidators
           end
 
           cutoff_for_round = round.cutoff
+
+          if round.cutoff_is_greater_than_time_limit?
+            @errors << ValidationError.new(CUTOFF_GREATER_THAN_TIME_LIMIT_ERROR,
+                                           :results, competition.id,
+                                           round_id: round.human_id,
+                                           cutoff: cutoff_for_round.to_s(round),
+                                           time_limit: time_limit_for_round.to_s(round))
+          end
 
           results_for_round.each_with_index do |result, index|
             context = [competition, result, round]

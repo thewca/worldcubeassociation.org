@@ -112,6 +112,42 @@ RSpec.describe Round do
     end
   end
 
+  context "cutoff compared to the time limit" do
+    let(:one_minute_cutoff) { Cutoff.new(number_of_attempts: 2, attempt_result: 1.minute.in_centiseconds) }
+
+    it "is valid when the cutoff is below the time limit" do
+      round = build(:round, event_id: "333", cutoff: one_minute_cutoff, time_limit: TimeLimit.new(centiseconds: 2.minutes.in_centiseconds))
+      expect(round).to be_valid
+    end
+
+    it "is valid when the cutoff equals the time limit" do
+      round = build(:round, event_id: "333", cutoff: one_minute_cutoff, time_limit: TimeLimit.new(centiseconds: 1.minute.in_centiseconds))
+      expect(round).to be_valid
+    end
+
+    it "is invalid when the cutoff is greater than the time limit" do
+      round = build(:round, event_id: "333", cutoff: one_minute_cutoff, time_limit: TimeLimit.new(centiseconds: 30.seconds.in_centiseconds))
+      expect(round).to be_invalid_with_errors(cutoff: ["of 3x3x3 Cube Final (1:00.00) must not be greater than its time limit (30.00)"])
+    end
+
+    it "is invalid when the cutoff is greater than a cumulative time limit" do
+      cumulative_time_limit = TimeLimit.new(centiseconds: 30.seconds.in_centiseconds, cumulative_round_ids: ["333-r1"])
+      round = build(:round, event_id: "333", cutoff: one_minute_cutoff, time_limit: cumulative_time_limit)
+      expect(round).to be_invalid_with_errors(cutoff: ["of 3x3x3 Cube Final (1:00.00) must not be greater than its time limit (30.00)"])
+    end
+
+    it "is valid when the time limit is undefined" do
+      round = build(:round, event_id: "333", cutoff: one_minute_cutoff, time_limit: nil)
+      expect(round).to be_valid
+    end
+
+    it "ignores events without a user-defined time limit" do
+      # 30 moves would be "greater" than a 20 centisecond time limit if the comparison ran
+      round = build(:round, event_id: "333fm", format_id: "m", cutoff: Cutoff.new(number_of_attempts: 1, attempt_result: 30), time_limit: TimeLimit.new(centiseconds: 20))
+      expect(round).to be_valid
+    end
+  end
+
   context "participate from next round requirement" do
     it "defaults to nil" do
       first_round = create_rounds("333", count: 1).first
