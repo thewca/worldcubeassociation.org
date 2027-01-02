@@ -3070,8 +3070,6 @@ sl:
       edited_deadline_not_in_future: >-
         Uvedete lahko le roke v prihodnosti, %{new_timestamp} pa ni v
         prihodnosti.
-      fto_not_yet_allowed: Discipline oktaeder ni možno izvesti na tekmovanjih, 
-        ki se začnejo pred %{date}.
     new:
       create_competition: Ustvari tekmovanje
       note_clone: >-

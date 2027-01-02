@@ -3116,8 +3116,6 @@ it:
       edited_deadline_not_in_future: >-
         Puoi aggiungere solo date di scadenza nel futuro. %{new_timestamp} non è
         nel futuro.
-      fto_not_yet_allowed: Il Face Turning Octahedron non può essere svolto in 
-        competizioni che iniziano prima del %{date}.
     new:
       create_competition: Crea competizione
       note_clone: >-

@@ -2226,8 +2226,6 @@ da:
       newcomer_month_reservations_available: Det ønskede antal reserverede 
         pladser i førstegangsdeltagermåneden overstiger det antal, der kan 
         reserveres
-      fto_not_yet_allowed: Face Turning Octahedron må ikke afholdes ved 
-        konkurrencer, der begynder før %{date}.
       must_contain_organizer: skal omfatte mindst én arrangør
       registration_already_closed: tilmeldingen må ikke allerede være lukket.
       waiting_list_deadline_after_end: Fristen for ventelisten skal ligge før 

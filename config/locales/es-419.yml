@@ -2274,7 +2274,6 @@ es-419:
         search: Buscar competiciones
         recent_records: Récords recientes
         no_recent_records: No hay récords recientes.
-        record: Récord
         ilr_homepage_transition_notice: La WCA está en proceso de transición a 
           un nuevo sistema de captura de resultados. Esta nueva página de inicio
           de resultados en vivo te permite ver todas las competiciones y los 
@@ -3313,9 +3312,6 @@ es-419:
         públicamente visible.
       cannot_delete_confirmed: No se puede eliminar una competición confirmada.
       must_contain_event: esta competición debe contener al menos un evento
-      fto_not_yet_allowed: >-
-        FTO no puede utilizarse en competiciones que comiencen antes del
-        %{date}.
       schedule_must_match_rounds: >-
         debe tener al menos una ronda, y todas las rondas deben estar incluidas
         en el horario.

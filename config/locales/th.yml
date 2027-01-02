@@ -1978,7 +1978,6 @@ th:
         in_progress: การแข่งขันในขณะนี้
         recent_records: สถิติล่าสุด
         no_recent_records: ไม่มีสถิติล่าสุด
-        record: สถิติ
         ilr_homepage_transition_notice: ขณะนี้ WCA 
           กำลังอยู่ในระหว่างการเปลี่ยนผ่านไปสู่ระบบบันทึกผลการแข่งขันแบบใหม่ 
           หน้าหลักของระบบแสดงผลสดรูปแบบใหม่นี้ 
@@ -2920,9 +2919,6 @@ th:
       cannot_delete_confirmed: ไม่สามารถลบการแข่งขันที่ได้รับการยืนยันแล้วได้
       must_contain_event: 
         ต้องมีประเภทการแข่งขันอย่างน้อยหนึ่งประเภทสำหรับการแข่งขันนี้
-      fto_not_yet_allowed: >-
-        การแข่งขัน Face Turning Octahedron
-        ไม่สามารถจัดขึ้นได้ในการแข่งขันที่เริ่มต้นก่อนวันที่ %{date}
       schedule_must_match_rounds: ต้องมีอย่างน้อยหนึ่งรอบ 
         และทุกรอบต้องถูกรวมอยู่ในตารางการแข่งขัน
       must_contain_delegate: ต้องมี WCA Delegate อย่างน้อย 1 คน

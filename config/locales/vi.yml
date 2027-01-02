@@ -2824,9 +2824,6 @@ vi:
       cannot_delete_public: Không thể xoá giải đấu đang được công khai.
       cannot_delete_confirmed: Không thể xoá một giải đấu đã được xác nhận.
       must_contain_event: phải có ít nhất một nội dung trong giải đấu
-      fto_not_yet_allowed: >-
-        Không thể tổ chức nội dung Face Turning Octahedron ở các giải đấu bắt
-        đầu trước ngày %{date}.
       schedule_must_match_rounds: >-
         Phải có ít nhất một vòng thi, và tất cả các vòng đều phải được ghi rõ
         trong lịch thi đấu.
