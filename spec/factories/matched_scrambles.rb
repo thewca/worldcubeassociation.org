@@ -10,7 +10,7 @@ FactoryBot.define do
     ordered_index { 0 }
 
     is_extra { false }
-    scramble_string { "R2 D2" }
+    sequence(:scramble_string) { |n| "F2 B2 L#{n}" }
 
     matched_scramble_set { association(:matched_scramble_set, event_id: event_id, format_id: format_id) }
   end
