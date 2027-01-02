@@ -179,10 +179,8 @@ class Registration < ApplicationRecord
   end
 
   def entry_fee
-    sum_lowest_denomination = competition.base_entry_fee + competition_events.sum(&:fee_lowest_denomination)
-
     Money.new(
-      sum_lowest_denomination,
+      competition.base_entry_fee_lowest_denomination.to_i + competition_events.sum(&:fee_lowest_denomination),
       competition.currency_code,
     )
   end

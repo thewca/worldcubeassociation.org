@@ -47,7 +47,7 @@ class RegistrationPayment < ApplicationRecord
     registration.consider_auto_close if saved_change_to_is_completed? || previously_new_record?
   end
 
-  def to_v2_json(refunds: false)
+  def to_v2_json(refunds: false, suggested_refund_amount: nil)
     payment_provider = CompetitionPaymentIntegration::INTEGRATION_RECORD_TYPES.key(self.receipt_type)
 
     v2_json = {
@@ -60,12 +60,14 @@ class RegistrationPayment < ApplicationRecord
 
     if refunds
       available_amount = self.amount_available_for_refund
+      suggested_amount = suggested_refund_amount&.cents || available_amount
 
       # refunds don't have their own nested refunds, so we can safely hard-code `false` here
       refunding_payments_json = self.refunding_registration_payments.map { it.to_v2_json(refunds: false) }
 
       v2_json.deep_merge!({
                             iso_amount_refundable: available_amount,
+                            iso_amount_suggested_refund: suggested_amount,
                             refunding_payments: refunding_payments_json,
                           })
     end

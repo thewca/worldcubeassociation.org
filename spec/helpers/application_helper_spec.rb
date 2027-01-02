@@ -90,6 +90,10 @@ RSpec.describe ApplicationHelper do
       expect(format_money(Money.new(690, "USD"))).to eq "$6.90 (United States Dollar)"
     end
 
+    it "can keep cents for whole amounts" do
+      expect(format_money(Money.new(1000, "USD"), no_cents_if_whole: false)).to eq "$10.00 (United States Dollar)"
+    end
+
     it "formats 135 Czech Korunas" do
       expect(format_money(Money.new(135 * 100, "CZK"))).to eq "135 Kč (Czech Koruna)"
     end
