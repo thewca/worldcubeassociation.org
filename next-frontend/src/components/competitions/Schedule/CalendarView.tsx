@@ -18,12 +18,11 @@ import { LuChevronLeft, LuChevronRight } from "react-icons/lu";
 import { useT } from "@/lib/i18n/useI18n";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { useColorMode } from "@/components/ui/color-mode";
-import { DateTime } from "luxon";
+import { DateTime, Duration } from "luxon";
+import _ from "lodash";
 import {
-  earliestTimeOfDayWithBuffer,
   getActivityEventId,
   isOrphanedActivity,
-  latestTimeOfDayWithBuffer,
   localizeActivityName,
 } from "@/lib/wca/wcif/activities";
 import { ACTIVITY_OTHER_GREY, getTextColor } from "@/lib/wca/calendar";
@@ -40,7 +39,6 @@ import "@fullcalendar/react/themes/classic/theme.css";
 import "@fullcalendar/react/themes/classic/palette.css";
 
 interface CalendarViewProps {
-  dates: DateTime[];
   timeZone: string;
   activeVenues: WcifVenue[];
   activeRooms: WcifRoom[];
@@ -74,10 +72,78 @@ const DAY_IN_MS = 24 * 60 * 60 * 1000;
 const toGridTime = (time: DateTime) =>
   time.setZone("UTC", { keepLocalTime: true });
 
+// Convert before any calculation: adding minutes to a real midnight counts
+// elapsed time, so it ends up an hour off on the day of a DST change
+const parseGridTime = (dateTime: string, timeZone: string) =>
+  toGridTime(DateTime.fromISO(dateTime).setZone(timeZone));
+
+const MINUTES_IN_DAY = 24 * 60;
+// Some room below the last activity, so it doesn't stick to the bottom edge
+const END_BUFFER_MINUTES = 10;
+
+// How the schedule is split into days, in `timeZone`.
+// A day doesn't have to start at midnight: seen from another time zone, a
+// competition's sessions may well run across midnight (e.g. 15:00 - 01:00 for a
+// South American competition viewed from Europe). So each day starts at
+// `cutMinutes` past midnight, picked so that the hours shown are as few as
+// possible, and may run past 24:00 (FullCalendar supports e.g. "25:00").
+// The range is the same for every day, so the calendar height doesn't jump
+// around when switching days.
+const scheduleDayLayout = (activities: WcifActivity[], timeZone: string) => {
+  const spans = activities.map((activity) => {
+    const start = parseGridTime(activity.startTime, timeZone);
+    const end = parseGridTime(activity.endTime, timeZone);
+
+    return {
+      startMinuteOfDay: start.hour * 60 + start.minute,
+      duration: end.diff(start, "minutes").minutes,
+    };
+  });
+
+  const hoursShownWhenCutAt = (cutMinutes: number) =>
+    Math.max(
+      ...spans.map(
+        ({ startMinuteOfDay, duration }) =>
+          ((startMinuteOfDay - cutMinutes + MINUTES_IN_DAY) % MINUTES_IN_DAY) +
+          duration,
+      ),
+    );
+
+  // Starting a day on the full hour before some activity's start is always optimal
+  const candidateCuts = _.uniq(
+    spans.map(({ startMinuteOfDay }) => Math.floor(startMinuteOfDay / 60) * 60),
+  );
+
+  // Fewest hours shown wins; on a tie, the earliest cut
+  const cutMinutes =
+    _.minBy(
+      candidateCuts,
+      (cut) => hoursShownWhenCutAt(cut) * MINUTES_IN_DAY + cut,
+    ) ?? 0;
+
+  const lastMinute =
+    spans.length > 0
+      ? cutMinutes + hoursShownWhenCutAt(cutMinutes) + END_BUFFER_MINUTES
+      : MINUTES_IN_DAY;
+
+  // Never more than a day, otherwise consecutive room columns would overlap
+  const slotMaxMinutes = Math.min(lastMinute, cutMinutes + MINUTES_IN_DAY);
+
+  // The (calendar) date of the schedule day an activity belongs to
+  const dayKeyOf = (activity: WcifActivity) =>
+    parseGridTime(activity.startTime, timeZone)
+      .minus({ minutes: cutMinutes })
+      .toISODate()!;
+
+  return { slotMinMinutes: cutMinutes, slotMaxMinutes, dayKeyOf };
+};
+
+const formatSlotTime = (minutes: number) =>
+  Duration.fromObject({ minutes }).toFormat("hh:mm:ss");
+
 const MIN_ROOM_COLUMN_WIDTH_PX = 200;
 
 const CalendarView: React.FC<CalendarViewProps> = ({
-  dates,
   timeZone,
   activeVenues,
   activeRooms,
@@ -86,6 +152,32 @@ const CalendarView: React.FC<CalendarViewProps> = ({
 }) => {
   const { t } = useT();
   const lng = useLocale();
+
+  // independent of which rooms are actually selected,
+  // to prevent calendar height jumping around
+  const activeVenuesActivities = activeVenues.flatMap((venue) =>
+    venue.rooms.flatMap((room) => room.activities),
+  );
+
+  const { slotMinMinutes, slotMaxMinutes, dayKeyOf } = scheduleDayLayout(
+    activeVenuesActivities,
+    timeZone,
+  );
+
+  const activityDayKeys = activeVenuesActivities.map(dayKeyOf).toSorted();
+  const fallbackDayKey = DateTime.now().setZone(timeZone).toISODate()!;
+  const firstDay = DateTime.fromISO(activityDayKeys[0] ?? fallbackDayKey, {
+    zone: "UTC",
+  });
+  const lastDay = DateTime.fromISO(activityDayKeys.at(-1) ?? fallbackDayKey, {
+    zone: "UTC",
+  });
+
+  // Every day from the first to the last one with activities
+  const dates = Array.from(
+    { length: lastDay.diff(firstDay, "days").days + 1 },
+    (_unused, index) => firstDay.plus({ days: index }),
+  );
 
   const dayKeys = dates.map((date) => date.toISODate()!);
   const todayKey = DateTime.now().setZone(timeZone).toISODate()!;
@@ -99,7 +191,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
     ? selectedDayKey
     : dayKeys[0];
 
-  const dayStart = DateTime.fromISO(activeDayKey, { zone: timeZone });
+  const dayStart = DateTime.fromISO(activeDayKey, { zone: "UTC" });
 
   const activeDayIndex = dayKeys.indexOf(activeDayKey);
 
@@ -109,17 +201,6 @@ const CalendarView: React.FC<CalendarViewProps> = ({
 
   const venueForRoom = (room: WcifRoom) =>
     activeVenues.find((venue) => venue.rooms.some(({ id }) => id === room.id));
-
-  // independent of which rooms are actually selected,
-  // to prevent calendar height jumping around
-  const activeVenuesActivities = activeVenues.flatMap((venue) =>
-    venue.rooms.flatMap((room) => room.activities),
-  );
-
-  const calendarStart =
-    earliestTimeOfDayWithBuffer(activeVenuesActivities, timeZone) ?? "00:00:00";
-  const calendarEnd =
-    latestTimeOfDayWithBuffer(activeVenuesActivities, timeZone) ?? "00:00:00";
 
   return (
     <VStack alignItems="stretch" gap="4">
@@ -178,8 +259,8 @@ const CalendarView: React.FC<CalendarViewProps> = ({
         isVisibleActivity={isVisibleActivity}
         venueForRoom={venueForRoom}
         showVenues={activeVenues.length > 1}
-        calendarStart={calendarStart}
-        calendarEnd={calendarEnd}
+        slotMinMinutes={slotMinMinutes}
+        slotMaxMinutes={slotMaxMinutes}
         wcifEvents={wcifEvents}
       />
     </VStack>
@@ -193,8 +274,8 @@ interface RoomColumnsCalendarProps {
   isVisibleActivity: (activity: WcifActivity) => boolean;
   venueForRoom: (room: WcifRoom) => WcifVenue | undefined;
   showVenues: boolean;
-  calendarStart: string;
-  calendarEnd: string;
+  slotMinMinutes: number;
+  slotMaxMinutes: number;
   wcifEvents: WcifEvent[];
 }
 
@@ -205,27 +286,32 @@ function RoomColumnsCalendar({
   isVisibleActivity,
   venueForRoom,
   showVenues,
-  calendarStart,
-  calendarEnd,
+  slotMinMinutes,
+  slotMaxMinutes,
   wcifEvents,
 }: RoomColumnsCalendarProps) {
   const { t } = useT();
   const lng = useLocale();
   const { colorMode } = useColorMode();
 
-  const dayEnd = dayStart.plus({ days: 1 });
+  // The schedule day runs from `slotMinMinutes` past midnight for 24 hours
+  // (see `scheduleDayLayout`), so it may end the next morning
+  const windowStart = dayStart.plus({ minutes: slotMinMinutes });
+  const windowEnd = windowStart.plus({ days: 1 });
+  const visibleEnd = dayStart.plus({ minutes: slotMaxMinutes });
 
   const fcActivities = rooms.flatMap((room, columnIndex) =>
     room.activities.filter(isVisibleActivity).flatMap((activity) => {
-      const start = DateTime.fromISO(activity.startTime).setZone(timeZone);
-      const end = DateTime.fromISO(activity.endTime).setZone(timeZone);
+      const start = parseGridTime(activity.startTime, timeZone);
+      const end = parseGridTime(activity.endTime, timeZone);
 
-      // Only the part of the activity on the selected day, so that nothing
-      // spills over into the neighbouring room's column
-      const clippedStart = DateTime.max(start, dayStart);
-      const clippedEnd = DateTime.min(end, dayEnd);
+      // Cut at the end of the visible range, so activities never spill over
+      // into the neighbouring room's column
+      if (start < windowStart || start >= windowEnd) return [];
 
-      if (clippedStart >= clippedEnd) return [];
+      // May be before `start` in the hour that repeats when DST ends;
+      // FullCalendar then shows the activity without an end time
+      const clippedEnd = DateTime.min(end, visibleEnd);
 
       const eventName = activity.activityCode.startsWith("other")
         ? activity.name
@@ -237,10 +323,8 @@ function RoomColumnsCalendar({
       return [
         {
           title: eventName,
-          start: toGridTime(clippedStart)
-            .plus({ days: columnIndex })
-            .toJSDate(),
-          end: toGridTime(clippedEnd).plus({ days: columnIndex }).toJSDate(),
+          start: start.plus({ days: columnIndex }).toJSDate(),
+          end: clippedEnd.plus({ days: columnIndex }).toJSDate(),
           color: eventColor,
           contrastColor: getTextColor(eventColor),
         },
@@ -248,19 +332,9 @@ function RoomColumnsCalendar({
     }),
   );
 
-  // Which room a header column belongs to: column `i` is drawn on "day + i".
-  // FullCalendar may hand us the column's date either as the real instant of
-  // midnight in `timeZone`, or as that calendar date at midnight UTC; the
-  // latter is always a whole number of days since the epoch.
-  const roomForColumnDate = (date: Date) => {
-    const millis = date.getTime();
-    const columnZero =
-      millis % DAY_IN_MS === 0
-        ? Date.UTC(dayStart.year, dayStart.month - 1, dayStart.day)
-        : dayStart.toMillis();
-
-    return rooms[Math.round((millis - columnZero) / DAY_IN_MS)];
-  };
+  // Which room a header column belongs to: column `i` is drawn on "day + i"
+  const roomForColumnDate = (date: Date) =>
+    rooms[Math.round((date.getTime() - dayStart.toMillis()) / DAY_IN_MS)];
 
   return (
     <>
@@ -279,10 +353,8 @@ function RoomColumnsCalendar({
               roomsForDay: {
                 type: "timeGrid",
                 visibleRange: {
-                  start: toGridTime(dayStart).toJSDate(),
-                  end: toGridTime(dayStart)
-                    .plus({ days: rooms.length })
-                    .toJSDate(),
+                  start: dayStart.toJSDate(),
+                  end: dayStart.plus({ days: rooms.length }).toJSDate(),
                 },
               },
             }}
@@ -300,8 +372,8 @@ function RoomColumnsCalendar({
             allDaySlot={false}
             // by default, FC would show a "skip to next day" toolbar
             headerToolbar={false}
-            slotMinTime={calendarStart}
-            slotMaxTime={calendarEnd}
+            slotMinTime={formatSlotTime(slotMinMinutes)}
+            slotMaxTime={formatSlotTime(slotMaxMinutes)}
             slotDuration="00:15:00"
             height="auto"
             locale={lng}

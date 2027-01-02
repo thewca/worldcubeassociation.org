@@ -189,7 +189,6 @@ export default function Schedule({
 
       {activeView === "calendar" ? (
         <CalendarView
-          dates={activeDates}
           timeZone={activeTimeZone}
           activeVenues={activeVenues}
           activeRooms={activeRooms}
