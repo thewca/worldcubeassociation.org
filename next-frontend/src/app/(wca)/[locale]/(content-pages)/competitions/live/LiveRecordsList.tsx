@@ -8,7 +8,9 @@ import {
   VStack,
 } from "@chakra-ui/react";
 import { TFunction } from "i18next";
+import { Trans } from "react-i18next/TransWithoutContext";
 import LiveRecordLink from "./LiveRecordLink";
+import EventName from "@/components/EventName";
 import { RecordTag } from "@/components/results/TableCells";
 import { RegionFlag } from "@/components/WcaFlag";
 import { formatAttemptResult } from "@/lib/wca/wcif/attempts";
@@ -46,10 +48,20 @@ export default function LiveRecordsList({
             <VStack align="start" gap="0.5">
               <LinkOverlay asChild focusVisibleRing="inside">
                 <LiveRecordLink record={record}>
-                  {`${t(`events.${record.event_id}`)} ${t(`common.${record.record_type}`)} `}
-                  <Text as="span" fontWeight="bold">
-                    {formatAttemptResult(record.value, record.event_id)}
-                  </Text>
+                  <Trans
+                    t={t}
+                    i18nKey={`competitions.live.overview.record_summary.${record.record_type}`}
+                    values={{
+                      result: formatAttemptResult(
+                        record.value,
+                        record.event_id,
+                      ),
+                    }}
+                    components={{
+                      event: <EventName eventId={record.event_id} t={t} />,
+                      b: <b />,
+                    }}
+                  />
                 </LiveRecordLink>
               </LinkOverlay>
               <HStack gap="2">
