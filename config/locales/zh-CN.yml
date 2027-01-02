@@ -65,6 +65,9 @@ zh-CN:
     magic: 八板
     mmagic: 十二板
     333mbo: 多盲-旧赛制
+    short:
+      "333": 三阶
+      "222": 二阶
   formats:
     '1': 单次计最好
     '2': 两次计最好
@@ -1682,7 +1685,7 @@ zh-CN:
           closed: '报名时间已结束。比赛将在%{relativeDate}举行。'
           open: 已开放报名！
           full: 参赛者人数已满，将提供候补名单给新的报名。
-      registration_key: 注册码：
+      registration_key: 比赛状态：
       registration_status:
         open: 报名开启中
         not_open: 报名未开启
