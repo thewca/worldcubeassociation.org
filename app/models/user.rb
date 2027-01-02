@@ -55,7 +55,8 @@ class User < ApplicationRecord
   has_many :oauth_applications, class_name: 'Doorkeeper::Application', as: :owner
   has_many :oauth_access_grants, class_name: 'Doorkeeper::AccessGrant', foreign_key: :resource_owner_id, inverse_of: false
   has_many :user_preferred_events, dependent: :destroy
-  has_many :preferred_events, through: :user_preferred_events, source: :event
+  # Deprecated events (e.g. 333ft) can't be picked in the UI anymore, so they must not count as preferred events.
+  has_many :preferred_events, -> { official }, through: :user_preferred_events, source: :event
   has_many :bookmarked_competitions, dependent: :destroy
   has_many :competitions_bookmarked, through: :bookmarked_competitions, source: :competition
   has_many :competitions_announced, foreign_key: "announced_by", class_name: "Competition", inverse_of: :announced_by_user
