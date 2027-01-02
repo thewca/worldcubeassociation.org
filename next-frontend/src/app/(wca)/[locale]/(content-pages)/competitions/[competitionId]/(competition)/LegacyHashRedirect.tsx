@@ -4,9 +4,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { route } from "nextjs-routes";
 import { components } from "@/types/openapi";
-
-// Rails `CompetitionTab#slug` is "<id>-<parameterized name>", so the id is enough to find the tab
-const CUSTOM_TAB_SLUG = /^#(\d+)-/;
+import { customTabRouteForLegacyHash } from "@/lib/wca/competitions/legacyCustomTabLinks";
 
 function targetForHash(
   hash: string,
@@ -27,17 +25,7 @@ function targetForHash(
     });
   }
 
-  const tabId = hash.match(CUSTOM_TAB_SLUG)?.[1];
-  const customTab = tabs.find((tab) => tab.id.toString() === tabId);
-
-  if (customTab) {
-    return route({
-      pathname: "/competitions/[competitionId]/custom-tabs/[tabName]",
-      query: { competitionId, tabName: encodeURIComponent(customTab.name) },
-    });
-  }
-
-  return undefined;
+  return customTabRouteForLegacyHash(hash, { id: competitionId, tabs });
 }
 
 /**
