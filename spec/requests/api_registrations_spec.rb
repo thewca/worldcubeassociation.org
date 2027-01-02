@@ -491,6 +491,31 @@ RSpec.describe 'API Registrations' do
       )
     end
 
+    it 'reports the competitor limit if somebody else takes the last spot after the request was checked' do
+      full_competition = create(:competition, :registration_open, :with_organizer, :with_competitor_limit, competitor_limit: 1)
+      create(:registration, :accepted, competition: full_competition)
+      late_registration = create(:registration, competition: full_competition)
+      allow(Registrations::RegistrationChecker).to receive(:update_registration_allowed!)
+
+      api_sign_in_as(full_competition.organizers.first)
+      patch api_v1_registration_path(late_registration), params: { competing: { status: 'accepted' } }, as: :json
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body[:error]).to eq(Registrations::ErrorCodes::COMPETITOR_LIMIT_REACHED)
+      expect(late_registration.reload.competing_status).to eq('pending')
+    end
+
+    it 'does not turn unexpected validation errors into a registration error' do
+      invalid_record = User.new.tap(&:validate)
+      allow(Registrations::Lanes::Competing).to receive(:update!).and_raise(ActiveRecord::RecordInvalid.new(invalid_record))
+
+      api_sign_in_as(registration.user)
+
+      expect do
+        patch api_v1_registration_path(registration), params: { competing: { comment: 'Hello' } }, as: :json
+      end.to raise_error(ActiveRecord::RecordInvalid)
+    end
+
     it 'updates a registration' do
       update_request = build(
         :update_request,
@@ -1380,6 +1405,21 @@ RSpec.describe 'API Registrations' do
         expect(Registration.find_by(user_id: update_request1['user_id']).competing_status).to eq('accepted')
         expect(Registration.find_by(user_id: update_request2['user_id']).competing_status).to eq('accepted')
         expect(Registration.find_by(user_id: update_request3['user_id']).competing_status).to eq('accepted')
+      end
+
+      it 'reports the competitor limit as a list if somebody else takes the last spots after the request was checked' do
+        full_competition = create(:competition, :registration_open, :with_organizer, :with_competitor_limit, competitor_limit: 1)
+        create(:registration, :accepted, competition: full_competition)
+        late_registration = create(:registration, competition: full_competition)
+        allow(Registrations::RegistrationChecker).to receive(:update_registration_allowed!)
+        allow_any_instance_of(Api::V1::RegistrationsController).to receive(:will_exceed_competitor_limit?).and_return(false)
+
+        api_sign_in_as(full_competition.organizers.first)
+        patch bulk_update_api_v1_competition_registrations_path(full_competition),
+              params: { requests: [{ user_id: late_registration.user_id, competing: { status: 'accepted' } }] }, as: :json
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body[:error]).to eq([Registrations::ErrorCodes::COMPETITOR_LIMIT_REACHED])
       end
 
       it 'wont accept competitors over the competitor limit' do

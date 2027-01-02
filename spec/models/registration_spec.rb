@@ -2,6 +2,11 @@
 
 require 'rails_helper'
 
+# Keeps a stuck thread from blocking the spec forever
+HANG_TIMEOUT = 10
+# Long enough for an acceptance to go through if nothing holds it back
+UNLOCKED_ACCEPTANCE_TIME = 1
+
 RSpec.describe Registration do
   let(:registration) { create(:registration) }
 
@@ -601,7 +606,7 @@ RSpec.describe Registration do
         end
 
         it 'returns info:waiting_list if reg was waitlisted' do
-          auto_accept_comp.competitor_limit = 1
+          auto_accept_comp.update!(competitor_limit: 1, auto_accept_disable_threshold: nil)
           create(:registration, :accepted, competition: auto_accept_comp)
           create(:registration_payment, :skip_create_hook, registration: reg, competition: auto_accept_comp)
           response = reg.attempt_auto_accept
@@ -669,7 +674,7 @@ RSpec.describe Registration do
     end
 
     it 'accepts the last competitor on the auto-accept disable threshold' do
-      auto_accept_comp.auto_accept_disable_threshold = 5
+      auto_accept_comp.update!(competitor_limit: 10, auto_accept_disable_threshold: 5)
       create(:registration_payment, :skip_create_hook, registration: reg, competition: auto_accept_comp)
       expect(reg.competing_status).to eq('pending')
 
@@ -800,7 +805,7 @@ RSpec.describe Registration do
       end
 
       it 'when accepted registrations match the auto-accept disable threshold' do
-        auto_accept_comp.auto_accept_disable_threshold = 5
+        auto_accept_comp.update!(competitor_limit: 10, auto_accept_disable_threshold: 5)
         create_list(:registration, 5, :accepted, competition: auto_accept_comp)
         expect(reg.competing_status).to eq('pending')
 
@@ -812,7 +817,7 @@ RSpec.describe Registration do
       end
 
       it 'when accepted registrations exceed the auto-accept disable threshold' do
-        auto_accept_comp.auto_accept_disable_threshold = 5
+        auto_accept_comp.update!(competitor_limit: 10, auto_accept_disable_threshold: 5)
         create_list(:registration, 6, :skip_validations, :accepted, competition: auto_accept_comp)
         expect(reg.competing_status).to eq('pending')
 
@@ -864,9 +869,7 @@ RSpec.describe Registration do
 
     context 'auto accept onto waiting list' do
       it 'works with no auto_accept_disable_threshold' do
-        auto_accept_comp.competitor_limit_enabled = true
-        auto_accept_comp.competitor_limit = 5
-        auto_accept_comp.auto_accept_disable_threshold = nil
+        auto_accept_comp.update!(auto_accept_disable_threshold: nil)
         create_list(:registration, 5, :accepted, competition: auto_accept_comp)
 
         create(:registration_payment, :skip_create_hook, registration: reg, competition: auto_accept_comp)
@@ -876,6 +879,19 @@ RSpec.describe Registration do
         expect(reg.waiting_list_position).to eq(1)
         expect(reg.registration_history_entries.last.actor_type).to eq('system')
         expect(reg.registration_history_entries.last.actor_id).to eq('auto-accept')
+      end
+
+      it 'still puts the payment that triggers auto-close on the waiting list' do
+        competition = create(
+          :competition, :registration_open, :live_auto_accept, competitor_limit: 1, auto_accept_disable_threshold: nil, auto_close_threshold: 2
+        )
+        create(:registration, :accepted, :paid_no_hooks, competition: competition)
+        last_registration = create(:registration, competition: competition)
+
+        create(:registration_payment, registration: last_registration, competition: competition)
+
+        expect(last_registration.reload.competing_status).to eq('waiting_list')
+        expect(competition.reload.registration_currently_open?).to be(false)
       end
 
       it 'gets prevented by auto-accept threshold' do
@@ -890,6 +906,80 @@ RSpec.describe Registration do
         expect(reg.reload.competing_status).to eq('pending')
         expect(reg.waiting_list_position).to be_nil
       end
+    end
+  end
+
+  describe 'concurrent claims on the last spot', :clean_db_with_truncation do
+    let!(:limited_comp) do
+      create(:competition, :registration_open, :live_auto_accept, competitor_limit: 3, auto_accept_disable_threshold: nil)
+    end
+    let!(:first_reg) { create(:registration, :pending, competition: limited_comp) }
+    let!(:second_reg) { create(:registration, :pending, competition: limited_comp) }
+
+    def pay_simultaneously!(*registrations)
+      # Load separate instances, so that the threads don't share the same competition object
+      payments = Registration.find(registrations.map(&:id)).map { build(:registration_payment, registration: it) }
+      barrier = Concurrent::CyclicBarrier.new(payments.length)
+
+      futures = payments.map do |payment|
+        Concurrent::Promises.future do
+          # Same as when Stripe notifies us: The transaction has already read from the DB before it records the payment
+          ActiveRecord::Base.transaction do
+            Registration.accepted.count
+            barrier.wait(HANG_TIMEOUT)
+            payment.save!
+          end
+        end
+      end
+
+      futures.each(&:value!)
+    end
+
+    it 'accepts only one of two simultaneous payments' do
+      create_list(:registration, 2, :accepted, competition: limited_comp)
+
+      pay_simultaneously!(first_reg, second_reg)
+
+      expect(Registration.where(id: [first_reg, second_reg]).pluck(:competing_status)).to contain_exactly('accepted', 'waiting_list')
+      expect(limited_comp.registrations.accepted_count).to eq(3)
+    end
+
+    it 'keeps both competitors on the waiting list if they pay simultaneously' do
+      create_list(:registration, 3, :accepted, competition: limited_comp)
+
+      pay_simultaneously!(first_reg, second_reg)
+
+      expect(limited_comp.reload.waiting_list.entries).to contain_exactly(first_reg.id, second_reg.id)
+    end
+
+    it 'does not make a comment edit wait for somebody who is taking a spot' do
+      limited_comp.with_lock do
+        comment_edit = Concurrent::Promises.future do
+          Registration.find(first_reg.id).update_lanes!({ user_id: first_reg.user_id, competing: { comment: 'Hello' } }.with_indifferent_access, first_reg.user_id)
+        end
+
+        expect(comment_edit.wait(HANG_TIMEOUT)).to be(true)
+      end
+
+      expect(first_reg.reload.comments).to eq('Hello')
+    end
+
+    it 'rejects a manual acceptance while somebody else is taking the last spot' do
+      create_list(:registration, 2, :accepted, competition: limited_comp)
+
+      accept = lambda do |reg|
+        Registration.find(reg.id).update_lanes!({ user_id: reg.user_id, competing: { status: 'accepted' } }.with_indifferent_access, reg.user_id)
+      end
+
+      competing_acceptance = limited_comp.with_lock do
+        accept.call(first_reg)
+
+        # Without a lock, the other acceptance finishes during the wait because it cannot see our uncommitted acceptance
+        Concurrent::Promises.future { accept.call(second_reg) }.tap { it.wait(UNLOCKED_ACCEPTANCE_TIME) }
+      end
+
+      expect { competing_acceptance.value! }.to raise_error(ActiveRecord::RecordInvalid)
+      expect(limited_comp.registrations.accepted_count).to eq(3)
     end
   end
 
@@ -913,7 +1003,7 @@ RSpec.describe Registration do
           create(:registration_payment, :skip_create_hook, registration: waitlisted2, competition: auto_accept_comp)
           create(:registration_payment, :skip_create_hook, registration: pending1, competition: auto_accept_comp)
           create(:registration_payment, :skip_create_hook, registration: pending2, competition: auto_accept_comp)
-          auto_accept_comp.competitor_limit = 6
+          auto_accept_comp.update!(competitor_limit: 6)
           @result = Registration.bulk_auto_accept(auto_accept_comp)
         end
 
@@ -1338,7 +1428,7 @@ RSpec.describe Registration do
       it 'has no effect if comeptition doesnt use auto accept' do
         expect(Registration).not_to receive(:bulk_auto_accept)
 
-        auto_accept_comp.auto_accept_preference = :disabled
+        auto_accept_comp.update!(auto_accept_preference: :disabled)
 
         accepted_reg.update_lanes!(
           { user_id: accepted_reg.user.id, competing: { status: 'cancelled' } }.with_indifferent_access,

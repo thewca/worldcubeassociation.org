@@ -29,36 +29,48 @@ module Registrations
                     .tap { self.update!(update_params, it, acting_entity_id) }
       end
 
+      # Only these fields can claim a spot or a place in line, so no other edit has to wait for the lock
+      LOCKED_FIELDS = %w[status waiting_list_position].freeze
+
       def self.update!(update_params, registration, acting_entity_id, history_action_type: nil, send_emails: true)
-        registration = Registrations::RegistrationChecker.apply_payload(registration, update_params, clone: false)
+        if update_params['competing']&.keys&.intersect?(LOCKED_FIELDS)
+          registration.competition.with_lock { self.save_update!(update_params, registration, acting_entity_id, history_action_type) }
+        else
+          ActiveRecord::Base.transaction { self.save_update!(update_params, registration, acting_entity_id, history_action_type) }
+        end
+
+        return unless send_emails && registration.competing_status_previously_changed?
+
+        ActiveRecord.after_all_transactions_commit { send_status_change_email(registration, acting_entity_id) }
+      end
+
+      def self.save_update!(update_params, registration, acting_entity_id, history_action_type)
+        Registrations::RegistrationChecker.apply_payload(registration, update_params, clone: false)
 
         # Make sure that a waiting list always exists if you need one during the update
         registration.competition.create_waiting_list(entries: []) if registration.waitlistable? && !registration.waiting_list_persisted?
 
-        ActiveRecord::Base.transaction do
-          changes = registration.changes.transform_values { |change| change[1] }
+        changes = registration.changes.transform_values { |change| change[1] }
 
-          changes[:waiting_list_position] = registration.waiting_list_position if registration.waitlist_position_changed?
-          changes[:event_ids] = registration.changed_event_ids if registration.changed_event_ids.present?
+        changes[:waiting_list_position] = registration.waiting_list_position if registration.waitlist_position_changed?
+        changes[:event_ids] = registration.changed_event_ids if registration.changed_event_ids.present?
 
-          registration.save!
+        registration.save!
 
-          # Make Rails forget about any in-memory cached values of the `has_many :events` association.
-          # This is (unfortunately) necessary even after a `save!`, because Rails still caches the association
-          #   from when we called `event_ids` in the `apply_payload` method above.
-          registration.events.reset
+        # Make Rails forget about any in-memory cached values of the `has_many :events` association.
+        # This is (unfortunately) necessary even after a `save!`, because Rails still caches the association
+        #   from when we called `event_ids` in the `apply_payload` method above.
+        registration.events.reset
 
-          history_action_type ||= Registrations::Helper.action_type(update_params, registration.user_id, acting_entity_id)
+        history_action_type ||= Registrations::Helper.action_type(update_params, registration.user_id, acting_entity_id)
 
-          if acting_entity_id == Registration::AUTO_ACCEPT_ENTITY_ID
-            registration.add_history_entry(changes, Registration::SYSTEM_ENTITY_ID, acting_entity_id, history_action_type)
-          else
-            registration.add_history_entry(changes, Registration::USER_ENTITY_ID, acting_entity_id, history_action_type)
-          end
+        if acting_entity_id == Registration::AUTO_ACCEPT_ENTITY_ID
+          registration.add_history_entry(changes, Registration::SYSTEM_ENTITY_ID, acting_entity_id, history_action_type)
+        else
+          registration.add_history_entry(changes, Registration::USER_ENTITY_ID, acting_entity_id, history_action_type)
         end
-
-        send_status_change_email(registration, acting_entity_id) if send_emails && registration.competing_status_previously_changed?
       end
+      private_class_method :save_update!
 
       def self.send_status_change_email(registration, acting_entity_id)
         case registration.competing_status

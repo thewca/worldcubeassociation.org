@@ -11,8 +11,10 @@ class RegistrationPayment < ApplicationRecord
 
   delegate :auto_accept_preference_live?, to: :registration
   before_save :set_paid_at, if: :becoming_completed?, unless: :paid_at?
-  after_create :auto_accept_hook, if: :auto_accept_preference_live?
-  after_save :auto_close_hook
+  # Only after the commit, because payments are recorded in transactions that also wait for Stripe.
+  # Auto-accept must run before auto-close, because it refuses to work once registration is closed.
+  after_commit :auto_accept_hook, on: :create, if: :auto_accept_preference_live?
+  after_commit :auto_close_hook, on: %i[create update]
 
   delegate :abs, to: :amount_lowest_denomination, prefix: true
   delegate :amount_available_for_refund, to: :refunded_registration_payment, prefix: :parent, allow_nil: true
