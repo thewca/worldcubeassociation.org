@@ -3492,6 +3492,8 @@ en:
       actioner: "Actioner"
       requester: "Requester"
   panel:
+    navigation: "Panel navigation"
+    switch_panel: "Switch panel"
     pages:
       posting_dashboard: "Posting Dashboard"
       edit_person: "Edit Person"
@@ -3532,6 +3534,7 @@ en:
       merge_profiles: "Merge Profiles"
       merge_users: "Merge Users"
       helpful_queries: "Helpful Queries"
+      lead_organizer_regions: "Lead Organizer Regions"
     download_voters:
       all_voting_members: "WCA all voting members"
       leaders_and_seniors: "WCA leaders and seniors"

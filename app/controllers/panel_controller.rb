@@ -123,6 +123,13 @@ class PanelController < ApplicationController
     return head :unauthorized if panel_with_panel_page.nil?
 
     query_params = request.query_parameters.except(:id)
+
+    if User.migrated_panel_pages.include?(panel_page_id)
+      next_url = URI.join(EnvConfig.NEXT_FRONTEND_URL, "/panel/#{panel_with_panel_page}/#{panel_page_id}")
+      next_url.query = query_params.to_query if query_params.present?
+      return redirect_to next_url.to_s, allow_other_host: true
+    end
+
     redirect_to panel_index_path(panel_id: panel_with_panel_page, anchor: panel_page_id, **query_params)
   end
 

@@ -21,6 +21,7 @@ const pageAccess: Record<StaticPage, 'public' | 'requires-login'> = {
   '/logo': 'public',
   '/officers-and-board': 'public',
   '/organizations': 'public',
+  '/panel': 'requires-login',
   '/posts': 'public',
   '/privacy': 'public',
   '/regulations': 'public',

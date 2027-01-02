@@ -136,4 +136,35 @@ RSpec.describe PanelController do
       end
     end
   end
+
+  describe "GET #panel_page" do
+    context "when signed in as a board member" do
+      before { sign_in create(:user, :board_member) }
+
+      it "redirects migrated pages to the Next.js frontend preserving query params" do
+        get :panel_page, params: { id: User.panel_pages[:downloadVoters], foo: "bar" }
+
+        expected_url = "#{EnvConfig.NEXT_FRONTEND_URL}/panel/board/download-voters?foo=bar"
+        expect(response).to redirect_to(expected_url)
+      end
+
+      it "redirects unmigrated pages to the legacy Rails panel with an anchor" do
+        get :panel_page, params: { id: User.panel_pages[:bannedCompetitors] }
+
+        expect(response).to redirect_to(
+          panel_index_path(panel_id: :board, anchor: User.panel_pages[:bannedCompetitors]),
+        )
+      end
+    end
+
+    context "when signed in as a regular user" do
+      before { sign_in create(:user) }
+
+      it "returns unauthorized" do
+        get :panel_page, params: { id: User.panel_pages[:downloadVoters] }
+
+        expect(response).to have_http_status :unauthorized
+      end
+    end
+  end
 end

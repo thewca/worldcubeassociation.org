@@ -148,6 +148,7 @@ export type StaticTargetLink =
   | '/logo'
   | '/officers-and-board'
   | '/organizations'
+  | '/panel'
   | '/posts'
   | '/privacy'
   | '/regulations'

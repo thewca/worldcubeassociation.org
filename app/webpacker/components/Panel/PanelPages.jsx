@@ -28,7 +28,6 @@ import BoardEditorPage from './pages/BoardEditorPage';
 import OfficersEditor from './pages/OfficersEditor';
 import RegionsAdmin from './pages/RegionsAdmin';
 import RegionManager from './pages/RegionManager';
-import DownloadVoters from './pages/DownloadVoters';
 import ApprovePictures from './pages/ApprovePictures';
 import EditPersonRequestsPage from './pages/EditPersonRequestsPage';
 import AnonymizationScriptPage from './pages/AnonymizationScriptPage';
@@ -138,7 +137,6 @@ export default {
   },
   [PANEL_PAGES.downloadVoters]: {
     get name() { return I18n.t('panel.pages.download_voters'); },
-    component: DownloadVoters,
   },
   [PANEL_PAGES.generateDbToken]: {
     get name() { return I18n.t('panel.pages.generate_db_token'); },
@@ -201,7 +199,7 @@ export default {
     component: HelpfulQueriesPage,
   },
   [PANEL_PAGES.leadOrganizerRegions]: {
-    name: 'Lead Organizer Regions',
+    get name() { return I18n.t('panel.pages.lead_organizer_regions'); },
     component: LeadOrganizerRegions,
   },
 };

@@ -16,6 +16,7 @@ export default function TabTarget({
   currentPath,
   href,
   replace,
+  prefetch,
   disabled,
   children,
   ...textProps
@@ -24,6 +25,7 @@ export default function TabTarget({
   currentPath?: string;
   href: RouteLiteral;
   replace?: boolean;
+  prefetch?: boolean;
   disabled?: boolean;
   children: React.ReactNode;
 }) {
@@ -41,7 +43,7 @@ export default function TabTarget({
 
   return (
     <Text asChild {...textProps}>
-      <Link href={href} replace={replace}>
+      <Link href={href} replace={replace} prefetch={prefetch}>
         {children}
       </Link>
     </Text>

@@ -49,6 +49,10 @@ declare module "nextjs-routes" {
     | StaticRoute<"/logo">
     | StaticRoute<"/officers-and-board">
     | StaticRoute<"/organizations">
+    | StaticRoute<"/panel">
+    | DynamicRoute<"/panel/[panelId]", { "panelId": string }>
+    | DynamicRoute<"/panel/[panelId]/[page]", { "panelId": string; "page": string }>
+    | DynamicRoute<"/panel/[panelId]/download-voters", { "panelId": string }>
     | DynamicRoute<"/persons/[wcaId]", { "wcaId": string }>
     | StaticRoute<"/posts">
     | DynamicRoute<"/posts/[announcementId]", { "announcementId": string }>
@@ -74,6 +78,7 @@ declare module "nextjs-routes" {
     | StaticRoute<"/api/payload/graphql">
     | StaticRoute<"/api/payload/graphql-playground">
     | StaticRoute<"/api/payload/schema-manifest">
+    | DynamicRoute<"/panel-page/[page]", { "page": string }>
     | DynamicRoute<"/payload/[[...segments]]", { "segments"?: string[] | undefined }>;
 
   interface StaticRoute<Pathname> {
