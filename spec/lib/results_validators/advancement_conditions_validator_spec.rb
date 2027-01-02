@@ -234,15 +234,15 @@ RSpec.describe ResultsValidators::AdvancementConditionsValidator do
       expect(acv.errors).to be_empty
     end
 
+    def import_dual_round_results(competition, *rounds)
+      results = rounds.flat_map do |round|
+        build_list(:result, 20, competition: competition, event_id: "333", round_type_id: round.round_type_id, round: round)
+      end
+      Result.import(results, validate: false)
+    end
+
     context "Dual Rounds at a championship (9v2)" do
       let(:linked_round) { create(:linked_round) }
-
-      def import_dual_round_results(competition, *rounds)
-        results = rounds.flat_map do |round|
-          build_list(:result, 20, competition: competition, event_id: "333", round_type_id: round.round_type_id, round: round)
-        end
-        Result.import(results, validate: false)
-      end
 
       it "warns when the Dual Round includes the final" do
         round_333_1 = create(:round, competition: competition3, event_id: "333", linked_round: linked_round, total_number_of_rounds: 2, number: 1)
@@ -266,6 +266,33 @@ RSpec.describe ResultsValidators::AdvancementConditionsValidator do
         import_dual_round_results(championship, round_333_1, round_333_2, round_333_3)
 
         acv = ACV.new.validate(competition_ids: [championship.id], model: Result)
+        expect(acv.warnings).to be_empty
+      end
+    end
+
+    context "Dual Rounds with different settings (9v3)" do
+      let(:linked_round) { create(:linked_round) }
+
+      it "warns once when the rounds have different time limits" do
+        round_333_1 = create(:round, competition: competition3, event_id: "333", linked_round: linked_round, total_number_of_rounds: 3, number: 1, time_limit: TimeLimit.new(centiseconds: 10.minutes.in_centiseconds))
+        round_333_2 = build(:round, competition: competition3, event_id: "333", linked_round: linked_round, total_number_of_rounds: 3, number: 2, time_limit: TimeLimit.new(centiseconds: 5.minutes.in_centiseconds))
+        round_333_2.save!(validate: false) # rounds from before the 9v3 validation can still differ
+        round_333_3 = create(:round, competition: competition3, event_id: "333", total_number_of_rounds: 3, number: 3, participation_source: linked_round)
+        import_dual_round_results(competition3, round_333_1, round_333_2)
+        Result.import(build_list(:result, 8, competition: competition3, event_id: "333", round_type_id: "f", round: round_333_3), validate: false)
+
+        acv = ACV.new.validate(competition_ids: [competition3.id], model: Result)
+        expect(acv.warnings).to contain_exactly(
+          RV::ValidationWarning.new(ACV::REGULATION_9V3_WARNING, :rounds, competition3.id, round_ids: "#{round_333_1.human_id} and #{round_333_2.human_id}"),
+        )
+      end
+
+      it "does not warn when the rounds have the same settings" do
+        round_333_1 = create(:round, competition: competition3, event_id: "333", linked_round: linked_round, total_number_of_rounds: 2, number: 1)
+        round_333_2 = create(:round, competition: competition3, event_id: "333", linked_round: linked_round, total_number_of_rounds: 2, number: 2)
+        import_dual_round_results(competition3, round_333_1, round_333_2)
+
+        acv = ACV.new.validate(competition_ids: [competition3.id], model: Result)
         expect(acv.warnings).to be_empty
       end
     end
