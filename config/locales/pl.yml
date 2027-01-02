@@ -3114,7 +3114,6 @@ pl:
       cannot_delete_public: 'Nie można usunąć zawodów, które są publicznie widoczne.'
       cannot_delete_confirmed: Nie można usunąć potwierdzonych zawodów.
       must_contain_event: musi zawierać co najmniej jedną konkurencję
-      fto_not_yet_allowed: 'FTO nie może być przeprowadzane na zawodach przed  %{date}.'
       schedule_must_match_rounds: >-
         musi mieć co najmniej jedną rundę, harmonogram musi zawierać wszystkie
         rundy.

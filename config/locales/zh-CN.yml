@@ -2146,7 +2146,6 @@ zh-CN:
       cannot_delete_public: 无法删除已公示的比赛。
       cannot_delete_confirmed: 无法删除已确认的比赛。
       must_contain_event: 必须有至少一个项目
-      fto_not_yet_allowed: '在 %{date} 之前开始的比赛不能举办转面八面体项目。'
       schedule_must_match_rounds: 必须至少有一轮，同时赛程需包含所有轮次。
       must_contain_delegate: 必须有至少一个代表
       must_contain_organizer: 比赛主办团队至少需要一名组织者

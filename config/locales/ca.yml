@@ -64,6 +64,29 @@ ca:
     magic: Magic
     mmagic: Master Magic
     333mbo: 3x3x3 Múltiples Cubs a Cegues Antic
+    short:
+      "333": 3x3
+      "222": 2x2
+      "444": 4x4
+      "555": 5x5
+      "666": 6x6
+      "777": 7x7
+      333bf: 3BLD
+      333fm: FMC
+      333oh: 3x3 OH
+      333ft: Peus
+      clock: Clock
+      minx: Megaminx
+      pyram: Pyraminx
+      skewb: Skewb
+      sq1: Square-1
+      444bf: 4BLD
+      555bf: 5BLD
+      333mbf: MBLD
+      fto: FTO
+      magic: Màgic
+      mmagic: Master Màgic
+      333mbo: MBLD Estil Antic
   formats:
     '1': Millor d'1
     '2': Millor de 2
@@ -76,6 +99,9 @@ ca:
       '3': Bo3
       a: Ao5
       m: Mo3
+      "5": Bo5
+      "h": H2H
+    "5": Millor de 5
   rounds:
     '0':
       name: Ronda de qualificació
@@ -114,6 +140,8 @@ ca:
     attempt_name: 'Intent %{number}'
   round:
     name: '%{event_name} %{round_name}'
+    title: Rondes
+    round_number: Ronda %{round_number}
   advancement_condition:
     short:
       ranking: 'Top %{ranking}'
@@ -122,12 +150,14 @@ ca:
         time: '%{round_format} < %{time}'
         moves: '%{round_format} < %{moves}'
         points: '%{round_format} > %{points}'
+      all_advance: Tots passen
     ranking: 'Top %{ranking} avancen a la següent ronda'
     percent: 'Top %{percent}% avancen a la següent ronda'
     attempt_result:
       time: '%{round_format} < %{time} avancen a la següent ronda'
       moves: '%{round_format} < %{moves} moviments avancen a la següent ronda'
       points: '%{round_format} > %{points} punts avancen a la següent ronda'
+    all_advance: Tots els competidors passen
   cutoff:
     time:
       one: '%{count} intent per obtenir < %{time}'
@@ -171,6 +201,21 @@ ca:
     deadline:
       description: Data límit de qualificació
       by_date: 'per %{date}'
+    preview: Previsualització de la classificació
+    earliest_date:
+      description: Data d'inici del període de classificació
+      from_date: a partir del %{date} (inclòs)
+      window_too_short: La data d'inici del període ha de ser almenys %{days} 
+        dies abans de la data límit del període.
+      explanation:
+        '1': La data d'inici del període de classificació és opcional. Si es 
+          deixa en blanc, comptarà qualsevol resultat aconseguit abans de la 
+          data límit.
+        '2': Si s'introdueix una data d'inici del període, només comptaran per a
+          la classificació els resultats aconseguits a partir d'aquesta data 
+          (inclosa).
+        '3': La data d'inici del període ha de ser almenys %{days} dies abans de
+          la data límit del període.
   common:
     world: Món
     continent: Continent
@@ -185,6 +230,8 @@ ca:
       no_date: Sense data
     user:
       wca_id: WCA ID
+      representing: Representant
+      profile_picture: Foto de perfil
     all_regions: Totes les regions
     errors:
       invalid: invàlid
@@ -201,6 +248,19 @@ ca:
     solve_time:
       unit_seconds: segons
       unit_moves: moviments
+    ranking_abbreviations:
+      position: Pos
+      world: WR
+      continental: CR
+      national: NR
+    more_information: Més informació
+    confirm_dialog:
+      title: Confirma l'acció
+      message: Estàs segur? Aquesta acció no es pot desfer.
+      type_to_confirm_html: Escriu <code>%{input}</code> per confirmar
+      input_mismatch: El text introduït no coincideix. Torna-ho a intentar.
+    back_to_top: Torna a dalt
+    back: Enrere
   oauth:
     applications:
       your_apps: Les teves aplicacions OAuth
@@ -213,6 +273,10 @@ ca:
       secret: Secret
       scopes: Àmbits
       callback_urls: Callback Urls
+      confidential: Confidencial?
+      confidentiality:
+        'yes': Si
+        'no': No
   helpers:
     submit:
       competition_medium:
@@ -247,6 +311,12 @@ ca:
           WCA per correu electrònic
         user_preferred_events: Categories preferides
         otp_attempt: 'Introdueix el teu codi de verificació en dos passos:'
+        location: Ubicació
+        subRegion: Sub-regió
+        receive_developer_mails: M'agradaria rebre notificacions sobre els 
+          canvis als recursos de programari de la WCA
+        delegate_reports_region: Només vull rebre els informes dels delegats de 
+          la regió següent
       registration:
         guests: Acompanyants
         comments: Comentaris
@@ -256,6 +326,10 @@ ca:
         birthday: Aniversari
         registration_competition_events: Categories
         email: Correu electrònic
+        administrative_notes: Notes administratives
+        search: Cerca...
+        too_few_chars: Massa pocs caràcters
+        no_results: Sense resultats
       competition_tab:
         content: Contingut
         name: Nom
@@ -270,6 +344,11 @@ ca:
           dels incidents mencionats.
         wrc_incidents: Incidents que necessiten feedback de WRC
         remarks: Observacions
+        summary: Resum
+        setup_images: Imatges del muntatge de la competició
+        wic_feedback_requested: M'agradaria rebre comentaris del WIC sobre 
+          alguns dels incidents anteriors.
+        wic_incidents: Incidents que necessiten comentaris del WIC
       person:
         wca_id: Persona
         country_id: País
@@ -346,7 +425,32 @@ ca:
         multimedia: Multimèdia
     competition: {}
     user_roles:
-      status: {}
+      status:
+        delegate_regions:
+          trainee_delegate: Delegat en pràctiques
+          junior_delegate: Delegat júnior
+          delegate: Delegat
+          regional_delegate: Delegat regional
+          senior_delegate: Delegat sènior
+        teams_committees:
+          member: Membre
+          senior_member: Membre sènior
+          leader: Líder
+        councils:
+          member: Membre
+          senior_member: Membre sènior
+          leader: Líder
+        officers:
+          chair: President de la WCA
+          executive_director: Director executiu de la WCA
+          chief_operating_officer: Director d'operacions de la WCA
+          secretary: Secretari de la WCA
+          vice_chair: Vicepresident de la WCA
+          treasurer: Tresorer de la WCA
+      ban_scope:
+        competing_only: Només competició
+        competing_and_attending: Competició i assistència
+        competing_and_attending_and_forums: Competició, assistència i fòrums
   simple_form:
     'yes': Sí
     'no': 'No'
@@ -387,6 +491,13 @@ ca:
         otp_attempt: >-
           Comprova la teva aplicació mòbil configurada per a una contrasenya
           d'un sol ús, o introdueix un dels teus codis de recuperació.
+        receive_developer_mails: Això es limita a notificacions per a canvis de 
+          versió principal en recursos com ara exportacions de dades, l'esquema 
+          WCIF i les API públiques. Recomanat per a desenvolupadors que mantenen
+          programari que depèn d'aquestes eines.
+        delegate_reports_region: "Si voleu rebre tots els informes, deixeu aquest
+          camp en blanc (l'opció del menú desplegable a la part superior). Nota: el
+          canvi pot trigar fins a 12 hores a fer-se efectiu."
       website_contact:
       dob_contact:
         dob: La teva data de naixement en el format YYYY-MM-DD
@@ -439,6 +550,9 @@ ca:
           exemple una millora/regressió de la comunitat local, plans de futur
           per la regió). Si no has dit alguna cosa a les seccions anteriors, ara
           és el moment de comentar-ho.
+        summary: Els punts anteriors són només una guia per a un informe 
+          complet. Utilitzeu-los al vostre criteri segons considereu convenient.
+          Si us plau, elimineu les parts no utilitzades!
       competition_tab:
         name: 'Exemples: Viatge, Pagaments, Premis, Estància'
       registration:
@@ -2697,3 +2811,19 @@ ca:
     payment_setup: {}
   merch: {}
   tickets: {}
+  scramble_set:
+    name: Conjunt de barreges %{letter_code}
+    group: Grup %{number}
+    attempt: Intent %{number}
+  activity:
+    registration: Inscripció presencial
+    checkin: Registre d'entrada
+    tutorial: Tutorial per a nous competidors
+    multi: Entrega de cubs per a 3x3x3 Multi-Blind
+    breakfast: Esmorzar
+    lunch: Dinar
+    dinner: Sopar
+    awards: Premis
+    setup: Montatge
+    teardown: Desmontatge
+    misc: Altres

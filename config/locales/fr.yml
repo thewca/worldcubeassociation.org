@@ -3316,9 +3316,6 @@ fr:
         confirmée.
       must_contain_event: doit contenir au moins une épreuve pour cette 
         compétition
-      fto_not_yet_allowed: >-
-        L'Octaminx (FTO) ne peut pas être utilisé lors des compétitions débutant
-        avant le %{date}.
       schedule_must_match_rounds: >-
         doit avoir au moins un tour et tous les tours doivent être inclus dans
         le planning.

@@ -3091,7 +3091,6 @@ eu:
         ezabatu.
       cannot_delete_confirmed: Baieztatutako lehiaketa bat ezin da ezabatu.
       must_contain_event: lehiaketa honek gutxienez proba bat izan behar du
-      fto_not_yet_allowed: 'FTO proba ezin da lehiaketetan gauzatu %{date} aurretik.'
       schedule_must_match_rounds: >-
         gutxienez txanda bat izan behar du, eta txanda guztiak ordutegian egon
         behar dira.

@@ -3142,8 +3142,6 @@ pt:
       edited_deadline_not_in_future: >-
         Só lhe é permitido introduzir prazos futuros, mas %{new_timestamp} não
         está no futuro.
-      fto_not_yet_allowed: O Octaedro de faces rotativas (FTO) não pode ser 
-        realizado em competições com início antes de %{date}.
     new:
       create_competition: Criar competição
       note_clone: >-
