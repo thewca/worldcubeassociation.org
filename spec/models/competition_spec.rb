@@ -37,30 +37,23 @@ RSpec.describe Competition do
   end
 
   context "with Face Turning Octahedron" do
-    let(:fto_error) { "Face Turning Octahedron cannot be held at competitions starting before January 02, 2027." }
-
-    it "rejects a competition starting before the introduction date" do
-      competition = build(:competition, starts: Date.new(2027, 1, 1), event_ids: %w[333 fto], scoretaking_software: :wca_live)
-      expect(competition).to be_invalid_with_errors(competition_events: [fto_error])
-    end
-
-    it "accepts a competition starting on the introduction date" do
-      competition = build(:competition, starts: Competition::FTO_INTRODUCTION_DATE, event_ids: %w[333 fto], scoretaking_software: :internal)
+    it "accepts the event with internal scoretaking" do
+      competition = build(:competition, event_ids: %w[333 fto], scoretaking_software: :internal)
       expect(competition).to be_valid
     end
 
     it "accepts the event with WCA Live scoretaking" do
-      competition = build(:competition, starts: Competition::FTO_INTRODUCTION_DATE, event_ids: %w[333 fto], scoretaking_software: :wca_live)
+      competition = build(:competition, event_ids: %w[333 fto], scoretaking_software: :wca_live)
       expect(competition).to be_valid
     end
 
     it "accepts the event with external scoretaking" do
-      competition = build(:competition, starts: Competition::FTO_INTRODUCTION_DATE, event_ids: %w[333 fto], scoretaking_software: :external)
+      competition = build(:competition, event_ids: %w[333 fto], scoretaking_software: :external)
       expect(competition).to be_valid
     end
 
     it "accepts adding the event through the WCIF with WCA Live scoretaking" do
-      competition = create(:competition, starts: Competition::FTO_INTRODUCTION_DATE, event_ids: %w[333], scoretaking_software: :wca_live)
+      competition = create(:competition, event_ids: %w[333], scoretaking_software: :wca_live)
       admin = create(:admin)
 
       wcif = competition.to_wcif
@@ -72,7 +65,7 @@ RSpec.describe Competition do
     end
 
     it "accepts adding the event through the WCIF with external scoretaking" do
-      competition = create(:competition, starts: Competition::FTO_INTRODUCTION_DATE, event_ids: %w[333], scoretaking_software: :external)
+      competition = create(:competition, event_ids: %w[333], scoretaking_software: :external)
       admin = create(:admin)
 
       wcif = competition.to_wcif
@@ -85,7 +78,7 @@ RSpec.describe Competition do
 
     shared_examples "FTO WCIF result synchronization" do |scoretaking_software|
       it "imports and exports FTO results through WCIF with #{scoretaking_software} scoretaking" do
-        competition = create(:competition, starts: Competition::FTO_INTRODUCTION_DATE, event_ids: %w[fto], scoretaking_software: scoretaking_software)
+        competition = create(:competition, event_ids: %w[fto], scoretaking_software: scoretaking_software)
         round = create(:round, competition: competition, event_id: "fto")
         registration = create(:registration, :accepted, competition: competition, event_ids: %w[fto])
         admin = create(:admin)
@@ -112,23 +105,6 @@ RSpec.describe Competition do
 
     it_behaves_like "FTO WCIF result synchronization", :wca_live
     it_behaves_like "FTO WCIF result synchronization", :external
-
-    it "accepts a competition starting before the introduction date without the event" do
-      competition = build(:competition, starts: Date.new(2027, 1, 1), event_ids: %w[333])
-      expect(competition).to be_valid
-    end
-
-    it "rejects adding the event to an early competition through the WCIF" do
-      competition = create(:competition, starts: Date.new(2027, 1, 1), event_ids: %w[333])
-      admin = create(:admin)
-
-      wcif = competition.to_wcif
-      wcif['events'] += [{ 'id' => 'fto', 'rounds' => [] }]
-
-      expect { competition.set_wcif!(wcif, admin) }
-        .to raise_error(ActiveRecord::RecordInvalid, /#{Regexp.escape(fto_error)}/)
-      expect(competition.reload.event_ids).not_to include('fto')
-    end
   end
 
   describe "#is_4_pad" do
