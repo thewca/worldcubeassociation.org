@@ -13,16 +13,21 @@ module Live
 
       advancing_ids = advancement_determining_condition.apply(results_with_potential).pluck(:registration_id)
       max_advancing = advancement_determining_condition.max_qualifying(results_with_potential)
+      eliminated_ids = results_with_potential.select { !it.best.positive? && it.complete? }.pluck(:registration_id)
+
+      questionable_condition = "global_pos <= :max_advancing"
+      questionable_condition += " AND registration_id NOT IN (:eliminated_ids)" if eliminated_ids.any?
+      binds = { advancing_ids: advancing_ids, max_advancing: max_advancing, eliminated_ids: eliminated_ids }
 
       results_to_update = advancement_source.live_results.globally_ranked.not_locked
 
       if can_update_advancing && advancing_ids.any?
         results_to_update.update_all(
-          ["advancing = (registration_id IN (?)), advancing_questionable = (global_pos <= ?)", advancing_ids, max_advancing],
+          ["advancing = (registration_id IN (:advancing_ids)), advancing_questionable = (#{questionable_condition})", binds],
         )
       else
         results_to_update.update_all(
-          ["advancing = FALSE, advancing_questionable = (global_pos <= ?)", max_advancing],
+          ["advancing = FALSE, advancing_questionable = (#{questionable_condition})", binds],
         )
       end
     end

@@ -666,5 +666,32 @@ RSpec.describe "WCA Live API" do
         expect(round2.next_participating_without(registrations.first)).to eq([])
       end
     end
+
+    context 'with a final round ranked by single' do
+      let(:competition) { create(:competition, scoretaking_software: :internal, event_ids: ["444bf"]) }
+      let(:registrations) { create_list(:registration, 5, :accepted, competition: competition, event_ids: ["444bf"]) }
+
+      it 'does not mark complete results without a valid single as possibly reaching the podium' do
+        round = create(:round, number: 1, total_number_of_rounds: 1, event_id: "444bf", format_id: "3", competition: competition)
+
+        create(:live_result, registration: registrations[0], round: round, best: 1000, average: -1, attempts_count: 3)
+        dnf_results = registrations.drop(1).map { create(:live_result, registration: it, round: round, best: -1, average: -1, attempts_count: 3) }
+
+        expect(LiveResult.where(id: dnf_results.map(&:id)).pluck(:global_pos)).to all(eq 2)
+        expect(LiveResult.where(id: dnf_results.map(&:id)).pluck(:advancing_questionable)).to all(be false)
+        expect(round.live_results.find_by(registration_id: registrations[0].id).advancing_questionable).to be true
+      end
+
+      it 'keeps incomplete results without a valid single as possibly reaching the podium' do
+        round = create(:round, number: 1, total_number_of_rounds: 1, event_id: "444bf", format_id: "3", competition: competition)
+
+        create(:live_result, registration: registrations[0], round: round, best: 1000, average: -1, attempts_count: 3)
+        incomplete_result = create(:live_result, registration: registrations[1], round: round, best: -1, average: 0, attempts_count: 1)
+        registrations.drop(2).each { create(:live_result, registration: it, round: round, best: -1, average: -1, attempts_count: 3) }
+
+        expect(incomplete_result.reload.global_pos).to eq 2
+        expect(incomplete_result.advancing_questionable).to be true
+      end
+    end
   end
 end
