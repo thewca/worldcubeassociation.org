@@ -4,47 +4,64 @@ module Admin
   class ResultsController < AdminController
     # NOTE: authentication is performed by admin controller
 
-    def posting_index
-      @pending_competitions = Competition.pending_posting.order(results_submitted_at: :asc)
-      user_attributes = {
-        only: %w[id name],
-        methods: [],
-        include: [],
-      }
-      render json: {
-        current_user: current_user.as_json(user_attributes),
-        competitions: @pending_competitions.as_json(
-          only: %w[id name results_submitted_at],
-          methods: %w[city country_iso2],
+    POSTING_USER_SERIALIZE_OPTIONS = {
+      only: %w[id name],
+      methods: [],
+      include: [],
+    }.freeze
+
+    POSTING_COMPETITION_SERIALIZE_OPTIONS = {
+      only: %w[id name results_submitted_at],
+      methods: %w[city country_iso2],
+      include: {
+        posting_user: POSTING_USER_SERIALIZE_OPTIONS,
+        result_ticket: {
+          only: %w[id],
           include: {
-            posting_user: user_attributes,
-            result_ticket: {},
+            metadata: {
+              only: %w[status],
+              include: [],
+            },
           },
-        ),
+        },
+      },
+    }.freeze
+
+    def posting_index
+      pending_competitions = Competition.pending_posting
+                                        .includes(:country, :posting_user, result_ticket: :metadata)
+                                        .order(results_submitted_at: :asc)
+      render json: {
+        current_user: current_user.as_json(POSTING_USER_SERIALIZE_OPTIONS),
+        competitions: pending_competitions.as_json(POSTING_COMPETITION_SERIALIZE_OPTIONS),
       }
     end
 
     def start_posting
-      # The purpose of this action is to allow an admin to "lock" and start
-      # posting competitions. This is an informative lock that relies on
-      # WRT members common sense though, nothing should actually prevent
-      # posting from happening.
-      # If posting is possible, the idea is to:
-      #   - get all pending competitions
-      #   - filter out those who are already being posted (by the same member)
-      #   - intersect with the competitions in the parameters
-      #   - either lock them and reply ok, or there is none to lock and reply
-      #   it was a no-op.
-      @updated_competitions = Competition.pending_posting.where(posting_user: nil).where(id: params[:competition_ids])
-      return render json: { error: "No competitions to lock." } if @updated_competitions.empty?
+      competition_id = params.require(:competition_id)
 
-      ActiveRecord::Base.transaction do
-        TicketsCompetitionResult.where(competition: @updated_competitions)
-                                .update_all(status: TicketsCompetitionResult.statuses[:locked_for_posting])
-        @updated_competitions.update(posting_user: current_user)
+      error_response, updated_competition = ActiveRecord::Base.transaction do
+        competition = Competition.pending_posting.lock.find_by(id: competition_id)
+
+        if competition.nil?
+          [[:unprocessable_content, "This competition is not pending posting."], nil]
+        elsif competition.posting_user.present?
+          [[:conflict, "This competition is already locked by #{competition.posting_user.name}."], nil]
+        else
+          ticket_metadata = competition.tickets_competition_result&.lock!
+          # Only transition submitted tickets so already-progressed tickets are never regressed.
+          ticket_metadata.update!(status: TicketsCompetitionResult.statuses[:locked_for_posting]) if ticket_metadata&.submitted?
+          competition.update!(posting_user: current_user)
+          [nil, competition]
+        end
       end
 
-      render json: { message: "Competitions successfully locked, go on posting!" }
+      if error_response
+        status, message = error_response
+        return render status: status, json: { error: message }
+      end
+
+      render json: updated_competition.as_json(POSTING_COMPETITION_SERIALIZE_OPTIONS)
     end
 
     def show
