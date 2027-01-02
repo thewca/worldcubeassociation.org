@@ -107,7 +107,10 @@ module Live
     def self.update_record_tags(round, live_results, live_records)
       markers_by_result_and_type = live_records.group_by { it[:live_result_id] }.transform_values do |records_of_result|
         records_of_result.group_by { it[:record_type] }
-                         .transform_values { |records| marker_for(records.max_by { it[:record_scope] }) }
+                         .transform_values do |records|
+                           widest_record = records.max_by { it[:record_scope] }
+                           marker_for(LiveRecord.record_scopes.key(widest_record[:record_scope]), widest_record[:continent_id])
+                         end
       end
 
       changed_tags = live_results.flat_map do |live_result|
@@ -144,23 +147,23 @@ module Live
       end
     end
 
-    # Ported from WCA Live's Scoretaking.list_recent_records: every result is listed once with its widest record,
-    # and when a record was broken several times only the best value stays (ties stay together).
+    # Ported from WCA Live's Scoretaking.list_recent_records: when a record was broken several times only the best
+    # value stays (ties stay together), and every result is listed once with its widest record that still stands.
+    # A wider record also holds every narrower scope, so it takes those away from worse results of its region too.
     def self.recent(since)
       live_records = LiveRecord.joins(live_result: { round: :competition })
                                .where(competitions: { start_date: since.. })
                                .includes(live_result: [:user, { round: %i[competition_event competition] }])
 
-      widest_records = live_records.group_by { [it.live_result_id, it.record_type] }
+      best_value_by_key = live_records.group_by { record_key(it) }
+                                      .transform_values { |records_of_key| records_of_key.map(&:value).min }
+
+      widest_records = live_records.filter { it.value == best_value_by_key[record_key(it)] }
+                                   .group_by { [it.live_result_id, it.record_type] }
                                    .values
                                    .map { |records_of_result| records_of_result.max_by { LiveRecord.record_scopes[it.record_scope] } }
 
-      best_records = widest_records.group_by { record_key(it) }.values.flat_map do |records_of_key|
-        best_value = records_of_key.map(&:value).min
-        records_of_key.filter { it.value == best_value }
-      end
-
-      best_records.sort_by do |live_record|
+      widest_records.sort_by do |live_record|
         [
           -LiveRecord.record_scopes[live_record.record_scope],
           -live_record.live_result.last_attempt_entered_at.to_f,
@@ -174,10 +177,10 @@ module Live
       [live_record.event_id, live_record.record_type, live_record.record_scope, region_column && live_record[region_column]]
     end
 
-    def self.marker_for(live_record)
-      case LiveRecord.record_scopes.key(live_record[:record_scope]).to_sym
+    def self.marker_for(record_scope, continent_id)
+      case record_scope.to_sym
       when :world then "WR"
-      when :continental then Continent.c_find(live_record[:continent_id]).record_name
+      when :continental then Continent.c_find(continent_id).record_name
       when :national then "NR"
       end
     end

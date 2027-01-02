@@ -14,6 +14,6 @@ class LiveRecord < ApplicationRecord
   }.freeze
 
   def record_tag
-    live_result.public_send(:"#{record_type}_record_tag")
+    Live::Records.marker_for(record_scope, continent_id)
   end
 end
