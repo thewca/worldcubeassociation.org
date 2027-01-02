@@ -16,8 +16,11 @@ import {
 import { useT } from "@/lib/i18n/useI18n";
 import { Tooltip } from "@/components/ui/tooltip";
 import EventIcon, { LabelledEventIcon } from "@/components/EventIcon";
+import EventDropdown from "@/components/EventDropdown";
 import type { MergeExclusive } from "@/lib/types/objects";
 import type { MouseEvent, ReactNode } from "react";
+
+const MOBILE_BREAKPOINT = "md";
 
 interface CommonEventSelectorProps {
   title?: string;
@@ -59,6 +62,7 @@ function SingleEventGridSelector({
 
   return (
     <RadioCard.Root
+      hideBelow={MOBILE_BREAKPOINT}
       disabled={disabled}
       orientation="horizontal"
       align="center"
@@ -103,8 +107,8 @@ function SingleEventGridSelector({
 }
 
 interface MultiEventSelectorProps extends CommonEventSelectorProps {
+  placeholder?: string;
   clearable?: boolean;
-  showSelectAll?: boolean;
   selectedEvents: string[];
   onEventsChange: (eventIds: string[]) => void;
   maxEvents?: number;
@@ -128,6 +132,7 @@ function MultiEventGridSelector({
   return (
     <>
       <CheckboxGroup
+        hideBelow={MOBILE_BREAKPOINT}
         disabled={disabled}
         value={selectedEvents}
         onValueChange={onEventsChange}
@@ -204,20 +209,62 @@ type EventSelectorProps = MergeExclusive<
   MultiEventSelectorProps & { multiple: true }
 >;
 
-export function EventSelector(props: EventSelectorProps) {
-  return props.multiple ? (
-    <MultiEventGridSelector {...props} />
-  ) : (
-    <SingleEventGridSelector {...props} />
+export function EventSelector({
+  onSelectAll,
+  ...props
+}: EventSelectorProps & { onSelectAll?: () => void }) {
+  const { t } = useT();
+  const selectedEvents =
+    props.selectedEvents ?? (props.selectedEvent ? [props.selectedEvent] : []);
+
+  const onEventsChange = (eventIds: string[]) => {
+    if (props.multiple) {
+      props.onEventsChange(eventIds);
+    } else if (eventIds.length > 0) {
+      props.onEventChange(eventIds[0]);
+    } else if (props.clearable) {
+      props.onEventChange(null);
+    }
+  };
+
+  return (
+    <>
+      <EventDropdown
+        hideFrom={MOBILE_BREAKPOINT}
+        title={props.title}
+        eventList={props.eventList ?? WCA_EVENT_IDS}
+        multiple={props.multiple}
+        placeholder={
+          props.multiple
+            ? (props.placeholder ?? t("competitions.index.select_hint"))
+            : t("competitions.index.all_events")
+        }
+        selectedEvents={selectedEvents}
+        onEventsChange={onEventsChange}
+        onSelectAll={props.multiple ? onSelectAll : undefined}
+        clearable={props.clearable ?? props.multiple}
+        disabled={props.disabled}
+        disabledEventIds={props.disabledEventIds}
+        disabledText={props.disabledText}
+        atLimit={selectedEvents.length >= (props.maxEvents ?? Infinity)}
+      />
+      {props.multiple ? (
+        <MultiEventGridSelector {...props} />
+      ) : (
+        <SingleEventGridSelector {...props} />
+      )}
+    </>
   );
 }
 
 type FormEventSelectorProps = EventSelectorProps & {
+  showSelectAll?: boolean;
   showBreakBeforeButtons?: boolean;
 };
 
 export function FormEventSelector({
   title,
+  showSelectAll = true,
   showBreakBeforeButtons = true,
   ...props
 }: FormEventSelectorProps) {
@@ -234,20 +281,11 @@ export function FormEventSelector({
     (id) => !disabledEventIds.includes(id),
   );
   const exceedsEventLimit = selectableEventIds.length > maxEvents;
-
-  // Forms use checkbox cards even for a single selection. Only Clear should
-  // deselect the current event on a psych sheet.
-  const gridProps: MultiEventSelectorProps = multiple
-    ? props
-    : {
-        eventList,
-        disabled,
-        selectedEvents: props.selectedEvent ? [props.selectedEvent] : [],
-        onEventsChange: (eventIds) => {
-          const eventId = eventIds.at(-1);
-          if (eventId) props.onEventChange(eventId);
-        },
-      };
+  const canSelectAll = selectableEventIds.length > 0 && !exceedsEventLimit;
+  const onSelectAll =
+    multiple && showSelectAll
+      ? () => props.onEventsChange(selectableEventIds)
+      : undefined;
 
   const onClearClick = () => {
     if (multiple) {
@@ -258,15 +296,18 @@ export function FormEventSelector({
   };
 
   return (
-    <Fieldset.Root>
+    <Fieldset.Root minW="0" spaceY="0" gap="4">
       <Fieldset.Legend textStyle="label" asChild>
         <Stack
           align="baseline"
           direction={showBreakBeforeButtons ? "column" : "row"}
         >
           {title}
-          <ButtonGroup size={{ base: "xs", lg: "sm" }}>
-            {multiple && props.showSelectAll !== false && (
+          <ButtonGroup
+            hideBelow={MOBILE_BREAKPOINT}
+            size={{ base: "xs", lg: "sm" }}
+          >
+            {onSelectAll && (
               <Tooltip
                 disabled={!exceedsEventLimit}
                 content={t(
@@ -277,12 +318,8 @@ export function FormEventSelector({
                 )}
               >
                 <Button
-                  disabled={
-                    disabled ||
-                    selectableEventIds.length === 0 ||
-                    exceedsEventLimit
-                  }
-                  onClick={() => props.onEventsChange(selectableEventIds)}
+                  disabled={disabled || !canSelectAll}
+                  onClick={onSelectAll}
                   colorPalette="blue"
                 >
                   {t("competitions.index.all_events")}
@@ -302,7 +339,10 @@ export function FormEventSelector({
           </ButtonGroup>
         </Stack>
       </Fieldset.Legend>
-      <EventSelector multiple {...gridProps} />
+      <EventSelector
+        {...props}
+        onSelectAll={canSelectAll ? onSelectAll : undefined}
+      />
     </Fieldset.Root>
   );
 }
