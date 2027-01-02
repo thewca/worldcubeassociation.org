@@ -937,6 +937,45 @@ RSpec.describe "registrations" do
           expect(registration.registration_payments.first.user).to eq user
         end
 
+        it "processes payment confirmed by redirect after the session expired" do
+          post registration_payment_intent_path(registration.id, :stripe), params: {
+            amount: registration.outstanding_entry_fees.cents,
+          }
+
+          payment_intent = registration.reload.payment_intents.first
+          payment_intent.payment_record.confirm_remote_for_test("pm_card_visa")
+
+          sign_out user
+
+          get registration_payment_completion_path(competition.id, :stripe), params: {
+            payment_intent: payment_intent.payment_record.stripe_id,
+            payment_intent_client_secret: payment_intent.client_secret,
+          }
+
+          expect(response).to redirect_to competition_register_path(competition)
+          expect(registration.reload.outstanding_entry_fees).to eq 0
+          expect(registration.registration_payments.first.user).to eq user
+        end
+
+        it "does not process payment confirmed by redirect without session and without client secret" do
+          post registration_payment_intent_path(registration.id, :stripe), params: {
+            amount: registration.outstanding_entry_fees.cents,
+          }
+
+          payment_intent = registration.reload.payment_intents.first
+          payment_intent.payment_record.confirm_remote_for_test("pm_card_visa")
+
+          sign_out user
+
+          get registration_payment_completion_path(competition.id, :stripe), params: {
+            payment_intent: payment_intent.payment_record.stripe_id,
+          }
+
+          expect(response).to redirect_to competition_register_path(competition)
+          expect(registration.reload.outstanding_entry_fees).to eq competition.base_entry_fee
+          expect(payment_intent.reload.confirmed_at).to be_nil
+        end
+
         it "processes sufficient payment when confirmed by webhook" do
           expect(registration.outstanding_entry_fees).to eq competition.base_entry_fee
 
