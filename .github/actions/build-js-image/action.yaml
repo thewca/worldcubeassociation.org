@@ -13,6 +13,9 @@ inputs:
   asset_bucket:
     description: 'S3 bucket that serves the client bundle'
     required: true
+  cache_tag:
+    description: 'The registry tag to read and write the build cache under, defaults to the image tag'
+    required: false
 outputs:
   imageid:
     description: 'The Docker image id build'
@@ -49,8 +52,8 @@ runs:
         allow: network.host
         tags: |
           ${{ inputs.registry }}:${{ inputs.tag }}
-        cache-from: type=registry,ref=${{ inputs.registry }}:buildcache-${{ inputs.tag }}
-        cache-to: type=registry,ref=${{ inputs.registry }}:buildcache-${{ inputs.tag }},mode=max,image-manifest=true,oci-mediatypes=true
+        cache-from: type=registry,ref=${{ inputs.registry }}:buildcache-${{ inputs.cache_tag || inputs.tag }}
+        cache-to: type=registry,ref=${{ inputs.registry }}:buildcache-${{ inputs.cache_tag || inputs.tag }},mode=max,image-manifest=true,oci-mediatypes=true
         build-args: |
           WCA_SITE=${{ inputs.base_url }}
           NEXT_ASSET_PREFIX=${{ env.NEXT_ASSET_PREFIX }}
@@ -62,7 +65,7 @@ runs:
         network: host
         allow: network.host
         outputs: type=local,dest=./nextjs-assets
-        cache-from: type=registry,ref=${{ inputs.registry }}:buildcache-${{ inputs.tag }}
+        cache-from: type=registry,ref=${{ inputs.registry }}:buildcache-${{ inputs.cache_tag || inputs.tag }}
         build-args: |
           WCA_SITE=${{ inputs.base_url }}
           NEXT_ASSET_PREFIX=${{ env.NEXT_ASSET_PREFIX }}
