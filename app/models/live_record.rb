@@ -14,6 +14,6 @@ class LiveRecord < ApplicationRecord
   }.freeze
 
   def record_tag
-    Live::Records.marker_for({ record_scope: LiveRecord.record_scopes[record_scope], continent_id: continent_id })
+    Live::Records.marker_for(record_scope, continent_id)
   end
 end
