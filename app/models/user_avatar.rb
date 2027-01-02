@@ -40,6 +40,48 @@ class UserAvatar < ApplicationRecord
   # them would make existing legacy rows invalid and break any later save/touch on them.
   validates :thumbnail_crop_w, :thumbnail_crop_h, numericality: { greater_than: 0 }, if: :active_storage?
 
+  # Only checked when the crop itself changes: existing avatars with a bad crop must still
+  #   be able to go through status changes and image moves without failing validation.
+  validate :thumbnail_crop_inside_image, if: %i[active_storage? thumbnail_crop_changed?]
+
+  def thumbnail_crop_changed?
+    self.thumbnail_crop_x_changed? ||
+      self.thumbnail_crop_y_changed? ||
+      self.thumbnail_crop_w_changed? ||
+      self.thumbnail_crop_h_changed?
+  end
+
+  private def thumbnail_crop_inside_image
+    return if [thumbnail_crop_x, thumbnail_crop_y, thumbnail_crop_w, thumbnail_crop_h].any?(&:nil?)
+
+    width, height = self.image_dimensions
+    return if width.nil?
+
+    inside = thumbnail_crop_x >= 0 && thumbnail_crop_y >= 0 &&
+             thumbnail_crop_x + thumbnail_crop_w <= width &&
+             thumbnail_crop_y + thumbnail_crop_h <= height
+
+    errors.add(:thumbnail_crop_w, :outside_image) unless inside
+  end
+
+  # Dimensions as the thumbnail processing sees them, i.e. after applying the EXIF orientation.
+  private def image_dimensions
+    pending_upload = attachment_changes[self.image.name]&.attachable
+
+    if pending_upload.respond_to?(:path)
+      read_image_dimensions(pending_upload.path)
+    elsif pending_upload.nil? && self.image.attached?
+      self.image.blob.open { read_image_dimensions(it.path) }
+    end
+  end
+
+  private def read_image_dimensions(path)
+    vips_image = ::Vips::Image.new_from_file(path).autorot
+    [vips_image.width, vips_image.height]
+  rescue ::Vips::Error
+    nil
+  end
+
   private def linked_user
     # Make sure that we're traversing back the correct association (using `inverse_of`)
     #   when accessing current profile pictures. Marked as `private` because this is a pure
