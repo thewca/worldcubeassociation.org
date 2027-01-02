@@ -50,9 +50,17 @@ export async function generateMetadata({
   return { title: q?.trim() || t("common.search_site") };
 }
 
-export default function SearchPage({ searchParams }: SearchPageProps) {
+export default async function SearchPage({ searchParams }: SearchPageProps) {
+  const { t } = await getT();
   return (
-    <Suspense fallback={<Loading />}>
+    <Suspense
+      fallback={
+        <VStack align="stretch" gap="8" pb="8">
+          <Heading textStyle="h2">{t("common.search_site")}</Heading>
+          <Loading />
+        </VStack>
+      }
+    >
       <SearchResults searchParams={searchParams} />
     </Suspense>
   );
@@ -79,13 +87,6 @@ async function SearchResults({ searchParams }: SearchPageProps) {
     );
   }
 
-  const { data, error, response } = await getSearchResults(query);
-
-  if (error) return <OpenapiError response={response} t={t} />;
-  if (!data) return <Loading />;
-
-  const resultsByClass = _.groupBy(data.result, "class");
-
   return (
     <VStack align="stretch" gap="8" pb="8">
       <Heading textStyle="h2">
@@ -96,6 +97,24 @@ async function SearchResults({ searchParams }: SearchPageProps) {
           components={{ b: <b /> }}
         />
       </Heading>
+      <Suspense key={query} fallback={<Loading />}>
+        <SearchMatches query={query} />
+      </Suspense>
+    </VStack>
+  );
+}
+
+async function SearchMatches({ query }: { query: string }) {
+  const { t } = await getT();
+  const { data, error, response } = await getSearchResults(query);
+
+  if (error) return <OpenapiError response={response} t={t} />;
+  if (!data) return <Loading />;
+
+  const resultsByClass = _.groupBy(data.result, "class");
+
+  return (
+    <>
       {SEARCH_SECTIONS.map(({ resultClass, titleKey, notFoundKey }) => {
         const sectionResults = resultsByClass[resultClass] ?? [];
 
@@ -136,6 +155,6 @@ async function SearchResults({ searchParams }: SearchPageProps) {
           </VStack>
         );
       })}
-    </VStack>
+    </>
   );
 }
