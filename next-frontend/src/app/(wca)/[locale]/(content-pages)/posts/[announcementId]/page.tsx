@@ -1,4 +1,3 @@
-import { VStack } from "@chakra-ui/react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { findCached } from "@/lib/payload/collections";
@@ -47,11 +46,9 @@ export default async function AnnouncementPage({
   }
 
   return (
-    <VStack align="stretch" py={8}>
-      <AnnouncementFullCard
-        announcement={announcement}
-        colorPalette={announcementColorPaletteFromId(announcement)}
-      />
-    </VStack>
+    <AnnouncementFullCard
+      announcement={announcement}
+      colorPalette={announcementColorPaletteFromId(announcement)}
+    />
   );
 }
