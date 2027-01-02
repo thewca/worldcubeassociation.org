@@ -1,4 +1,9 @@
-import { createSystem, defaultConfig, defineConfig } from "@chakra-ui/react";
+import {
+  createSystem,
+  defaultConfig,
+  defaultSystem,
+  defineConfig,
+} from "@chakra-ui/react";
 import { badgeRecipe } from "@chakra-ui/react/theme";
 import { oklch, toGamut, formatHex, parseHex, lerp } from "culori";
 import _ from "lodash";
@@ -390,6 +395,15 @@ const staffBadgeFills = {
 };
 
 const customConfig = defineConfig({
+  conditions: {
+    containerXs: `@container (min-width: ${defaultSystem.token("sizes.xs")})`,
+    containerSm: `@container (min-width: ${defaultSystem.token("sizes.sm")})`,
+    containerMd: `@container (min-width: ${defaultSystem.token("sizes.md")})`,
+    containerLg: `@container (min-width: ${defaultSystem.token("sizes.lg")})`,
+    containerXl: `@container (min-width: ${defaultSystem.token("sizes.xl")})`,
+    container2xl: `@container (min-width: ${defaultSystem.token("sizes.2xl")})`,
+    container3xl: `@container (min-width: ${defaultSystem.token("sizes.3xl")})`,
+  },
   globalCss: {
     // Hide the top loading bar during quick navigations (<300ms)
     "#nprogress .bar": {
