@@ -11,8 +11,10 @@ class User < ApplicationRecord
   # This gives all the competitions which actually happened and where the user
   # was a Delegate.
   has_many :actually_delegated_competitions, -> { over.visible.not_cancelled }, through: :competition_delegates, source: "competition"
+  has_many :lead_delegated_competitions, foreign_key: "lead_delegate_id", class_name: "Competition", inverse_of: :lead_delegate
   has_many :competition_organizers, foreign_key: "organizer_id", inverse_of: :organizer
   has_many :organized_competitions, through: :competition_organizers, source: "competition"
+  has_many :lead_organized_competitions, foreign_key: "lead_organizer_id", class_name: "Competition", inverse_of: :lead_organizer
   has_many :competition_scoretakers
   has_many :trainee_delegate_applications, foreign_key: :applicant_id, inverse_of: :applicant, dependent: :restrict_with_exception
   has_many :scoretaking_competitions, through: :competition_scoretakers, source: "competition"
@@ -1738,6 +1740,8 @@ class User < ApplicationRecord
     ActiveRecord::Base.transaction do
       competition_organizers.update_all(organizer_id: new_user.id)
       competition_delegates.update_all(delegate_id: new_user.id)
+      lead_organized_competitions.update_all(lead_organizer_id: new_user.id)
+      lead_delegated_competitions.update_all(lead_delegate_id: new_user.id)
       competitions_results_posted.update_all(results_posted_by: new_user.id)
       competitions_announced.update_all(announced_by: new_user.id)
       roles.update_all(user_id: new_user.id)
