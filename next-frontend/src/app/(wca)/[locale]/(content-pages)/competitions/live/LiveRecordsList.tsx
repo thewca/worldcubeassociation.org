@@ -10,9 +10,10 @@ import {
 import { TFunction } from "i18next";
 import { Trans } from "react-i18next/TransWithoutContext";
 import LiveRecordLink from "./LiveRecordLink";
+import CountryMap from "@/components/CountryMap";
 import EventName from "@/components/EventName";
 import { RecordTag } from "@/components/results/TableCells";
-import { RegionFlag } from "@/components/WcaFlag";
+import WcaFlag from "@/components/WcaFlag";
 import { formatAttemptResult } from "@/lib/wca/wcif/attempts";
 import { components } from "@/types/openapi";
 
@@ -65,8 +66,21 @@ export default function LiveRecordsList({
                 </LiveRecordLink>
               </LinkOverlay>
               <HStack gap="2">
-                <RegionFlag code={record.country_iso2} t={t} flexShrink="0" />
-                {record.name}
+                <WcaFlag
+                  code={record.country_iso2}
+                  size="sm"
+                  flexShrink="0"
+                  aria-hidden
+                />
+                <Box>
+                  {record.name}{" "}
+                  <CountryMap
+                    as="span"
+                    code={record.country_iso2}
+                    t={t}
+                    color="fg.muted"
+                  />
+                </Box>
               </HStack>
             </VStack>
             <Text color="fg.muted">{record.competition_name}</Text>
