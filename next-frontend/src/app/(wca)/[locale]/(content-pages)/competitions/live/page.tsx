@@ -9,7 +9,7 @@ import OpenapiError from "@/components/ui/openapiError";
 import TransWithLinks from "@/components/TransWithLinks";
 import LiveCompetitionsTable from "./LiveCompetitionsTable";
 import LiveCompetitionSearch from "./LiveCompetitionSearch";
-import LiveRecordsTable from "./LiveRecordsTable";
+import LiveRecordsList from "./LiveRecordsList";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
@@ -96,7 +96,7 @@ export default async function LiveCompetitionsPage() {
       {recordsError ? (
         <OpenapiError response={recordsResponse} t={t} />
       ) : liveRecords.length > 0 ? (
-        <LiveRecordsTable records={liveRecords} t={t} />
+        <LiveRecordsList records={liveRecords} t={t} />
       ) : (
         <Text>{t("competitions.live.overview.no_recent_records")}</Text>
       )}
