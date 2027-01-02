@@ -4,7 +4,6 @@ import { DateTime } from "luxon";
 import React from "react";
 import {
   Center,
-  Checkbox,
   Em,
   GridItem,
   Heading,
@@ -27,7 +26,6 @@ import {
 } from "@/lib/wca/wcif/activities";
 import { getSimpleTimeString } from "@/lib/wca/dates";
 import AddToCalendar from "./AddToCalendar";
-import useStoredState from "@/lib/hooks/useStoredState";
 import formats from "@/lib/wca/data/formats";
 import {
   parseActivityCode,
@@ -49,6 +47,7 @@ interface TableViewProps {
   activeEventIds: string[];
   wcifEvents: WcifEvent[];
   competitionName: string;
+  isExpanded: boolean;
 }
 
 export default function TableView({
@@ -59,17 +58,13 @@ export default function TableView({
   activeEventIds,
   wcifEvents,
   competitionName,
+  isExpanded,
 }: TableViewProps) {
   const activeEvents = wcifEvents.filter((event) =>
     activeEventIds.includes(event.id),
   );
 
   const activeRounds = activeEvents.flatMap((event) => event.rounds);
-
-  const [isExpanded, setIsExpanded] = useStoredState(
-    true,
-    "scheduleTableExpanded",
-  );
 
   const sortedActivities = activeRooms
     .flatMap((room) => room.activities)
@@ -81,21 +76,8 @@ export default function TableView({
     )
     .filter((activity) => !isOrphanedActivity(activity, wcifEvents));
 
-  const { t } = useT();
-
   return (
     <>
-      <Checkbox.Root
-        checked={isExpanded}
-        onCheckedChange={(e) => setIsExpanded(!!e.checked)}
-      >
-        <Checkbox.HiddenInput />
-        <Checkbox.Control />
-        <Checkbox.Label>
-          {t("competitions.schedule.more_details")}
-        </Checkbox.Label>
-      </Checkbox.Root>
-
       {dates.map((date) => {
         const activitiesForDay = activitiesOnDate(
           visibleActivities,

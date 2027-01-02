@@ -6,7 +6,6 @@ import {
   ButtonGroup,
   Checkbox,
   Combobox,
-  HStack,
   useFilter,
   createListCollection,
   VStack,
@@ -79,8 +78,9 @@ export default function TimeZoneSelector({
   };
 
   return (
-    <VStack alignItems="start">
+    <VStack alignItems="start" gap="2">
       <Combobox.Root
+        width="full"
         closeOnSelect
         collection={collection}
         inputValue={activeTimeZone}
@@ -91,9 +91,7 @@ export default function TimeZoneSelector({
         onSelect={clearInputFilter}
         selectionBehavior="preserve"
       >
-        <Combobox.Label>
-          {t("competitions.schedule.timezone_setting")}
-        </Combobox.Label>
+        <Combobox.Label>{t("competitions.schedule.time_zone")}</Combobox.Label>
         <Combobox.Control>
           <Combobox.Input
             placeholder={t("competitions.schedule.no_timezone_selected")}
@@ -116,31 +114,31 @@ export default function TimeZoneSelector({
           </Combobox.Content>
         </Combobox.Positioner>
       </Combobox.Root>
-      <HStack>
-        <ButtonGroup size="sm">
-          <Button onClick={() => setActiveTimeZone(currentTimeZone)}>
-            <LuHouse />
-            {t("competitions.schedule.timezone_set_local")}
+      <ButtonGroup size="xs" variant="outline" wrap="wrap">
+        <Button onClick={() => setActiveTimeZone(currentTimeZone)}>
+          <LuHouse />
+          {t("competitions.schedule.timezone_set_local")}
+        </Button>
+        {activeVenue && (
+          <Button onClick={() => setActiveTimeZone(activeVenue.timezone)}>
+            <LocationIcon />
+            {t("competitions.schedule.timezone_set_venue")}
           </Button>
-          {activeVenue && (
-            <Button onClick={() => setActiveTimeZone(activeVenue.timezone)}>
-              <LocationIcon />
-              {t("competitions.schedule.timezone_set_venue")}
-            </Button>
-          )}
-        </ButtonGroup>
-        {hasMultipleVenues && (
-          <Checkbox.Root
-            checked={followVenueSelection}
-            onCheckedChange={(e) => setFollowVenueSelection(Boolean(e.checked))}
-          >
-            <Checkbox.Control />
-            <Checkbox.Label>
-              {t("competitions.schedule.timezone_follow_venue")}
-            </Checkbox.Label>
-          </Checkbox.Root>
         )}
-      </HStack>
+      </ButtonGroup>
+      {hasMultipleVenues && (
+        <Checkbox.Root
+          size="sm"
+          checked={followVenueSelection}
+          onCheckedChange={(e) => setFollowVenueSelection(Boolean(e.checked))}
+        >
+          <Checkbox.HiddenInput />
+          <Checkbox.Control />
+          <Checkbox.Label>
+            {t("competitions.schedule.timezone_follow_venue")}
+          </Checkbox.Label>
+        </Checkbox.Root>
+      )}
     </VStack>
   );
 }
