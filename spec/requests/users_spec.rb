@@ -270,6 +270,23 @@ RSpec.describe "users" do
     end
   end
 
+  describe 'GET #organized_competitions' do
+    let(:organizer) { create(:user) }
+
+    before { sign_in create(:user, :wrt_member) }
+
+    it 'returns the lead organizer of each past competition' do
+      ServerSetting.create!(name: ServerSetting::LEAD_ORGANIZER_REGIONS, value: { "USA" => { type: "Country", effective_date: "2000-01-01" } }.to_json)
+      organized = create(:competition, :past, :visible, country_id: "USA", organizers: [organizer])
+      lead_organized = create(:competition, :past, :visible, country_id: "USA", organizers: [organizer], lead_organizer: organizer)
+
+      get helpful_queries_organized_competitions_path, params: { userId: organizer.id }
+
+      expect(response).to be_successful
+      expect(response.parsed_body.pluck("id", "lead_organizer_id")).to contain_exactly([organized.id, nil], [lead_organized.id, organizer.id])
+    end
+  end
+
   def query_string_from_location(location)
     location.sub(SingleSignOn.sso_url, "")
   end

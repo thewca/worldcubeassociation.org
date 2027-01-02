@@ -84,29 +84,53 @@ function OrganizedPane({ userId }) {
     queryFn: () => fetchOrganized(userId),
   });
 
+  const stats = useMemo(() => ({
+    total: data.length,
+    leadOrganized: data.filter((c) => c.lead_organizer_id === userId).length,
+  }), [data, userId]);
+
   if (isFetching) return <Loader active inline />;
 
   return data.length > 0 ? (
-    <Table celled compact striped>
-      <Table.Header>
-        <Table.Row>
-          <Table.HeaderCell>Competition</Table.HeaderCell>
-          <Table.HeaderCell>City</Table.HeaderCell>
-          <Table.HeaderCell>Country</Table.HeaderCell>
-          <Table.HeaderCell>Date</Table.HeaderCell>
-        </Table.Row>
-      </Table.Header>
-      <Table.Body>
-        {data.map((row) => (
-          <Table.Row key={row.id}>
-            <Table.Cell><a href={competitionUrl(row.id)}>{row.name}</a></Table.Cell>
-            <Table.Cell>{row.city_name}</Table.Cell>
-            <Table.Cell>{row.country_id}</Table.Cell>
-            <Table.Cell>{row.start_date}</Table.Cell>
+    <>
+      <Segment padded>
+        <Header as="h4">Organizer Statistics</Header>
+        <p>
+          <strong>Total organized competitions:</strong>
+          {' '}
+          {stats.total}
+        </p>
+        <p>
+          <strong>Lead organized competitions:</strong>
+          {' '}
+          {stats.leadOrganized}
+        </p>
+      </Segment>
+      <Table celled compact striped>
+        <Table.Header>
+          <Table.Row>
+            <Table.HeaderCell>Competition</Table.HeaderCell>
+            <Table.HeaderCell>City</Table.HeaderCell>
+            <Table.HeaderCell>Country</Table.HeaderCell>
+            <Table.HeaderCell>Date</Table.HeaderCell>
           </Table.Row>
-        ))}
-      </Table.Body>
-    </Table>
+        </Table.Header>
+        <Table.Body>
+          {data.map((row) => (
+            <Table.Row key={row.id}>
+              <Table.Cell>
+                <a href={competitionUrl(row.id)}>{row.name}</a>
+                {' '}
+                {row.lead_organizer_id === userId && <Label color="blue" size="small">Lead Organizer</Label>}
+              </Table.Cell>
+              <Table.Cell>{row.city_name}</Table.Cell>
+              <Table.Cell>{row.country_id}</Table.Cell>
+              <Table.Cell>{row.start_date}</Table.Cell>
+            </Table.Row>
+          ))}
+        </Table.Body>
+      </Table>
+    </>
   ) : <Message content="No organized competitions found." />;
 }
 
