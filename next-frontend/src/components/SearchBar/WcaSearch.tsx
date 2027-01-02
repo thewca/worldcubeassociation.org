@@ -6,6 +6,7 @@ import {
   Portal,
   Spinner,
   Text,
+  type TextProps,
   createListCollection,
 } from "@chakra-ui/react";
 import { LuSearch } from "react-icons/lu";
@@ -69,17 +70,26 @@ const itemLabel = (item: ComboItem) => {
   }
 };
 
+// The dropdown is only as wide as the input, so a query without spaces has to break mid-word.
+//   Chakra's preflight sets `break-word` on every element, so the prop can't be inherited and
+//   each element holding text needs it directly.
+function TextAnywhere(props: TextProps) {
+  return <Text overflowWrap="anywhere" {...props} />;
+}
+
 function ResultContent({ item, t }: { item: ComboItem; t: TFunction }) {
   if (item.class === "text") {
     return (
       <Trans
-        parent={Text}
+        parent={TextAnywhere}
         t={t}
         i18nKey="search_results.index.search_for"
         values={{
           search_string: item.search,
         }}
-        components={{ b: <b /> }}
+        components={{
+          b: <Text as="b" overflowWrap="anywhere" />,
+        }}
       />
     );
   }
@@ -208,7 +218,8 @@ export default function WcaSearch() {
       </Combobox.Control>
       <Portal>
         <Combobox.Positioner>
-          <Combobox.Content>
+          {/* minW set to avoid strange behaviour on narrower size */}
+          <Combobox.Content minW="3xs">
             {query.length > 0 && (
               <Combobox.Item item={searchOption} key={itemValue(searchOption)}>
                 <ResultContent item={searchOption} t={t} />

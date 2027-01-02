@@ -17,12 +17,14 @@ export default function SearchResultContent({
     case "competition":
       return (
         <VStack align="start" gap={0}>
-          <Text textStyle="bodyEmphasis">{result.name}</Text>
+          <Text textStyle="bodyEmphasis" overflowWrap="anywhere">
+            {result.name}
+          </Text>
           <HStack gap={1} fontSize="sm">
             {result.country_iso2 && (
               <WcaFlag code={result.country_iso2} size="md" />
             )}
-            <Text>{`${result.city} (${result.id})`}</Text>
+            <Text overflowWrap="anywhere">{`${result.city} (${result.id})`}</Text>
           </HStack>
         </VStack>
       );
@@ -38,16 +40,21 @@ export default function SearchResultContent({
             )}
           </Avatar.Root>
           <VStack align="start" gap={0}>
-            <Text textStyle="bodyEmphasis">{result.name}</Text>
+            <Text textStyle="bodyEmphasis" overflowWrap="anywhere">
+              {result.name}
+            </Text>
             {result.wca_id && <Text fontSize="sm">{result.wca_id}</Text>}
           </VStack>
         </HStack>
       );
     case "regulation":
       return (
-        <HStack gap={1}>
+        // The HTML is injected, so its inner tags can't take `overflowWrap`. `minW={0}` lets these
+        //   flex items shrink instead, and the preflight's `break-word` wraps long words inside.
+        <HStack gap={1} minW={0}>
           <Text textStyle="bodyEmphasis">{result.id}:</Text>
           <Box
+            minW={0}
             // Regulation content is trusted, sanitized WCA content.
             dangerouslySetInnerHTML={{ __html: result.content_html ?? "" }}
           />
@@ -55,7 +62,7 @@ export default function SearchResultContent({
       );
     case "incident":
       return (
-        <Text>
+        <Text overflowWrap="anywhere">
           <Text as="span" textStyle="bodyEmphasis">
             {t("incidents_log.incident")}
           </Text>
