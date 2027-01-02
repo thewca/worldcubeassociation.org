@@ -272,6 +272,14 @@ RSpec.describe Live::Records do
 
         expect(recent_single_records.map(&:live_result)).to eq [second_round_result]
       end
+
+      it "lists a record that was beaten by a wider record of the same region only with its remaining scope" do
+        ca_registration = create(:registration, :accepted, competition: competition, user: create(:user, country_iso2: "CA"), event_ids: %w[333])
+        ca_result = enter_result(ca_registration, 700)
+        us_result = enter_result(other_registration, 400, into_round: second_round)
+
+        expect(recent_single_records.map { [it.live_result, it.record_tag] }).to eq [[us_result, "WR"], [ca_result, "NR"]]
+      end
     end
 
     it "lists records of different regions separately" do
