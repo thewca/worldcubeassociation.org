@@ -37,6 +37,8 @@ paths:
     $ref: 'paths/competitions/v1CompetitionResults.yaml'
   /v1/competitions/{competitionId}/podiums:
     $ref: 'paths/competitions/v1CompetitionPodiums.yaml'
+  /v1/competitions/{competitionId}/warnings:
+    $ref: 'paths/competitions/v1CompetitionWarnings.yaml'
   /v1/competitions/{competitionId}/head-to-head:
     $ref: 'paths/results/headToHeadByCompetition.yaml'
 

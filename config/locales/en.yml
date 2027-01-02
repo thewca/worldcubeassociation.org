@@ -1533,6 +1533,8 @@ en:
       results_already_posted: "The results have already been posted."
       results_preview_alert: "You are viewing results that have not been posted yet."
       upload_results: "This competition is over. We are working to upload the results as soon as possible!"
+      submit_results_reminder: "Please submit results for this competition!"
+      delegate_report_reminder: "Your Delegate report is not posted yet. Note that you must submit results before you can post your report."
       provisional_live_results: "In the meantime, you can view the provisional results here:"
       computing_auxiliary_data: "Please wait until auxiliary data is computed."
       no_results: "There are no results."

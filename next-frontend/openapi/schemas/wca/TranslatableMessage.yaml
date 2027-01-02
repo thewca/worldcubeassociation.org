@@ -1,0 +1,21 @@
+type: object
+description: >-
+  A translation key and its interpolation params, for the client to translate. A param that is
+  itself a message (like an event name) has to be translated first.
+required:
+  - key
+properties:
+  key:
+    type: string
+    example: competitions.messages.cutoff_is_too_fast
+  params:
+    type: object
+    additionalProperties:
+      oneOf:
+        - type: string
+        - type: integer
+        - $ref: './TranslatableMessage.yaml'
+    example:
+      round_number: 1
+      event:
+        key: events.333

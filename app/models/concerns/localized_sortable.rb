@@ -11,6 +11,10 @@ module LocalizedSortable
     I18n.t(self[self.class::NAME_LOOKUP_ATTRIBUTE], scope: self.class.name.underscore.pluralize)
   end
 
+  def name_message
+    { key: "#{self.class.name.underscore.pluralize}.#{self[self.class::NAME_LOOKUP_ATTRIBUTE]}" }
+  end
+
   def name_in(locale)
     I18n.t(self[self.class::NAME_LOOKUP_ATTRIBUTE], scope: self.class.name.underscore.pluralize, locale: locale)
   end

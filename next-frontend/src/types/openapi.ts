@@ -245,6 +245,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/competitions/{competitionId}/warnings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the warnings shown above a competition's pages
+         * @description The same warnings the Rails competition page shows: missing setup (events, schedule, cutoffs…) for unannounced competitions, results that are not posted yet, and reminders for the competition's Delegates. The list depends on who is asking, so the response is never cached. Visibility follows `GET /v1/competitions/{competitionId}`.
+         */
+        get: operations["v1CompetitionWarnings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/competitions/{competitionId}/head-to-head": {
         parameters: {
             query?: never;
@@ -1775,6 +1795,29 @@ export interface components {
             ranking_mode: components["schemas"]["RankingMode"];
             /** @description The competitors placed first to third by `global_pos`, ties included, so this can hold more or fewer than three results. `pos` is the position within whichever round holds the competitor's better result and does not order this list. */
             results: components["schemas"]["V1RoundResult"][];
+        };
+        /** @description A translation key and its interpolation params, for the client to translate. A param that is itself a message (like an event name) has to be translated first. */
+        TranslatableMessage: {
+            /** @example competitions.messages.cutoff_is_too_fast */
+            key: string;
+            /**
+             * @example {
+             *       "round_number": 1,
+             *       "event": {
+             *         "key": "events.333"
+             *       }
+             *     }
+             */
+            params?: {
+                [key: string]: string | number | components["schemas"]["TranslatableMessage"];
+            };
+        };
+        V1CompetitionWarning: components["schemas"]["TranslatableMessage"] & {
+            /**
+             * @description Stable identifier of the warning, unique within one response.
+             * @example announcement
+             */
+            id: string;
         };
         H2hMatchCompetitor: {
             user_id: number;
@@ -3317,6 +3360,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["V1CompetitionPodium"][];
+                };
+            };
+            404: components["responses"]["CompetitionNotFound"];
+        };
+    };
+    v1CompetitionWarnings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                competitionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V1CompetitionWarning"][];
                 };
             };
             404: components["responses"]["CompetitionNotFound"];

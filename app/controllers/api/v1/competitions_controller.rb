@@ -64,6 +64,13 @@ class Api::V1::CompetitionsController < Api::V1::ApiController
     render json: competition.to_v1_podiums_json
   end
 
+  def warnings
+    competition = competition_from_params
+    viewing_user = authenticated_user if token_has_scope?(MANAGE_COMPETITIONS_SCOPE)
+
+    render json: competition.to_v1_warnings_json(viewing_user)
+  end
+
   def head_to_head
     competition = competition_from_params
     rounds = competition.rounds

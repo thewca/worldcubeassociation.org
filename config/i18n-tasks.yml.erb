@@ -185,6 +185,11 @@ ignore:
   I18n::Tasks.add_scanner 'I18n::Tasks::Scanners::PatternMapper',
     only: %w(*.tsx),
     patterns: [['i18nKey=%{key}', '%{key}']]
+
+  # Translatable messages, see I18nUtils.translate_message
+  I18n::Tasks.add_scanner 'I18n::Tasks::Scanners::PatternMapper',
+    only: %w(*.rb),
+    patterns: [['\bkey: (?=[\x27"][\w.]+\.)%{key}', '%{key}']]
 %>
 # <%#= I18n::Tasks.add_scanner 'I18n::Tasks::Scanners::PatternMapper',
 #        only: %w(*.html.haml *.html.slim),

@@ -1,0 +1,10 @@
+allOf:
+  - $ref: '../wca/TranslatableMessage.yaml'
+  - type: object
+    required:
+      - id
+    properties:
+      id:
+        type: string
+        description: Stable identifier of the warning, unique within one response.
+        example: announcement

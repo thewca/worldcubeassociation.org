@@ -1,0 +1,27 @@
+get:
+  summary: Get the warnings shown above a competition's pages
+  description: >-
+    The same warnings the Rails competition page shows: missing setup (events, schedule, cutoffs…)
+    for unannounced competitions, results that are not posted yet, and reminders for the
+    competition's Delegates. The list depends on who is asking, so the response is never cached.
+    Visibility follows `GET /v1/competitions/{competitionId}`.
+  tags:
+    - competitions
+  operationId: v1CompetitionWarnings
+  parameters:
+    - name: competitionId
+      in: path
+      required: true
+      schema:
+        type: string
+  responses:
+    '200':
+      description: Successful response
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: '../../schemas/competitions/V1CompetitionWarning.yaml'
+    '404':
+      $ref: '../../errorResponses/CompetitionNotFound.yaml'
