@@ -26,6 +26,49 @@ RSpec.describe TicketsController do
       expect(response.parsed_body["error"]).to eq "Error anonymizing: This person is currently banned and cannot be anonymized."
     end
 
+    it 'cannot anonymize user who owns an oauth application' do
+      user = create(:user)
+      original_email = user.email
+      create(:oauth_application, owner: user)
+
+      post :anonymize, params: { userId: user.id }
+
+      expect(response).to have_http_status :unprocessable_content
+      expect(response.parsed_body["error"]).to eq "Error anonymizing: This user owns OAuth applications and cannot be anonymized until they are deleted or transferred."
+      expect(user.reload.email).to eq original_email
+    end
+
+    it 'cannot anonymize person whose user owns an oauth application' do
+      user = create(:user_with_wca_id)
+      person = user.person
+      original_name = person.name
+      create(:oauth_application, owner: user)
+
+      post :anonymize, params: { wcaId: person.wca_id }
+
+      expect(response).to have_http_status :unprocessable_content
+      expect(response.parsed_body["error"]).to eq "Error anonymizing: This user owns OAuth applications and cannot be anonymized until they are deleted or transferred."
+      expect(person.reload.name).to eq original_name
+    end
+
+    it 'cannot anonymize person when an unconfirmed user claiming their wca id owns an oauth application' do
+      person = create(:person_who_has_competed_once)
+      original_name = person.name
+      claiming_user = create(
+        :user,
+        unconfirmed_wca_id: person.wca_id,
+        delegate_to_handle_wca_id_claim: create(:delegate),
+        dob_verification: person.dob,
+      )
+      create(:oauth_application, owner: claiming_user)
+
+      post :anonymize, params: { wcaId: person.wca_id }
+
+      expect(response).to have_http_status :unprocessable_content
+      expect(response.parsed_body["error"]).to eq "Error anonymizing: This user owns OAuth applications and cannot be anonymized until they are deleted or transferred."
+      expect(person.reload.name).to eq original_name
+    end
+
     it 'cannot anonymize if both user ID and WCA ID is not provided' do
       post :anonymize
 
@@ -132,6 +175,39 @@ RSpec.describe TicketsController do
       get :details_before_anonymization, params: { wcaId: person.wca_id }
 
       expect(response).to redirect_to root_url
+    end
+
+    it 'includes user_owns_oauth_applications in action_items when user owns oauth applications' do
+      sign_in create(:user, :wrt_member)
+      user = create(:user)
+      app = create(:oauth_application, owner: user, name: "My Cubing App", redirect_uri: "https://example.com/callback")
+
+      get :details_before_anonymization, params: { userId: user.id }
+
+      expect(response).to be_successful
+      expect(response.parsed_body["action_items"]).to include("user_owns_oauth_applications")
+      expect(response.parsed_body["non_action_items"]).not_to include("user_owns_oauth_applications")
+      expect(response.parsed_body.dig("message_args", "oauth_applications")).to eq(
+        [
+          {
+            "id" => app.id,
+            "name" => "My Cubing App",
+            "redirect_uri" => "https://example.com/callback",
+          },
+        ],
+      )
+    end
+
+    it 'includes user_owns_oauth_applications in non_action_items when user owns no oauth applications' do
+      sign_in create(:user, :wrt_member)
+      user = create(:user)
+
+      get :details_before_anonymization, params: { userId: user.id }
+
+      expect(response).to be_successful
+      expect(response.parsed_body["non_action_items"]).to include("user_owns_oauth_applications")
+      expect(response.parsed_body["action_items"]).not_to include("user_owns_oauth_applications")
+      expect(response.parsed_body.dig("message_args", "oauth_applications")).to eq([])
     end
   end
 
