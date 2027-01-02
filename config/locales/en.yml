@@ -2436,6 +2436,12 @@ en:
       edited_deadline_not_in_future: "You're only allowed to introduce future deadlines, but %{new_timestamp} is not in the future."
       not_in_lead_organizer_pilot: "A Lead Organizer can only be chosen for competitions in the Lead Organizer pilot."
       lead_organizer_removal_blocked: "The Lead Organizer cannot be removed from the organizers. Choose a different Lead Organizer first, or contact the WCAT if the competition is already confirmed."
+    #context: A revision is a saved copy of a competition's data. "Anchoring" a revision pins it, so it is kept.
+    wcif_revisions:
+      errors:
+        too_many_anchors: "Only %{max_anchors} revisions can be anchored at a time. Please remove the anchor from another revision to anchor this one."
+        not_anchored: "This revision is not anchored."
+        removes_rounds_with_results: "This revision cannot be restored because it removes rounds that already have results: %{rounds}."
     new:
       create_competition: "Create competition"
       note_clone: "To clone an existing competition visit the information page for that competition and click the \"Clone\" link in the menu."

@@ -85,4 +85,45 @@ RSpec.describe CreateWcifRevisionJob do
 
     expect(competition.wcif_revisions.pluck(:revision_number)).to eq [2, 3]
   end
+
+  it "keeps anchored revisions beyond the limit" do
+    stub_const("WcifRevision::MAX_REVISIONS", 1)
+
+    CreateWcifRevisionJob.perform_now(competition, delegate, nil)
+    competition.wcif_revisions.sole.anchor!("Before import", delegate)
+    competition.update!(competitor_limit: 150)
+    CreateWcifRevisionJob.perform_now(competition, other_user, nil)
+    competition.update!(competitor_limit: 200)
+    CreateWcifRevisionJob.perform_now(competition, delegate, nil)
+
+    expect(competition.wcif_revisions.pluck(:revision_number)).to eq [1, 3]
+  end
+
+  it "does not merge into an anchored revision" do
+    CreateWcifRevisionJob.perform_now(competition, delegate, nil)
+    anchored_wcif_json = latest_wcif_json
+    competition.wcif_revisions.sole.anchor!("Before import", delegate)
+    competition.update!(competitor_limit: 150)
+    CreateWcifRevisionJob.perform_now(competition, delegate, nil)
+
+    expect(competition.wcif_revisions.map(&:wcif_json)).to eq [anchored_wcif_json, latest_wcif_json]
+  end
+
+  it "stores a restore as a new revision" do
+    CreateWcifRevisionJob.perform_now(competition, delegate, nil)
+    competition.update!(competitor_limit: 150)
+    CreateWcifRevisionJob.perform_now(competition, delegate, nil, restored_from_revision_number: 1)
+
+    expect(competition.wcif_revisions.pluck(:revision_number, :restored_from_revision_number)).to eq [[1, nil], [2, 1]]
+  end
+
+  it "does not merge into a restored revision" do
+    CreateWcifRevisionJob.perform_now(competition, delegate, nil)
+    competition.update!(competitor_limit: 150)
+    CreateWcifRevisionJob.perform_now(competition, delegate, nil, restored_from_revision_number: 1)
+    competition.update!(competitor_limit: 200)
+    CreateWcifRevisionJob.perform_now(competition, delegate, nil)
+
+    expect(competition.wcif_revisions.pluck(:revision_number)).to eq [1, 2, 3]
+  end
 end
