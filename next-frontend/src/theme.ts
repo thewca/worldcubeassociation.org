@@ -840,6 +840,36 @@ const customConfig = defineConfig({
     },
     slotRecipes: {
       ...INTERACTIVITY_OVERRIDES,
+      toast: {
+        slots: [],
+        base: {
+          root: {
+            bg: "transparent",
+            // Paint the background on ::before so iOS Safari doesn't retain the toast
+            // color as its toolbar tint after the toast disappears.
+            _before: {
+              content: '""',
+              position: "absolute",
+              inset: "0",
+              borderRadius: "inherit",
+              bg: "bg.panel",
+              zIndex: "hide",
+            },
+            "&[data-type=success]": {
+              bg: "transparent",
+              _before: { bg: "green.solid" },
+            },
+            "&[data-type=error]": {
+              bg: "transparent",
+              _before: { bg: "red.solid" },
+            },
+            "&[data-type=warning]": {
+              bg: "transparent",
+              _before: { bg: "orange.solid" },
+            },
+          },
+        },
+      },
       // Each of these carries its own copy of the `outline` variant rather than
       //   inheriting the `input` recipe's, so the opaque background (see above)
       //   has to be repeated per component.
